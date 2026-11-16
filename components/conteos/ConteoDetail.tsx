@@ -11,6 +11,7 @@ import { entryCountsDone, entryHasMismatch, entryMismatch, entryNeedsRecount, en
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { Badge, Card, ProgressBar } from "@/components/ui";
 import { ScannerOverlay } from "@/components/conteos/ScannerOverlay";
+import { leerJson, mensajeDeFallo, sinConexion } from "@/lib/respuesta-api";
 import { useTono } from "@/components/conteos/tono";
 
 // Captura del conteo. Compartida entre movil y escritorio.
@@ -130,16 +131,24 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
     const closing = count.status === "OPEN";
     const pending = progress.PISO.pendingNumbers.length + progress.BODEGA.pendingNumbers.length;
     if (closing && pending > 0 && !confirm(`Faltan ${pending} marbetes por contar. ¿Cerrar de todos modos?`)) return;
+    /*
+     * ⚠️ Antes un fallo aquí no decía nada: quien cerraba el inventario lo daba
+     * por cerrado y se iba, y el conteo seguía ABIERTO para capturar. Ahora
+     * lanza con el motivo, y la mesa de control lo enseña.
+     */
+    const base = closing ? "No se cerró el conteo: sigue abierto." : "No se reabrió el conteo.";
+    let response: Response;
     try {
-      await fetch(`/api/conteos/${id}`, {
+      response = await fetch(`/api/conteos/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: closing ? "CLOSED" : "OPEN" })
       });
-      await load();
     } catch {
-      // Red intermitente: el estado no cambió. El poll mantiene el actual.
+      throw new Error(sinConexion(base));
     }
+    if (!response.ok) throw new Error(mensajeDeFallo(response, await leerJson(response), base));
+    await load();
   }
 
   if (notFound) {
@@ -445,11 +454,11 @@ function CaptureSheet({ countId, tag, entry, isOpen, onClose, onSaved }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tagId: tag.id, pieces, slot })
       });
-      const data = (await res.json()) as { entry?: SerializedEntry; error?: string };
-      if (data.error) { setError(data.error); return; }
-      if (data.entry) onSaved(data.entry);
+      const data = await leerJson<{ entry: SerializedEntry }>(res);
+      if (!res.ok || !data.entry) { setError(mensajeDeFallo(res, data, "No se guardó el marbete.")); return; }
+      onSaved(data.entry);
     } catch {
-      setError("Sin conexión. Intenta de nuevo.");
+      setError(sinConexion("No se guardó el marbete."));
     } finally {
       setSaving(false);
     }
@@ -602,21 +611,41 @@ function ManagerPanel({ countId, count, isOpen, canDelete, onChanged, onToggleSt
   const [kardex, setKardex] = useState(count.theoretical !== null ? String(count.theoretical) : "");
   const [kardexSaved, setKardexSaved] = useState(false);
 
+  const [panelError, setPanelError] = useState("");
+
+  /*
+   * ⚠️ Las escrituras de la mesa de control fallaban en silencio: el teórico
+   * enseñaba «✓» aunque el servidor lo rechazara, y una pieza sin UPC que no se
+   * guardó borraba lo tecleado. El teórico es contra lo que se compara el
+   * conteo; uno que no se guardó deja un descuadre que nadie puede explicar.
+   * Lo que no se guardó SIEMPRE se dice, y lo tecleado se queda.
+   */
+  async function escribir(url: string, init: RequestInit, base: string): Promise<boolean> {
+    setPanelError("");
+    let response: Response;
+    try {
+      response = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
+    } catch {
+      setPanelError(sinConexion(base));
+      return false;
+    }
+    if (!response.ok) {
+      setPanelError(mensajeDeFallo(response, await leerJson(response), base));
+      return false;
+    }
+    return true;
+  }
+
   async function saveKardex() {
     const parsed = kardex === "" ? null : parseInt(kardex, 10);
     if (parsed !== null && !Number.isFinite(parsed)) return;
     setBusy(true);
     try {
-      await fetch(`/api/conteos/${countId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ theoretical: parsed })
-      });
+      const ok = await escribir(`/api/conteos/${countId}`, { method: "PATCH", body: JSON.stringify({ theoretical: parsed }) }, "No se guardó el teórico del kardex.");
+      if (!ok) return;
       setKardexSaved(true);
       setTimeout(() => setKardexSaved(false), 2000);
-      await onChanged();
-    } catch {
-      // Red intermitente: no se guardó. El usuario puede reintentar.
+      await onChanged().catch(() => undefined);
     } finally {
       setBusy(false);
     }
@@ -627,37 +656,36 @@ function ManagerPanel({ countId, count, isOpen, canDelete, onChanged, onToggleSt
     if (!concept.trim() || !Number.isFinite(parsed)) return;
     setBusy(true);
     try {
-      await fetch(`/api/conteos/${countId}/no-upc`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ concept: concept.trim(), pieces: parsed })
-      });
+      const ok = await escribir(`/api/conteos/${countId}/no-upc`, { method: "POST", body: JSON.stringify({ concept: concept.trim(), pieces: parsed }) }, "No se agregó la pieza sin UPC.");
+      if (!ok) return;
       setConcept("");
       setPieces("");
-      await onChanged();
-    } catch {
-      // Red intermitente: no se agregó. El usuario puede reintentar.
+      await onChanged().catch(() => undefined);
     } finally {
       setBusy(false);
     }
   }
 
   async function removeNoUpc(itemId: string) {
+    const ok = await escribir(`/api/conteos/${countId}/no-upc`, { method: "DELETE", body: JSON.stringify({ itemId }) }, "No se quitó la pieza sin UPC.");
+    if (ok) await onChanged().catch(() => undefined);
+  }
+
+  async function toggle() {
+    setPanelError("");
     try {
-      await fetch(`/api/conteos/${countId}/no-upc`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId })
-      });
-      await onChanged();
-    } catch {
-      // Red intermitente: no se quitó. El usuario puede reintentar.
+      await onToggleStatus();
+    } catch (cause) {
+      setPanelError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado del conteo.");
     }
   }
 
   return (
     <Card className="mt-3 p-3.5">
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Mesa de control</p>
+      {panelError ? (
+        <p role="alert" className={`mt-2 rounded-2xl px-3 py-2 text-xs font-semibold ${tono("bg-orchid/10 text-orchid", "bg-rose-500/10 text-rose-700")}`}>{panelError}</p>
+      ) : null}
 
       {/* Inventario Kardex (teórico). Ya NO se teclea cuando hay ronda abierta:
           sale del kardex calculado a la fecha del conteo y se actualiza solo
@@ -733,7 +761,7 @@ function ManagerPanel({ countId, count, isOpen, canDelete, onChanged, onToggleSt
         </a>
         <button
           type="button"
-          onClick={() => void onToggleStatus()}
+          onClick={() => void toggle()}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition active:scale-95 ${isOpen ? tono("bg-muted/15 text-muted", "bg-slate-500/15 text-muted") : tono("border border-mint/40 bg-card text-mint", "bg-emerald-500/15 text-emerald-600")}`}
         >
           {isOpen ? <><Lock size={14} /> Cerrar conteo</> : <><LockOpen size={14} /> Reabrir</>}

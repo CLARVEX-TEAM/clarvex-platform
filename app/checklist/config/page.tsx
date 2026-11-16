@@ -9,6 +9,7 @@ import { AppFrame, AppHeader, Button, Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { SelectorChips } from "@/components/ui/SelectorChips";
 import { useSuperficiePapel } from "@/lib/superficie-papel";
+import { leerJson } from "@/lib/respuesta-api";
 
 type Item = { id: string; key: string; section: "APERTURA" | "CIERRE"; kind: "check" | "scan"; label: string; sortOrder: number };
 const SECTIONS: { id: "APERTURA" | "CIERRE"; label: string }[] = [
@@ -39,7 +40,7 @@ export default function ChecklistConfigPage() {
     setLoading(true);
     try {
       const response = await fetch("/api/checklist/items", { cache: "no-store" });
-      const payload = await response.json() as { items?: Item[]; error?: string };
+      const payload = await leerJson(response) as { items?: Item[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo cargar.");
       setItems(payload.items ?? []);
     } catch (loadError) {
@@ -88,14 +89,23 @@ export default function ChecklistConfigPage() {
       if (i.id === other.id) return { ...i, sortOrder: item.sortOrder };
       return i;
     }));
+    /*
+     * ⚠️ Son dos escrituras. Antes no se miraba si el servidor las aceptaba, y si
+     * fallaba solo una quedaban dos puntos con el mismo orden: el checklist de
+     * la tienda salía revuelto al día siguiente mientras aquí se veía bien.
+     * Si cualquiera falla se recarga el orden REAL en vez de adivinar cuál fue.
+     */
     try {
-      await Promise.all([
+      const respuestas = await Promise.all([
         fetch(`/api/checklist/items/${item.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sortOrder: other.sortOrder }) }),
         fetch(`/api/checklist/items/${other.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sortOrder: item.sortOrder }) })
       ]);
+      if (respuestas.every((r) => r.ok)) return;
+      setError("No se pudo reordenar. Se muestra el orden que quedó guardado.");
     } catch {
-      setError("No se pudo reordenar.");
+      setError("No se pudo reordenar: no hay conexión. Se muestra el orden que quedó guardado.");
     }
+    await load();
   }
 
   async function add(section: "APERTURA" | "CIERRE", kind: "check" | "scan", label: string): Promise<boolean> {
@@ -105,7 +115,7 @@ export default function ChecklistConfigPage() {
       const response = await fetch("/api/checklist/items", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ section, kind, label })
       });
-      const payload = await response.json() as { item?: Item; error?: string };
+      const payload = await leerJson(response) as { item?: Item; error?: string };
       if (!response.ok || !payload.item) throw new Error(payload.error ?? "No se pudo agregar.");
       setItems((current) => [...current, payload.item!]);
       return true;

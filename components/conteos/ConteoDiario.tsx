@@ -21,6 +21,7 @@ import {
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { useCargaConReintento } from "@/lib/use-carga";
+import { useCambioDeDia } from "@/lib/use-cambio-de-dia";
 import { NoSePudoCargar } from "@/components/conteos/NoSePudoCargar";
 import { Badge, Card } from "@/components/ui";
 import { ScannerOverlay } from "@/components/conteos/ScannerOverlay";
@@ -175,63 +176,82 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
     };
   }, [user, section]);
 
-  async function openToday() {
+  /*
+   * ⚠️ Las cuatro escrituras pasan por aquí. Antes cada una hacía su `fetch` sin
+   * `try`: sin señal --lo normal en el centro comercial-- el `fetch` reventaba,
+   * `setBusy(false)` no llegaba a correr y TODOS los botones se quedaban
+   * desactivados para siempre, sin un solo mensaje. La persona no sabía si lo
+   * que capturó se había guardado. Ahora lo que no se guardó SIEMPRE se dice.
+   */
+  async function escribir(method: "POST" | "PATCH" | "PUT" | "DELETE", body: object, fallo: string): Promise<boolean> {
     setBusy(true);
     setError("");
-    const response = await fetch("/api/conteos/diario", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section, date: today() })
-    });
-    if (!response.ok) setError((await response.json()).error ?? "No se pudo abrir el conteo.");
-    await load();
-    setBusy(false);
+    try {
+      const response = await fetch("/api/conteos/diario", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const datos = (await response.json().catch(() => ({}))) as State & { error?: string };
+      if (!response.ok) {
+        setError(datos.error ?? (response.status >= 500 ? `${fallo} El servidor no respondió bien; inténtalo en un minuto.` : fallo));
+        return false;
+      }
+      if (method !== "POST") setState(datos);
+      return true;
+    } catch {
+      setError(`Sin conexión: ${fallo.charAt(0).toLowerCase()}${fallo.slice(1)} Vuelve a intentarlo cuando haya señal.`);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openToday() {
+    if (await escribir("POST", { section, date: today() }, "No se pudo abrir el conteo.")) {
+      try { await load(); } catch { setError("El conteo se abrió, pero no se pudo cargar. Desliza para reintentar."); }
+    }
   }
 
   /** Guarda piezas y/o motivo de un marbete. El servidor devuelve el estado ya recalculado. */
   async function save(number: number, patch: { pieces?: number; slot?: 1 | 2 | 3; reason?: string | null; reasonRef?: string | null }) {
     if (!state?.countId) return;
-    setBusy(true);
-    setError("");
-    const response = await fetch("/api/conteos/diario", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ countId: state.countId, number, ...patch })
-    });
-    if (response.ok) setState(await response.json());
-    else setError((await response.json()).error ?? "No se pudo guardar.");
-    setBusy(false);
+    await escribir("PATCH", { countId: state.countId, number, ...patch }, "No se guardó el marbete.");
   }
 
   /** Corrige el número de etiqueta de una posición: se anotó mal. */
   async function renumber(number: number, newNumber: number) {
     if (!state?.countId) return;
-    setBusy(true);
-    setError("");
-    const response = await fetch("/api/conteos/diario", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ countId: state.countId, number, newNumber })
-    });
-    if (response.ok) setState(await response.json());
-    else setError((await response.json()).error ?? "No se pudo cambiar el marbete.");
-    setBusy(false);
+    await escribir("PUT", { countId: state.countId, number, newNumber }, "No se pudo cambiar el marbete.");
   }
 
   /** Saca un marbete de la sección: se escaneó uno que no era. */
   async function remove(number: number) {
     if (!state?.countId) return;
-    setBusy(true);
-    setError("");
-    const response = await fetch("/api/conteos/diario", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ countId: state.countId, number })
-    });
-    if (response.ok) setState(await response.json());
-    else setError((await response.json()).error ?? "No se pudo quitar el marbete.");
-    setBusy(false);
+    await escribir("DELETE", { countId: state.countId, number }, "No se pudo quitar el marbete.");
   }
+
+  /*
+   * ⚠️ El conteo del día se ABRE SOLO al entrar. Antes había que pulsar «Abrir»
+   * y solo gerencia podía; si no estaba, nadie contaba. Se intenta una vez por
+   * día: si falla, queda el botón y el mensaje, sin insistir en bucle.
+   */
+  const autoAbierto = useRef<string | null>(null);
+  useEffect(() => {
+    if (!state || state.countId !== null || state.date !== today()) return;
+    if (autoAbierto.current === state.date) return;
+    autoAbierto.current = state.date;
+    void openToday();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state?.countId, state?.date]);
+
+  /* A medianoche, o al volver a la app al día siguiente, se carga el día nuevo. */
+  useCambioDeDia(state?.date, () => {
+    setEditing(null);
+    setState(null);
+    void reintentar();
+  });
+
 
   function handleScan(number: number) {
     setScanning(false);
@@ -296,17 +316,17 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
         ) : null}
 
         {!open ? (
-          manager ? (
+          state.status === "CLOSED" ? (
+            <p className="mt-3 text-sm text-muted">El conteo de hoy ya se cerró.</p>
+          ) : (
             <button
               type="button"
               onClick={openToday}
               disabled={busy}
               className="mt-3 w-full rounded-xl bg-volt px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
-              Abrir el conteo de hoy
+              {busy ? "Abriendo el conteo de hoy…" : "Abrir el conteo de hoy"}
             </button>
-          ) : (
-            <p className="mt-3 text-sm text-muted">La gerencia todavía no abre el conteo de hoy.</p>
           )
         ) : null}
       </Card>

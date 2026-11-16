@@ -18,7 +18,9 @@ import { enContenedorNativo, scannerDocumentosNativo, urlArchivoNativo } from "@
 import { portadaDe } from "@/lib/portada";
 import { useSuperficiePapel } from "@/lib/superficie-papel";
 import { EVENTO_ENTREGA, encolar } from "@/lib/cola-envio";
+import { useCambioDeDia } from "@/lib/use-cambio-de-dia";
 import { camposDeEscaneo, camposDeEvidencia, camposDeTarea } from "@/lib/cola-checklist";
+import { leerJson } from "@/lib/respuesta-api";
 
 type Section = "APERTURA" | "CIERRE";
 type ScanPhoto = { id: string; url: string; fileName: string | null; createdAt: string };
@@ -120,10 +122,25 @@ export default function ChecklistPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
+  /*
+   * ⚠️ A medianoche, o al abrir el teléfono a la mañana siguiente, se carga el
+   * día nuevo. Sin esto la pantalla seguía con el de ayer hasta cerrar la app
+   * del todo, y como `date` viaja con cada captura, marcar una tarea la
+   * marcaba en el día ANTERIOR. Ver `lib/use-cambio-de-dia.ts`.
+   */
+  useCambioDeDia(date, () => {
+    setItems([]);
+    setDate("");
+    setAviso("");
+    setAxoAttendance(null);
+    void load();
+    if (session && puedeConAsistenciaAxo(session)) void loadAxoAttendance();
+  });
+
   async function loadAxoAttendance() {
     try {
       const response = await fetch("/api/attendance-axo", { cache: "no-store" });
-      const payload = await response.json() as AxoAttendance | { enabled: false };
+      const payload = await leerJson(response) as AxoAttendance | { enabled: false };
       if (response.ok && payload.enabled) setAxoAttendance(payload);
     } catch {
       // El checklist principal sigue funcionando aunque este apoyo no cargue.
@@ -135,7 +152,7 @@ export default function ChecklistPage() {
     setAxoError("");
     try {
       const response = await fetch("/api/attendance-axo", { method: "POST" });
-      const payload = await response.json() as AxoAttendance | { error?: string };
+      const payload = await leerJson(response) as AxoAttendance | { error?: string };
       if (!response.ok || !("enabled" in payload) || !payload.enabled) {
         throw new Error("error" in payload ? payload.error : "No se pudo registrar el envío.");
       }
@@ -152,7 +169,7 @@ export default function ChecklistPage() {
     setError("");
     try {
       const response = await fetch("/api/checklist", { cache: "no-store" });
-      const payload = await response.json() as { date: string; items: ChecklistItem[]; error?: string };
+      const payload = await leerJson(response) as { date: string; items: ChecklistItem[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo cargar el checklist.");
       setItems(payload.items);
       setDate(payload.date);
@@ -194,7 +211,7 @@ export default function ChecklistPage() {
   async function pedirChecklist() {
     try {
       const response = await fetch("/api/checklist", { cache: "no-store" });
-      const payload = await response.json() as { items: ChecklistItem[] };
+      const payload = await leerJson(response) as { items: ChecklistItem[] };
       if (response.ok) setItems(payload.items);
     } catch {
       // silencioso a propósito
@@ -243,7 +260,7 @@ export default function ChecklistPage() {
         return;
       }
 
-      const payload = await response.json() as { items: ChecklistItem[] };
+      const payload = await leerJson(response) as { items: ChecklistItem[] };
       if (!response.ok) throw new Error();
       setItems(payload.items);
     } catch {
@@ -283,7 +300,7 @@ export default function ChecklistPage() {
         return;
       }
 
-      const payload = await response.json() as { items: ChecklistItem[]; error?: string };
+      const payload = await leerJson(response) as { items: ChecklistItem[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo subir la evidencia.");
       setItems(payload.items);
     } catch (requestError) {
@@ -323,7 +340,7 @@ export default function ChecklistPage() {
         return;
       }
 
-      const payload = await response.json() as { scan?: ScanPhoto; error?: string };
+      const payload = await leerJson(response) as { scan?: ScanPhoto; error?: string };
       if (!response.ok || !payload.scan) throw new Error(payload.error ?? "No se pudo subir la foto.");
       const added = payload.scan;
       setItems((current) => current.map((i) => i.key === item.key ? { ...i, scans: [...i.scans, added] } : i));
@@ -375,7 +392,7 @@ export default function ChecklistPage() {
           form.append("image", pagina, nombre);
           const response = await mandar("/api/checklist/scan", { method: "POST", body: form });
           if (response !== null) {
-            const payload = await response.json() as { scan?: ScanPhoto; error?: string };
+            const payload = await leerJson(response) as { scan?: ScanPhoto; error?: string };
             if (!response.ok || !payload.scan) throw new Error(payload.error ?? `No se pudo subir la página ${index + 1}.`);
             const added = payload.scan;
             setItems((current) => current.map((entry) => entry.key === item.key
@@ -429,7 +446,7 @@ export default function ChecklistPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ itemKey: item.key, date: date || undefined })
     });
-    const payload = await response.json() as { pdfUrl?: string; sentToTelegram?: boolean; error?: string };
+    const payload = await leerJson(response) as { pdfUrl?: string; sentToTelegram?: boolean; error?: string };
     if (!response.ok || !payload.pdfUrl) throw new Error(payload.error ?? "No se pudo generar el PDF.");
     return { pdfUrl: payload.pdfUrl, sentToTelegram: payload.sentToTelegram ?? false };
   }

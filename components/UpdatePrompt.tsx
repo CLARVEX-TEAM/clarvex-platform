@@ -58,7 +58,7 @@ export function UpdatePrompt() {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2">
+    <div className="fixed bottom-[calc(5rem+var(--safe-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2">
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 shadow-lg shadow-black/20">
         <RefreshCw className="h-5 w-5 shrink-0 animate-spin text-white [animation-duration:3s]" />
         <p className="flex-1 text-sm font-bold text-white">Hay una versión nueva de la app.</p>

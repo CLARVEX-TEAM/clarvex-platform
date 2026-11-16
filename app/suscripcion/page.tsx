@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CreditCard, Loader2, ShieldCheck } from "lucide-react";
-import { getSession } from "@/lib/auth";
+import { useSession } from "@/lib/use-session";
+import { leerJson, mensajeDeFallo, sinConexion } from "@/lib/respuesta-api";
 import { money } from "@/lib/format";
 import { AppFrame, AppHeader, Badge, Button, Card } from "@/components/ui";
 import { enContenedorNativo } from "@/lib/puente-nativo";
@@ -53,24 +54,28 @@ export default function SubscriptionPage() {
       .catch(() => setError("No se pudo cargar la suscripción."));
   }, []);
 
+  /*
+   * ⚠️ Antes era `getSession().catch(() => {})`: sin señal al abrir, la pantalla
+   * se quedaba en «Cargando…» para siempre. `useSession` reintenta al volver a
+   * la app y al recuperar internet.
+   */
+  const { session, failed: sinSesion } = useSession({ redirectOnMissing: true });
   useEffect(() => {
-    getSession().then((session) => {
-      if (!session) { router.replace("/login"); return; }
-      if (session.role === "ASESOR") { router.replace(portadaDe(session, enContenedorNativo())); return; }
-      load();
-    }).catch(() => {});
-  }, [router, load]);
+    if (!session) return;
+    if (session.role === "ASESOR") { router.replace(portadaDe(session, enContenedorNativo())); return; }
+    load();
+  }, [session, router, load]);
 
   async function pay() {
     setPaying(true);
     setError("");
     try {
       const response = await fetch("/api/billing/checkout", { method: "POST" });
-      const payload = await response.json() as { initPoint?: string; error?: string };
-      if (!response.ok || !payload.initPoint) throw new Error(payload.error ?? "No se pudo iniciar el pago.");
+      const payload = await leerJson<{ initPoint: string }>(response);
+      if (!response.ok || !payload.initPoint) throw new Error(mensajeDeFallo(response, payload, "No se pudo iniciar el pago."));
       window.location.href = payload.initPoint; // Checkout de Mercado Pago
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo iniciar el pago.");
+      setError(cause instanceof TypeError ? sinConexion("No se pudo iniciar el pago.") : cause instanceof Error ? cause.message : "No se pudo iniciar el pago.");
       setPaying(false);
     }
   }
@@ -89,7 +94,9 @@ export default function SubscriptionPage() {
         {error ? <Card className="mb-3 p-3 text-sm font-semibold text-rose-700 in-data-[surface=papel]:text-orchid">{error}</Card> : null}
 
         {!status ? (
-          <Card className="p-4 text-sm font-semibold text-muted">Cargando…</Card>
+          <Card className="p-4 text-sm font-semibold text-muted">
+            {sinSesion ? "Sin conexión. Se cargará sola en cuanto vuelva la señal." : error ? "No se pudo cargar." : "Cargando…"}
+          </Card>
         ) : (
           <>
             {/*
