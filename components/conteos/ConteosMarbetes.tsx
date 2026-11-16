@@ -8,6 +8,7 @@ import { getSession } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import type { CycleZone, SerializedTag } from "@/lib/cycle-count";
 import { useCargaConReintento } from "@/lib/use-carga";
+import { leerJson, mensajeDeFallo, sinConexion } from "@/lib/respuesta-api";
 import { NoSePudoCargar } from "@/components/conteos/NoSePudoCargar";
 import { Card } from "@/components/ui";
 import { useTono } from "@/components/conteos/tono";
@@ -60,11 +61,15 @@ export function ConteosMarbetesView({ desktop = false }: { desktop?: boolean }) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ranges: [{ zone, from: fromNum, to: toNum }] })
       });
-      const data = (await res.json()) as { tags?: SerializedTag[]; error?: string };
-      if (data.error) { setError(data.error); return; }
-      setTags(data.tags ?? []);
+      const data = await leerJson<{ tags: SerializedTag[] }>(res);
+      if (!res.ok || !data.tags) { setError(mensajeDeFallo(res, data, "No se dieron de alta los marbetes.")); return; }
+      setTags(data.tags);
       setFrom("");
       setTo("");
+    } catch {
+      // ⚠️ Antes no había `catch`: sin señal la excepción quedaba sin atender y
+      // no aparecía nada. Ahora se dice, y el rango tecleado se queda.
+      setError(sinConexion("No se dieron de alta los marbetes."));
     } finally {
       setSaving(false);
     }
@@ -84,14 +89,23 @@ export function ConteosMarbetesView({ desktop = false }: { desktop?: boolean }) 
     if (ids.length === 0) return;
     setSaving(true);
     setError("");
+    /*
+     * ⚠️ Antes vaciaba la selección aunque el servidor lo rechazara o no hubiera
+     * señal, y quien lo hizo lo daba por aplicado. Ahora la selección solo se
+     * vacía si se guardó; si no, se queda para reintentar.
+     */
+    const base = "No se aplicó el cambio a los marbetes seleccionados.";
     try {
-      await fetch("/api/conteos/tags", {
+      const res = await fetch("/api/conteos/tags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ updates: ids.map((id) => ({ id, ...change })) })
       });
+      if (!res.ok) { setError(mensajeDeFallo(res, await leerJson(res), base)); return; }
       setSelected(new Set());
-      await load();
+      await load().catch(() => setError("El cambio se guardó, pero no se pudo recargar la lista."));
+    } catch {
+      setError(sinConexion(base));
     } finally {
       setSaving(false);
     }

@@ -107,38 +107,56 @@ const openSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 });
 
-// POST — abre el conteo del día. Es idempotente: si ya existe, lo devuelve.
+/*
+ * POST — abre el conteo del día. Es idempotente: si ya existe, lo devuelve.
+ *
+ * ⚠️ **Lo abre cualquiera del equipo, pero solo para HOY.** La pantalla lo abre
+ * sola al entrar (antes había que esperar a que gerencia pulsara «Abrir»), y
+ * capturar ya lo podía cualquiera. Abrir un día pasado o futuro sigue siendo de
+ * gerencia: eso sí es una decisión, no un trámite.
+ *
+ * ⚠️ **Y se abre bajo candado.** No hay índice único sobre (tienda, sección,
+ * día) para el conteo diario, y con la apertura automática dos teléfonos que
+ * entran a la vez pasarían los dos por el hueco entre la consulta y el alta:
+ * dos conteos del mismo día, cada uno con la mitad de los marbetes. El candado
+ * de Postgres los pone en fila dentro de la transacción.
+ */
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSession();
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, openSchema);
   if ("response" in parsed) return parsed.response;
   const { section, date } = parsed.data;
 
-  const existing = await prisma.cycleCount.findFirst({
-    where: { storeId: session.storeId, kind: COUNT_KIND_DAILY, section, date: dayOf(date) }
-  });
-  if (existing) return NextResponse.json({ id: existing.id });
+  const manager = session.role === "GERENTE" || session.role === "SUBGERENTE";
+  if (!manager && date !== dashboardDateKey()) {
+    return NextResponse.json({ error: "Solo gerencia puede abrir el conteo de otro día." }, { status: 403 });
+  }
 
-  const count = await prisma.cycleCount.create({
-    data: {
-      storeId: session.storeId,
-      date: dayOf(date),
-      kind: COUNT_KIND_DAILY,
-      section
-    }
+  const { id, created } = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`conteo-diario:${session.storeId}:${section}:${date}`}))`;
+    const existing = await tx.cycleCount.findFirst({
+      where: { storeId: session.storeId, kind: COUNT_KIND_DAILY, section, date: dayOf(date) }
+    });
+    if (existing) return { id: existing.id, created: false };
+    const count = await tx.cycleCount.create({
+      data: { storeId: session.storeId, date: dayOf(date), kind: COUNT_KIND_DAILY, section }
+    });
+    return { id: count.id, created: true };
   });
+
+  if (!created) return NextResponse.json({ id });
 
   await recordAudit({
     session,
     storeId: session.storeId,
     action: "cyclecount.daily.open",
     entity: "CycleCount",
-    entityId: count.id,
+    entityId: id,
     detail: `Conteo diario de ${section} del ${date}`
   });
 
-  return NextResponse.json({ id: count.id }, { status: 201 });
+  return NextResponse.json({ id }, { status: 201 });
 }
 
 const saveSchema = z.object({

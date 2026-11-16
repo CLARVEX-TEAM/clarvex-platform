@@ -39,6 +39,7 @@ import { SinRed, nativeDeviceFetch, registerNativeDevice } from "@/lib/native-de
 import { encolar } from "@/lib/cola-envio";
 import { calendarioClarvexNativo, enContenedorNativo } from "@/lib/puente-nativo";
 import { AppSelect } from "@/components/forms";
+import { leerJson } from "@/lib/respuesta-api";
 
 type Correction = {
   id: string;
@@ -178,7 +179,7 @@ export default function MyDayPage() {
       }
       await registerNativeDevice(session.checklistOnly ? "KIOSK" : "PERSONAL");
       const response = await nativeDeviceFetch("/api/app/native/my-day");
-      const payload = await response.json() as MyDay & { error?: string };
+      const payload = await leerJson(response) as MyDay & { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo cargar tu jornada.");
       setData(payload);
       writeCache(payload);
@@ -316,7 +317,7 @@ export default function MyDayPage() {
         }
         return;
       }
-      const payload = await response.json() as { error?: string };
+      const payload = await leerJson(response) as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo enviar la solicitud.");
       haptic("success");
       setShowCorrection(false);
@@ -339,7 +340,7 @@ export default function MyDayPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ requestId: id, action })
       });
-      const payload = await response.json() as { error?: string };
+      const payload = await leerJson(response) as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "No se pudo resolver la solicitud.");
       haptic("success");
       await load();
