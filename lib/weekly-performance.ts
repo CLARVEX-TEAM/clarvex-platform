@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 import { calculateFairQuota, podarPorcentajesCaducados, type FairQuotaPerson, type FairQuotaResult } from "@/lib/fair-quota";
 import { aggregateKpis, aggregateStore, aggregateStoreTraffic, type KpiReportItem } from "@/lib/kpi-report";
 import { recalculateMonths } from "@/lib/kpi-capture";

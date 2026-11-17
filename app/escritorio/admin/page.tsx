@@ -145,7 +145,6 @@ export default function EscritorioAdmin() {
       if (!current.platformAdmin) { router.replace(current.role === "ASESOR" ? "/advisor" : "/escritorio"); return; }
       void loadStores();
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   async function loadStores() {

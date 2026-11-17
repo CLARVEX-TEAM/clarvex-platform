@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "../helpers";
 
 /**
@@ -139,7 +139,7 @@ async function entrar(numeroEmpleado: string): Promise<string> {
 test.before(async () => {
   if (saltar) return;
   assertSafeTestEnvironment();
-  prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
+  prisma = nuevoClientePrisma(process.env.TEST_DATABASE_URL);
 
   // El candado de verdad: sin las tiendas del seed no hay nada que aislar, y
   // levantar un servidor contra una base ajena no es una prueba, es un riesgo.

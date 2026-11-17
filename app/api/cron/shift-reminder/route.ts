@@ -1,4 +1,4 @@
-import { NotificationType, Prisma } from "@prisma/client";
+import { NotificationType, Prisma } from "@/lib/prisma-client";
 import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { monterreyMinutesOfDay, resolveMonterreyDate } from "@/lib/cron-time";

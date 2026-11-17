@@ -3,9 +3,9 @@ import test from "node:test";
 import { spawn, ChildProcess } from "node:child_process";
 import path from "node:path";
 import { assertSafeTestEnvironment, assertSafeDatabaseRecords } from "../helpers";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = nuevoClientePrisma();
 const TEST_PORT = "3101";
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
 

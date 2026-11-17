@@ -1,7 +1,7 @@
 import { ADVISOR_WHERE } from "@/lib/store-people";
 import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { tiendasParaCierreBuenFin } from "@/lib/cierre-buen-fin";
 import { buildAdvisorMessage, buildManagerSummary } from "@/lib/daily-summary";

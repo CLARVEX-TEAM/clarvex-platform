@@ -1,6 +1,6 @@
-import { PrismaClient, Role, PendingCategory, PendingPriority, PendingStatus } from "@prisma/client";
+import { PrismaClient, Role, PendingCategory, PendingPriority, PendingStatus, nuevoClientePrisma } from "../lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = nuevoClientePrisma();
 
 async function main() {
   // ⚠️ CANDADO DE SEGURIDAD. Esta semilla BORRA (deleteMany más abajo) e inserta

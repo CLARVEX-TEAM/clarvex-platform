@@ -1,4 +1,4 @@
-import { PendingCategory, PendingPriority } from "@prisma/client";
+import { PendingCategory, PendingPriority } from "@/lib/prisma-client";
 import { parsePeriodDate } from "@/lib/kpi-period";
 import { prisma } from "@/lib/prisma";
 import { getKpiReport, getStoreDailyResults } from "@/lib/services/kpi-service";

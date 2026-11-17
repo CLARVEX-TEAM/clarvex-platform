@@ -138,3 +138,6 @@ clarvex_aws*
 # archivos que `git add .` intentaría subir. No se mueve porque es la
 # instalación viva, con su desinstalador registrado en esa ruta.
 Microsoft VS Code/
+
+# Cliente de Prisma generado (Prisma 7)
+/lib/generated/

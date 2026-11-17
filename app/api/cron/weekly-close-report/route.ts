@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 import { requireCron } from "@/lib/cron-auth";
 import { resolveMonterreyDate, retailWeekRange } from "@/lib/cron-time";
 import { money } from "@/lib/format";

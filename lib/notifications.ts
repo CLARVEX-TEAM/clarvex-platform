@@ -1,4 +1,4 @@
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 import type { prisma } from "@/lib/prisma";
 import type { Session } from "@/lib/session-token";
 

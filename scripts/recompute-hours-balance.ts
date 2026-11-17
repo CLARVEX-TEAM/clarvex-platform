@@ -16,11 +16,11 @@
  * (expectedAt, expectedLeaveAt, arrivedAt, leftAt, status).
  */
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../lib/prisma-client";
 import { dayBalanceMinutes, formatBalance } from "../lib/hours-balance";
 import type { AttendanceStatus } from "../lib/attendance";
 
-const prisma = new PrismaClient();
+const prisma = nuevoClientePrisma();
 
 async function main() {
   const apply = process.argv.includes("--apply");

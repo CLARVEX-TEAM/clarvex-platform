@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 import { prisma } from "@/lib/prisma";
 import { claveValida, decidir, huellaDelCuerpo } from "@/lib/idempotencia";
 

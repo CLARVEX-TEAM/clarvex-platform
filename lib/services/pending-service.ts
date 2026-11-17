@@ -1,4 +1,4 @@
-import { PendingStatus } from "@prisma/client";
+import { PendingStatus } from "@/lib/prisma-client";
 import { serializePending } from "@/lib/pending";
 import { prisma } from "@/lib/prisma";
 import type { Session } from "@/lib/session-token";

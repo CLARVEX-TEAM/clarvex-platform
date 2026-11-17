@@ -106,7 +106,6 @@ export default function ChecklistPage() {
     // que es justo cuando hay que pasar la lista al Forms. Lo decide
     // `puedeConAsistenciaAxo`, el mismo criterio que aplica el servidor.
     if (puedeConAsistenciaAxo(session)) void loadAxoAttendance();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
   /*

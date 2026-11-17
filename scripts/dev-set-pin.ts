@@ -16,7 +16,7 @@
  */
 
 import { createInterface } from "node:readline";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../lib/prisma-client";
 import { hashPin } from "@/lib/security";
 
 const empleado = process.argv[2];
@@ -51,7 +51,7 @@ function preguntarOculto(pregunta: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const prisma = new PrismaClient();
+  const prisma = nuevoClientePrisma();
   try {
     const user = await prisma.user.findUnique({
       where: { employeeNumber: empleado },

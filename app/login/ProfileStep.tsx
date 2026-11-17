@@ -26,7 +26,7 @@ export function ProfileStep({
   busy: boolean;
   isDark: boolean;
   card: string;
-  fileInputRef: React.RefObject<HTMLInputElement>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
   onPhotoChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBiometricSetup: () => void;
   onContinue: () => void;

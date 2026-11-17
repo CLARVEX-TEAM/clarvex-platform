@@ -15,7 +15,7 @@ import type { KpiFacts } from "@/lib/services/kpi-service";
 import { mergeRdvWeeks } from "@/lib/rdv-week";
 import { z } from "zod";
 import crypto from "crypto";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 
 /** Rango UTC [inicio, fin) del día KPI (medianoche). Los KPIs se guardan en T00:00Z. */
 export function utcDayRange(dateStr: string): { start: Date; end: Date } {

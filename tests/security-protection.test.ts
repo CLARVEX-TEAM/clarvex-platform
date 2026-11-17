@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "../lib/prisma-client";
 
 const TEST_URL = "postgresql://localhost/clarvex_test";
 const LOCAL_URL = "postgresql://localhost/clarvex_team";

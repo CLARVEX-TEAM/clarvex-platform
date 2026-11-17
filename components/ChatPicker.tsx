@@ -318,7 +318,6 @@ export function ChatPicker({ open, onClose, onEmoji, onSticker, onGif }: Props) 
     }
     debounceRef.current = setTimeout(() => { void searchGifs(gifQuery); }, 500);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gifQuery, tab]);
 
   async function searchGifs(q: string) {

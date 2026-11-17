@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "@/lib/prisma-client";
 
 import fs from "node:fs";
 import path from "node:path";
@@ -39,7 +39,7 @@ if (isTestEnvironment && integrationTestsAllowed) {
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+export const prisma = globalForPrisma.prisma ?? nuevoClientePrisma();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

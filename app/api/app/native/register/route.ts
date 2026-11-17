@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { denyDemo, isApiError, parseJson, requireSession } from "@/lib/api";

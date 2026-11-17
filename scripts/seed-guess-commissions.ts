@@ -1,4 +1,4 @@
-import { PrismaClient, Role, CommissionPayoutType } from "@prisma/client";
+import { PrismaClient, Role, CommissionPayoutType, nuevoClientePrisma } from "../lib/prisma-client";
 
 /**
  * Carga el tabulador de comisiones de GUESS (esquema vigente desde agosto 2026)
@@ -21,7 +21,7 @@ import { PrismaClient, Role, CommissionPayoutType } from "@prisma/client";
  * El alcance se mide contra el MÍNIMO (venta ÷ mínimo), como el resto de la app.
  */
 
-const prisma = new PrismaClient();
+const prisma = nuevoClientePrisma();
 
 type Bracket = {
   minAchievement: number;

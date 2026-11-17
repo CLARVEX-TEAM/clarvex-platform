@@ -1,10 +1,13 @@
 generator client {
-  provider = "prisma-client-js"
+  // Prisma 7: el cliente se genera DENTRO del proyecto y se importa siempre
+  // por `lib/prisma-client.ts`, nunca de aquí directo.
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // La URL vive en prisma.config.ts desde Prisma 7.
 }
 
 model Store {

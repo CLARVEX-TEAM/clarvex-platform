@@ -1,4 +1,4 @@
-import type { AttendanceStatus } from "@prisma/client";
+import type { AttendanceStatus } from "@/lib/prisma-client";
 
 export type MyDayShift = {
   status: string;
