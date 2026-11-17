@@ -61,6 +61,26 @@ export type ProblemaCron = { nombre: string; motivo: string; detalle: string };
  * margen produciría avisos falsos, y un vigilante que grita sin motivo se
  * ignora igual que un log que nadie abre.
  */
+/**
+ * ¿La línea corre solo en fechas concretas (un día del mes o un mes fijo)?
+ *
+ * ⚠️ Se descubrió el 17 de noviembre de 2026. Para Buen Fin se agregaron
+ * corridas de una sola vez --`0 5 15 11 *`, «solo el 15 de noviembre»-- que
+ * escriben al mismo log que un cron semanal. `cadenciaEnHoras` mira minuto,
+ * hora y día de la semana, así que leía esa línea como DIARIA; y como se queda
+ * con el plazo más corto del archivo, el semanal pasó a vigilarse cada 26 h.
+ * Resultado: una alarma falsa por Slack cada día, que es justo lo que enseña a
+ * ignorar el canal. Una línea de fecha fija no dice nada de la cadencia: se
+ * ignora al calcularla.
+ */
+export function esDeFechaFija(expresion: string): boolean {
+  const campos = expresion.trim().split(/\s+/);
+  if (campos.length < 5) return false;
+  const [, , diaMes, mes] = campos;
+  const libre = (campo: string | undefined) => campo === "*" || /^\*\/\d+$/.test(campo ?? "");
+  return !libre(diaMes) || !libre(mes);
+}
+
 export function cadenciaEnHoras(expresion: string): number | null {
   const campos = expresion.trim().split(/\s+/);
   if (campos.length < 5) return null;

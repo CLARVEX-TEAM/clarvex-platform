@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { avisoDeProblemas, cadenciaEnHoras, revisarRegistro, revisarRegistros, sinRastro } from "../lib/vigilancia-crons";
+import { avisoDeProblemas, cadenciaEnHoras, esDeFechaFija, revisarRegistro, revisarRegistros, sinRastro } from "../lib/vigilancia-crons";
 
 /*
  * Por qué existen estas pruebas.
@@ -239,4 +239,17 @@ test("⚠️ cada excepción lleva su motivo escrito", () => {
   for (const [nombre, motivo] of CALLAN_A_PROPOSITO) {
     assert.ok(motivo.trim().length > 20, `${nombre} está en la lista sin explicar por qué`);
   }
+});
+
+test("las corridas de fecha fija no cuentan como cadencia (Buen Fin, nov 2026)", () => {
+  // Las dos líneas reales que hicieron avisar en falso a diario.
+  assert.equal(esDeFechaFija("0 5 15 11 *"), true);
+  assert.equal(esDeFechaFija("5 4 15-16 11 *"), true);
+  // Las de siempre siguen vigiladas.
+  assert.equal(esDeFechaFija("0 4 * * 0"), false);
+  assert.equal(esDeFechaFija("*/15 * * * *"), false);
+  assert.equal(esDeFechaFija("30 9 * * *"), false);
+  assert.equal(esDeFechaFija("0 0 */2 * *"), false);
+  // Y la semanal conserva su plazo de semana.
+  assert.ok((cadenciaEnHoras("0 4 * * 0") ?? 0) > 7 * 24);
 });

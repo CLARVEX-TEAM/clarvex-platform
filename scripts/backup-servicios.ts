@@ -40,6 +40,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { credencialesDelCliente, credencialesRespaldoS3 } from "../lib/respaldo-s3-credenciales";
 
 const STACK = process.env.BACKUP_STACK_DIR ?? "/home/ubuntu/stack";
 const PREFIX = "backups-servicios/";
@@ -233,16 +234,17 @@ async function main() {
  */
 async function copiarAS3(key: string, cuerpo: Buffer): Promise<void> {
   const bucket = process.env.BACKUP_S3_BUCKET ?? "";
-  const accessKeyId = process.env.BACKUP_S3_ACCESS_KEY_ID ?? "";
-  const secretAccessKey = process.env.BACKUP_S3_SECRET_ACCESS_KEY ?? "";
-  if (!bucket || !accessKeyId || !secretAccessKey) {
+  // Llaves del .env o, sin ellas y con BACKUP_S3_USE_INSTANCE_ROLE=1, el rol de
+  // la instancia (ver lib/respaldo-s3-credenciales).
+  const credenciales = credencialesRespaldoS3();
+  if (!bucket || !credenciales) {
     console.log("[servicios] sin copia en S3 (BACKUP_S3_* no configurado).");
     return;
   }
   try {
     const s3 = new S3Client({
       region: process.env.BACKUP_S3_REGION ?? "us-east-1",
-      credentials: { accessKeyId, secretAccessKey }
+      ...credencialesDelCliente(credenciales)
     });
     await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: cuerpo, ContentType: "application/gzip" }));
     console.log(`[servicios] copia cruzada en s3://${bucket}/${key}`);
