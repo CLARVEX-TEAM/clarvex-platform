@@ -51,7 +51,6 @@ export default function SolicitudesPage() {
   useEffect(() => {
     if (!session) return;
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
   async function load() {

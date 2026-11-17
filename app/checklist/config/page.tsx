@@ -33,7 +33,6 @@ export default function ChecklistConfigPage() {
       if (current.checklistOnly || current.role === "ASESOR") { router.replace("/checklist"); return; }
       void load();
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   async function load() {

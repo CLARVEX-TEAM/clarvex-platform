@@ -115,7 +115,8 @@ const nextConfig = {
   generateBuildId: () => buildId,
   env: { NEXT_PUBLIC_BUILD_ID: buildId },
   typescript: { ignoreBuildErrors: ciYaVerifico },
-  eslint: { ignoreDuringBuilds: ciYaVerifico },
+  // Next 16 ya no corre ESLint al construir (ni acepta la opción `eslint`): el
+  // lint vive solo en `pnpm lint` y en la CI.
 
   // URL limpia para el manual de uso (archivo estático en /public/manual.html).
   async rewrites() {

@@ -27,7 +27,9 @@ test("por defecto, el build SI comprueba tipos y lint", async () => {
   delete process.env[BANDERA];
   const config = (await import(`../next.config.mjs?sin-bandera-${Date.now()}`)).default;
   assert.equal(config.typescript?.ignoreBuildErrors, false, "sin la bandera, los errores de tipos tienen que romper el build");
-  assert.equal(config.eslint?.ignoreDuringBuilds, false, "sin la bandera, ESLint tiene que correr");
+  // Next 16 ya no corre ESLint al construir ni acepta la opción: el lint vive
+  // solo en `pnpm lint`. Que reaparezca la clave sería configuración muerta.
+  assert.equal(config.eslint, undefined, "Next 16 no admite `eslint` en la configuración");
 });
 
 test("con la bandera se salta, que es lo que hace rapido el despliegue", async () => {
@@ -35,7 +37,6 @@ test("con la bandera se salta, que es lo que hace rapido el despliegue", async (
   try {
     const config = (await import(`../next.config.mjs?con-bandera-${Date.now()}`)).default;
     assert.equal(config.typescript?.ignoreBuildErrors, true);
-    assert.equal(config.eslint?.ignoreDuringBuilds, true);
   } finally {
     delete process.env[BANDERA];
   }

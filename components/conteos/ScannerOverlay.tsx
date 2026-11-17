@@ -235,7 +235,6 @@ export function ScannerOverlay({ onScan, onClose }: { onScan: (number: number) =
         <div className="grid flex-1 place-items-center px-8 text-center text-sm font-semibold text-white/70">{error}</div>
       ) : (
         <div className="relative flex-1 overflow-hidden">
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video ref={videoRef} playsInline muted className="absolute inset-0 size-full object-cover" />
           {/* Marco guía */}
           <div className="pointer-events-none absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-3xl border-[3px] border-white/80 shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]" />

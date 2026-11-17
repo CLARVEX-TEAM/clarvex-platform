@@ -143,7 +143,6 @@ export default function AdminPage() {
       if (!current.platformAdmin) { router.replace(portadaDe(current, enContenedorNativo())); return; }
       void loadStores();
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   async function loadStores() {
