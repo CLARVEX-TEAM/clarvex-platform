@@ -2833,7 +2833,7 @@ Verificado contra el `package.json` y contra lo que realmente corre en el VPS
 
 | Tecnología | Versión | Nota |
 |---|---|---|
-| Node.js | 22.23.1 | Misma versión en VPS y en local |
+| Node.js | **24.22.3** en el servidor y la CI (`.nvmrc`) | Desde el 17 nov 2026. `engines` admite 22–24 para que una máquina de desarrollo en 22 siga instalando. ⚠️ Al cambiar de Node, `pm2 update` dejó 0 procesos: hacer `pm2 resurrect` y `pm2 save` |
 | pnpm | **10.12.1** | Fijado por `packageManager` en `package.json` |
 | Ubuntu | 26.04 LTS | En el VPS |
 | PostgreSQL | 16 | Imagen `postgres:16` en Docker |
