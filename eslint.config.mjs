@@ -17,7 +17,7 @@ const config = [
     //
     // Antes estas rutas las ignoraba `next lint` por su cuenta; con ESLint a
     // secas hay que nombrarlas.
-    ignores: ["Microsoft VS Code/**", "**/.next/**", "**/node_modules/**", ".claude/**", "public/**", "coverage/**", "next-env.d.ts"]
+    ignores: ["Microsoft VS Code/**", "**/.next/**", "**/node_modules/**", ".claude/**", "lib/generated/**", "public/**", "coverage/**", "next-env.d.ts"]
   },
   ...nextCoreWebVitals,
   {

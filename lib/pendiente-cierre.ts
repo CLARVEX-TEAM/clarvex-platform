@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/lib/prisma-client";
 
 /**
  * Al cerrar un pendiente hay que retirar sus avisos. Notification no guarda a

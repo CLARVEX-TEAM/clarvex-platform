@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 import { extendSubscription, monthlyAmount } from "@/lib/billing";
 import { getPayment } from "@/lib/mercadopago";
 import { verifyMpSignature } from "@/lib/mercadopago-webhook";

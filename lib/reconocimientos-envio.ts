@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 import { prisma } from "@/lib/prisma";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { campanaActual } from "@/lib/campana-datos";

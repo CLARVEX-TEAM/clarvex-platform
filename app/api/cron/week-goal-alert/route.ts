@@ -13,7 +13,7 @@ import {
   weekGoalPeriodKey
 } from "@/lib/retail-alert-log";
 import { getKpiReport } from "@/lib/services/kpi-service";
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../lib/prisma-client";
 
 (process.env as Record<string, string>).NODE_ENV = "test";
 (process.env as Record<string, string>).ALLOW_INTEGRATION_TEST_DATABASE = "true";

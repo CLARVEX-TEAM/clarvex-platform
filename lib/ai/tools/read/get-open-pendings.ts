@@ -1,4 +1,4 @@
-import { PendingStatus } from "@prisma/client";
+import { PendingStatus } from "@/lib/prisma-client";
 import { z } from "zod";
 import { defineTool, toolOk } from "@/lib/ai/tools/tool";
 import { toSession } from "@/lib/ai/tools/session-adapter";

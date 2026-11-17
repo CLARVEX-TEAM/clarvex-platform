@@ -1,8 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "./helpers";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+const prisma = nuevoClientePrisma();
 
 export async function seedTestDatabase() {
   /*

@@ -1,5 +1,5 @@
-import type { PrismaClient } from "@prisma/client";
-import { AttendanceStatus, PendingCategory, PendingPriority, PendingStatus, Role, ScheduleStatus } from "@prisma/client";
+import type { PrismaClient } from "@/lib/prisma-client";
+import { AttendanceStatus, PendingCategory, PendingPriority, PendingStatus, Role, ScheduleStatus } from "@/lib/prisma-client";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
 import { DEMO_ADVISOR_EMPLOYEE, DEMO_MANAGER_EMPLOYEE, DEMO_STORE_ID } from "@/lib/demo";
 

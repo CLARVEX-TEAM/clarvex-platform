@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma-client";
 import { NextResponse } from "next/server";
 import { isApiError, requireSession } from "@/lib/api";
 import { rosterDelDia } from "@/lib/attendance-roll-call";

@@ -1,4 +1,4 @@
-import { PendingCategory, PendingPriority, PendingStatus } from "@prisma/client";
+import { PendingCategory, PendingPriority, PendingStatus } from "@/lib/prisma-client";
 import { z } from "zod";
 
 export const pendingInput = z.object({

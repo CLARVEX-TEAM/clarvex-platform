@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/lib/prisma-client";
 
 export const RETAIL_ALERT_TYPES = {
   WEEK_GOAL_80: "WEEK_GOAL_80",

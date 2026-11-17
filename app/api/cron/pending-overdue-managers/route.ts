@@ -6,7 +6,7 @@ import { createNotifications, type NotificationInput } from "@/lib/notifications
 import { avisar } from "@/lib/whatsapp-canal";
 import { prisma } from "@/lib/prisma";
 import { filterUsersWithoutAlert, recordRetailAlerts, RETAIL_ALERT_TYPES } from "@/lib/retail-alert-log";
-import { NotificationType } from "@prisma/client";
+import { NotificationType } from "@/lib/prisma-client";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

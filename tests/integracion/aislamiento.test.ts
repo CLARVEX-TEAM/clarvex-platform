@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeTestEnvironment } from "../helpers";
 
 /**
@@ -26,7 +26,7 @@ let prisma: PrismaClient;
 test.before(() => {
   if (SALTAR) return;
   assertSafeTestEnvironment();
-  prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
+  prisma = nuevoClientePrisma(process.env.TEST_DATABASE_URL);
 });
 
 test.after(async () => {
