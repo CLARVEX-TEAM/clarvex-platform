@@ -28,6 +28,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { credencialesDelCliente, credencialesRespaldoS3 } from "../lib/respaldo-s3-credenciales";
 import type { EstadoRespaldo, ResultadoDestino } from "../lib/backup-estado";
 
 const CONTAINER = process.env.BACKUP_PG_CONTAINER ?? "clarvex_postgres";
@@ -182,9 +183,10 @@ async function main() {
  */
 async function copyToS3(key: string, dump: Buffer): Promise<ResultadoDestino> {
   const bucket = process.env.BACKUP_S3_BUCKET ?? "";
-  const accessKeyId = process.env.BACKUP_S3_ACCESS_KEY_ID ?? "";
-  const secretAccessKey = process.env.BACKUP_S3_SECRET_ACCESS_KEY ?? "";
-  if (!bucket || !accessKeyId || !secretAccessKey) {
+  // Llaves del .env o, sin ellas y con BACKUP_S3_USE_INSTANCE_ROLE=1, el rol de
+  // la instancia (ver lib/respaldo-s3-credenciales).
+  const credenciales = credencialesRespaldoS3();
+  if (!bucket || !credenciales) {
     console.log("[backup] sin copia en S3 (BACKUP_S3_* no configurado).");
     return { estado: "sin-configurar" };
   }
@@ -192,7 +194,7 @@ async function copyToS3(key: string, dump: Buffer): Promise<ResultadoDestino> {
   try {
     const s3 = new S3Client({
       region: process.env.BACKUP_S3_REGION ?? "us-east-1",
-      credentials: { accessKeyId, secretAccessKey }
+      ...credencialesDelCliente(credenciales)
     });
     await s3.send(
       new PutObjectCommand({

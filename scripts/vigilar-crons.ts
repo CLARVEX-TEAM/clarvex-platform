@@ -24,6 +24,7 @@ import path from "node:path";
 import {
   avisoDeProblemas,
   cadenciaEnHoras,
+  esDeFechaFija,
   CALLAN_A_PROPOSITO,
   revisarRegistros,
   sinRastro,
@@ -81,6 +82,8 @@ function loQueSeVigila(): RegistroCron[] {
     const destino = linea.match(/>>\s*(\S+\.log)/);
     if (!destino?.[1]) continue;
     const expresion = linea.split(/\s+/).slice(0, 5).join(" ");
+    // Una corrida de fecha fija no marca cadencia (ver `esDeFechaFija`).
+    if (esDeFechaFija(expresion)) continue;
     const horas = cadenciaEnHoras(expresion);
     const archivo = destino[1];
     /*
