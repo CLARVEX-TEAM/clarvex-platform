@@ -6,6 +6,8 @@
  * nada, con timeout.
  */
 
+import { numeroParaEnviar } from "@/lib/whatsapp-telefono";
+
 export type MediaWhatsApp = {
   /** Número con código de país, p. ej. "528116044697". */
   phone: string;
@@ -30,7 +32,7 @@ export async function enviarMediaPorWhatsApp(aviso: MediaWhatsApp): Promise<bool
     return false;
   }
 
-  const number = aviso.phone.includes("@") ? aviso.phone : `${aviso.phone}@s.whatsapp.net`;
+  const number = numeroParaEnviar(aviso.phone);
   const url = `${baseUrl.replace(/\/$/, "")}/message/sendMedia/${encodeURIComponent(instance)}`;
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 15000);

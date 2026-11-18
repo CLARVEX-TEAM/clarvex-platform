@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { diezDigitosDelRemitente } from "@/lib/whatsapp-telefono";
+import { diezDigitosDelRemitente, numeroParaEnviar } from "@/lib/whatsapp-telefono";
 
 /*
  * Por qué existen estas pruebas.
@@ -30,4 +30,15 @@ test("un @lid se resuelve con remoteJidAlt, nunca con sus propios dígitos", () 
 test("sin número reconocible no inventa un remitente", () => {
   assert.equal(diezDigitosDelRemitente("123@s.whatsapp.net"), null);
   assert.equal(diezDigitosDelRemitente(""), null);
+});
+
+test("para mandar, el teléfono va sin @s.whatsapp.net para que Evolution encuentre el 521", () => {
+  assert.equal(numeroParaEnviar("528100000001"), "528100000001");
+  assert.equal(numeroParaEnviar("+52 81 0000 0001"), "528100000001");
+  assert.ok(!numeroParaEnviar("528100000001").includes("@"));
+});
+
+test("un grupo o un @lid se respetan tal cual", () => {
+  assert.equal(numeroParaEnviar("120363000000000000@g.us"), "120363000000000000@g.us");
+  assert.equal(numeroParaEnviar("141420000000000@lid"), "141420000000000@lid");
 });
