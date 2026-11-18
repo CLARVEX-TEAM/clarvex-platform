@@ -12,8 +12,10 @@
  * 3. Timeout para que una Evolution colgada no cuelgue el endpoint.
  */
 
+import { numeroParaEnviar } from "@/lib/whatsapp-telefono";
+
 export type AvisoWhatsApp = {
-  /** Número con código de país, p. ej. "528116044697" (se le añade @s.whatsapp.net). */
+  /** Número con código de país, p. ej. "528100000001". Va sin sufijo: ver `numeroParaEnviar`. */
   phone: string;
   text: string;
 };
@@ -31,7 +33,7 @@ export async function enviarAvisoPorWhatsApp(aviso: AvisoWhatsApp): Promise<bool
     return false;
   }
 
-  const number = aviso.phone.includes("@") ? aviso.phone : `${aviso.phone}@s.whatsapp.net`;
+  const number = numeroParaEnviar(aviso.phone);
   const url = `${baseUrl.replace(/\/$/, "")}/message/sendText/${encodeURIComponent(instance)}`;
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 8000);
