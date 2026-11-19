@@ -12,6 +12,7 @@ import { PullToRefresh } from "@/components/PullToRefresh";
 import { AppSelect } from "@/components/forms";
 import { TiraSemana } from "@/components/horarios/TiraSemana";
 import { enContenedorNativo } from "@/lib/puente-nativo";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
 import { HorariosWeb } from "./HorariosWeb";
 
 type ScheduleStatus = "WORKING" | "OFF" | "VACATION" | "PAID_DAY" | "INVENTORY" | "TERMINATED" | "UNKNOWN";
@@ -59,21 +60,22 @@ const statusConfig: Record<ScheduleStatus, { label: string; tone: "success" | "d
 };
 
 /*
- * ⚠️ El rediseño de Horarios es SOLO de la APK. Fuera de ella --navegador,
- * PWA, iPhone-- se pinta la pantalla de antes, `HorariosWeb`.
+ * APK y PWA operativa comparten el marcado compacto. Fuera de ellas se pinta
+ * `HorariosWeb`; el escritorio mantiene su página independiente.
  *
  * No se decide en el render por lo mismo que `LiquidBottomNav`: el servidor no
  * sabe si es la APK, y decidirlo ahí rompería la hidratación. Mientras no se
  * sabe, no se pinta nada: pintar una y cambiar a la otra sería un salto peor.
  */
 export default function HorariosPage() {
+  const enPwa = useSuperficiePwa();
   const [enApk, setEnApk] = useState<boolean | null>(null);
   useEffect(() => { setEnApk(enContenedorNativo()); }, []);
   if (enApk === null) return null;
-  return enApk ? <HorariosApk /> : <HorariosWeb />;
+  return enApk || enPwa ? <HorariosCompactos /> : <HorariosWeb />;
 }
 
-function HorariosApk() {
+function HorariosCompactos() {
   const { session } = useSession();
   const [weekStart, setWeekStart] = useState(() => dateKey(startOfWeek(new Date())));
   const [view, setView] = useState<"mine" | "team">("mine");

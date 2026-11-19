@@ -1,0 +1,203 @@
+/* La ruta aporta el marcador durante SSR. El atributo nativo gana desde el
+   primer pintado. También cubre los diálogos que se montan en document.body. */
+:root:not([data-surface="papel"]):has([data-pwa-page]) {
+  --ch-void: 244 247 252;
+  --ch-panel: 235 240 248;
+  --ch-card: 255 255 255;
+  --ch-line: 219 227 239;
+  --ch-ink: 24 39 64;
+  --ch-muted: 88 105 130;
+  --ch-volt: 41 78 185;
+  --bg: #f4f7fc;
+  --primary: #294eb9;
+  --glass-border: #dbe3ef;
+  --surface: #ffffff;
+  --glass: #ffffff;
+  --pwa-accent-soft: #e8efff;
+  --pwa-sale-bg: #e8efff;
+  --pwa-sale-line: #cbd9fa;
+  --pwa-section-space: 18px;
+  color-scheme: light;
+  scrollbar-color: rgb(var(--ch-muted) / 0.4) rgb(var(--ch-void));
+
+  &.dark {
+    --ch-void: 16 24 39;
+    --ch-panel: 30 42 61;
+    --ch-card: 23 34 53;
+    --ch-line: 48 65 88;
+    --ch-ink: 234 240 250;
+    --ch-muted: 164 180 204;
+    --ch-volt: 151 182 255;
+    --bg: #101827;
+    --primary: #97b6ff;
+    --glass-border: #304158;
+    --surface: #172235;
+    --glass: #172235;
+    --pwa-accent-soft: #263c62;
+    --pwa-sale-bg: #20365c;
+    --pwa-sale-line: #3a5380;
+    color-scheme: dark;
+  }
+
+  & body { background-image: none; }
+  & ::selection { background: #c8d8ff; color: #182740; }
+
+  & :is(.meteors, .dot-pattern) { display: none; }
+
+  & .app-frame {
+    max-width: 560px;
+    padding-top: 20px;
+    padding-bottom: calc(7rem + var(--safe-bottom));
+  }
+
+  & :is(.app-header, .home-header) {
+    border-bottom-color: rgb(var(--ch-line));
+    background: rgb(var(--ch-void));
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-bottom: 14px;
+  }
+
+  & :is(.app-header, .home-header) > div { max-width: 528px; }
+  & .app-frame .app-header { padding-inline: 0; }
+  & .app-header-eyebrow { display: none; }
+
+  & .app-header-title {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  /* GradientText lleva relleno en línea. Se recupera el texto sólido completo. */
+  & .app-header-title * {
+    background-image: none !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    animation: none !important;
+  }
+
+  & .app-header-sub { font-size: 12px; line-height: 18px; }
+  & .home-greeting { font-size: 12px; text-transform: none; letter-spacing: 0; }
+  & .home-header h1 { font-size: 23px; line-height: 1.2; }
+  & .home-header :is(button, a[href="/notificaciones"]) { min-width: 44px; min-height: 44px; }
+  & .home-description { white-space: normal; overflow: visible; line-height: 1.5; }
+  & .home-updated { display: block; font-size: 10px; }
+  & :is([class~="text-ink/55"], [class~="text-ink/50"], [class~="text-muted/55"], [class~="text-muted/70"]) { color: rgb(var(--ch-muted)); }
+
+  & :is(.solid-card, .card-3d) {
+    box-shadow: none;
+    border-color: rgb(var(--ch-line));
+  }
+
+  & .app-card { border-radius: 16px; }
+  & .app-card > :is(h2, h3) { letter-spacing: -0.02em; }
+  & .app-btn { border-radius: 12px; min-height: 46px; }
+  & .app-btn-primary { color: #fff; background: #294eb9; border-color: #294eb9; }
+  & .text-white:is(.bg-volt, [class~="dark:bg-volt"]) { background-color: #294eb9; }
+
+  & :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+    border-radius: 12px;
+    border-color: rgb(var(--ch-line));
+    caret-color: rgb(var(--ch-volt));
+    font-size: 16px;
+  }
+
+  & :where(input, textarea)::placeholder { color: rgb(var(--ch-muted)); opacity: 1; }
+  & :where(input, textarea, select):focus-visible { outline: 2px solid rgb(var(--ch-volt)); outline-offset: 2px; }
+  & :where(a, button):focus-visible { outline: 2px solid rgb(var(--ch-volt)); outline-offset: 3px; }
+  & input:is([type="checkbox"], [type="radio"]) { accent-color: rgb(var(--ch-volt)); }
+
+  & .pwa-nav {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    padding-top: 8px;
+    padding-inline: max(12px, env(safe-area-inset-left));
+    border-top: 1px solid rgb(var(--ch-line));
+    background: rgb(var(--ch-card));
+  }
+
+  & .pwa-nav-items { display: grid; max-width: 528px; margin-inline: auto; gap: 4px; }
+  & .pwa-nav-item {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 12px;
+    color: rgb(var(--ch-muted));
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 550;
+    transition: color 160ms ease, background-color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  & .pwa-nav-icon { display: grid; width: 42px; height: 28px; place-items: center; border-radius: 10px; }
+  & .pwa-nav-item[aria-current="page"] { color: rgb(var(--ch-volt)); font-weight: 650; }
+  & .pwa-nav-item[aria-current="page"] .pwa-nav-icon { background: var(--pwa-accent-soft); }
+
+  & :is(.tab-glass-shell, .tabs-glass) {
+    border-radius: 14px;
+    background: rgb(var(--ch-panel));
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  & .home-sales {
+    padding: 22px 20px;
+    border-radius: 20px;
+    border-color: var(--pwa-sale-line);
+    background: var(--pwa-sale-bg);
+  }
+
+  & .home-sales > p:first-of-type { font-size: clamp(30px, 8.5vw, 42px); }
+  & .home-sales > div:first-child > p { text-transform: none; font-size: 13px; letter-spacing: 0; }
+  & .home-sales > p:last-of-type { line-height: 1.7; }
+  & .home-sales > div:last-child { height: 7px; background: rgb(var(--ch-volt) / 0.15); }
+  & .home-sales > div:last-child > div { background: rgb(var(--ch-volt)); }
+
+  & .home-kpis { gap: 12px; }
+  & .home-kpis > * { border-radius: 16px; }
+  & .home-kpis > :nth-child(2) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #b9ded1); }
+  & .home-kpis > :nth-child(3) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #d3c5f4); }
+  & .home-kpis > :nth-child(4) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #f0d1b5); }
+  & .home-kpis svg { color: rgb(var(--ch-muted)); }
+
+  & .home-actions a { min-height: 64px; border-radius: 14px; }
+  & .home-actions a > span:first-child { background: var(--pwa-accent-soft); color: rgb(var(--ch-volt)); border: 0; }
+  & .home-actions a > span:last-child { font-size: 13px; }
+
+  & .pwa-static-border { padding: 0 !important; background: none !important; animation: none !important; }
+  & .pwa-static-border > [aria-hidden] { display: none; }
+
+  /* Estos bloques de lectura compacta ya existen en las páginas compartidas.
+     revert-layer conserva flex/grid de Tailwind al levantar su ocultación. */
+  & .solo-papel { display: revert-layer; }
+  & .fuera-de-papel { display: none; }
+  & .papel-hero {
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(125deg, #1b325c, #315d9e);
+  }
+  & :is(.papel-elev, .papel-elev-alta) { box-shadow: none; }
+  & .papel-elev { border-color: rgb(var(--ch-line)); }
+
+  @media (min-width: 600px) {
+    & .app-frame { padding-inline: 24px; }
+  }
+
+  @media (hover: hover) {
+    & .pwa-nav-item:hover { background: rgb(var(--ch-panel)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & *, & *::before, & *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

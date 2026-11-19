@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import "./papel.css";
+import "./pwa.css";
 import { PwaRegister } from "@/components/PwaRegister";
 import { ActualizacionApp } from "@/components/ActualizacionApp";
 import { CandadoHuella } from "@/components/CandadoHuella";

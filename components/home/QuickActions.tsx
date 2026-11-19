@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { getSession } from "@/lib/auth";
 import { accesosPara } from "@/lib/accesos-telefono";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
 
 /*
  * ⚠️ Las listas ya NO viven aquí: se movieron a `lib/accesos-telefono.ts`.
@@ -25,6 +26,7 @@ export function QuickActions({ variant = "manager", delay = 0.30 }: QuickActions
   // Se asume encendido hasta saber lo contrario: si la consulta falla, es mejor
   // un acceso de más que ver la rejilla reacomodarse al cargar.
   const [kpisEnabled, setKpisEnabled] = useState(true);
+  const pwa = useSuperficiePwa();
   useEffect(() => {
     getSession().then((session) => setKpisEnabled(session?.kpisEnabled !== false)).catch(() => undefined);
   }, []);
@@ -33,12 +35,32 @@ export function QuickActions({ variant = "manager", delay = 0.30 }: QuickActions
   // portada, así que se le pasa un puesto representativo de cada lado.
   const actions = accesosPara(variant === "manager" ? "GERENTE" : "ASESOR", kpisEnabled);
 
+  if (pwa) {
+    const destacados = ["/horarios", "/pendientes", "/conteos", "/capacitacion"];
+    return (
+      <section className="home-shortcuts">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-[15px] font-semibold text-ink">A mano</h2>
+          <Link href="/todo" className="inline-flex min-h-11 items-center text-sm font-medium text-volt">Ver todo</Link>
+        </div>
+        <div className="home-actions grid grid-cols-2 gap-3">
+          {actions.filter((action) => destacados.includes(action.href)).map((action) => (
+            <Link key={action.href} href={action.href} className="flex items-center gap-2.5 border border-line bg-card px-3.5 py-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl"><action.icon size={19} /></span>
+              <span className="text-sm font-medium text-ink">{action.href === "/pendientes" ? "Pendientes" : action.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1], delay }}
-      className="grid grid-cols-2 gap-2.5"
+      className="home-actions grid grid-cols-2 gap-2.5"
     >
       {actions.map((action) => (
         <motion.div key={action.href} whileTap={{ scale: 0.985 }}>

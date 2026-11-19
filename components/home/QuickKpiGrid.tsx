@@ -85,7 +85,7 @@ export function QuickKpiGrid({ cards, delay = 0.16 }: QuickKpiGridProps) {
       custom={delay}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-2 gap-2.5"
+      className="home-kpis grid grid-cols-2 gap-2.5"
     >
       {cards.map((card) => {
         const MotionCard = card.href ? motion(Link) : motion.div;

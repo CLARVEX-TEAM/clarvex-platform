@@ -12,7 +12,7 @@ import { isOpenPending, type CursoDePendiente, type Pending, type User } from "@
 import { AppFrame, AppHeader, Badge, Card, EmptyState, FloatingActionButton, priorityTone, Skeleton, statusTone } from "@/components/ui";
 import { ResourceDiscussion } from "@/components/ResourceDiscussion";
 import { DeleteButton, SaveButton } from "@/components/ActionButtons";
-import { useSuperficiePapel } from "@/lib/superficie-papel";
+import { useInterfazCompacta, useSuperficiePwa } from "@/lib/superficie-pwa";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Capa } from "@/components/Capa";
 import { useToast } from "@/components/Toast";
@@ -64,12 +64,13 @@ export default function PendientesPage() {
    */
   const [creando, setCreando] = useState(false);
   /*
-   * ⚠️ El rediseño es SOLO de la APK. Fuera de ella --navegador, PWA, iPhone--
-   * Pendientes se ve como antes: formulario siempre a la vista con el botón
-   * flotante como ancla, rejilla de cuatro datos y `<select>` de estado. Ver
-   * `lib/superficie-papel.ts`.
+   * APK Papel y PWA operativa comparten formularios plegables, listados y
+   * controles compactos. Fuera de ellas se conserva el formulario a la vista,
+   * el botón flotante como ancla, la rejilla y el `<select>` de estado. Ver
+   * `lib/superficie-pwa.ts`.
    */
-  const papel = useSuperficiePapel();
+  const compacto = useInterfazCompacta();
+  const enPwa = useSuperficiePwa();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("OPERACION");
@@ -211,6 +212,7 @@ export default function PendientesPage() {
       setData({ ...data, pendings: wasEdit ? data.pendings.map((item) => item.id === wasEdit ? payload.pending! : item) : [payload.pending, ...data.pendings] });
       toast(wasEdit ? "Pendiente actualizado." : "Pendiente creado.", "success");
       resetForm();
+      if (enPwa) setCreando(false);
       setSaved(true);
       setTimeout(() => setSaved(false), 1600);
     } catch {
@@ -328,7 +330,7 @@ export default function PendientesPage() {
           ))}
         </div>
 
-        {!isAdvisor ? (
+        {!isAdvisor && (!enPwa || management.length > 0) ? (
           <Card className="mb-3 border-volt/30 bg-volt/5.5">
             <div className="mb-3 flex items-center gap-2">
               <AlertTriangle className="text-volt" size={18} />
@@ -348,9 +350,21 @@ export default function PendientesPage() {
           </Card>
         ) : null}
 
-        {!isAdvisor && (!papel || creando || editId) ? (
+        {!isAdvisor && (!compacto || creando || editId) ? (
           <Card className="mb-3" id="crear-pendiente">
-            <h2 className="mb-4 text-lg font-semibold">{editId ? "Editar pendiente" : "Crear pendiente"}</h2>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">{editId ? "Editar pendiente" : "Crear pendiente"}</h2>
+              {enPwa ? (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => { resetForm(); setCreando(false); }}
+                  className="tappable min-h-10 shrink-0 rounded-xl px-3 text-sm font-semibold text-muted transition hover:text-ink disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+              ) : null}
+            </div>
             <form className="grid gap-3" onSubmit={savePending}>
               <AppInput label="Título" value={title} onChange={(e) => setTitle(e.target.value)} required />
               <AppTextarea label="Descripción" value={description} onChange={(e) => setDescription(e.target.value)} required />
@@ -386,7 +400,7 @@ export default function PendientesPage() {
 
         <div className="space-y-2.5">
           <AnimatePresence initial={false}>
-          {visiblePendings.map((pending) => !papel ? (
+          {visiblePendings.map((pending) => !compacto ? (
             <Card key={pending.id} layout exit={{ opacity: 0, scale: 0.9, x: 60 }}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -423,7 +437,7 @@ export default function PendientesPage() {
                 se ve sin leer, y --esto importa-- la palabra sigue estando
                 abajo: el color NUNCA lo dice solo.
               */}
-              <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${filetePrioridad(pending.priority)}`} />
+              {!enPwa && <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${filetePrioridad(pending.priority)}`} />}
 
               <div className="py-4 pl-6 pr-4">
                 <h2 className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">{pending.title}</h2>
@@ -436,7 +450,7 @@ export default function PendientesPage() {
                   pendiente en sí.
                 */}
                 <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                  <span className="font-medium text-ink/70">{pending.priority}</span>
+                  {enPwa ? <Badge tone={priorityTone(pending.priority)}>{pending.priority}</Badge> : <span className="font-medium text-ink/70">{pending.priority}</span>}
                   <span aria-hidden>·</span>
                   <span>{userName(pending.ownerId)}</span>
                   <span aria-hidden>·</span>
@@ -509,8 +523,8 @@ export default function PendientesPage() {
         </div>
       </AppFrame>
       </PullToRefresh>
-      {!isAdvisor && !papel ? <FloatingActionButton href="#crear-pendiente" label="Crear" icon={Plus} /> : null}
-      {!isAdvisor && papel && !creando && !editId ? <FloatingActionButton onClick={() => setCreando(true)} label="Crear pendiente" icon={Plus} /> : null}
+      {!isAdvisor && !compacto ? <FloatingActionButton href="#crear-pendiente" label="Crear" icon={Plus} /> : null}
+      {!isAdvisor && compacto && !creando && !editId ? <FloatingActionButton onClick={() => setCreando(true)} label="Crear pendiente" icon={Plus} /> : null}
       <ConfirmDialog
         open={deleteTargetId !== null}
         title="¿Eliminar pendiente?"
@@ -542,31 +556,31 @@ export default function PendientesPage() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className={papel ? "w-full max-w-lg papel-elev-alta rounded-t-[26px] bg-card border border-line p-6 space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar shadow-2xl" : "w-full max-w-lg rounded-t-[32px] bg-[#0A0A0A] border border-white/10 p-6 space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar shadow-2xl"}
+              className={compacto ? "w-full max-w-lg papel-elev-alta rounded-t-[26px] bg-card border border-line p-6 space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar shadow-2xl" : "w-full max-w-lg rounded-t-[32px] bg-[#0A0A0A] border border-white/10 p-6 space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar shadow-2xl"}
             >
-              <div className={`flex items-center justify-between border-b pb-3 ${papel ? "border-line" : "border-white/5"}`}>
+              <div className={`flex items-center justify-between border-b pb-3 ${compacto ? "border-line" : "border-white/5"}`}>
                 <div className="flex items-center gap-2">
-                  <Sparkles className={papel ? "text-volt" : "text-[#2563EB]"} size={20} />
-                  <h3 className={`text-sm font-semibold ${papel ? "text-ink" : "text-white"}`}>Priorización & Handover IA</h3>
+                  <Sparkles className={compacto ? "text-volt" : "text-[#2563EB]"} size={20} />
+                  <h3 className={`text-sm font-semibold ${compacto ? "text-ink" : "text-white"}`}>Priorización & Handover IA</h3>
                 </div>
                 <button
                   onClick={() => setShowOptModal(false)}
-                  className={papel ? "rounded-full bg-panel p-1.5 text-muted hover:text-ink transition" : "rounded-full bg-white/5 p-1.5 text-slate-400 hover:text-white transition"}
+                  className={compacto ? "rounded-full bg-panel p-1.5 text-muted hover:text-ink transition" : "rounded-full bg-white/5 p-1.5 text-slate-400 hover:text-white transition"}
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className={`space-y-4 text-xs leading-relaxed ${papel ? "text-muted" : "text-slate-300"}`}>
+              <div className={`space-y-4 text-xs leading-relaxed ${compacto ? "text-muted" : "text-slate-300"}`}>
                 <div>
-                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${papel ? "text-volt" : "text-[#2563EB]"}`}>⚡ Prioridades Recomendadas</h4>
+                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-[#2563EB]"}`}>⚡ Prioridades Recomendadas</h4>
                   <div className="space-y-2">
                     {optimization.prioritizedTasks.map((task: any) => {
                       const orig = data.pendings.find((p) => p.id === task.id);
                       return (
-                        <div key={task.id} className={`rounded-xl bg-white/5 border p-3 space-y-1 ${papel ? "border-line" : "border-white/5"}`}>
-                          <p className={`font-semibold ${papel ? "text-ink" : "text-white"}`}>{orig?.title || "Tarea"}</p>
-                          <p className={papel ? "text-muted" : "text-slate-400"}>{task.justification}</p>
+                        <div key={task.id} className={`rounded-xl bg-white/5 border p-3 space-y-1 ${compacto ? "border-line" : "border-white/5"}`}>
+                          <p className={`font-semibold ${compacto ? "text-ink" : "text-white"}`}>{orig?.title || "Tarea"}</p>
+                          <p className={compacto ? "text-muted" : "text-slate-400"}>{task.justification}</p>
                         </div>
                       );
                     })}
@@ -575,12 +589,12 @@ export default function PendientesPage() {
 
                 {optimization.duplicates && optimization.duplicates.length > 0 && (
                   <div>
-                    <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${papel ? "text-ember" : "text-yellow-500"}`}>👯 Tareas Duplicadas Detectadas</h4>
+                    <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-ember" : "text-yellow-500"}`}>👯 Tareas Duplicadas Detectadas</h4>
                     <div className="space-y-2">
                       {optimization.duplicates.map((dup: any, idx: number) => (
-                        <div key={idx} className={`rounded-xl p-3 ${papel ? "bg-ember/5 border border-ember/30" : "bg-yellow-500/5 border border-yellow-500/10"}`}>
-                          <p className={`font-semibold ${papel ? "text-ink" : "text-white"}`}>Fusión sugerida: &quot;{dup.suggestedTitle}&quot;</p>
-                          <p className={`mt-1 text-[11px] ${papel ? "text-muted" : "text-slate-400"}`}>Cubre {dup.taskIds.length} pendientes repetidos.</p>
+                        <div key={idx} className={`rounded-xl p-3 ${compacto ? "bg-ember/5 border border-ember/30" : "bg-yellow-500/5 border border-yellow-500/10"}`}>
+                          <p className={`font-semibold ${compacto ? "text-ink" : "text-white"}`}>Fusión sugerida: &quot;{dup.suggestedTitle}&quot;</p>
+                          <p className={`mt-1 text-[11px] ${compacto ? "text-muted" : "text-slate-400"}`}>Cubre {dup.taskIds.length} pendientes repetidos.</p>
                         </div>
                       ))}
                     </div>
@@ -588,15 +602,15 @@ export default function PendientesPage() {
                 )}
 
                 <div>
-                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${papel ? "text-volt" : "text-blue-400"}`}>👤 Asignación de Responsables sugerida</h4>
+                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-blue-400"}`}>👤 Asignación de Responsables sugerida</h4>
                   <div className="space-y-2">
                     {optimization.suggestions.map((sug: any) => {
                       const orig = data.pendings.find((p) => p.id === sug.taskId);
                       return (
-                        <div key={sug.taskId} className={`rounded-xl p-3 space-y-1 ${papel ? "bg-volt/5 border border-volt/30" : "bg-blue-500/5 border border-blue-500/10"}`}>
-                          <p className={`font-semibold ${papel ? "text-ink" : "text-white"}`}>{orig?.title || "Tarea"}</p>
-                          <p className={`leading-normal ${papel ? "text-muted" : "text-slate-400"}`}>
-                            Asignar a: <strong className={papel ? "text-volt" : "text-blue-400"}>{sug.recommendedOwnerName}</strong> · {sug.reason}
+                        <div key={sug.taskId} className={`rounded-xl p-3 space-y-1 ${compacto ? "bg-volt/5 border border-volt/30" : "bg-blue-500/5 border border-blue-500/10"}`}>
+                          <p className={`font-semibold ${compacto ? "text-ink" : "text-white"}`}>{orig?.title || "Tarea"}</p>
+                          <p className={`leading-normal ${compacto ? "text-muted" : "text-slate-400"}`}>
+                            Asignar a: <strong className={compacto ? "text-volt" : "text-blue-400"}>{sug.recommendedOwnerName}</strong> · {sug.reason}
                           </p>
                         </div>
                       );

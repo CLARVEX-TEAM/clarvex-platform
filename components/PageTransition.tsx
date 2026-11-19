@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { esPaginaPwa } from "@/lib/rutas-telefono";
 
 function transitionKey(pathname: string) {
   // Una sola key para todo /escritorio/* evita desmontar DesktopShell en cada
@@ -33,5 +34,5 @@ function transitionKey(pathname: string) {
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  return <div key={transitionKey(pathname ?? "")}>{children}</div>;
+  return <div key={transitionKey(pathname ?? "")} data-pwa-page={esPaginaPwa(pathname ?? "") ? "" : undefined}>{children}</div>;
 }
