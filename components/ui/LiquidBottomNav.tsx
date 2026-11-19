@@ -8,10 +8,8 @@ import { enContenedorNativo } from "@/lib/puente-nativo";
 /**
  * Quién pinta la barra de abajo.
  *
- * ⚠️ **El rediseño de septiembre de 2026 es exclusivo de la APK**, por decisión
- * del usuario: píldora flotante con cuatro destinos y una acción, elegidos
- * midiendo la base. El navegador, el iPhone y la PWA conservan la barra de seis
- * pestañas EXACTAMENTE como estaba.
+ * La APK conserva su píldora con cuatro destinos y la acción de escanear.
+ * La PWA usa cinco destinos etiquetados y el catálogo de herramientas en Más.
  *
  * Por eso son dos archivos y no un montón de condicionales dentro de uno: con
  * las dos barras entrelazadas, cualquier retoque al diseño nuevo se le cuela

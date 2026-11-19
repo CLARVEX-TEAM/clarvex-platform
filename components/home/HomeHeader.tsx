@@ -42,7 +42,7 @@ export function HomeHeader({ name, role, photoUrl, storeName, lastUpdated, onLog
   }, [pathname]);
 
   return (
-    <header className="pt-safe sticky top-(--matchday-offset,0px) z-20 border-b border-line bg-void/85 px-4 pb-3 backdrop-blur-xl" style={{ ["--pt-safe-base" as string]: "0.75rem" }}>
+    <header className="home-header pt-safe sticky top-(--matchday-offset,0px) z-20 border-b border-line bg-void/85 px-4 pb-3 backdrop-blur-xl" style={{ ["--pt-safe-base" as string]: "0.75rem" }}>
       <div className="mx-auto flex max-w-md items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/perfil" aria-label="Mi perfil" className="shrink-0 transition active:scale-95">
@@ -57,13 +57,13 @@ export function HomeHeader({ name, role, photoUrl, storeName, lastUpdated, onLog
             </div>
           </Link>
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">{timeGreeting()}</p>
+            <p className="home-greeting text-[10px] font-semibold uppercase tracking-widest text-muted">{timeGreeting()}</p>
             <h1 className="text-[1.05rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
               {firstName}
             </h1>
-            <p className="truncate text-[11.5px] text-muted">
-              {roleLabel[role]}{storeName ? ` · ${storeName}` : ""}
-              {lastUpdated ? ` · Actualizado ${lastUpdated.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}` : ""}
+            <p className="home-description truncate text-[11.5px] text-muted">
+              <span>{roleLabel[role]}{storeName ? ` · ${storeName}` : ""}</span>
+              {lastUpdated ? <span className="home-updated">{` · Actualizado ${lastUpdated.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`}</span> : null}
             </p>
           </div>
         </div>

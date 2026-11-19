@@ -12,6 +12,7 @@ import { getSession } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { Badge, Card, ProgressBar } from "@/components/ui";
 import { enContenedorNativo } from "@/lib/puente-nativo";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
 import { useCargaConReintento } from "@/lib/use-carga";
 import { NoSePudoCargar } from "@/components/conteos/NoSePudoCargar";
 
@@ -32,12 +33,10 @@ import { NoSePudoCargar } from "@/components/conteos/NoSePudoCargar";
  * septiembre había ocho--. Ahora ese mismo sitio dice «Seguir contando» y
  * entra.
  *
- * ⚠️ **Todo esto es SOLO de la APK.** Fuera de ella --navegador, PWA, iPhone,
- * escritorio-- se pinta la lista de antes del rediseño, tal cual estaba. No
- * basta con acotar el CSS a `[data-surface="papel"]`: el marcado también es
- * nuevo --la tarjeta de degradado, la marca de agua, `ShineBorder`--, y sin la
- * superficie papel quedaría a medio pintar. Por eso son dos ramas de marcado
- * sobre el mismo estado, igual que la barra de abajo en `LiquidBottomNav`.
+ * APK y PWA operativa comparten el marcado compacto y sus estilos de
+ * superficie. Fuera de ellas se conserva la lista anterior; `desktop=true`
+ * siempre elige la rama web de escritorio. La elección visual no cambia la
+ * detección del contenedor nativo ni concede acceso a sus plugins.
  *
  * Compartida entre `/conteos` y `/escritorio/conteos`.
  */
@@ -61,6 +60,7 @@ function fechaCorta(iso: string) {
 }
 
 export function ConteosListView({ desktop = false }: { desktop?: boolean }) {
+  const enPwa = useSuperficiePwa();
   const base = desktop ? "/escritorio/conteos" : "/conteos";
   const router = useRouter();
   const [session, setSession] = useState<User | null>(null);
@@ -139,12 +139,13 @@ export function ConteosListView({ desktop = false }: { desktop?: boolean }) {
   const ultimo = cerrados[0] ?? null;
 
   if (enApk === null) return null;
+  const compacto = !desktop && (enApk || enPwa);
 
   /*
-   * Fuera de la APK: la lista de antes del rediseño del 28 de septiembre de
-   * 2026 (`bdec39c`), sin cambios. Restaurada del historial.
+   * Escritorio y superficies sin interfaz compacta: lista anterior al rediseño
+   * del 28 de septiembre de 2026 (`bdec39c`), restaurada del historial.
    */
-  if (!enApk) {
+  if (!compacto) {
     return (
     <div className={desktop ? "mx-auto max-w-2xl" : undefined}>
         {manager && (

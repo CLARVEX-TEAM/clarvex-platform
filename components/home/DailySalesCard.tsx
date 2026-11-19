@@ -31,7 +31,7 @@ export function DailySalesCard({ sales, goal, label = "Ventas de hoy", delay = 0
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1], delay }}
-      className={cn("card-3d rounded-2xl border border-line bg-card px-5 py-4", className)}
+      className={cn("home-sales card-3d rounded-2xl border border-line bg-card px-5 py-4", className)}
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>

@@ -43,7 +43,7 @@ export function ShineBorder({
 
   return (
     <div
-      className={cn("relative isolate", radius, className)}
+      className={cn("pwa-static-border relative isolate", radius, className)}
       style={{
         padding: ringPx,
         backgroundImage: `linear-gradient(110deg, ${stops})`,

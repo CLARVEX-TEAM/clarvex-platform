@@ -4,6 +4,8 @@ import Link from "next/link";
 import { AppFrame, AppHeader } from "@/components/ui";
 import { accesosPara } from "@/lib/accesos-telefono";
 import { useSession } from "@/lib/use-session";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
+import { PwaDirectory } from "@/components/pwa/PwaDirectory";
 
 /**
  * El catálogo: todas las pantallas del teléfono, en un solo sitio.
@@ -22,6 +24,7 @@ import { useSession } from "@/lib/use-session";
  */
 export default function TodoPage() {
   const { session, failed, reload } = useSession();
+  const pwa = useSuperficiePwa();
 
   // ⚠️ `useSession` NO expone un «cargando»: expone la sesión y si el intento
   // falló. Los dos estados sin sesión son distintos y se enseñan distinto --un
@@ -31,7 +34,7 @@ export default function TodoPage() {
 
   return (
     <AppFrame>
-      <AppHeader title="Todo" subtitle="Todas las pantallas de la app" />
+      <AppHeader title={pwa ? "Tu espacio" : "Todo"} subtitle={pwa ? "Las herramientas de tu día, en un solo lugar." : "Todas las pantallas de la app"} />
 
       {failed && !session ? (
         <div className="mt-6 rounded-2xl border border-line bg-card p-5 text-center">
@@ -50,6 +53,8 @@ export default function TodoPage() {
             <div key={i} className="h-[62px] animate-pulse rounded-2xl bg-panel" />
           ))}
         </div>
+      ) : pwa ? (
+        <PwaDirectory session={session} />
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           {accesos.map((accion) => (

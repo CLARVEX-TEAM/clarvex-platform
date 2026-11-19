@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/ui";
+import { showsBottomNav } from "@/lib/rutas-telefono";
 
 /**
  * Monta la barra inferior UNA vez para toda la app móvil.
@@ -29,47 +30,7 @@ import { BottomNav } from "@/components/ui";
  * una barra que falta se ve enseguida; una barra encima del login o tapando una
  * conversación es peor y más difícil de notar.
  */
-export const ROUTES_WITH_NAV = new Set([
-  "/admin",
-  "/advisor",
-  "/asistencia",
-  "/bitacora",
-  "/campanas/tailored-help",
-  "/capacitacion",
-  "/chat",
-  "/checklist",
-  "/checklist/config",
-  "/comunicados",
-  "/conteos",
-  "/conteos/marbetes",
-  "/credencial",
-  "/encuestas",
-  "/equipo",
-  "/faltantes",
-  "/horarios",
-  "/kpis",
-  "/kudos",
-  "/manager",
-  "/mi-dia",
-  "/dispositivos",
-  "/notificaciones",
-  "/pendientes",
-  "/perfil",
-  "/plan",
-  "/solicitudes",
-  "/soporte",
-  "/suscripcion",
-  "/todo",
-  "/uniformes"
-]);
-
-// Detalle de un conteo: `/conteos/<id>`. Un tercer segmento ya es la vista de
-// impresión, que no lleva barra, así que el patrón se limita a dos.
-const COUNT_DETAIL = /^\/conteos\/[^/]+$/;
-
-export function showsBottomNav(pathname: string): boolean {
-  return ROUTES_WITH_NAV.has(pathname) || COUNT_DETAIL.test(pathname);
-}
+export { ROUTES_WITH_NAV, showsBottomNav } from "@/lib/rutas-telefono";
 
 export function AppChrome() {
   const pathname = usePathname() ?? "";

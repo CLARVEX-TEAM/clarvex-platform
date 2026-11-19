@@ -1,0 +1,143 @@
+.directory {
+  padding-top: 4px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 14px;
+  background: rgb(var(--ch-card));
+  color: rgb(var(--ch-muted));
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: rgb(var(--ch-ink));
+}
+
+.search:focus-within {
+  outline: 2px solid rgb(var(--ch-volt));
+  outline-offset: 2px;
+}
+
+.search input:focus-visible {
+  outline: none;
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search button {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+}
+
+.featured {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--pwa-accent-soft);
+  color: rgb(var(--ch-volt));
+}
+
+.featured > span {
+  display: grid;
+  gap: 5px;
+}
+
+.featured strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+.featured span span {
+  font-size: 12px;
+}
+
+.featured svg {
+  flex-shrink: 0;
+}
+
+.group {
+  margin-top: 26px;
+}
+
+.group h2 {
+  margin: 0 0 10px 4px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.links {
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 16px;
+  background: rgb(var(--ch-card));
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  margin-inline: 14px;
+  border-bottom: 1px solid rgb(var(--ch-line));
+  color: rgb(var(--ch-ink));
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.links a:last-child {
+  border-bottom: 0;
+}
+
+.links a > span:nth-child(2) {
+  flex: 1;
+}
+
+.links a > svg {
+  flex-shrink: 0;
+  color: rgb(var(--ch-muted));
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: rgb(var(--ch-panel));
+  color: rgb(var(--ch-volt));
+}
+
+.empty {
+  margin-top: 24px;
+  padding: 24px;
+  text-align: center;
+  color: rgb(var(--ch-muted));
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  .links a:hover {
+    color: rgb(var(--ch-volt));
+  }
+}

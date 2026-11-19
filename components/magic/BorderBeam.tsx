@@ -39,7 +39,7 @@ export function BorderBeam({
 
   return (
     <div
-      className={cn("relative isolate overflow-hidden", radius, className)}
+      className={cn("pwa-static-border relative isolate overflow-hidden", radius, className)}
       style={{ padding: ringPx }}
     >
       <span
