@@ -67,3 +67,32 @@ export async function enviarMediaPorWhatsApp(aviso: MediaWhatsApp): Promise<bool
     clearTimeout(timer);
   }
 }
+
+/**
+ * El archivo de un mensaje recibido (foto, sticker, audio, documento) en base64,
+ * o `null` si Evolution no lo entrega.
+ */
+export async function descargarMediaDeWhatsApp(mediaMessage: unknown): Promise<string | null> {
+  const baseUrl = process.env.WHATSAPP_EVOLUTION_URL;
+  const apiKey = process.env.WHATSAPP_EVOLUTION_API_KEY;
+  const instance = process.env.WHATSAPP_EVOLUTION_INSTANCE ?? "tienda";
+  if (!baseUrl || !apiKey) return null;
+  const url = `${baseUrl.replace(/\/$/, "")}/chat/getBase64FromMediaMessage/${encodeURIComponent(instance)}`;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: apiKey },
+      body: JSON.stringify({ message: mediaMessage, convertToMp4: false }),
+      signal: ac.signal
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { base64?: string };
+    return json.base64 ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}

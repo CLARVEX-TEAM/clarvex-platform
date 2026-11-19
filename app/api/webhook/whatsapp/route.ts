@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { enviarAvisoPorWhatsApp } from "@/lib/whatsapp-aviso";
-import { enviarMediaPorWhatsApp } from "@/lib/whatsapp-media";
+import { descargarMediaDeWhatsApp, enviarMediaPorWhatsApp } from "@/lib/whatsapp-media";
 import { diezDigitosDelRemitente } from "@/lib/whatsapp-telefono";
 import { armarContexto, esPreguntaConFoto } from "@/lib/bot-whatsapp-contexto";
 import { contextoDelEmpleado } from "@/lib/bot-whatsapp-datos";
@@ -133,31 +133,6 @@ function extraerMensaje(payload: unknown): MensajeEntrante | null {
   return { id: String(key.id ?? ""), remoteJid, remoteJidAlt, fromMe, texto, tieneImagen, mediaMime, tieneAudio, audioMime, mediaMessage, pushName };
 }
 
-async function obtenerBase64Media(mediaMessage: unknown): Promise<string | null> {
-  const baseUrl = process.env.WHATSAPP_EVOLUTION_URL;
-  const apiKey = process.env.WHATSAPP_EVOLUTION_API_KEY;
-  const instance = process.env.WHATSAPP_EVOLUTION_INSTANCE ?? "tienda";
-  if (!baseUrl || !apiKey) return null;
-  const url = `${baseUrl.replace(/\/$/, "")}/chat/getBase64FromMediaMessage/${encodeURIComponent(instance)}`;
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 20000);
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: apiKey },
-      body: JSON.stringify({ message: mediaMessage, convertToMp4: false }),
-      signal: ac.signal
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { base64?: string };
-    return json.base64 ?? null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function cursosPendientes(userId: string): Promise<string[]> {
   const rows = await prisma.$queryRaw<Array<{ title: string }>>`
     SELECT r.title
@@ -206,7 +181,7 @@ export async function POST(request: Request) {
     if (msg.tieneImagen && !esPreguntaConFoto(msg.texto)) {
       if (msg.id) await reaccionar({ remoteJid: msg.remoteJid, id: msg.id }, "✅");
       const nombre = empleado.name ?? msg.pushName ?? telefono;
-      const base64 = await obtenerBase64Media(msg.mediaMessage);
+      const base64 = await descargarMediaDeWhatsApp(msg.mediaMessage);
 
       // ¿Qué es? Si la IA no contesta, sigue el camino de siempre.
       const clase = base64 ? await clasificarFoto(base64, msg.mediaMime) : null;
@@ -276,7 +251,7 @@ export async function POST(request: Request) {
     mostrarEscribiendo(msg.remoteJid);
     let texto = msg.texto;
     if (msg.tieneAudio) {
-      const base64 = await obtenerBase64Media(msg.mediaMessage);
+      const base64 = await descargarMediaDeWhatsApp(msg.mediaMessage);
       texto = base64 ? await transcribirAudio(base64, msg.audioMime) : null;
       if (!texto) {
         await enviarAvisoPorWhatsApp({
