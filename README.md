@@ -1,325 +1,231 @@
 <p align="center">
-  <img src="docs/assets/cover.png" alt="Clarvex Team" width="100%">
+  <img src="docs/assets/logo.png" alt="Logotipo de CLARVEX" width="88" height="88">
+</p>
+
+<h1 align="center">CLARVEX Team</h1>
+
+<p align="center">
+  <strong>Ventas, equipo y operación retail en un mismo lugar.</strong><br>
+  Una plataforma para acompañar la jornada del equipo y dar a gerencia una visión clara de la tienda.
 </p>
 
 <p align="center">
   <a href="https://github.com/CLARVEX-TEAM/clarvex-platform/actions/workflows/ci.yml">
-    <img src="https://github.com/CLARVEX-TEAM/clarvex-platform/actions/workflows/ci.yml/badge.svg" alt="CI">
+    <img src="https://github.com/CLARVEX-TEAM/clarvex-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de CI en main">
   </a>
-  <img src="https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15.5">
-  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
-  <img src="https://img.shields.io/badge/tests-1190-16A34A" alt="1190 tests">
+  <img src="https://img.shields.io/badge/Next.js-16.4-171717?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16.4">
+  <img src="https://img.shields.io/badge/React-19.3-149ECA?logo=react&amp;logoColor=white" alt="React 19.3">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript en modo estricto">
+  <img src="https://img.shields.io/badge/licencia-propietaria-294EB9" alt="Licencia propietaria">
 </p>
 
 <p align="center">
-  <b>La operación diaria de una tienda retail, en el teléfono del equipo.</b><br>
-  KPIs, comisiones, horarios, plan del día, pendientes, chat y comunicados.
+  <a href="https://team.clarvex.tech">Abrir CLARVEX</a> ·
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#arquitectura">Arquitectura</a> ·
+  <a href="#desarrollo-local">Desarrollo local</a> ·
+  <a href="#documentación">Documentación</a>
 </p>
 
-<p align="center">
-  <a href="https://team.clarvex.tech">team.clarvex.tech</a>
-</p>
+## El producto
 
----
+CLARVEX Team reúne información comercial, coordinación del equipo y seguimiento de tareas para tiendas retail. Los asesores consultan sus resultados y actividades durante la jornada. Gerencia supervisa el desempeño de la tienda, organiza la operación y da seguimiento a los asuntos que requieren atención.
 
-Es **móvil primero** — los asesores la usan desde el piso de venta, entre cliente y cliente — y tiene además una interfaz de **escritorio** para gerencia en `/escritorio/*`.
+La plataforma ofrece tres experiencias conectadas a la misma API y base de datos.
 
-<p align="center">
-  <img src="docs/assets/app-claro.png" alt="Pantalla de acceso en tema claro" width="45%">
-  &nbsp;&nbsp;
-  <img src="docs/assets/app-oscuro.png" alt="Pantalla de acceso en tema oscuro" width="45%">
-</p>
+| Experiencia | Uso principal |
+| --- | --- |
+| **PWA** | Acceso desde el navegador o mediante instalación en el teléfono, con navegación móvil y temas claro y oscuro. |
+| **Aplicación Android** | Portada «Mi día», integración con el dispositivo, cámara, escaneo y notificaciones nativas. El contenedor se mantiene en un repositorio independiente. |
+| **Escritorio de gerencia** | Centro de control de ventas y operación, tendencias, desempeño del equipo y panel de ventas en vivo. |
 
-<p align="center">
-  <sub>Tema claro y oscuro. Las dos capturas las genera el propio CI en cada ejecución: son las referencias contra las que se comparan las pruebas de regresión visual.</sub>
-</p>
+Las capacidades disponibles dependen del puesto, la tienda, la configuración y el dispositivo. La aplicación Android incorpora una cola para operaciones compatibles con trabajo sin conexión.
 
----
+## Funcionalidades
 
-## Stack
+| Área | Capacidades |
+| --- | --- |
+| **Ventas y metas** | KPIs diarios, desglose por día y colaborador, avance a meta, tendencias e indicadores comerciales. |
+| **Comisiones** | Cálculo por rol y esquema configurado, con periodos de calendario retail. |
+| **Equipo y jornada** | Horarios, asistencia, solicitudes de corrección, días y cambios, uniformes y gestión de dispositivos. |
+| **Operación** | Plan del día, pendientes con responsables y fechas, bitácora, checklist de apertura y cierre, y evidencias. |
+| **Inventario** | Conteos, marbetes, faltantes y herramientas de kardex. |
+| **Comunicación** | Comunicados con confirmación de lectura, chat, notificaciones y reconocimientos. |
+| **Capacitación** | Contenidos formativos, evaluaciones y seguimiento de cursos y certificados. |
+| **Campañas** | Captura de donativos, metas, avances y reconocimientos por campaña. |
+| **WhatsApp** | Avisos operativos, consultas, recepción de evidencias y moderación de grupos configurados. |
+| **Administración y soporte** | Gestión de tiendas, usuarios y suscripciones, además de seguimiento de solicitudes de soporte. |
 
-| | |
-|---|---|
-| Framework | Next.js 15.5 (App Router) |
-| Lenguaje | TypeScript (strict) |
-| Estilos | Tailwind CSS 3.4 |
-| Componentes | Base UI (headless) + componentes propios |
-| Movimiento | framer-motion |
-| Base de datos | PostgreSQL 16 + Prisma 5.22 |
-| Sesión | JWT (HS256) con `jose` |
-| Archivos | Cloudflare R2 (bucket privado) |
-| Errores | Sentry |
-| Runtime | Node 22.23 · **pnpm 10.12** |
+### Acceso por responsabilidad
 
----
+| Perfil | Alcance |
+| --- | --- |
+| **Asesor** | Información personal de ventas, metas, comisiones, horarios y trabajo asignado. |
+| **Gerente y subgerente** | Indicadores de tienda, seguimiento del equipo y herramientas de coordinación y captura. |
+| **Regional** | Consulta y seguimiento de las tiendas autorizadas. |
+| **Administrador de plataforma** | Administración de tiendas, usuarios y facturación según sus permisos. |
 
-## Cómo se alimenta de datos
+Las comprobaciones de acceso se realizan en el servidor y consideran la tienda y la identidad de la sesión.
 
-La captura operativa vive en **Retool** (`captura-clarvex`) y escribe por la API
-segura de Clarvex: horarios, asistencia, KPIs, tráfico, descuentos, ticket
-electrónico y Cuota Justa.
+## Arquitectura
 
-⚠️ **Ya no se leen los Excel de SharePoint.** Axo deshabilitó los enlaces
-anónimos el 11 de agosto de 2026 y cinco de las seis fuentes cayeron. La
-estructura de columnas del RDV se conserva documentada en `CLAUDE.md` porque
-define qué significa cada dato, no porque siga siendo la fuente.
-
-| Archivo | Alimenta | Tabla |
-|---|---|---|
-| **RDV** (Diario de ventas) | Ventas, metas, tráfico, comisiones | `Kpi` |
-| **Horarios** | Quién trabaja cada día | `Schedule` |
-
-> ⚠️ **Son archivos distintos y pueden contradecirse.** Para saber si alguien trabaja o descansa, la fuente de verdad es **`Schedule.status`** — nunca la meta diaria del RDV. Ver `lib/working-today.ts`.
-
-Otros dos conceptos importantes:
-
-- **Calendario retail**, no gregoriano. Semanas y meses se calculan con `lib/rdv-week.ts` y `lib/kpi-period.ts`.
-- **Comisiones**: el alcance se mide contra el **mínimo**, no contra la meta. Asesor usa su mínimo individual; gerencia usa el de tienda. Ver `lib/commission.ts` (y sus tests antes de tocar nada).
-
----
-
-## Puesta en marcha
-
-```bash
-pnpm install
-pnpm exec prisma generate
-pnpm run dev          # http://localhost:3000
+```mermaid
+flowchart LR
+  PWA["PWA"] --> APP["CLARVEX · Next.js"]
+  ANDROID["Aplicación Android"] --> APP
+  DESK["Escritorio de gerencia"] --> APP
+  RETOOL["Captura en Retool"] --> API["API autorizada"]
+  API --> APP
+  APP --> DB[("PostgreSQL")]
+  APP --> R2["Archivos privados · Cloudflare R2"]
+  APP <--> WA["WhatsApp · Evolution API y n8n"]
+  APP --> OTEL["OpenTelemetry y Grafana Faro"]
 ```
 
-Crea un `.env` (nunca lo subas al repo). Ver **`.env.example`** para la lista completa y comentada. Lo mínimo:
+La captura operativa se realiza desde Retool mediante endpoints autorizados de CLARVEX. Las vistas de la plataforma consultan los datos persistidos para presentar resultados, horarios y seguimiento del trabajo. Las integraciones externas se habilitan mediante configuración por servicio y tienda.
+
+El modelo de datos conserva dos criterios centrales.
+
+- El calendario retail define los periodos de ventas y metas.
+- `Schedule.status` determina la condición laboral de una persona para una fecha. Las metas y las ventas se consultan desde los registros de KPIs.
+
+### Stack tecnológico
+
+| Capa | Tecnología |
+| --- | --- |
+| Aplicación | Next.js 16.4.6, App Router y React 19.3 |
+| Lenguaje | TypeScript con comprobación estricta |
+| Interfaz | Tailwind CSS 4.3, Base UI y componentes propios |
+| Visualización y movimiento | Recharts y Motion (`framer-motion`) |
+| Persistencia | PostgreSQL 16, Prisma 7.10 y adaptador `pg` |
+| Autenticación | JWT con `jose`, PIN y WebAuthn |
+| Archivos | Cloudflare R2 mediante API compatible con S3 |
+| Observabilidad | OpenTelemetry en servidor y Grafana Faro en navegador |
+| Ejecución | Node.js 24 según `.nvmrc` y pnpm 10.12.1 |
+| Producción | AWS EC2 y PM2, con despliegues por versión |
+
+Las versiones de referencia se mantienen en [`package.json`](package.json), [`pnpm-lock.yaml`](pnpm-lock.yaml) y [`.nvmrc`](.nvmrc).
+
+## Desarrollo local
+
+El acceso al código y su uso están sujetos a autorización del titular y a las condiciones de [`LICENSE`](LICENSE).
+
+### Requisitos
+
+- Node.js en la versión indicada por `.nvmrc`.
+- pnpm 10.12.1, disponible mediante Corepack.
+- Una base PostgreSQL local dedicada al desarrollo.
+- Configuración de los servicios que se necesiten probar.
+
+### Instalación
+
+```bash
+git clone https://github.com/CLARVEX-TEAM/clarvex-platform.git
+cd clarvex-platform
+corepack pnpm install --frozen-lockfile
+```
+
+Copiar `.env.example` a `.env` y adaptar la configuración al entorno local. Para el arranque básico, definir `DATABASE_URL` y `AUTH_SECRET`. La plantilla incluye referencias para almacenamiento, notificaciones e integraciones opcionales.
 
 ```env
-DATABASE_URL="postgresql://USER:PASS@localhost:5432/clarvex_team?schema=public"
-AUTH_SECRET="minimo-32-caracteres"        # openssl rand -base64 32
-EXCEL_PROXY_WORKER_URL="https://tu-worker.workers.dev"
-# + credenciales de R2, VAPID (push), WebAuthn y CRON_SECRET
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/clarvex_dev?schema=public"
+AUTH_SECRET="reemplazar-por-un-secreto-aleatorio-de-al-menos-32-caracteres"
 ```
 
----
-
-## Seguridad
-
-- **PIN** de 4 dígitos (bcrypt) + **biometría** (WebAuthn / Face ID / huella)
-- **JWT** de 7 días con `sessionVersion`: el logout o un cambio de PIN invalidan los tokens anteriores al instante
-- **Middleware** que exige sesión en todo `/api/*`, salvo una allowlist explícita (login, cron, webhooks)
-- **Rate limiting** respaldado en Postgres (funciona entre procesos de PM2). Si la BD falla, cae a memoria local — *fail-closed*, nunca abre la puerta
-- **Bucket R2 privado**: las fotos de perfil se sirven por un proxy autenticado (`/api/files/photo`) y el resto de archivos con **URLs firmadas** de 1 hora
-- **Archivos separados por tienda** (`stores/<storeId>/…`): una tienda no puede leer los archivos de otra
-- Headers: CSP, HSTS, X-Frame-Options, X-Content-Type-Options
-
-> 🚨 **La cookie de sesión usa `sameSite=lax`. NO la subas a `strict`.**
-> Con `strict`, Android **no adjunta la cookie** al abrir la PWA en frío desde el ícono, y el usuario acaba en `/login` cada vez que cierra la app. `lax` mantiene la protección CSRF que importa (no viaja en POST/PUT/DELETE cross-site). Ya se rompió una vez por "endurecerla".
-
----
-
-## Monitoreo
-
-- **`GET /api/health`** — público, verifica la BD. Devuelve `200 {status:"ok"}` o `503 {status:"degraded"}`. Lo consume **Uptime Kuma** (con alerta a Telegram).
-- **`GET /api/health?deep=1`** con `Authorization: Bearer <CRON_SECRET>` — verifica además R2.
-- **Sentry** para errores en producción. Session Replay está **desactivado a propósito**: grabaría datos de ventas y de empleados.
-
-## Backups
-
-`scripts/backup-db.ts` hace `pg_dump` y lo sube a R2 (retención 30 días). Corre por crontab diario en el VPS.
-
-> Los respaldos van a un **bucket aislado** con su **propio token** (`BACKUP_R2_*`). Si compartieran credenciales con la app, la misma llave que sube las fotos podría borrar los backups — y un servidor comprometido destruiría los datos *y* las copias de seguridad de un tirón.
-
-Restaurar:
-```bash
-docker exec -i clarvex_postgres pg_restore -d "$DB" --clean --if-exists < archivo.dump
-```
-
----
-
-## Antes de cada commit
+Generar el cliente de Prisma y aplicar las migraciones a la base local configurada.
 
 ```bash
-pnpm exec tsc --noEmit
-pnpm exec eslint . --max-warnings 0
-pnpm test
-pnpm run build
+corepack pnpm exec prisma generate
+corepack pnpm exec prisma migrate deploy
+corepack pnpm dev --webpack
 ```
 
-Y para lo que no es código de la app:
+La aplicación queda disponible en `http://localhost:3000`. El arranque de desarrollo utiliza Webpack, en línea con la configuración de compilación del repositorio. El alta inicial de tiendas y usuarios depende de la configuración del entorno.
+
+### Compilación de producción
+
+Configurar también `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGIN` para el dominio correspondiente antes de compilar y ejecutar en producción.
 
 ```bash
-bash tests/deploy-release.sim.sh    # el despliegue por versiones, sin AWS
-bash tests/restaurar-aislado.sim.sh # restauración, con Docker simulado
-bash -n scripts/*.sh                # los guiones de operación se pueden leer
+corepack pnpm build
+corepack pnpm start
 ```
 
-> ⚠️ **`NODE_ENV=test` solo para los tests, nunca antes del `build`.** Con esa
-> variable puesta, la guarda de `lib/prisma.ts` lanza al importarse y el build
-> falla al recolectar datos de página, con un error que no señala la causa.
+## Calidad y pruebas
 
-## Integración y aislamiento entre tiendas
+La validación combina análisis estático, pruebas unitarias, integración con PostgreSQL efímero, verificaciones de seguridad y pruebas de navegador.
 
-```bash
-pnpm exec tsx --test tests/integracion/*.test.ts
+| Comando | Validación |
+| --- | --- |
+| `corepack pnpm exec tsc --noEmit --incremental false` | Tipos de TypeScript. |
+| `corepack pnpm lint` | ESLint con cero advertencias permitidas. |
+| `corepack pnpm test` | Suite unitaria. |
+| `corepack pnpm test:security-protection` | Guardas de protección del entorno de pruebas. |
+| `corepack pnpm test:integration` | Integración y aislamiento entre tiendas. |
+| `corepack pnpm test:visual` | Renderizado, tokens y comportamiento de pantallas públicas en Playwright. |
+| `corepack pnpm build` | Compilación de producción. |
+
+Las suites que cargan Prisma requieren `TEST_DATABASE_URL`. La integración requiere además `ALLOW_INTEGRATION_TEST_DATABASE=true`, `NODE_ENV=test` y una base local desechable con registros sintéticos. El comando `test:integration` establece las dos últimas variables de ejecución. La preparación del entorno se documenta en la [guía de pruebas](docs/testing/SAFE_TEST_ENVIRONMENT.md) y en el [workflow de CI](.github/workflows/ci.yml).
+
+Las pruebas de navegador utilizan Chromium. Las verificaciones públicas actuales cubren `/login` y `/mantenimiento` en claro y oscuro. Para los scripts de despliegue y restauración existen simulaciones independientes en [`tests/deploy-release.sim.sh`](tests/deploy-release.sim.sh) y [`tests/restaurar-aislado.sim.sh`](tests/restaurar-aislado.sim.sh).
+
+El estado vigente de las comprobaciones puede consultarse en [GitHub Actions](https://github.com/CLARVEX-TEAM/clarvex-platform/actions/workflows/ci.yml).
+
+## Seguridad y datos
+
+- Sesiones mediante cookies `HttpOnly` y `Secure` en producción, con revocación por versión de sesión.
+- Autorización por rol, tienda y recurso en los endpoints.
+- Limitación de solicitudes y controles para operaciones sensibles.
+- Archivos en almacenamiento privado y acceso mediante proxy autenticado o enlaces firmados.
+- Configuración de secretos mediante variables de entorno y credenciales con alcance por servicio.
+- Identidad de dispositivos Android mediante llaves registradas y validación de solicitudes firmadas.
+- Cabeceras de seguridad, incluida una política de contenido configurada para los servicios utilizados.
+
+La vinculación de un dispositivo acredita la posesión de su llave registrada. La procedencia de una APK depende de los controles de atestación o aprobación del dispositivo que estén disponibles.
+
+## Operación y despliegue
+
+La publicación se realiza mediante un proceso manual autorizado. El [workflow de despliegue](.github/workflows/deploy.yml) incorpora comprobaciones del commit y de CI. El script [`deploy-release.sh`](scripts/deploy-release.sh) prepara una release independiente, comprueba los procesos de PM2 y verifica la salud antes de completar la activación.
+
+Cada release conserva sus artefactos de compilación. El procedimiento contempla la recuperación de la versión anterior ante un fallo de activación. Las migraciones se gestionan por separado y su reversión requiere un plan específico.
+
+| Recurso | Función |
+| --- | --- |
+| `GET /api/health` | Comprobación pública del estado de la aplicación y la base de datos. |
+| `GET /api/health?deep=1` | Comprobación adicional de R2 con autorización del cron. |
+| [`scripts/backup-db.ts`](scripts/backup-db.ts) | Respaldo de PostgreSQL a R2 y, según configuración, S3, con política de retención. |
+| [`scripts/restaurar-aislado.sh`](scripts/restaurar-aislado.sh) | Verificación de un respaldo en un contenedor PostgreSQL temporal y aislado. |
+| [`scripts/vigilar-crons.ts`](scripts/vigilar-crons.ts) | Seguimiento de ejecuciones programadas. |
+
+## Estructura del repositorio
+
+```text
+app/                    Rutas, pantallas y endpoints de Next.js
+components/             Interfaz compartida, PWA, APK y escritorio
+lib/                    Lógica de dominio, autorización e integraciones
+prisma/                 Esquema y migraciones
+public/                 Identidad visual y archivos públicos
+scripts/                Despliegue, respaldos y operación
+tests/                  Pruebas unitarias, integración y navegador
+docs/                   Documentación técnica y recursos
 ```
 
-⚠️ **Solo corren en CI.** Necesitan `TEST_DATABASE_URL` apuntando a un Postgres
-local y desechable, ya sembrado. Sin esa variable **se saltan solas**, que es lo
-correcto: `tests/seed-test-db.ts` hace `TRUNCATE ... CASCADE` sobre todas las
-tablas, y en una máquina de desarrollo no hay garantía de que la base apuntada
-sea de mentira.
+## Documentación
 
-El trabajo `integracion` de la CI levanta ese Postgres como servicio efímero,
-con credenciales de mentira. El paso de integración precarga
-`tests/local-network-only.cjs`: rechaza archivos `.env` locales y conexiones TCP
-a hosts externos en Node, incluido el servidor hijo. La fuente de Google se
-sustituye por `tests/google-fonts-fixture.cjs` solo en las pruebas.
+| Documento | Contenido |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Instrucciones de trabajo y decisiones del proyecto. |
+| [`CLAUDE.md`](CLAUDE.md) | Contexto técnico y antecedentes operativos. |
+| [`GUIA-AGENTE.md`](GUIA-AGENTE.md) | Guía de trabajo para el agente de desarrollo. |
+| [`.env.example`](.env.example) | Referencia inicial de configuración. |
+| [`prisma/schema.prisma`](prisma/schema.prisma) | Modelo de datos de la plataforma. |
+| [`.github/workflows/`](.github/workflows/) | Validaciones y automatización del repositorio. |
+| [`LICENSE`](LICENSE) | Titularidad y condiciones de uso del software. |
 
-La suite HTTP cubre lecturas por tienda, capturas de KPIs, Cuota Justa, kardex,
-exportaciones XLSX y rechazo de sesiones de gerente/asesor en los endpoints
-reservados al backend. El secreto de captura representa a un backend autorizado
-para varias tiendas: la vinculación de cada gerente con su tienda sigue siendo
-responsabilidad de `requireManagerIdentity` en Retool. Estas pruebas no verifican
-la configuración externa de Retool.
-
-⚠️ Antes de truncar se comprueba el CONTENIDO, no solo el nombre de la base: un
-usuario sin prefijo `TEST-` o una tienda que no sea sintética abortan el
-borrado. Que la URL contenga «test» no basta.
-
-Para comprobar un respaldo ya disponible, en una máquina de pruebas con Docker:
-
-```bash
-bash scripts/restaurar-aislado.sh /ruta/al/respaldo.dump
-```
-
-El contenedor tiene nombre único por ejecución y no publica puertos ni tiene red.
-Si se especifica `RESTAURAR_CONTENEDOR` y el nombre está ocupado, aborta: ya no
-existe la opción `RESTAURAR_FORZAR`. La limpieza usa exclusivamente el ID devuelto
-por `docker create`, nunca un nombre preexistente. `pg_restore` debe terminar
-sin errores en una transacción; después se validan los recuentos. Se omiten
-propietarios y ACL originales en esta prueba aislada, por lo que no certifica
-su recuperación ni reemplaza una verificación funcional de los datos restaurados.
-
-## Pantallas públicas (Playwright)
-
-```bash
-pnpm test:visual
-```
-
-Corre en navegador real, móvil, **claro y oscuro**, sobre `/login` y
-`/mantenimiento` — las únicas que renderizan sin base de datos. Comprueba cosas
-que ni el build, ni el lint, ni las pruebas de Node pueden ver:
-
-- Que los tokens de color produzcan **colores válidos** y no canales sueltos
-- Que los `@keyframes` de los efectos **lleguen al CSS servido**
-- Que el fondo animado **no capture toques**
-- Que las pantallas **rendericen sin excepciones**
-
-> **Sobre comparar capturas de pantalla:** se intentó y se retiró. La app tiene
-> demasiada actividad en el cliente (service worker, avisos de PWA,
-> framer-motion, intro de apertura) y Playwright nunca conseguía dos capturas
-> consecutivas idénticas: fallaba una de cada dos sin que nada hubiera cambiado.
-> Hacerlo bien requiere un **modo de pruebas** en el build que apague todo eso.
-> Está documentado en `tests/visual/public-pages.spec.ts` con los ocho enfoques
-> que se probaron, por si alguien lo retoma.
-
-## Despliegue
-
-**Actions → Deploy → Run workflow**, escribiendo `DESPLEGAR`. No hace falta
-entrar por `ssh`.
-
-Sigue siendo **manual a propósito**: la app calcula la nómina de doce personas y
-corre en una máquina de 3.7 GB donde `next build` tarda minutos apoyándose en
-swap. Desplegar en cada commit encadenaría builds que no caben a la vez.
-
-El workflow espera a que la **CI del mismo commit** termine verde, canjea un
-token OIDC por credenciales de una hora y ejecuta `scripts/deploy-release.sh` en
-el servidor mediante SSM. Sin llaves guardadas y sin abrir el puerto 22.
-
-### Cada versión se construye APARTE
-
-```
-/home/ubuntu/clarvex/
-├─ repo/                     el clon; solo se le hace fetch
-├─ compartido/.env           uno solo, lo comparten todas las versiones
-├─ releases/<fecha>-<sha>/   una carpeta por versión, con su .next
-└─ estado/actual             qué versión se está sirviendo
-```
-
-⚠️ **No construir sobre la instalación viva.** Aquí vivía un `git pull && pnpm
-run build` de una línea sobre el directorio que se estaba sirviendo, y es
-exactamente lo que este esquema vino a retirar: `next build` reescribe `.next`
-en el sitio, así que mientras compila la versión activa está desmontada y, si el
-build falla, no queda nada a lo que volver sin recompilar. (La ruta que citaba,
-`/root/clarvex-app`, era además la del servidor viejo, apagado desde el 27 de
-agosto de 2026.)
-
-⚠️ **Volver atrás no recompila.** La versión anterior conserva su `.next` y su
-`node_modules`, así que recuperarse es apuntar PM2 a esa carpeta. El guion ya lo
-hace solo si la nueva no arranca o no responde sana; a mano, desde el servidor
-—`estado/anterior` solo existe a partir del segundo despliegue—:
-
-```bash
-ANTERIOR=$(cat /home/ubuntu/clarvex/estado/anterior)
-pm2 delete clarvex-team && pm2 start "$ANTERIOR/ecosystem.config.cjs" --update-env && pm2 save
-echo "$ANTERIOR" > /home/ubuntu/clarvex/estado/actual
-```
-
-⚠️ **Las migraciones NO vuelven atrás**: revertir el código no deshace un
-`ALTER TABLE`. Por eso las migraciones de este proyecto son aditivas, y el guion
-avisa cuando aplicó una.
-
-Lo que decide el despliegue ante cada fallo está cubierto por
-`tests/deploy-release.sim.sh`, que corre en CI con un `pnpm`, `pm2` y `curl` de
-mentira y sin tocar nada real.
-
-### Ventana de mantenimiento
-
-Para cerrar la app al equipo mientras se hace algo delicado. El `.env` es **uno
-solo y compartido** por todas las versiones:
-
-```bash
-echo "MAINTENANCE_MODE=1" >> /home/ubuntu/clarvex/compartido/.env && pm2 reload clarvex-team --update-env   # cerrar
-sed -i '/^MAINTENANCE_MODE=/d' /home/ubuntu/clarvex/compartido/.env && pm2 reload clarvex-team --update-env # abrir
-```
-
-`/api/health` sigue respondiendo 200 (para que Uptime Kuma no alerte) y los
-`platformAdmin` entran igual, para poder verificar con la app cerrada al resto.
-
----
-
-## Roles
-
-| | Ve |
-|---|---|
-| **ASESOR** | Solo *sus* KPIs, metas, comisiones, horarios y pendientes |
-| **GERENTE / SUBGERENTE** | KPIs de tienda y de cada asesor, horarios del equipo, todo lo demás. Puede crear y eliminar |
-| **REGIONAL** | Varias tiendas |
-| **platformAdmin** | Administración de la plataforma (`/admin`): alta de tiendas y facturación |
-
-## Secciones
-
-`/login` · `/manager` · `/advisor` · `/kpis` · `/horarios` · `/plan` · `/pendientes` · `/bitacora` · `/comunicados` · `/chat` · `/conteos` · `/faltantes` · `/capacitacion` · `/encuestas` · `/kudos` · `/checklist` · `/equipo` · `/solicitudes` · `/datos` · `/perfil` · `/suscripcion` · `/admin` · `/escritorio/*` (gerencia)
-
----
-
-## Reglas que NO se rompen
-
-```
-❌ prisma migrate reset  ·  borrar tablas, usuarios o KPIs  ·  recrear la BD
-❌ Meter datos demo
-❌ Usar producción como entorno de pruebas
-❌ Arreglar errores de tipos con `any`
-❌ Cambiar la lógica de comisiones o las columnas del RDV sin aprobación
-```
-
-Más contexto para trabajar en el repo: **`CLAUDE.md`**.
-
----
-
-## Propiedad
+## Propiedad y contacto
 
 **Copyright © 2026 Adrian Luna. Todos los derechos reservados.**
 
-Software propietario. No es de código abierto. Queda prohibida su copia,
-modificación, distribución o uso sin autorización previa y por escrito del
-titular. Ver [`LICENSE`](LICENSE).
+El software, su documentación y su identidad visual se rigen por las condiciones de [`LICENSE`](LICENSE). El uso, la reproducción, la modificación y la distribución requieren autorización del titular.
 
-El acceso concedido para evaluación o auditoría es temporal, revocable, limitado
-a la lectura y no transfiere derecho alguno sobre el software.
+Contacto del proyecto a través del [perfil de CLARVEX Team en GitHub](https://github.com/CLARVEX-TEAM).
