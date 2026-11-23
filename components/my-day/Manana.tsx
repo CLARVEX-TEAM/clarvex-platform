@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Shirt, Sunrise } from "lucide-react";
+import { esJornadaLaboral } from "@/lib/my-day";
 
 /**
  * Mañana — el cierre de «Mi día».
@@ -41,11 +42,16 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
    */
   if (!datos?.turno) return null;
 
-  const trabaja = datos.turno.status === "WORKING";
+  const trabaja = esJornadaLaboral(datos.turno.status);
+  const conteo = datos.turno.status === "INVENTORY";
   const horas = datos.turno.start
     ? `${datos.turno.start}${datos.turno.end ? ` – ${datos.turno.end}` : ""}`
-    : null;
+    : datos.turno.end ? `Salida: ${datos.turno.end}` : null;
   const dia = DIAS[datos.diaSemana] ?? "mañana";
+  const titulo = conteo ? "Conteo" : trabaja ? (horas ?? "Entras") : "Descansas";
+  const detalle = trabaja
+    ? (horas ? (conteo ? horas : null) : "Sin hora capturada todavía")
+    : "No tienes turno asignado";
 
   return (
     <section className="papel-elev-alta mt-6 overflow-hidden rounded-[26px] bg-ink px-6 py-6 text-card">
@@ -59,13 +65,9 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
         </span>
         <div className="min-w-0">
           <p className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
-            {trabaja ? (horas ?? "Entras") : "Descansas"}
+            {titulo}
           </p>
-          {trabaja && horas ? null : (
-            <p className="mt-0.5 text-sm opacity-70">
-              {trabaja ? "Sin hora capturada todavía" : "No tienes turno asignado"}
-            </p>
-          )}
+          {detalle && <p className="mt-0.5 text-sm opacity-70">{detalle}</p>}
         </div>
       </div>
 
