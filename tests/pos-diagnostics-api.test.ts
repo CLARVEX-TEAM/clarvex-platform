@@ -68,7 +68,7 @@ const attempt = { provider: "gemini" as const, model: "ficticio", startedAt: "20
 type FilaHorario = { userId: string; status: string; user: { name: string } };
 
 function capture(
-  mode: "fail" | "ok" | "ambiguous" | "invalid" | "vacio" = "fail",
+  mode: "fail" | "ok" | "ambiguous" | "invalid" | "vacio" | "externo" = "fail",
   storageFails = false,
   storeExists = true,
   horario: FilaHorario[] = []
@@ -111,6 +111,8 @@ function capture(
               // ejecutan-- y su pie tambien cuadra, porque cero entre uno es
               // cero. Sigue siendo una lectura «valida» que no dice nada: eso
               // es justo lo que el aviso del horario tiene que cazar.
+              : mode === "externo" ? conPie([row, { name: "EXTERNO, NUEVO", tickets: 1, units: 0, unitsReturned: 1,
+                  gross: 0, discount: 58, afterDiscount: 58, returns: 174, net: -116, avgUnits: -1, avgAmount: -116 }])
               : mode === "vacio" ? conPie([{ ...row, tickets: 0, units: 0, unitsReturned: 0,
                   gross: 0, discount: 0, afterDiscount: 0, returns: 0, net: 0, avgUnits: 0, avgAmount: 0 }])
               : report
@@ -127,10 +129,10 @@ function capture(
   );
   return { route, saved, counts: () => ({ reads, queries }) };
 }
-function request(token = secret, document = original.toString("base64")) {
+function request(token = secret, document = original.toString("base64"), supportsExternalReturns = false) {
   return new Request("http://localhost/api/admin/capture/kpis/pos-report", {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ storeId: "TEST-STORE-A", imageBase64: `data:application/pdf;base64,${document}`, mimeType: "application/pdf" })
+    body: JSON.stringify({ supportsExternalReturns, storeId: "TEST-STORE-A", imageBase64: `data:application/pdf;base64,${document}`, mimeType: "application/pdf" })
   });
 }
 
@@ -186,6 +188,17 @@ test("captura POS: éxito no archiva documentos y conserva el prellenado habitua
   const json = await response.json();
   assert.equal(json.entries[0].dailySales, 603.45);
   assert.ok(!("attempts" in json));
+});
+
+test("la devolución externa requiere un cliente que pueda asignarla y llega sin IVA", async () => {
+  const e = capture("externo");
+  assert.equal((await e.route.POST(request())).status, 422);
+  const result = await e.route.POST(request(undefined, undefined, true));
+  assert.equal(result.status, 200);
+  const body = await result.json();
+  assert.deepEqual(body.externalReturns, [{ posName: "EXTERNO, NUEVO", dailySales: -100 }]);
+  assert.equal(body.entries.length, 1);
+  assert.equal(body.entries[0].dailySales, 603.45);
 });
 
 function history(actor: "none" | "manager" | "advisor" | "admin" | "demo", broken = false) {

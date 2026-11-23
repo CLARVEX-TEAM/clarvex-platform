@@ -28,6 +28,7 @@ export const maxDuration = 60;
  * internas del reporte. Un dígito mal leído rompe alguna y la carga se detiene.
  */
 const bodySchema = z.object({
+  supportsExternalReturns: z.boolean().optional(),
   storeId: z.string().min(1).max(64),
   // Captura del visor (~100 KB) o el PDF exportado (~32 KB). El techo deja margen.
   imageBase64: z.string().min(1).max(12_000_000),
@@ -108,6 +109,18 @@ export async function POST(request: Request) {
       match.ambiguous.map((item) => `«${item.name}» podría ser ${item.candidates.join(" o ")}.`));
   }
 
+  const unknownNames = new Set(match.unmatched);
+  const externalReturns = converted.value
+    .filter(row => row.dailySales < 0 && unknownNames.has(row.name))
+    .map(row => ({ posName: row.name, dailySales: row.dailySales }));
+
+  if (externalReturns.length && !parsed.data.supportsExternalReturns) {
+    return NextResponse.json({ error: "Actualiza la captura de KPIs para asignar las devoluciones externas antes de cargar el reporte." }, { status: 422 });
+  }
+  if (new Set(match.matched.map(item => item.user.id)).size !== match.matched.length) {
+    return reject("matching", "Dos filas del POS coinciden con la misma persona.", ["Revisa los nombres antes de capturar la venta."]);
+  }
+
   /*
    * ⚠️ **La única red contra una fila que el lector NUNCA VIO.**
    *
@@ -164,6 +177,7 @@ export async function POST(request: Request) {
       grossSales: item.row.grossSales,
       discountAmount: item.row.discountAmount
     })),
+    externalReturns,
     unmatched: match.unmatched,
     scheduledMissing,
     scheduledMissingNotice: avisoDeAusentes(scheduledMissing)
