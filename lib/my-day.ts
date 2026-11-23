@@ -21,9 +21,13 @@ export function progressPercent(value: number, goal: number): number {
   return Math.max(0, Math.min(100, Math.round((value / goal) * 100)));
 }
 
+export function esJornadaLaboral(status: string): boolean {
+  return status === "WORKING" || status === "INVENTORY";
+}
+
 export function shiftSummary(shift: MyDayShift | null): string {
   if (!shift) return "Horario pendiente de cargar";
-  if (shift.status !== "WORKING" && shift.status !== "INVENTORY") {
+  if (!esJornadaLaboral(shift.status)) {
     const labels: Record<string, string> = {
       OFF: "Día de descanso",
       VACATION: "Vacaciones",
