@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isApiError, requireSession } from "@/lib/api";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { ventaPorDia } from "@/lib/kpi-dias";
+import { historialDeCortes } from "@/lib/historial-cortes";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,12 @@ export async function GET(request: NextRequest) {
   }
 
   const gerencia = session.role === "GERENTE" || session.role === "SUBGERENTE";
+  if (request.nextUrl.searchParams.get("cortes") === "1") {
+    if (!gerencia) return NextResponse.json({ error: "Solo gerencia puede consultar el historial de cortes." }, { status: 403 });
+    if (inicio !== fin) return NextResponse.json({ error: "Elige un solo día." }, { status: 400 });
+    const cortes = await historialDeCortes(session.storeId, desde);
+    return NextResponse.json({ cortes }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const filas = await prisma.kpi.findMany({
     where: {
       storeId: session.storeId,

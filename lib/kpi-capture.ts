@@ -11,6 +11,7 @@ import {
   type NormalizedTraffic,
   type TrafficCaptureEntry
 } from "@/lib/kpi-capture-entry";
+import type { Prisma } from "@/lib/prisma-client";
 import { prisma } from "@/lib/prisma";
 import { reconstructRdvWeek } from "@/lib/rdv-week";
 import { retailMonthBoundsFor } from "@/lib/report-deadlines";
@@ -51,7 +52,8 @@ export type KpiCaptureResult = {
 export async function captureKpis(
   storeId: string,
   entries: KpiCaptureEntry[],
-  traffic: TrafficCaptureEntry[] = []
+  traffic: TrafficCaptureEntry[] = [],
+  db: Prisma.TransactionClient = prisma
 ): Promise<{ ok: false; errors: string[] } | { ok: true; result: KpiCaptureResult }> {
   const normalized: NormalizedKpiEntry[] = [];
   const errors: string[] = [];
@@ -74,7 +76,7 @@ export async function captureKpis(
 
   const employeeNumbers = Array.from(new Set(deduped.map((item) => item.employeeNumber)));
   const users = employeeNumbers.length > 0
-    ? await prisma.user.findMany({
+    ? await db.user.findMany({
         where: {
           storeId,
           OR: [
@@ -108,7 +110,7 @@ export async function captureKpis(
   }
 
   const dates = Array.from(new Map(matched.map((item) => [item.date.toISOString(), item.date])).values());
-  const existing = await prisma.kpi.findMany({
+  const existing = await db.kpi.findMany({
     where: { storeId, userId: { in: Array.from(new Set(matched.map((i) => i.userId))) }, date: { in: dates } },
     select: { userId: true, date: true }
   });
@@ -135,7 +137,7 @@ export async function captureKpis(
   }
   const mixed: string[] = [];
   for (const { userId, employeeNumber, weekNumber } of Array.from(marginWeeks.values())) {
-    const weekly = await prisma.kpi.findFirst({
+    const weekly = await db.kpi.findFirst({
       where: { storeId, userId, weekNumber, grossSales: { not: null }, discountDaily: false },
       select: { id: true }
     });
@@ -173,7 +175,7 @@ export async function captureKpis(
         : {})
     };
     try {
-      await prisma.kpi.upsert({
+      await db.kpi.upsert({
         where: { userId_date: { userId: item.userId, date: item.date } },
         update: data,
         create: {
@@ -198,9 +200,9 @@ export async function captureKpis(
 
   // El tráfico va DESPUÉS de escribir las filas: si se aplicara antes, las que
   // se acaban de crear se quedarían sin él.
-  const trafficDatesApplied = await applyTraffic(storeId, normalizedTraffic);
-  const datesReranked = await rerankDates(storeId, dates);
-  const monthsRecalculated = await recalculateMonths(storeId, matched);
+  const trafficDatesApplied = await applyTraffic(storeId, normalizedTraffic, db);
+  const datesReranked = await rerankDates(storeId, dates, db);
+  const monthsRecalculated = await recalculateMonths(storeId, matched, db);
 
   return {
     ok: true,
@@ -226,17 +228,17 @@ export async function captureKpis(
  * número de personas. Guardarlo en una sola fila dejaría al resto sin
  * conversión.
  */
-async function applyTraffic(storeId: string, traffic: NormalizedTraffic[]): Promise<number> {
+async function applyTraffic(storeId: string, traffic: NormalizedTraffic[], db: Prisma.TransactionClient): Promise<number> {
   let applied = 0;
   for (const { date, value } of traffic) {
-    const rows = await prisma.kpi.findMany({
+    const rows = await db.kpi.findMany({
       where: { storeId, date },
       select: { id: true, transactions: true }
     });
     if (rows.length === 0) continue;
 
     for (const row of rows) {
-      await prisma.kpi.update({
+      await db.kpi.update({
         where: { id: row.id },
         data: { traffic: value, conversion: computeConversion(row.transactions, value) }
       });
@@ -253,10 +255,10 @@ async function applyTraffic(storeId: string, traffic: NormalizedTraffic[]): Prom
  * descendente y desempata por venta. Se recorre TODA la tienda en esa fecha, no
  * solo lo capturado, porque el puesto es relativo.
  */
-async function rerankDates(storeId: string, dates: Date[]): Promise<number> {
+async function rerankDates(storeId: string, dates: Date[], db: Prisma.TransactionClient): Promise<number> {
   let reranked = 0;
   for (const date of dates) {
-    const rows = await prisma.kpi.findMany({
+    const rows = await db.kpi.findMany({
       where: { storeId, date },
       select: { id: true, dailySales: true, dailyGoal: true, ranking: true }
     });
@@ -275,7 +277,7 @@ async function rerankDates(storeId: string, dates: Date[]): Promise<number> {
       const ranking = index + 1;
       // Solo se escribe lo que cambia: evita mover `updatedAt` de filas intactas.
       if (row.ranking !== ranking) {
-        await prisma.kpi.update({ where: { id: row.id }, data: { ranking } });
+        await db.kpi.update({ where: { id: row.id }, data: { ranking } });
       }
     }
     reranked += 1;
@@ -299,7 +301,8 @@ async function rerankDates(storeId: string, dates: Date[]): Promise<number> {
  */
 export async function recalculateMonths(
   storeId: string,
-  matched: Array<{ userId: string; date: Date }>
+  matched: Array<{ userId: string; date: Date }>,
+  db: Prisma.TransactionClient = prisma
 ): Promise<number> {
   const months = new Map<string, { userId: string; from: Date; to: Date }>();
   for (const item of matched) {
@@ -310,7 +313,7 @@ export async function recalculateMonths(
   }
 
   for (const { userId, from, to } of Array.from(months.values())) {
-    const rows = await prisma.kpi.findMany({
+    const rows = await db.kpi.findMany({
       where: { storeId, userId, date: { gte: from, lte: to } },
       select: { id: true, dailySales: true, dailyGoal: true, monthlySales: true, monthlyGoal: true }
     });
@@ -322,7 +325,7 @@ export async function recalculateMonths(
       (row) => Number(row.monthlySales) !== monthlySales || Number(row.monthlyGoal) !== monthlyGoal
     );
     if (stale.length > 0) {
-      await prisma.kpi.updateMany({
+      await db.kpi.updateMany({
         where: { id: { in: stale.map((row) => row.id) } },
         data: { monthlySales, monthlyGoal }
       });

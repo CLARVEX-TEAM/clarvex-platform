@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { firmarLectura, centavos } from "@/lib/pos-corte";
 import { z } from "zod";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { avisoDeAusentes, quienFaltaEnElReporte } from "@/lib/pos-ausentes";
@@ -28,6 +29,7 @@ export const maxDuration = 60;
  * internas del reporte. Un dígito mal leído rompe alguna y la carga se detiene.
  */
 const bodySchema = z.object({
+  supportsCuadre: z.boolean().optional(),
   supportsExternalReturns: z.boolean().optional(),
   storeId: z.string().min(1).max(64),
   // Captura del visor (~100 KB) o el PDF exportado (~32 KB). El techo deja margen.
@@ -161,7 +163,20 @@ export async function POST(request: Request) {
     conVenta
   );
 
+  let cuadre;
+  if (parsed.data.supportsCuadre) {
+    const previo = await prisma.posCorte.findFirst({ where: { storeId: store.id, date: diaDelReporte }, orderBy: { revision: "desc" } });
+    const conIva = read.value.rows.reduce((s, f) => s + centavos(f.net), 0) / 100;
+    const sinIva = converted.value.reduce((s, f) => s + centavos(f.dailySales), 0) / 100;
+    const token = firmarLectura({ storeId: store.id, date: read.value.from, revision: previo?.revision ?? 0,
+      conIva, sinIva, ventas: match.matched.map(({row, user}) => ({ employeeNumber: user.employeeNumber, dailySales: row.dailySales })),
+      externas: externalReturns }, process.env.ADMIN_CAPTURE_SECRET!.trim());
+    cuadre = { conIva, sinIva, token, anteriores: previo?.ajustes ?? [],
+      sinAsignar: converted.value.filter(f => unknownNames.has(f.name) && f.dailySales > 0)
+        .map(f => ({ posName: f.name, dailySales: f.dailySales })) };
+  }
   return NextResponse.json({
+    cuadre,
     ok: true,
     date: read.value.from,
     storeNumber: read.value.storeNumber,

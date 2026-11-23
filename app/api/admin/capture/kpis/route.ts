@@ -4,6 +4,9 @@ import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { captureKpis } from "@/lib/kpi-capture";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { avisarVentaEnVivo } from "@/lib/venta-en-vivo";
+import { ConflictoPos, corteInput } from "@/lib/pos-corte";
+import { historialDeCortes } from "@/lib/historial-cortes";
+import { guardarCortePos } from "@/lib/guardar-corte-pos";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +24,7 @@ export const maxDuration = 120;
  */
 const bodySchema = z.object({
   storeId: z.string().min(1).max(64),
+  corte: corteInput.optional(),
   entries: z
     .array(
       z.object({
@@ -35,7 +39,6 @@ const bodySchema = z.object({
         discountAmount: z.union([z.number(), z.string()]).nullish()
       })
     )
-    .min(1, "No se recibió ninguna fila.")
     .max(400),
   // Tráfico de TIENDA por fecha. Va aparte de `entries` porque no es un dato de
   // persona: se escribe igual en la fila de cada asesor de ese día.
@@ -49,6 +52,16 @@ const bodySchema = z.object({
     .max(40)
     .optional()
 });
+
+export async function GET(request: Request) {
+  const unauthorized = requireAdminCapture(request);
+  if (unauthorized) return unauthorized;
+  const params = Object.fromEntries(new URL(request.url).searchParams);
+  const parsed = z.object({ storeId: z.string().min(1).max(64), date: z.iso.date() }).safeParse(params);
+  if (!parsed.success) return NextResponse.json({ error: "Fecha o tienda inválidas." }, { status: 400 });
+  const cortes = await historialDeCortes(parsed.data.storeId, new Date(parsed.data.date));
+  return NextResponse.json({ date: parsed.data.date, cortes }, { headers: { "Cache-Control": "private, no-store" } });
+}
 
 export async function POST(request: Request) {
   const unauthorized = requireAdminCapture(request);
@@ -72,7 +85,17 @@ export async function POST(request: Request) {
   const store = await prisma.store.findUnique({ where: { id: parsed.data.storeId }, select: { id: true } });
   if (!store) return NextResponse.json({ error: "Tienda no encontrada." }, { status: 404 });
 
-  const outcome = await captureKpis(parsed.data.storeId, parsed.data.entries, parsed.data.traffic ?? []);
+  const { corte, entries, storeId, traffic = [] } = parsed.data;
+  if (!entries.length && !corte && !traffic.length) return NextResponse.json({ error: "Sin datos que guardar." }, { status: 400 });
+  let outcome;
+  try {
+    outcome = corte ? await guardarCortePos(storeId, corte, entries, traffic) : await captureKpis(storeId, entries, traffic);
+  } catch (error) {
+    if (error instanceof ConflictoPos) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (corte && error && typeof error === "object" && "code" in error && ["P2034", "P2002"].includes(String(error.code)))
+      return NextResponse.json({ error: "Otra captura cambió el día. Vuelve a cargarlo." }, { status: 409 });
+    throw error;
+  }
   if (!outcome.ok) {
     return NextResponse.json({ error: "Hay filas invalidas.", detail: outcome.errors }, { status: 422 });
   }

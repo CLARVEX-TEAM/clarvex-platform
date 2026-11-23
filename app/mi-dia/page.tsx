@@ -64,6 +64,7 @@ type MyDay = {
   shift: { status: string; start: string | null; end: string | null; zone: string | null; summary: string } | null;
   uniform: { top: string; bottom: string; note: string | null } | null;
   /** Lo de mañana: ver `components/my-day/Manana.tsx`. */
+  cambiosHorario?: string[];
   manana?: MananaDatos | null;
   attendance: {
     status: "ON_TIME" | "LATE" | "ABSENT" | "EXCUSED" | "REST" | "VACATION" | "PAID_DAY" | "INVENTORY";
@@ -647,6 +648,12 @@ export default function MyDayPage() {
           cabecera de `Manana`.
         */}
         <Manana datos={data.manana} />
+        {!!data.cambiosHorario?.length && (
+          <section className="mt-4 rounded-2xl bg-card p-5" aria-label="Cambios en tu horario">
+            <h2 className="font-semibold">Qué cambió en tu horario</h2>
+            <ul className="mt-2 space-y-2 text-sm">{data.cambiosHorario.map(dia => <li key={dia}>{dia}</li>)}</ul>
+          </section>
+        )}
       </AppFrame>
     </>
   );

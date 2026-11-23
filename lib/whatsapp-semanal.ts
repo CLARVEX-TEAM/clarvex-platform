@@ -132,14 +132,17 @@ export type HorariosDePersona = { persona: Persona; dias: DiaHorario[]; huella: 
  */
 export async function horariosDeLaSemana(storeId: string, inicio: Date): Promise<{ personas: HorariosDePersona[]; ultimoCambio: Date | null }> {
   const fin = new Date(inicio.getTime() + 6 * DIA_MS);
-  const [personas, filas] = await Promise.all([
+  const [personas, filas, ajustes] = await Promise.all([
     personasDe(storeId),
     prisma.schedule.findMany({
       where: { storeId, date: { gte: inicio, lte: fin } },
       select: { userId: true, date: true, status: true, startTime: true, endTime: true, updatedAt: true }
-    })
+    }),
+    prisma.cambioTurno.groupBy({ by: ["userId"], where: { storeId, date: { gte: inicio, lte: fin } }, _max: { createdAt: true } })
   ]);
-  const ultimoCambio = filas.reduce<Date | null>((max, f) => (!max || f.updatedAt > max ? f.updatedAt : max), null);
+  const editados = new Set(ajustes.map(f => f.userId));
+  const ultimoAjuste = ajustes.reduce<Date | null>((max, f) => f._max.createdAt && (!max || f._max.createdAt > max) ? f._max.createdAt : max, null);
+  const ultimoCambio = filas.reduce<Date | null>((max, f) => (!max || f.updatedAt > max ? f.updatedAt : max), ultimoAjuste);
   const porClave = new Map(filas.map((f) => [`${f.userId}|${claveDia(f.date)}`, f]));
   const fechas = diasDeLaSemana(inicio);
   const resultado = personas
@@ -157,7 +160,7 @@ export async function horariosDeLaSemana(storeId: string, inicio: Date): Promise
       return { persona, dias, huella };
     })
     // Quien no tiene nada esa semana (baja reciente, alta pendiente) no recibe una semana vacía.
-    .filter((h) => h.dias.some((d) => d.status !== "SIN_CAPTURA" && d.status !== "TERMINATED"));
+    .filter((h) => editados.has(h.persona.id) || h.dias.some((d) => d.status !== "SIN_CAPTURA" && d.status !== "TERMINATED"));
   return { personas: resultado, ultimoCambio };
 }
 

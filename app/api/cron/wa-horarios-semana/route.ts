@@ -1,3 +1,4 @@
+import { cambiosDeHorario } from "@/lib/cambios-turno";
 import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { resolveMonterreyDate } from "@/lib/cron-time";
@@ -66,7 +67,8 @@ export async function POST(request: Request) {
       const fin = new Date(inicio.getTime() + 6 * DIA_MS);
       const previos = await prisma.retailAlertLog.findMany({
         where: { storeId: store.id, alertType: ALERTA, periodKey: { startsWith: `${semana}:` } },
-        select: { userId: true, periodKey: true }
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { id: true, userId: true, periodKey: true, createdAt: true }
       });
       const telefonos = await telefonosDe(personas.map((p) => p.persona.id));
       const laboran = await laboranHoy(personas.map((p) => p.persona.id), hoy);
@@ -78,20 +80,28 @@ export async function POST(request: Request) {
           resumen.enEspera += 1;
           continue;
         }
-        const clave = `${semana}:${h.huella}`;
+        const huella = `${semana}:${h.huella}`;
         const suyos = previos.filter((p) => p.userId === h.persona.id);
-        if (suyos.some((p) => p.periodKey === clave)) {
+        const previo = suyos[0];
+        if (!previo && h.dias.every(d => d.status === "SIN_CAPTURA" || d.status === "TERMINATED")) continue;
+        if (previo?.periodKey.split(":")[1] === h.huella) {
           resumen.sinCambios += 1;
           continue;
         }
+        const clave = suyos.some(p => p.periodKey === huella) ? huella + ":" + previo.id : huella;
+        const cambios = previo ? cambiosDeHorario(await prisma.cambioTurno.findMany({
+          where: { storeId: store.id, userId: h.persona.id, date: { gte: inicio, lte: fin }, createdAt: { gt: previo.createdAt } },
+          orderBy: { id: "asc" }
+        })) : [];
+        const detalle = cambios.length ? "\n\n*Qué cambió*\n" + cambios.join("\n") : "";
         // La semana retail de la tienda (domingo a sábado), numerada como en el RDV.
         const base = { nombre: h.persona.name, semana: reconstructRdvWeek(inicio).weekNumber, inicio, fin, dias: h.dias, actualizacion: suyos.length > 0 };
         if (enviados > 0) await esperar(PAUSA_MS);
         const via = await enviarSemanal({
           userId: h.persona.id,
           telefonos,
-          texto: textoHorarios({ ...base, conTarjeta: true }),
-          textoSinTarjeta: textoHorarios(base),
+          texto: textoHorarios({ ...base, conTarjeta: true }) + detalle,
+          textoSinTarjeta: textoHorarios(base) + detalle,
           tarjeta: () => tarjetaHorarios({ ...base, tienda: store.name }),
           nombreArchivo: `horarios-${semana}.png`,
           push: {
