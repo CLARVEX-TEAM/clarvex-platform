@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       select: { dailyGoal: true, dailySales: true, transactions: true, traffic: true, updatedAt: true }
     });
     const meta = filas.reduce((t, k) => t + Number(k.dailyGoal), 0);
-    if (meta <= 0) continue; // sin metas del día no hay reporte que mandar
+    if (!filas.length || (hora !== "21" && meta <= 0)) continue; // sin metas del día no hay reporte que mandar
     resumen.tiendas += 1;
 
     const venta = filas.reduce((t, k) => t + Number(k.dailySales), 0);
@@ -68,10 +68,24 @@ export async function POST(request: Request) {
       select: { upliftPercent: true }
     });
 
-    const bloque = reporteDeVenta({ tienda: store.name, meta, uplift: cierre ? Number(cierre.upliftPercent) : 15, venta, tickets, trafico });
-    const aviso = capturado
+    const bloque = reporteDeVenta({ tienda: store.name, meta, uplift: cierre ? Number(cierre.upliftPercent) : 15, venta, tickets, trafico, revisionCierre: hora === "21" });
+    let aviso = capturado
       ? `📋 *${titulo}* — listo para copiar 👇\n_Venta capturada a las ${ultima ? horaDe(ultima) : "—"}._`
       : `📋 *${titulo}*\n⚠️ Todavía no hay venta capturada de hoy: captúrala y el reporte de abajo sale en $0.00.`;
+
+    let enviarBloque = meta > 0;
+    if (hora === "21") {
+      const corte = await prisma.posCorte.findFirst({ where: { storeId: store.id, date: hoy }, orderBy: { revision: "desc" } });
+      enviarBloque = enviarBloque && (capturado || corte !== null);
+      const revision = [corte ? "Último corte POS guardado a las " + horaDe(corte.createdAt) + "." : "Sin corte POS registrado hoy."];
+      if (corte && Math.round(venta * 100) !== Math.round(Number(corte.sinIva) * 100))
+        revision.push("La venta actual difiere del último corte guardado.");
+      if (!capturado && !corte) revision.push("Falta confirmar la venta.");
+      if (meta <= 0) revision.push("Falta la meta diaria.");
+      if (trafico <= 0) revision.push(filas.some(f => f.traffic !== null)
+        ? "Tráfico registrado en cero; conversión pendiente." : "Falta tráfico para calcular conversión.");
+      aviso = "📋 *Revisión del cierre*\n" + revision.join("\n");
+    }
 
     const gerencia = await prisma.user.findMany({
       where: { storeId: store.id, active: true, checklistOnly: false, role: { in: ["GERENTE", "SUBGERENTE"] } },
@@ -87,8 +101,10 @@ export async function POST(request: Request) {
       const tel = telefonos.get(g.id);
       if (!tel || ya.has(g.id) || !laboran.has(g.id)) continue;
       if (!(await enviarAvisoPorWhatsApp({ phone: tel, text: aviso }))) continue;
-      await new Promise((r) => setTimeout(r, 1200));
-      await enviarAvisoPorWhatsApp({ phone: tel, text: bloque });
+      if (enviarBloque) {
+        await new Promise((r) => setTimeout(r, 1200));
+        if (!(await enviarAvisoPorWhatsApp({ phone: tel, text: bloque }))) continue;
+      }
       await prisma.dailyNotificationLog.create({ data: { employeeId: g.id, date: dateKey, type: tipo } });
       resumen.enviados += 1;
     }

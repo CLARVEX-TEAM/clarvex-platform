@@ -36,6 +36,7 @@ export function reporteDeVenta(opciones: {
   venta: number;
   tickets: number;
   trafico: number;
+  revisionCierre?: boolean;
 }): string {
   const minimo = opciones.meta / (1 + (opciones.uplift ?? 15) / 100);
   const alcance = opciones.meta > 0 ? Math.round((opciones.venta / opciones.meta) * 100) : 0;
@@ -46,6 +47,6 @@ export function reporteDeVenta(opciones: {
     `Mínimo:${dinero(minimo)}`,
     `Venta:${dinero(opciones.venta)}`,
     `Alcance:${alcance}`,
-    `TC:${tc}%`
+    opciones.revisionCierre && opciones.trafico <= 0 ? "TC:Pendiente" : `TC:${tc}%`
   ].join("\n");
 }

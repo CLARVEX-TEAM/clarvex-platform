@@ -6,6 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import * as zod from "zod";
 import * as ausentes from "../lib/pos-ausentes";
+import * as corte from "../lib/pos-corte";
 import * as productivity from "../lib/pos-productivity";
 import { decodePosDocument } from "../lib/pos-failure-store";
 import type { PosFailure } from "../lib/pos-failure-store";
@@ -77,9 +78,14 @@ function capture(
   let reads = 0, queries = 0;
   const route = load<typeof import("../app/api/admin/capture/kpis/pos-report/route")>(
     "app/api/admin/capture/kpis/pos-report/route.ts", {
-      "next/server": next, zod, "@/lib/admin-capture-auth": auth, "@/lib/pos-productivity": productivity, "@/lib/pos-ausentes": ausentes,
+      "next/server": next, zod, "@/lib/pos-corte": corte, "@/lib/admin-capture-auth": auth, "@/lib/pos-productivity": productivity, "@/lib/pos-ausentes": ausentes,
       "@/lib/store-people": { PERSON_WHERE: { active: true } },
       "@/lib/prisma": { prisma: {
+        posCorte: { findFirst: async ({where}: {where: {storeId: string; date: Date}}) => {
+          assert.equal(where.storeId, "TEST-STORE-A");
+          assert.equal(where.date.toISOString().slice(0,10), report.from);
+          return { revision: 2, ajustes: [] };
+        } },
         store: { findUnique: async () => { queries++; return storeExists ? { id: "TEST-STORE-A" } : null; } },
         user: { findMany: async (args: { where: { storeId: string } }) => {
           assert.equal(args.where.storeId, "TEST-STORE-A");
@@ -125,14 +131,14 @@ function capture(
           saved.push(data); return id;
         }
       }) }
-    }
+    }, { ADMIN_CAPTURE_SECRET: secret }
   );
   return { route, saved, counts: () => ({ reads, queries }) };
 }
-function request(token = secret, document = original.toString("base64"), supportsExternalReturns = false) {
+function request(token = secret, document = original.toString("base64"), supportsExternalReturns = false, supportsCuadre = false) {
   return new Request("http://localhost/api/admin/capture/kpis/pos-report", {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ supportsExternalReturns, storeId: "TEST-STORE-A", imageBase64: `data:application/pdf;base64,${document}`, mimeType: "application/pdf" })
+    body: JSON.stringify({ supportsCuadre, supportsExternalReturns, storeId: "TEST-STORE-A", imageBase64: `data:application/pdf;base64,${document}`, mimeType: "application/pdf" })
   });
 }
 
@@ -199,6 +205,15 @@ test("la devolución externa requiere un cliente que pueda asignarla y llega sin
   assert.deepEqual(body.externalReturns, [{ posName: "EXTERNO, NUEVO", dailySales: -100 }]);
   assert.equal(body.entries.length, 1);
   assert.equal(body.entries[0].dailySales, 603.45);
+});
+
+test("el cuadre del documento completo incluye la devolución externa una sola vez sin IVA", async () => {
+  const response = await capture("externo").route.POST(request(undefined, undefined, true, true));
+  assert.equal(response.status, 200);
+  const { cuadre } = await response.json();
+  assert.equal(cuadre.conIva, 584);
+  assert.equal(cuadre.sinIva, 503.45);
+  assert.equal(corte.abrirLectura(cuadre.token, secret, "TEST-STORE-A").revision, 2);
 });
 
 function history(actor: "none" | "manager" | "advisor" | "admin" | "demo", broken = false) {

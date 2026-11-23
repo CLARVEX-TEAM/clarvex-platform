@@ -257,9 +257,9 @@ function DetalleDelDia({ dia, onClose }: { dia: DiaDeVenta | null; onClose: () =
                 }
               >
                 <Encabezado dia={dia} />
-                <ul className="space-y-1 overflow-y-auto px-3 pb-3">
+                <div className="overflow-y-auto px-3 pb-3"><ul className="space-y-1">
                   {dia.personas.map((p, i) => <FilaPersona key={p.userId} p={p} lugar={i + 1} />)}
-                </ul>
+                </ul><HistorialDevoluciones key={dia.fecha} dia={dia.fecha} /></div>
               </Dialog.Popup>
             </div>
           </Dialog.Portal>
@@ -267,6 +267,33 @@ function DetalleDelDia({ dia, onClose }: { dia: DiaDeVenta | null; onClose: () =
       </AnimatePresence>
     </Dialog.Root>
   );
+}
+
+type CorteDelDia = { revision: number; createdAt: string; actor: string; sinIva: string;
+  ajustes: { posName: string; nombre: string; dailySales: number }[] };
+
+function HistorialDevoluciones({ dia }: { dia: string }) {
+  const [cortes, setCortes] = useState<CorteDelDia[] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/kpis/dias?cortes=1&start=" + dia + "&end=" + dia, { cache: "no-store", signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) throw new Error("Historial no disponible");
+        const data = await res.json();
+        if (!controller.signal.aborted) setCortes(data.cortes);
+      }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [dia]);
+  return <details className="mt-3 rounded-xl border border-line p-3 text-sm">
+    <summary className="cursor-pointer font-semibold">Cortes y devoluciones</summary>
+    {error ? <p>No se pudo consultar el historial.</p> : !cortes ? <p>Cargando…</p> : !cortes.length ?
+      <p>Sin cortes registrados para este día.</p> : cortes.map(c => <div key={c.revision} className="mt-3">
+        <p className="font-semibold">Corte {c.revision} · {new Date(c.createdAt).toLocaleTimeString("es-MX", { timeZone: "America/Monterrey", hour: "2-digit", minute: "2-digit" })}</p>
+        <p>{c.actor} · {money(Number(c.sinIva))} sin IVA</p>
+        {c.ajustes.length ? c.ajustes.map(a => <p key={a.posName}>{a.posName} → {a.nombre} · {money(a.dailySales)} sin IVA</p>) : <p>Sin devoluciones externas.</p>}
+      </div>)}
+  </details>;
 }
 
 function Encabezado({ dia }: { dia: DiaDeVenta }) {

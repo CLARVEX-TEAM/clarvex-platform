@@ -11,6 +11,8 @@ datasource db {
 }
 
 model Store {
+  cambiosTurno                   CambioTurno[]
+  cortesPos                      PosCorte[]
   id                             String                        @id @default(cuid())
   name                           String
   createdAt                      DateTime                      @default(now())
@@ -174,6 +176,7 @@ model SyncLog {
 }
 
 model User {
+  cambiosTurno                  CambioTurno[]
   id                            String                        @id @default(cuid())
   name                          String
   email                         String                        @unique
@@ -431,6 +434,35 @@ model EmployeeNumberAlias {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model PosCorte {
+  id         String   @id @default(cuid())
+  storeId    String
+  date       DateTime @db.Date
+  revision   Int
+  actor      String
+  conIva     Decimal  @db.Decimal(14, 2)
+  sinIva     Decimal  @db.Decimal(14, 2)
+  ajustes    Json
+  createdAt  DateTime @default(now())
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, date, revision])
+}
+
+model CambioTurno {
+  id        BigInt   @id @default(autoincrement())
+  storeId   String
+  userId    String
+  date      DateTime @db.Date
+  antes     Json
+  despues   Json
+  createdAt DateTime @default(now())
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, userId, date, createdAt])
 }
 
 model Kpi {

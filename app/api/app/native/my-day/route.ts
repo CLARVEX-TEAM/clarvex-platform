@@ -1,3 +1,4 @@
+import { cambiosDeHorario } from "@/lib/cambios-turno";
 import { NextResponse } from "next/server";
 import { isApiError, requireSession } from "@/lib/api";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
@@ -149,6 +150,12 @@ export async function GET(request: Request) {
 
   if (!user || !store) return NextResponse.json({ error: "No se encontró tu jornada." }, { status: 404 });
 
+  const inicioSemana = new Date(day.getTime() - day.getUTCDay() * 86_400_000);
+  const cambiosHorario = cambiosDeHorario(await prisma.cambioTurno.findMany({
+    where: { storeId: session.storeId, userId: session.userId,
+      date: { gte: day, lt: new Date(inicioSemana.getTime() + 14 * 86_400_000) } },
+    orderBy: { id: "asc" }
+  }), "ultimoPorDia");
   const uniforms: UniformDay[] = mergeWithDefaults(uniformRows.map((row) => ({
     weekday: row.weekday,
     womanTop: row.womanTop,
@@ -182,6 +189,7 @@ export async function GET(request: Request) {
      * descansar: decir «descansas» sobre un horario que nadie ha capturado
      * mandaría a alguien a su casa un día que le tocaba entrar.
      */
+    cambiosHorario,
     manana: {
       diaSemana: new Date(day.getTime() + 86_400_000).getUTCDay(),
       turno: turnoManana
