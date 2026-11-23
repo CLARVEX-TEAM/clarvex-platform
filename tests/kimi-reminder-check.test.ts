@@ -1,74 +1,45 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
+import { requireCron } from "../lib/cron-auth";
 
-/*
- * Por qué existen estas pruebas.
- *
- * /api/kimi/reminder-check manda WhatsApp privados a los teléfonos del equipo.
- * Está protegida con CRON_SECRET porque la llama un workflow n8n: si el
- * secreto no se exige, cualquiera que adivine la URL dispara mensajes a
- * números reales. La puerta de auth es la parte que NO se puede romper en
- * silencio: si falla abierta, nadie lo nota hasta que llegan mensajes
- * inesperados.
- *
- * El recorrido completo (qué empleados reciben qué) se cubre con las pruebas
- * de integración contra la base de datos de pruebas (clarvex_test); aquí solo
- * se verifica que la puerta no se abre sin el secreto correcto.
- */
-
-test("sin Authorization devuelve 401", async () => {
-  // lib/prisma exige estas dos juntas al importarse; el 401 sale antes de tocar la BD.
-  process.env.ALLOW_INTEGRATION_TEST_DATABASE = "true";
-  process.env.CRON_SECRET = "secreto-de-prueba";
-  const { POST } = await import("../app/api/kimi/reminder-check/route");
-  const res = await POST(
-    new Request("http://localhost/api/kimi/reminder-check?type=task", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-
-    })
-  );
-  assert.equal(res.status, 401);
+// Ejecuta el handler y su autorización reales. Un acceso al resto de las
+// dependencias antes del 401 hace fallar la prueba sin inicializar Prisma ni WhatsApp.
+const source = readFileSync("app/api/kimi/reminder-check/route.ts", "utf8");
+const code = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+}).outputText;
+const route = {} as typeof import("../app/api/kimi/reminder-check/route");
+vm.runInNewContext(code, {
+  exports: route,
+  require: (id: string) => id === "@/lib/cron-auth" ? { requireCron } : new Proxy({}, {
+    get() { throw new Error("La ruta accedió a " + id + " antes de autorizar."); }
+  })
 });
 
-test("con un secreto distinto devuelve 401", async () => {
-  process.env.ALLOW_INTEGRATION_TEST_DATABASE = "true";
-  process.env.CRON_SECRET = "secreto-de-prueba";
-  const { POST } = await import("../app/api/kimi/reminder-check/route");
-  const res = await POST(
-    new Request("http://localhost/api/kimi/reminder-check?type=task", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer otro-secreto"
-      },
-
-    })
-  );
-  assert.equal(res.status, 401);
-});
-
-test("sin CRON_SECRET configurado es fail-closed (401)", async () => {
-  process.env.ALLOW_INTEGRATION_TEST_DATABASE = "true";
-  const prev = process.env.CRON_SECRET;
-  delete process.env.CRON_SECRET;
-  try {
-    const { POST } = await import("../app/api/kimi/reminder-check/route");
-    const res = await POST(
-      new Request("http://localhost/api/kimi/reminder-check?type=task", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer cualquier-cosa"
-        },
-  
-      })
-    );
-    assert.equal(res.status, 401);
-  } finally {
-    if (prev !== undefined) process.env.CRON_SECRET = prev;
-  }
-});
+for (const [title, secret, authorization] of [
+  ["sin Authorization devuelve 401", "secreto-de-prueba", undefined],
+  ["con un secreto distinto devuelve 401", "secreto-de-prueba", "Bearer otro-secreto"],
+  ["sin CRON_SECRET configurado devuelve 401", undefined, "Bearer cualquier-cosa"]
+] as const) {
+  test(title, async (t) => {
+    const original = process.env.CRON_SECRET;
+    t.after(() => {
+      if (original === undefined) delete process.env.CRON_SECRET;
+      else process.env.CRON_SECRET = original;
+    });
+    if (secret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = secret;
+    const headers = new Headers();
+    if (authorization) headers.set("Authorization", authorization);
+    const response = await route.POST(new Request("http://localhost/api/kimi/reminder-check?type=task", {
+      method: "POST", headers
+    }));
+    assert.equal(response.status, 401);
+  });
+}
 
 test("el descanso se lee por fecha, nunca por día de la semana", async () => {
   // Un OFF de otra semana en el mismo día dejaba sin aviso a quien hoy sí trabaja.
