@@ -77,6 +77,10 @@ function lector(options: { bedrock?: Respuesta[]; gemini?: Respuesta[] }) {
     console: { warn: (...args: unknown[]) => warnings.push(args) },
     fetch: async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
+      const schema = body.generationConfig.responseSchema;
+      assert.ok(schema.required.includes("promedio"));
+      assert.deepEqual(schema.properties.promedio.required.slice().sort(), Object.keys(pie(fila)).sort());
+      assert.equal(schema.properties.promedio.nullable, true);
       const parts = body.contents[0].parts;
       calls.push({ provider: "gemini", prompt: parts[0].text, document: parts[1].inline_data.data, mime: parts[1].inline_data.mime_type });
       const response = next("gemini");

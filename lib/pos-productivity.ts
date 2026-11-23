@@ -439,6 +439,23 @@ export function matchPosRows(rows: PosCapture[], people: PosPerson[]): PosMatch 
         .some((token) => partes.some((parte) => sameSurname(token, parte)))
     );
 
+    // Una coincidencia aislada (p. ej. solo el nombre de pila) no basta para
+    // descontar dinero. Gerencia puede elegir a esa misma persona al revisar.
+    if (row.dailySales < 0 && candidates.length !== 1) {
+      unmatched.push(row.name);
+      continue;
+    }
+    if (row.dailySales < 0) {
+      const tokens = normalize(candidates[0].name).split(/\s+/);
+      const surname = partes[0];
+      const surnameIndex = tokens.findIndex(token => sameSurname(token, surname));
+      const otherTokens = tokens.filter((_, index) => index !== surnameIndex);
+      const givenNameMatches = partes.slice(1).some(part => otherTokens.some(token => sameSurname(token, part)));
+      if (surnameIndex < 0 || !givenNameMatches) {
+        unmatched.push(row.name);
+        continue;
+      }
+    }
     if (candidates.length === 1) matched.push({ row, user: candidates[0] });
     else if (candidates.length === 0) unmatched.push(row.name);
     else ambiguous.push({ name: row.name, candidates: candidates.map((person) => person.name) });

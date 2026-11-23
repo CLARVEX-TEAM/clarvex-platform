@@ -298,6 +298,16 @@ test("en apellidos cortos no se tolera ninguna errata", () => {
   assert.equal(sameSurname("LARA", "LERA"), false);
 });
 
+test("una devolución exige identificación corroborada o elección manual, incluso con homónimos", () => {
+  const persona = { id: "1", name: "ANA TORRES", employeeNumber: "1" };
+  const row = { name: "TORRES, ANA", dailySales: -100, transactions: 1, pieces: 0,
+    grossSales: null, discountAmount: null };
+  assert.equal(matchPosRows([row], [persona]).matched.length, 1);
+  const externo = { ...row, name: "MOLINA, ANA" };
+  assert.deepEqual(matchPosRows([externo], [persona]).unmatched, [externo.name]);
+  assert.deepEqual(matchPosRows([externo], [persona, { ...persona, id: "2", name: "ANA PEREZ" }]).unmatched, [externo.name]);
+});
+
 test("apellidos distintos de verdad siguen sin emparejar", () => {
   assert.equal(sameSurname("REYES", "POPOCA"), false);
   assert.equal(sameSurname("CASTRO", "TREVINO"), false);

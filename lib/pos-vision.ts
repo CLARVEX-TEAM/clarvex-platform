@@ -59,6 +59,12 @@ const RESPONSE_SCHEMA = {
     from: STRING,
     to: STRING,
     storeNumber: STRING,
+    promedio: {
+      type: "OBJECT", nullable: true,
+      properties: { tickets: NUMBER, units: NUMBER, gross: NUMBER, afterDiscount: NUMBER,
+        net: NUMBER, avgUnits: NUMBER, avgAmount: NUMBER },
+      required: ["tickets", "units", "gross", "afterDiscount", "net", "avgUnits", "avgAmount"]
+    },
     rows: {
       type: "ARRAY",
       items: {
@@ -80,7 +86,7 @@ const RESPONSE_SCHEMA = {
       }
     }
   },
-  required: ["from", "to", "rows"]
+  required: ["from", "to", "rows", "promedio"]
 } as const;
 
 const PROMPT = `Lee la tabla del reporte "Productividad del vendedor" y devuelve JSON.
@@ -113,9 +119,9 @@ Correspondencia EXACTA con las columnas (no cambies el orden si hay devoluciones
   redondees. Si un dato no se alcanza a leer, pon null.
 
 ⚠️ ANTES de responder, VERIFICA estas cuentas por cada fila:
-1. gross - discount = afterDiscount (tolerancia 1 centavo)
+1. gross - discount = afterDiscount en rebajas, gross + discount = afterDiscount al revertir una rebaja (tolerancia 1 centavo)
 2. afterDiscount - returns = net
-3. units / tickets = avgUnits
+3. (units - unitsReturned) / tickets = avgUnits
 4. net / tickets = avgAmount
 Si alguna no cuadra, el número está mal leído: relee esa casilla con cuidado.`;
 
@@ -159,8 +165,8 @@ demás columnas. Cópialos con sus decimales exactos, sin redondear.
 descarte: si la casilla de tickets no se ve, pon null y no un cero.
 
 ⚠️ VERIFICA las cuentas ANTES de responder:
-gross - discount = afterDiscount, afterDiscount - returns = net,
-units / tickets = avgUnits, net / tickets = avgAmount.
+gross - discount = afterDiscount en rebajas, gross + discount = afterDiscount al revertir una rebaja, afterDiscount - returns = net,
+(units - unitsReturned) / tickets = avgUnits, net / tickets = avgAmount.
 Si no cuadran, el número está mal leído: relee con cuidado.`;
 
 const RELECTURA = `La lectura anterior no superó la validación. Relee TODO el
@@ -169,9 +175,9 @@ importes completos de cada vendedor. No reconstruyas un número a partir de
 otros ni cambies valores para que cuadren: transcribe lo que realmente se ve.
 
 ⚠️ ANTES de responder, VERIFICA estas cuentas por cada fila:
-1. gross - discount = afterDiscount (con tolerancia de 1 centavo)
+1. gross - discount = afterDiscount en rebajas, gross + discount = afterDiscount al revertir una rebaja (con tolerancia de 1 centavo)
 2. afterDiscount - returns = net
-3. units / tickets = avgUnits
+3. (units - unitsReturned) / tickets = avgUnits
 4. net / tickets = avgAmount
 Si alguna no cuadra, el número está mal leído: relee esa casilla con cuidado.
 
