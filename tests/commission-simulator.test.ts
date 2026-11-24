@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCommissionSimulation } from "../lib/commission";
+import { buildCommissionSimulation, commissionScenarios } from "../lib/commission";
 import { toKpiPayload, type KpiRow } from "../lib/kpi-payload";
 import type { CommissionRule } from "../lib/types";
 
@@ -160,4 +160,36 @@ test("payload de KPI: convierte Decimal a number y la fecha a YYYY-MM-DD", () =>
   assert.equal(payload.monthlySales, 123_456.78);
   assert.equal(payload.commissionMinimum, 123_456.78);
   assert.equal(payload.date, "2026-07-24");
+});
+
+test("mínimo y 115% muestran comisiones totales exactas aunque ya se hayan superado", () => {
+  const [base, superior] = commissionScenarios({ ...monthly, sales: 130_000 });
+  assert.deepEqual([base.sales, base.amount, base.remaining], [100_000, 1910, 0]);
+  assert.deepEqual([superior.sales, superior.amount, superior.remaining], [115_000, 2633.5, 0]);
+  const actual = buildCommissionSimulation({ ...monthly, sales: superior.sales });
+  assert.equal(actual.real.amount, superior.amount);
+  assert.equal(actual.gap?.atTop, true);
+});
+
+test("el 115% con fracciones requiere alcanzar el siguiente centavo de venta", () => {
+  const [, superior] = commissionScenarios({ ...monthly, minimum: 1000.01, sales: 1000 });
+  assert.deepEqual([superior.sales, superior.remaining, superior.rule?.id], [1150.02, 150.02, "v3"]);
+});
+
+test("usa meta y regla del puesto de gerencia para ventas de tienda, incluido importe fijo", () => {
+  for (const role of ["GERENTE", "SUBGERENTE"] as const) {
+    const rules = [...advisorRules, { ...advisorRules[1], role, payoutType: "FIXED" as const, fixedAmount: 3000 },
+      { ...advisorRules[2], role, commissionPercent: role === "GERENTE" ? 1 : 0.9 }];
+    const [base, superior] = commissionScenarios({ ...monthly, sales: 90_000, goal: 200_000, basis: "META", rules, role });
+    assert.deepEqual([base.sales, base.amount, base.remaining], [200_000, 3000, 110_000]);
+    assert.deepEqual([superior.sales, superior.amount], [230_000, role === "GERENTE" ? 2300 : 2070]);
+  }
+});
+
+test("distingue referencia faltante, nivel sin regla y tasa de cero", () => {
+  assert.deepEqual(commissionScenarios({ ...monthly, goal: 0, minimum: null }), []);
+  const rules = [{ ...advisorRules[1], commissionPercent: 0 }];
+  const [base, superior] = commissionScenarios({ ...monthly, rules });
+  assert.equal(base.amount, 0);
+  assert.equal(superior.amount, null);
 });

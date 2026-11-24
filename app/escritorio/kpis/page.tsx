@@ -4,9 +4,9 @@ import { useCallback, useMemo, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { barCursor, ChartTooltip, lineCursor, shortName } from "@/components/ChartTooltip";
-import { Calculator, CalendarDays, Download, Receipt, Settings2, ShoppingBag, Sparkles, Target, TrendingUp, Trophy, UsersRound, X } from "lucide-react";
+import { CalendarDays, Download, Receipt, Settings2, ShoppingBag, Sparkles, Target, UsersRound, X } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { computeNextBracketGap, formatCommissionLevel, resolveCommissionMinimum } from "@/lib/commission";
+import { SimulatorCard } from "@/components/ui/SimulatorCard";
 import { money } from "@/lib/format";
 
 /** Eje Y de las gráficas: "$450 k" en vez de "450,000.00", que no cabe. */
@@ -15,9 +15,9 @@ const compactMoney = new Intl.NumberFormat("es-MX", {
 });
 import type { KpiPeriod } from "@/lib/kpi-period";
 import type { KpiReportItem } from "@/lib/kpi-report";
-import type { CommissionRule, Role, User } from "@/lib/types";
+import type { User } from "@/lib/types";
 import { paceLabel, paceStatus, periodElapsed } from "@/lib/progress-pace";
-import { KPI_TABS as tabs, METRIC_ACCENT, METRIC_CONFIG, metricAchievement, metricStatus, metricStatusText, isCeiling, formatWeeksElapsed, localDateKey, type KpiTab as Tab, type KpiTarget, type MonthProjection, type MonthSalesProjection, type ReceiptLine, type ReceiptMonth } from "@/lib/kpi-view";
+import { KPI_TABS as tabs, METRIC_ACCENT, METRIC_CONFIG, metricAchievement, metricStatus, metricStatusText, isCeiling, formatWeeksElapsed, localDateKey, type KpiTab as Tab, type KpiTarget, type MonthSalesProjection, type ReceiptLine, type ReceiptMonth } from "@/lib/kpi-view";
 import { ElectronicTicketsPanel } from "@/components/ElectronicTicketsPanel";
 import { targetValue } from "@/lib/electronic-tickets";
 import { useKpiDerived, useKpiReceipts, useKpiReport, useKpiTargets } from "@/lib/use-kpis";
@@ -46,7 +46,6 @@ export default function EscritorioKpis() {
   const [period, setPeriod] = useState<KpiPeriod>("week");
   const [selectedDate, setSelectedDate] = useState(localDateKey(new Date()));
   const [activeTab, setActiveTab] = useState<Tab>("resumen");
-  const [simulatedSales, setSimulatedSales] = useState("");
   const [showTargetSheet, setShowTargetSheet] = useState(false);
   const [iaReport, setIaReport] = useState<any | null>(null);
   const [loadingIaReport, setLoadingIaReport] = useState(false);
@@ -71,8 +70,6 @@ export default function EscritorioKpis() {
 
   useEffect(() => { getSession().then(setSession); }, []);
 
-  // Al recargar el reporte se limpia la simulación de comisión.
-  useEffect(() => { setSimulatedSales(""); }, [period, selectedDate]);
 
   const onLoaded = useCallback(() => setLastUpdated(new Date()), [setLastUpdated]);
   const { report, loading, error } = useKpiReport({ session, period, selectedDate, setSelectedDate, onLoaded });
@@ -80,10 +77,9 @@ export default function EscritorioKpis() {
   const { receipts, receiptsLoading } = useKpiReceipts({ activeTab, session, report, period, selectedDate });
   const {
     isAdvisor, isManager, activeKpi, periodLabel, progress, commissionKpi,
-    hasCommissionMinimum, simulatedAchievement, commissionRole, activeRule,
-    appliedPercent, simulatedCommission, rangeLabel, periodKey,
+    commissionRole, rangeLabel, periodKey,
     periodTargets, monthProjection, monthSalesProjection
-  } = useKpiDerived({ session, report, period, targets, simulatedSales });
+  } = useKpiDerived({ session, report, period, targets });
 
   // Tienda con los KPIs apagados. Se cierra también aquí porque al escritorio
   // se llega por enlace directo y por el buscador de comandos, no solo por el
@@ -185,7 +181,11 @@ export default function EscritorioKpis() {
               </>
             ) : null}
             {activeTab === "ventas" ? <VentasView activeKpi={activeKpi} team={report?.team ?? []} progress={progress} periodLabel={periodLabel} /> : null}
-            {activeTab === "comision" ? <ComisionView activeKpi={commissionKpi ?? activeKpi} rules={report?.commissionRules ?? []} simulatedSales={simulatedSales} setSimulatedSales={setSimulatedSales} activeRule={activeRule} appliedPercent={appliedPercent} simulatedCommission={simulatedCommission} simulatedAchievement={simulatedAchievement} commissionRole={commissionRole} periodLabel={periodLabel} projection={monthProjection} hasMinimum={hasCommissionMinimum} /> : null}
+            {activeTab === "comision" && commissionKpi ? (
+              <SimulatorCard sales={commissionKpi.sales} goal={commissionKpi.goal} minimum={commissionKpi.commissionMinimum}
+                role={commissionRole} basis={report?.commissionBasis} rules={report?.commissionRules ?? []}
+                periodLabel={periodLabel} projection={monthProjection} onViewMonth={period === "week" ? () => setPeriod("month") : undefined} />
+            ) : null}
             {activeTab === "ranking" ? <RankingView ranking={report?.team ?? []} periodLabel={periodLabel} isAdvisor={isAdvisor} currentUserId={report?.currentUserId} /> : null}
             {activeTab === "dias" ? <div className="mx-auto max-w-3xl"><KpiDiasView start={report?.startDate} end={report?.endDate} periodLabel={periodLabel} /></div> : null}
             {activeTab === "historico" ? <div className="mx-auto max-w-3xl"><KpiHistoryView /></div> : null}
@@ -618,74 +618,6 @@ function VentasView({ activeKpi, team, progress, periodLabel }: { activeKpi: Kpi
   );
 }
 
-function ComisionView({ activeKpi, rules, simulatedSales, setSimulatedSales, activeRule, appliedPercent, simulatedCommission, simulatedAchievement, commissionRole, periodLabel, projection, hasMinimum }: { activeKpi: KpiReportItem; rules: CommissionRule[]; simulatedSales: string; setSimulatedSales: (value: string) => void; activeRule?: CommissionRule; appliedPercent: number; simulatedCommission: number; simulatedAchievement: number; commissionRole: Role; periodLabel: string; projection?: MonthProjection | null; hasMinimum: boolean }) {
-  const missingRuleMessage = !hasMinimum ? "Sin mínimo de comisión sincronizado" : `No existe regla para ${commissionRole} ${Math.round(simulatedAchievement)}%`;
-  // "¿Cuánto me falta?" — venta restante para el siguiente bracket de comisión.
-  const bracketGap = hasMinimum && activeKpi.sales > 0
-    ? computeNextBracketGap({ sales: activeKpi.sales, minimum: resolveCommissionMinimum(activeKpi.commissionMinimum ?? null, activeKpi.goal), rules, role: commissionRole })
-    : null;
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="space-y-4">
-        {bracketGap ? (
-          bracketGap.atTop ? (
-            <Card className="border border-warn/35 bg-card p-5">
-              <div className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-400/15 text-2xl">🏆</span>
-                <div>
-                  <h2 className="text-lg font-semibold leading-tight text-ink">¡Nivel máximo de comisión!</h2>
-                  <p className="mt-0.5 text-sm font-semibold text-muted">Ya ganas el {bracketGap.currentPercent}% — mantén el ritmo.</p>
-                </div>
-              </div>
-            </Card>
-          ) : (
-            <Card className="border border-accent/25 bg-card p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-caption font-medium text-muted">Te faltan</p>
-                  <h2 className="mt-1 text-[2rem] font-semibold leading-none text-ink">{money(bracketGap.salesNeeded)}</h2>
-                  <p className="mt-1.5 text-sm text-muted">para el {bracketGap.targetAchievement}% y subir tu comisión de {bracketGap.currentPercent}% a <span className="font-semibold text-accent">{bracketGap.nextPercent}%</span></p>
-                </div>
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent/10 text-2xl">🎯</span>
-              </div>
-              {bracketGap.extraCommission > 0 ? <div className="mt-3"><Mini label="Comisión extra estimada" value={`+${money(bracketGap.extraCommission)}`} /></div> : null}
-            </Card>
-          )
-        ) : null}
-        {projection ? (
-          <Card className="border border-ok/30 bg-card p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div><p className="text-caption font-medium text-muted">Proyección de cierre de mes</p><h2 className="mt-1 text-[2rem] font-semibold leading-none text-ink">{money(projection.projectedCommission)}</h2><p className="mt-1.5 text-sm text-muted">Al ritmo de tus semanas con datos 💰</p></div>
-              <span className="grid size-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-[#10301f]"><TrendingUp size={25} /></span>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2"><Mini label="Venta proy." value={money(projection.projectedSales)} /><Mini label="Nivel actual" value={projection.levelLabel} /><Mini label="Semanas" value={`${formatWeeksElapsed(projection.weeksElapsed)}/${projection.totalWeeks}`} /></div>
-          </Card>
-        ) : null}
-        <Card className="premium-hero p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div><p className="text-caption font-medium text-muted">Comisión estimada {periodLabel}</p><h2 className="mt-1 text-[2.1rem] font-semibold leading-none text-ink">{hasMinimum ? money(simulatedCommission) : "—"}</h2><p className={`mt-1 text-sm ${activeRule ? "text-muted" : "font-semibold text-rose-700"}`}>{activeRule ? `${formatCommissionLevel(activeRule)} por nivel actual` : missingRuleMessage}</p></div>
-            <span className="grid size-12 place-items-center rounded-2xl bg-panel text-accent"><Trophy size={25} /></span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2"><Mini label={activeRule?.payoutType === "FIXED" ? "Importe del nivel" : "Porcentaje"} value={hasMinimum ? formatCommissionLevel(activeRule) : "—"} /><Mini label="Alcance vs mínimo" value={hasMinimum ? `${Math.round(simulatedAchievement)}%` : "—"} /></div>
-        </Card>
-        <Card className="p-5">
-          <div className="mb-2.5 flex items-center gap-2"><Calculator className="text-accent" size={18} /><h2 className="text-lg font-semibold text-ink">Simulador {periodLabel}</h2></div>
-          <input value={simulatedSales} onChange={(event) => setSimulatedSales(event.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={String(Math.round(activeKpi.sales))} aria-label={`Venta simulada ${periodLabel}`} className="min-h-14 w-full rounded-xl border border-line bg-panel px-4 text-h3 font-semibold text-ink outline-hidden transition-colors focus:border-accent" />
-        </Card>
-      </div>
-      <Card className="h-fit p-5">
-        <div className="mb-2.5 flex items-center justify-between"><h2 className="text-lg font-semibold text-ink">Escalera de niveles</h2><Badge>{commissionRole}</Badge></div>
-        {rules.filter((rule) => rule.active && rule.role === commissionRole).map((rule) => (
-          <div key={rule.id} className="flex items-center justify-between border-t border-line py-3 first:border-0">
-            <div><p className="font-semibold text-ink">{rule.minAchievement}% a {rule.maxAchievement ?? "más"}%</p><p className="text-xs text-muted">Regla por cumplimiento</p></div>
-            <Badge tone={rule.id === activeRule?.id ? "success" : "default"}>{formatCommissionLevel(rule)}</Badge>
-          </div>
-        ))}
-      </Card>
-    </div>
-  );
-}
-
 type RankMetricId = "venta" | "conversion" | "upt" | "ept";
 const RANK_METRICS: { id: RankMetricId; label: string; get: (item: KpiReportItem) => number | null; fmt: (value: number) => string }[] = [
   { id: "venta", label: "Venta", get: (item) => item.sales, fmt: (value) => money(value) },
@@ -890,5 +822,3 @@ function TargetSheet({ targets, period, onClose, onSave }: { targets: KpiTarget[
     </div>
   );
 }
-
-function Mini({ label, value }: { label: string; value: string }) { return <div className="px-2"><p className="text-caption font-medium text-muted">{label}</p><p className="mt-1 font-semibold text-ink">{value}</p></div>; }

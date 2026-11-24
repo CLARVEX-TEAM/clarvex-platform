@@ -1,155 +1,101 @@
 "use client";
 
-import { useState } from "react";
-import { Sparkles, TrendingUp } from "lucide-react";
-import { buildCommissionSimulation } from "@/lib/commission";
+import { useId, useState } from "react";
+import { accruedCommission, buildCommissionSimulation, commissionReference, commissionScenarios,
+  computeNextBracketGap, findCommissionRule, formatCommissionLevel, type CommissionBasis } from "@/lib/commission";
 import { money } from "@/lib/format";
+import { formatWeeksElapsed, type MonthProjection } from "@/lib/kpi-view";
 import type { CommissionRule, Role } from "@/lib/types";
 
-interface SimulatorCardProps {
-  /** Venta, meta y mínimo DEL MISMO periodo (por defecto, el mes retail). */
+type Props = {
   sales: number;
   goal: number;
   minimum?: number | null;
   rules: CommissionRule[];
   role: Role;
-  /** Periodo al que corresponden las cifras, para las etiquetas. */
+  basis?: CommissionBasis | null;
   periodLabel?: string;
-}
+  projection?: MonthProjection | null;
+  onViewMonth?: () => void;
+};
 
-export function SimulatorCard({
-  sales,
-  goal,
-  minimum,
-  rules,
-  role,
-  periodLabel = "mes",
-}: SimulatorCardProps) {
-  // null = el usuario no ha movido el deslizador, así que sigue a la venta real
-  // (que cambia al refrescar el dashboard).
-  const [moved, setMoved] = useState<number | null>(null);
+export function SimulatorCard({ periodLabel = "mensual", projection, onViewMonth, ...input }: Props) {
+  const [draft, setDraft] = useState("");
+  const id = useId();
+  const reference = commissionReference(input);
+  const base = input.basis === "META" ? "meta" : "mínimo";
+  const scope = input.role === "ASESOR" ? "Tu venta personal" : "Venta de la tienda";
+  const rules = input.rules.filter(rule => rule.active && rule.role === input.role);
+  const real = accruedCommission(input);
+  const realRule = findCommissionRule(rules, input.role, real.achievement);
+  const customSales = draft === "" ? input.sales : Number(draft);
+  const valid = Number.isFinite(customSales) && (draft === "" || customSales >= 0);
+  const custom = valid ? accruedCommission({ ...input, sales: customSales }) : null;
+  const customRule = custom && findCommissionRule(rules, input.role, custom.achievement);
+  const gap = valid ? computeNextBracketGap({ sales: customSales, minimum: reference, rules, role: input.role }) : null;
+  const { sliderMin, sliderMax } = buildCommissionSimulation(input);
 
-  const { sliderMin, sliderMax, simulatedSales, real, simulated, salesToSimulated, extraCommissionVsReal, gap } = buildCommissionSimulation({
-    sales,
-    goal,
-    minimum,
-    rules,
-    role,
-    simulatedSales: moved ?? undefined,
-  });
-
-  const fill = sliderMax > sliderMin ? ((simulatedSales - sliderMin) / (sliderMax - sliderMin)) * 100 : 0;
-
-  return (
-    <div className="rounded-[28px] bg-black/60 border border-white/8 backdrop-blur-xl p-5 text-white">
-      {/* Cabecera */}
-      <div className="flex items-center justify-between border-b border-white/8 pb-3 mb-4">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="text-[#00FF66]" size={20} />
-          <h3 className="text-base font-semibold tracking-tight">Simulador de Comisión</h3>
-        </div>
-        <span className="text-[10px] font-bold bg-[#00FF66]/10 text-[#00FF66] border border-[#00FF66]/20 rounded-full px-2.5 py-0.5 uppercase tracking-wider">
-          {periodLabel}
-        </span>
+  return <section aria-labelledby={id} className="space-y-4 rounded-2xl border border-line bg-card p-4 text-ink sm:p-5">
+    <header>
+      <h2 id={id} className="text-lg font-semibold">{onViewMonth ? "Simulación semanal" : "Tu comisión " + periodLabel}</h2>
+      <p className="text-sm text-muted">{scope} · {input.role.toLowerCase()}</p>
+      {onViewMonth && <div className="mt-2 text-sm text-muted">
+        <p>{base === "mínimo" && (input.minimum ?? 0) > 0
+          ? "Esta vista compara las ventas de la semana con el mínimo mensual registrado."
+          : "Esta vista usa las ventas y la referencia de la semana."}</p>
+        <button type="button" onClick={onViewMonth} className="mt-1 rounded py-2 font-semibold text-ink underline">Ver mi comisión del mes</button>
+      </div>}
+      {rules.some(rule => rule.payoutType === "FIXED" && rule.fixedAmountHigh != null && rule.fixedAmountHigh !== rule.fixedAmount) &&
+        <p className="mt-1 text-xs text-muted">Los importes fijos se estiman con la tarifa regular.</p>}
+    </header>
+    {reference <= 0 || !rules.length ? <p className="text-sm text-muted">
+      {reference <= 0 ? "Falta la referencia de ventas del periodo para estimar la comisión." : "Faltan las reglas de comisión de tu rol."}
+    </p> : <>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-y border-line py-3">
+        <div><p className="text-xs text-muted">Comisión estimada hasta ahora</p>
+          <p className="text-2xl font-semibold tabular-nums">{realRule ? money(real.amount) : "Sin nivel aplicable"}</p></div>
+        <p className="text-sm text-muted">Venta acumulada <strong className="text-ink">{money(input.sales)}</strong></p>
       </div>
-
-      {/* Grid de Estado Real */}
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div className="bg-white/3 border border-white/4 rounded-2xl p-3.5">
-          <p className="text-[10px] font-bold text-muted uppercase tracking-wider">Venta del {periodLabel}</p>
-          <p className="text-lg font-semibold mt-1 text-white">{money(sales)}</p>
-          <div className="flex items-center gap-1.5 mt-1.5">
-            <span className="text-xs font-bold text-[#00FF66]">{real.percent}%</span>
-            <span className="text-[10px] text-muted font-semibold">tasa comisión</span>
-          </div>
-        </div>
-
-        <div className="bg-white/3 border border-white/4 rounded-2xl p-3.5">
-          <p className="text-[10px] font-bold text-muted uppercase tracking-wider">Comisión actual</p>
-          <p className="text-lg font-semibold mt-1 text-[#00FF66]">{money(real.amount)}</p>
-          <div className="flex items-center gap-1.5 mt-1.5">
-            <span className="text-xs font-bold text-white">{Math.round(real.achievement)}%</span>
-            <span className="text-[10px] text-muted font-semibold">alcance vs mínimo</span>
-          </div>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {commissionScenarios(input).map(scenario => <div key={scenario.level} className="rounded-xl border border-line bg-panel p-3.5">
+          <h3 className="text-sm font-semibold">{scenario.level === 100 ? (base === "meta" ? "Al llegar a la meta" : "Al llegar al mínimo") : "Al llegar al 115% " + (base === "meta" ? "de la meta" : "del mínimo")}</h3>
+          <p className="mt-3 text-xs text-muted">Comisión total estimada</p>
+          <p className="text-xl font-semibold tabular-nums">{scenario.amount === null ? "Sin nivel aplicable" : money(scenario.amount)}</p>
+          <p className="mt-2 text-sm">Venta necesaria <strong>{money(scenario.sales)}</strong></p>
+          <p className="text-sm text-muted">{scenario.remaining > 0 ? "Faltan " + money(scenario.remaining) + " en ventas" : "Ya alcanzaste esta venta"}</p>
+          {scenario.rule && <p className="mt-2 text-xs text-muted">{scenario.rule.payoutType === "FIXED" ? "Importe fijo del nivel" : "Tasa sobre la venta: " + formatCommissionLevel(scenario.rule)}</p>}
+        </div>)}
       </div>
-
-      {/* Control Deslizante (Slider) */}
-      <div className="space-y-3 bg-white/2 border border-white/4 rounded-2xl p-4 mb-4">
-        <div className="flex justify-between items-center text-sm">
-          <span className="font-bold text-muted">Simular venta del {periodLabel}:</span>
-          <span className="font-semibold text-[#00FF66] text-base">{money(simulatedSales)}</span>
+      <details className="border-t border-line pt-2">
+        <summary className="cursor-pointer py-2 text-sm font-semibold">Simular otra venta</summary>
+        <label className="mt-2 block text-sm" htmlFor={id + "-venta"}>Venta total del periodo en pesos</label>
+        <input id={id + "-venta"} type="number" inputMode="decimal" min="0" step="0.01" value={draft}
+          placeholder={String(input.sales)} onChange={e => setDraft(e.target.value)}
+          className="mt-1 w-full rounded-xl border border-line bg-panel px-3 py-2 tabular-nums" />
+        <input type="range" aria-label="Ajustar venta simulada" min={sliderMin} max={sliderMax} step={500}
+          value={Math.max(sliderMin, Math.min(sliderMax, valid ? customSales : sliderMin))}
+          onChange={e => setDraft(e.target.value)} className="my-2 w-full" />
+        <div aria-live="polite" className="text-sm">
+          {valid && custom ? <>
+            <p>Comisión a esa venta <strong>{customRule ? money(custom.amount) : "Sin nivel aplicable"}</strong></p>
+            {customRule && realRule && draft !== "" && <p className="text-muted">Diferencia frente a hoy: {money(custom.amount - real.amount)}</p>}
+            {gap && <p className="mt-1 text-muted">{gap.atTop ? "Nivel más alto alcanzado." :
+              "Para el siguiente nivel (" + gap.targetAchievement + "%) faltan " + money(gap.salesNeeded) + " en ventas."}</p>}
+          </> : <p>Escribe una venta de cero pesos o más.</p>}
         </div>
-
-        <input
-          type="range"
-          min={sliderMin}
-          max={sliderMax}
-          step={500}
-          value={simulatedSales}
-          onChange={(e) => setMoved(Number(e.target.value))}
-          aria-label={`Venta simulada del ${periodLabel}`}
-          className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-panel accent-[#00FF66] focus:outline-hidden"
-          style={{
-            background: `linear-gradient(to right, #00FF66 0%, #00FF66 ${fill}%, #1e293b ${fill}%, #1e293b 100%)`
-          }}
-        />
-
-        <div className="flex justify-between text-[10px] text-muted font-bold uppercase tracking-wider">
-          <span>Actual ({money(sales)})</span>
-          <span>Tope ({money(sliderMax)})</span>
-        </div>
-      </div>
-
-      {/* Resultados de Simulación */}
-      <div className="bg-linear-to-br from-black/80 to-white/2 border border-[#00FF66]/20 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs text-muted font-semibold">
-            <span>Comisión Simulada:</span>
-          </div>
-          <span className="text-lg font-semibold text-[#00FF66]">{money(simulated.amount)}</span>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-white/8 pt-2 text-xs">
-          <span className="text-muted">Tasa Simulada:</span>
-          <span className="font-bold text-white">{simulated.percent}%</span>
-        </div>
-
-        {salesToSimulated > 0 && (
-          <div className="border-t border-white/8 pt-2 text-xs leading-normal">
-            <p className="text-muted">
-              Te faltan <span className="font-semibold text-white">{money(salesToSimulated)}</span> para llegar a esta venta,
-            </p>
-            <p className="text-muted mt-0.5">
-              y te llevarías <span className="font-semibold text-[#00FF66]">+{money(extraCommissionVsReal)}</span> más de comisión que ahora.
-            </p>
-          </div>
-        )}
-
-        {gap && !gap.atTop && (
-          <div className="bg-[#00FF66]/5 border border-[#00FF66]/10 rounded-xl p-3 mt-2 flex items-start gap-2.5">
-            <Sparkles className="text-[#00FF66] shrink-0 mt-0.5" size={14} />
-            <div className="text-xs leading-normal">
-              <span className="font-bold text-muted">¡Próximo nivel al alcanzar el {gap.targetAchievement}%!</span>
-              <p className="text-muted mt-0.5">
-                Vende <span className="font-semibold text-white">{money(gap.salesNeeded)}</span> adicionales para subir tu tasa al <span className="font-semibold text-[#00FF66]">{gap.nextPercent}%</span> y sumar <span className="font-semibold text-[#00FF66]">+{money(gap.extraCommission)}</span> extra de comisión.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {gap?.atTop && (
-          <div className="bg-volt/10 border border-volt/20 rounded-xl p-3 mt-2 flex items-start gap-2.5">
-            <Sparkles className="text-volt shrink-0 mt-0.5" size={14} />
-            <div className="text-xs leading-normal">
-              <span className="font-bold text-muted">¡Nivel Máximo Alcanzado!</span>
-              <p className="text-muted mt-0.5">
-                Estás en la tasa de comisión más alta del <span className="font-semibold text-[#00FF66]">{gap.currentPercent}%</span>. ¡Excelente trabajo en piso de venta!
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+      </details>
+      {projection && <div className="border-t border-line pt-3 text-sm">
+        <h3 className="font-semibold">Proyección al cierre del mes</h3>
+        <p>{money(projection.projectedCommission)} de comisión con {money(projection.projectedSales)} en ventas.</p>
+        <p className="text-muted">Al ritmo de {formatWeeksElapsed(projection.weeksElapsed)} de {projection.totalWeeks} semanas · Nivel {projection.levelLabel}</p>
+      </div>}
+      <details className="border-t border-line pt-2">
+        <summary className="cursor-pointer py-2 text-sm font-semibold">Ver niveles de comisión</summary>
+        {rules.slice().sort((a,b) => a.minAchievement - b.minAchievement).map(rule => <div key={rule.id} className="flex justify-between gap-3 py-1 text-sm">
+          <span>{rule.minAchievement}%{rule.maxAchievement == null ? " en adelante" : " a " + rule.maxAchievement + "%"}</span>
+          <span>{formatCommissionLevel(rule)}{rule.payoutType === "FIXED" ? " fijos" : " de la venta"}</span>
+        </div>)}
+      </details>
+    </>}
+  </section>;
 }

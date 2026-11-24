@@ -4,7 +4,7 @@
 // (app/escritorio/kpis). El fetch usa la versión robusta con reintentos
 // (en iOS/PWA la petición a veces se cuelga al cambiar de pantalla).
 import { useEffect, useMemo, useState } from "react";
-import { commissionReference, findCommissionRule, projectMonthlyCommission, rulePayout, rulePercent } from "@/lib/commission";
+import { commissionReference, projectMonthlyCommission } from "@/lib/commission";
 import { completion } from "@/lib/format";
 import type { KpiPeriod } from "@/lib/kpi-period";
 import type { Role, User } from "@/lib/types";
@@ -12,7 +12,6 @@ import {
   computeMonthWeeks,
   computeReceiptLine,
   formatPeriodLabel,
-  getAchievement,
   localDateKey,
   type KpiResponse,
   type KpiTab,
@@ -140,12 +139,11 @@ export function useKpiReceipts({ activeTab, session, report, period, selectedDat
 
 // Todos los valores derivados del reporte (KPI activo, comisión simulada,
 // proyecciones de mes retail). Idénticos en móvil y escritorio.
-export function useKpiDerived({ session, report, period, targets, simulatedSales }: {
+export function useKpiDerived({ session, report, period, targets }: {
   session: User | null;
   report: KpiResponse | null;
   period: KpiPeriod;
   targets: KpiTarget[];
-  simulatedSales: string;
 }) {
   const isAdvisor = session?.role === "ASESOR";
   const isManager = !isAdvisor;
@@ -153,24 +151,7 @@ export function useKpiDerived({ session, report, period, targets, simulatedSales
   const periodLabel = period === "week" ? "semanal" : "mensual";
   const progress = completion(activeKpi?.sales ?? 0, activeKpi?.goal ?? 0);
   const commissionKpi = isAdvisor ? (report?.own ?? null) : (report?.store ?? null);
-  const initialSimulation = simulatedSales ? Number(simulatedSales) : commissionKpi?.sales ?? 0;
-  // Referencia del alcance para comisión: el MÍNIMO en casi todas las marcas, y
-  // la META en GUESS. Lo decide la tienda (`commissionBasis`), no esta pantalla:
-  // con meta 268 974 y un 90 %, medir contra el mínimo lo convierte en 103 % y
-  // cambia de bracket. Sin mínimo sincronizado se deriva de la meta (meta ÷ 1.15).
-  const commissionBase = commissionReference({
-    goal: commissionKpi?.goal ?? 0,
-    minimum: commissionKpi?.commissionMinimum ?? null,
-    basis: report?.commissionBasis
-  });
-  const hasCommissionMinimum = commissionBase > 0;
-  const simulatedAchievement = hasCommissionMinimum ? getAchievement(initialSimulation, commissionBase) : 0;
   const commissionRole: Role = isAdvisor ? "ASESOR" : session?.role ?? "GERENTE";
-  const activeRule = hasCommissionMinimum ? findCommissionRule(report?.commissionRules ?? [], commissionRole, simulatedAchievement) : undefined;
-  const appliedPercent = rulePercent(activeRule);
-  // Con `rulePayout` y no venta × %, porque los brackets de GUESS entre 80 y
-  // 99.99 % pagan un IMPORTE FIJO: multiplicar por su porcentaje (0) daría cero.
-  const simulatedCommission = hasCommissionMinimum ? rulePayout(activeRule, initialSimulation) : 0;
   const chartData = report?.team.map((item) => ({ name: item.userName, venta: item.sales, meta: item.goal })) ?? [];
   const rangeLabel = report ? formatPeriodLabel(report.period, report.startDate, report.endDate, report.weekNumber, report.retailMonthLabel) : "Cargando periodo";
   const periodKey: "SEMANA" | "MES" = period === "week" ? "SEMANA" : "MES";
@@ -207,8 +188,7 @@ export function useKpiDerived({ session, report, period, targets, simulatedSales
 
   return {
     isAdvisor, isManager, activeKpi, periodLabel, progress, commissionKpi,
-    hasCommissionMinimum, simulatedAchievement, commissionRole, activeRule,
-    appliedPercent, simulatedCommission, chartData, rangeLabel, periodKey,
+    commissionRole, chartData, rangeLabel, periodKey,
     periodTargets, monthProjection, monthSalesProjection
   };
 }
