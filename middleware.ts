@@ -92,6 +92,7 @@ const publicApiExact = new Set([
  */
 const captureRoutes = new Set([
   "/api/admin/capture/schedules",
+  "/api/admin/capture/uniforms",
   // Traduce el bloque de horarios copiado del Excel. Solo LEE: devuelve lo que
   // entendió para que una persona lo revise, y quien guarda sigue siendo
   // `/api/admin/capture/schedules`, arriba.

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isApiError, parseJson, requireSession } from "@/lib/api";
 import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { uniformDayInput } from "@/lib/uniform-day-input";
 import { mergeWithDefaults, type UniformDay } from "@/lib/uniforms";
 
 export const dynamic = "force-dynamic";
@@ -45,17 +46,8 @@ export async function GET() {
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-const daySchema = z.object({
-  weekday: z.number().int().min(0).max(6),
-  womanTop: z.string().trim().min(1).max(80),
-  womanBottom: z.string().trim().min(1).max(80),
-  manTop: z.string().trim().min(1).max(80),
-  manBottom: z.string().trim().min(1).max(80),
-  note: z.string().trim().max(200).nullable().optional()
-});
-
 const putSchema = z.object({
-  days: z.array(daySchema).max(7).optional(),
+  days: z.array(uniformDayInput).max(7).optional(),
   /// Variante de uniforme por colaborador (MUJER | HOMBRE).
   variants: z.array(z.object({
     userId: z.string().min(1),
