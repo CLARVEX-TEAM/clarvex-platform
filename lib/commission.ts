@@ -65,12 +65,16 @@ export function rulePercent(rule: { commissionPercent?: number; payoutType?: Com
   return rule.commissionPercent ?? 0;
 }
 
+function stableAchievement(value: number) { return Number(value.toFixed(10)); }
+
 export function findCommissionRule(rules: CommissionRule[], role: Role, achievement: number) {
+  // 115000 / 100000 * 100 en JS puede dar 114.99999999999999.
+  const level = stableAchievement(achievement);
   const rule = rules.find((item) => (
     item.active &&
     item.role === role &&
-    achievement >= item.minAchievement &&
-    (item.maxAchievement === null || item.maxAchievement === undefined || achievement <= item.maxAchievement)
+    level >= item.minAchievement &&
+    (item.maxAchievement === null || item.maxAchievement === undefined || level <= item.maxAchievement)
   ));
 
   return rule;
@@ -173,6 +177,21 @@ export function accruedCommission(input: { sales: number; goal: number; minimum?
   };
 }
 
+/** Estimaciones a venta exacta, incluso si la persona ya superó el escenario. */
+export function commissionScenarios(input: Parameters<typeof accruedCommission>[0]) {
+  const reference = commissionReference(input);
+  if (reference <= 0) return [];
+  return [100, 115].map(level => {
+    // Primer centavo que alcanza el nivel. Redondear hacia abajo puede dejar
+    // la venta en el escalón anterior aunque en pantalla aparezca «115%».
+    const sales = Math.ceil(Math.round(reference * 100) * level / 100) / 100;
+    const estimate = accruedCommission({ ...input, sales });
+    const rule = findCommissionRule(input.rules, input.role, estimate.achievement);
+    return { level, sales, remaining: round2(Math.max(0, sales - input.sales)),
+      rule, amount: rule ? estimate.amount : null };
+  });
+}
+
 export type NextBracketGap = {
   atTop: boolean;
   currentPercent: number;
@@ -189,7 +208,7 @@ export type NextBracketGap = {
  */
 export function computeNextBracketGap(input: { sales: number; minimum: number; rules: CommissionRule[]; role: Role; highSeason?: boolean }): NextBracketGap | null {
   if (input.minimum <= 0) return null;
-  const achievement = (input.sales / input.minimum) * 100;
+  const achievement = stableAchievement((input.sales / input.minimum) * 100);
   const active = input.rules
     .filter((rule) => rule.active && rule.role === input.role)
     .sort((left, right) => left.minAchievement - right.minAchievement);
@@ -256,7 +275,7 @@ export function buildCommissionSimulation(input: {
   basis?: CommissionBasis | null;
 }): CommissionSimulation {
   const minimum = commissionReference(input);
-  const sliderMin = Math.round(Math.max(0, input.sales));
+  const sliderMin = Math.max(0, round2(input.sales));
   // El deslizador tiene que poder llegar al bracket más alto del rol. Si se queda
   // corto, moverlo de tope a tope nunca cambia la tasa y el simulador no simula.
   const topAchievement = input.rules

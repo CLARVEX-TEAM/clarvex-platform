@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
-import { Badge, Card, ProgressBar } from "@/components/ui";
-import { accruedCommission, type CommissionBasis } from "@/lib/commission";
+import { Badge, Card, ProgressBar, SimulatorCard } from "@/components/ui";
+import type { CommissionBasis } from "@/lib/commission";
 import { completion, money, performanceTextClass } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CommissionRule, Role } from "@/lib/types";
@@ -59,10 +59,6 @@ export function ManagerPerformanceCard({ role, dailySales, dailyGoal, monthlySal
   const dayProgress = completion(dailySales, dailyGoal);
   const monthAlcance = completion(monthlySales, monthlyGoal);
 
-  const commission = store && rules
-    ? accruedCommission({ sales: store.sales, goal: store.goal, minimum: store.commissionMinimum, rules, role, basis })
-    : null;
-
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -89,24 +85,11 @@ export function ManagerPerformanceCard({ role, dailySales, dailyGoal, monthlySal
         <Metric label="Alcance" value={`${monthAlcance}%`} />
       </div>
 
-      {/* Comisión: para gerencia se calcula SOBRE LA VENTA DE TIENDA. */}
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-3.5">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">Tu comisión del mes</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted">
-            {failed
-              ? "No se pudo cargar la venta de tienda."
-              : !commission || !store
-                ? "Calculando sobre la venta de tienda…"
-                : <>Sobre venta de tienda <span className="font-semibold text-ink">{money(store.sales)}</span>
-                    {/* Con un bracket de importe fijo no hay tasa que enseñar:
-                        decir "tasa 0 %" junto a un bono real confunde. */}
-                    {commission.payoutType === "FIXED" ? " · importe fijo del nivel" : <> · tasa {commission.percent}%</>}</>}
-          </p>
-        </div>
-        <span className="shrink-0 text-lg font-semibold tabular-nums text-mint">
-          {commission ? money(commission.amount) : "—"}
-        </span>
+      <div className="mt-4">
+        {store && rules ? <SimulatorCard sales={store.sales} goal={store.goal} minimum={store.commissionMinimum}
+          rules={rules} role={role} basis={basis} /> : <p className="text-sm text-muted">
+          {failed ? "No se pudo cargar la comisión de tienda." : "Sin datos de comisión de tienda disponibles."}
+        </p>}
       </div>
     </Card>
   );

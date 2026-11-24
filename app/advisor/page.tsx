@@ -397,6 +397,7 @@ export default function AdvisorDashboard() {
             sales={kpi?.monthlySales ?? 0}
             goal={kpi?.monthlyGoal ?? 0}
             minimum={kpi?.commissionMinimum}
+            basis={data.commissionBasis}
             rules={data.commissionRules}
             role={user.role}
           />
