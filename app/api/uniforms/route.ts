@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { isApiError, parseJson, requireSession } from "@/lib/api";
 import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { uniformDayInput } from "@/lib/uniform-day-input";
 import { mergeWithDefaults, type UniformDay } from "@/lib/uniforms";
+
+import { guardarConAviso, enviarUniformesPendientes } from "@/lib/uniformes-aviso";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -64,25 +66,30 @@ export async function PUT(request: Request) {
   if ("response" in parsed) return parsed.response;
   const { days, variants } = parsed.data;
 
-  if (days?.length) {
-    await Promise.all(days.map((day) => prisma.uniformDay.upsert({
-      where: { storeId_weekday: { storeId: session.storeId, weekday: day.weekday } },
-      update: { ...day, note: day.note ?? null },
-      create: { storeId: session.storeId, ...day, note: day.note ?? null }
-    })));
-  }
+  const avisar = await prisma.$transaction(async tx => {
+    let cambio = false;
+    if (days?.length) {
+      const resultado = await guardarConAviso(tx, session.storeId, () => Promise.all(days.map(day => tx.uniformDay.upsert({
+        where: { storeId_weekday: { storeId: session.storeId, weekday: day.weekday } },
+        update: { ...day, note: day.note ?? null },
+        create: { storeId: session.storeId, ...day, note: day.note ?? null }
+      }))));
+      cambio = resultado.avisar;
+    }
 
-  if (variants?.length) {
-    // Solo colaboradores de ESTA tienda (no se toca a nadie de otra).
-    const ids = new Set((await prisma.user.findMany({
-      where: { storeId: session.storeId, id: { in: variants.map((row) => row.userId) } },
-      select: { id: true }
-    })).map((user) => user.id));
+    if (variants?.length) {
+      const ids = new Set((await tx.user.findMany({
+        where: { storeId: session.storeId, id: { in: variants.map(row => row.userId) } },
+        select: { id: true }
+      })).map(user => user.id));
 
-    await Promise.all(variants
-      .filter((row) => ids.has(row.userId))
-      .map((row) => prisma.user.update({ where: { id: row.userId }, data: { uniformVariant: row.variant } })));
-  }
+      await Promise.all(variants.filter(row => ids.has(row.userId)).map(row =>
+        tx.user.update({ where: { id: row.userId }, data: { uniformVariant: row.variant } })));
+    }
+
+    return cambio;
+  });
+  if (avisar) after(() => enviarUniformesPendientes(session.storeId));
 
   await recordAudit({
     session,

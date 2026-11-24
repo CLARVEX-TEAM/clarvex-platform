@@ -27,6 +27,11 @@ function tiendaHabilitada(storeId: string): boolean {
   return lista.includes(storeId);
 }
 
+export function grupoDeComunicados(storeId: string): string | null {
+  const grupo = GROUP_JID().trim();
+  return tiendaHabilitada(storeId) && grupo.endsWith("@g.us") ? grupo : null;
+}
+
 function configurado(storeId: string): boolean {
   return Boolean(
     EVOLUTION_URL() && EVOLUTION_INSTANCE() && EVOLUTION_API_KEY() && GROUP_JID() && tiendaHabilitada(storeId)
