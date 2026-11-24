@@ -1,8 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_UNIFORMS } from "@/lib/uniforms";
 import { uniformCapture } from "@/lib/uniform-day-input";
+
+import { guardarConAviso, enviarUniformesPendientes } from "@/lib/uniformes-aviso";
 
 export const dynamic = "force-dynamic";
 const options = { headers: { "Cache-Control": "private, no-store" } };
@@ -34,7 +36,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Revisa las prendas y los días seleccionados." }, { status: 422 });
   const { storeId, actor, days } = parsed.data;
   try {
-    const saved = await prisma.$transaction(async tx => {
+    const { valor: saved, avisar } = await prisma.$transaction(tx => guardarConAviso(tx, storeId, async () => {
       const versions = [];
       for (const { weekday, version, ...fields } of days.sort((a,b) => a.weekday - b.weekday)) {
         const data = { ...fields, note: fields.note || null };
@@ -51,7 +53,8 @@ export async function POST(request: Request) {
       await tx.auditLog.create({ data: { storeId, actorName: actor, action: "uniforms.update", entity: "UniformDay",
         detail: "Retool · días modificados: " + days.map(d => d.weekday).join(", ") } });
       return versions;
-    });
+    }));
+    if (avisar) after(() => enviarUniformesPendientes(storeId));
     return NextResponse.json({ ok: true, saved }, options);
   } catch (error) {
     const code = error && typeof error === "object" && "code" in error ? error.code : null;

@@ -32,6 +32,8 @@ import { enHorarioDeAvisos } from "@/lib/horario-avisos";
  * horarios que se subieron hace días: esa semana ya la conocen.
  */
 
+import { enviarUniformesPendientes } from "@/lib/uniformes-aviso";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -55,6 +57,7 @@ export async function POST(request: Request) {
   const resumen = { tarjeta: 0, texto: 0, push: 0, sinCambios: 0, enEspera: 0, semanas: [] as string[] };
 
   for (const store of stores) {
+    await enviarUniformesPendientes(store.id);
     for (const inicio of semanas) {
       const { personas, ultimoCambio } = await horariosDeLaSemana(store.id, inicio);
       if (!ultimoCambio || personas.length === 0) continue;
