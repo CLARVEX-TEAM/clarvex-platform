@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ import { NoSePudoCargar } from "@/components/conteos/NoSePudoCargar";
  * Compartida entre `/conteos` y `/escritorio/conteos`.
  */
 
-type CountSummary = {
+export type CountSummary = {
   id: string;
   date: string;
   status: string;
@@ -59,7 +60,16 @@ function fechaCorta(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
 }
 
-export function ConteosListView({ desktop = false }: { desktop?: boolean }) {
+export type DeskConteosProps = {
+  counts: CountSummary[] | null;
+  totalTags: number;
+  manager: boolean;
+  creating: boolean;
+  createCount: () => void;
+  error: string;
+};
+
+export function ConteosListView({ desktop = false, DesktopList }: { desktop?: boolean; DesktopList?: ComponentType<DeskConteosProps> }) {
   const enPwa = useSuperficiePwa();
   const base = desktop ? "/escritorio/conteos" : "/conteos";
   const router = useRouter();
@@ -145,6 +155,10 @@ export function ConteosListView({ desktop = false }: { desktop?: boolean }) {
    * Escritorio y superficies sin interfaz compacta: lista anterior al rediseño
    * del 28 de septiembre de 2026 (`bdec39c`), restaurada del historial.
    */
+  if (desktop && DesktopList) {
+    if (fallo) return <NoSePudoCargar cargando={cargando} onReintentar={() => void reintentar()} />;
+    return <DesktopList counts={counts} totalTags={totalTags} manager={manager} creating={creating} createCount={createCount} error={error} />;
+  }
   if (!compacto) {
     return (
     <div className={desktop ? "mx-auto max-w-2xl" : undefined}>

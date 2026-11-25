@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "../operacion.module.css";
 import { useCallback, useMemo, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -96,7 +97,7 @@ export default function EscritorioKpis() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={ui.toolbar}>
         <PeriodBar
           period={period}
           setPeriod={setPeriod}
@@ -126,12 +127,11 @@ export default function EscritorioKpis() {
         ) : null}
       </div>
 
-      <div className="flex gap-1.5">
+      <div role="group" aria-label="Vista del reporte de KPIs" className={ui.nav}>
         {tabs.map((tab) => (
-          <motion.button key={tab.id} onClick={() => setActiveTab(tab.id)} whileTap={{ scale: 0.96 }} className={`relative min-h-10 rounded-lg px-4 text-ui font-medium transition-colors ${activeTab === tab.id ? "text-on-accent" : "text-muted hover:text-ink"}`}>
-            {activeTab === tab.id ? <motion.span layoutId="desktop-kpi-tab" className="absolute inset-0 rounded-lg bg-accent" transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} /> : null}
-            <span className="relative">{tab.label}</span>
-          </motion.button>
+          <button key={tab.id} type="button" aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
+            {tab.label}
+          </button>
         ))}
       </div>
 

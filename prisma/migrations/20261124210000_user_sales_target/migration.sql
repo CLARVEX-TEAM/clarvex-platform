@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "hasSalesTarget" BOOLEAN NOT NULL DEFAULT true;

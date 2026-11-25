@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "../operacion.module.css";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { getSession } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { addWeeks, dateKey, startOfWeek } from "@/lib/schedule-week";
 import { SHIFT_TYPE_LABELS } from "@/lib/shift-requests";
 import type { Role, User } from "@/lib/types";
 import { Badge, ProfileAvatar } from "@/components/ui";
-import { DeskButton, DeskEmpty, DeskReveal, DeskRule, DeskSkeleton, deskInput } from "@/components/desktop/DeskUI";
+import { DeskButton, DeskEmpty, DeskReveal, DeskSkeleton, deskInput } from "@/components/desktop/DeskUI";
 
 type ScheduleStatus = "WORKING" | "OFF" | "VACATION" | "PAID_DAY" | "INVENTORY" | "TERMINATED" | "UNKNOWN";
 type ScheduleItem = {
@@ -82,7 +83,7 @@ export default function EscritorioHorarios() {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
         setError(requestError instanceof Error ? requestError.message : "No se pudo cargar la semana.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [session, view, weekStart]);
 
@@ -113,7 +114,7 @@ export default function EscritorioHorarios() {
   return (
     <div className="space-y-8">
       {/* Barra de control de la semana */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className={ui.toolbar}>
         {isManager ? (
           <div className="flex gap-1.5" role="group" aria-label="Vista de horarios">
             {([["team", "Equipo"], ["mine", "Mi horario"]] as const).map(([value, label]) => (
@@ -132,7 +133,7 @@ export default function EscritorioHorarios() {
           </div>
         ) : <span />}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => moveWeek(-1)}
@@ -175,14 +176,12 @@ export default function EscritorioHorarios() {
 
       {/* Resumen: una fila separada por reglas, con el mismo lenguaje que la
           tira de indicadores del dashboard. */}
-      <dl className="grid grid-cols-2 gap-y-5 sm:grid-cols-4">
+      {!loading && !error && payload && <dl className={ui.summary}>
         <Summary label="Laborando" value={summary.working} />
         <Summary label="Descansos" value={summary.off} />
         <Summary label="Vacaciones" value={summary.vacation} />
         <Summary label="Pago día" value={summary.paid} />
-      </dl>
-
-      <DeskRule />
+      </dl>}
 
       {error ? (
         <p role="alert" className="rounded-xl border border-danger/30 bg-danger/[0.07] px-4 py-3 text-ui text-danger">
@@ -194,16 +193,17 @@ export default function EscritorioHorarios() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3, 4, 5, 6].map((i) => <DeskSkeleton key={i} className="h-44" />)}
         </div>
-      ) : (
+      ) : !error && (
         <DeskReveal index={0}>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7" aria-label="Agenda semanal">
+          <div className={ui.agenda} aria-label="Agenda semanal">
             {days.map((day) => {
               const current = day.key === today;
+              const shifts = day.schedules.filter(item => item.status === "WORKING" || item.status === "INVENTORY").length;
               const requests = shiftRequests.filter((request) => request.date === day.key);
               return (
                 <section
                   key={day.key}
-                  className={`rounded-xl border p-4 ${current ? "border-accent/40 bg-accent-quiet" : "border-line bg-card"}`}
+                  className={ui.day} aria-current={current ? "date" : undefined}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -212,7 +212,7 @@ export default function EscritorioHorarios() {
                         {formatLongDate(day.date)}{current ? " · hoy" : ""}
                       </p>
                     </div>
-                    <CalendarDays size={16} className={current ? "shrink-0 text-accent" : "shrink-0 text-muted"} />
+                    <span className={ui.shiftCount}>{shifts} {shifts === 1 ? "turno" : "turnos"}</span>
                   </div>
 
                   <div className="mt-3 border-t border-line pt-2">
@@ -276,7 +276,7 @@ function ScheduleRow({ item, showUser }: { item: ScheduleItem; showUser: boolean
 
 function Summary({ label, value }: { label: string; value: number }) {
   return (
-    <div className="sm:border-l sm:border-line sm:pl-5 sm:first:border-l-0 sm:first:pl-0">
+    <div className="min-w-0">
       <dt className="text-caption font-medium text-muted">{label}</dt>
       <dd className="mt-1 text-h2 font-semibold tabular-nums text-ink">{value}</dd>
     </div>

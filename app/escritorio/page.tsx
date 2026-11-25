@@ -49,6 +49,7 @@ export default function EscritorioDashboard() {
           {user?.platformAdmin && (
             <Link className={styles.secondary} href="/escritorio/admin"><Store size={16} aria-hidden /> Administrar tiendas</Link>
           )}
+          {user && user.kpisEnabled !== false && <Link className={styles.secondary} href="/escritorio/kpis">Consultar KPIs <ArrowRight size={15} aria-hidden /></Link>}
           <Link className={styles.primary} href="/escritorio/en-vivo"><Radio size={17} aria-hidden /> Venta en vivo</Link>
         </div>
       </div>

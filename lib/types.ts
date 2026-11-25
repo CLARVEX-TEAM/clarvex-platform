@@ -83,6 +83,7 @@ export type User = {
    * «todavía no hay datos». Ausente se trata como `true`.
    */
   kpisEnabled?: boolean;
+  hasSalesTarget?: boolean;
 };
 
 export type Kpi = {

@@ -104,8 +104,13 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
   gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--sale);
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  --ink: #ffffff;
+  --muted: #cfdef8;
+  --accent: #a6d2ff;
+  --sale-track: #486693;
+  color: var(--ink);
+  background: linear-gradient(105deg, #142f56, #21477a);
 }
 
 .salesTop h2, .sectionHead h2 { font-size: 1rem; line-height: 1.25; font-weight: 675; letter-spacing: -0.018em; }

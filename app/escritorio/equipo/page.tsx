@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "../operacion.module.css";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarHeart, CheckCircle2, Clock3, UsersRound } from "lucide-react";
 import { completion } from "@/lib/format";
@@ -11,7 +12,7 @@ import { useDesktopData } from "@/components/desktop/useDesktopData";
 import { DesktopError } from "@/components/desktop/DesktopError";
 import { SaldosEquipo } from "@/components/desktop/SaldosEquipo";
 import {
-  DeskButton, DeskEmpty, DeskMeter, DeskReveal, DeskRule, DeskSection, DeskSkeleton,
+  DeskButton, DeskEmpty, DeskMeter, DeskReveal, DeskSection, DeskSkeleton,
   deskInput, deskTd, deskTdMuted, deskTh, deskThead, deskTr
 } from "@/components/desktop/DeskUI";
 
@@ -51,6 +52,7 @@ const dayAbbr = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 export default function EscritorioEquipo() {
   const { data, error, reload } = useDesktopData();
   const toast = useToast();
+  const [search, setSearch] = useState("");
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
   const [editRows, setEditRows] = useState<EditRow[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -141,6 +143,10 @@ export default function EscritorioEquipo() {
   const order: Record<string, number> = { GERENTE: 0, SUBGERENTE: 1, ASESOR: 2 };
   const members = [...data.users].sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
 
+  const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const query = normalize(search.trim());
+  const matches = members.filter(u => normalize([u.name, roleLabel[u.role] ?? u.role, u.employeeNumber].join(" ")).includes(query));
+
   const progressFor = (id: string) => {
     const kpi = data.kpis.find((k) => k.userId === id && k.date === todayKey);
     if (!kpi || (kpi.dailyGoal ?? 0) === 0) return null;
@@ -150,14 +156,19 @@ export default function EscritorioEquipo() {
   const weekFor = (id: string) => schedules.filter((s) => s.userId === id).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <div className="space-y-9">
-      <DeskReveal index={0}>
-          <DeskSection title={`Equipo · ${members.length} personas`}>
-            {/* Tope de ancho: con solo tres columnas repartidas sobre 1536px,
-                nombre y alcance quedaban tan lejos que dejaban de leerse como
-                la misma fila. La matriz de horarios de abajo sí usa todo el
-                ancho, porque ahí las columnas son siete. */}
-            <table className="w-full max-w-5xl">
+    <div className={ui.sections}>
+      <nav aria-label="Secciones del equipo" className={ui.nav}>
+        <a href="#directorio">Directorio</a>
+        <a href="#saldos">Saldos</a>
+        <a href="#semana">Horario semanal</a>
+        <a href="#datos">Datos laborales</a>
+      </nav>
+      <div id="directorio" className={ui.sheet}>
+        <DeskReveal index={0}>
+          <DeskSection title={`Directorio · ${members.length} personas`}>
+            <input type="search" value={search} onChange={event => setSearch(event.target.value)}
+              className={ui.search} aria-label="Buscar en el directorio" placeholder="Buscar por nombre, puesto o número" />
+            <table className="w-full">
               <caption className="sr-only">Colaboradores, su estado de hoy y su alcance</caption>
               <thead className={deskThead}>
                 <tr>
@@ -167,7 +178,7 @@ export default function EscritorioEquipo() {
                 </tr>
               </thead>
               <tbody>
-                {members.map((u) => {
+                {matches.map((u) => {
                   const progress = progressFor(u.id);
                   const status = todayStatus(u.id);
                   return (
@@ -201,10 +212,10 @@ export default function EscritorioEquipo() {
                 })}
               </tbody>
             </table>
+            {matches.length === 0 && <p role="status" className="py-4 text-ui text-muted">{query ? "Ninguna persona coincide con la búsqueda." : "Aún no hay colaboradores."}</p>}
           </DeskSection>
         </DeskReveal>
-
-      <DeskRule />
+      </div>
 
       {/* Matriz personas × días. En columna estrecha esto eran seis listas
           apiladas de 7 chips cada una: 900px de alto y 400px de vacío al lado
@@ -214,6 +225,7 @@ export default function EscritorioEquipo() {
       {/* Los saldos van ANTES de horarios y de la tabla editable: es la
           pregunta que se hace primero --«¿cuánto le debo a cada quien?»-- y la
           que hoy no se podía responder sin abrir persona por persona. */}
+      <div id="saldos" className={ui.sheet}>
       <DeskReveal index={1}>
         <DeskSection
           title="Saldos del equipo"
@@ -222,7 +234,9 @@ export default function EscritorioEquipo() {
           <SaldosEquipo gente={members} />
         </DeskSection>
       </DeskReveal>
+      </div>
 
+      <div id="semana" className={ui.sheet}>
       <DeskReveal index={2}>
         <DeskSection
           title="Horarios de la semana"
@@ -296,9 +310,9 @@ export default function EscritorioEquipo() {
           )}
         </DeskSection>
       </DeskReveal>
+      </div>
 
-      <DeskRule />
-
+      <div id="datos" className={ui.sheet}>
       <DeskReveal index={3}>
         <DeskSection
           title="Fechas y saldos del equipo"
@@ -372,6 +386,7 @@ export default function EscritorioEquipo() {
           </div>
         </DeskSection>
       </DeskReveal>
+      </div>
     </div>
   );
 }

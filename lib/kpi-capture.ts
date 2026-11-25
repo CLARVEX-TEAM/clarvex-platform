@@ -1,3 +1,4 @@
+import { sinMetaPorId } from "@/lib/meta-personal";
 import { buildUserByEmployeeNumber } from "@/lib/employee-match";
 import {
   computeAchievement,
@@ -84,15 +85,16 @@ export async function captureKpis(
             { employeeNumberAliases: { some: { employeeNumber: { in: employeeNumbers } } } }
           ]
         },
-        select: { id: true, employeeNumber: true, employeeNumberAliases: { select: { employeeNumber: true } } }
+        select: { id: true, employeeNumber: true, hasSalesTarget: true, employeeNumberAliases: { select: { employeeNumber: true } } }
       })
     : [];
+  const withoutTarget = sinMetaPorId(users);
   const userByEmployee = buildUserByEmployeeNumber(users);
   const employeesNotFound = employeeNumbers.filter((number) => !userByEmployee.has(number));
 
   const matched = deduped.flatMap((item) => {
     const userId = userByEmployee.get(item.employeeNumber);
-    return userId ? [{ ...item, userId }] : [];
+    return userId ? [{ ...item, userId, dailyGoal: withoutTarget.has(userId) ? 0 : item.dailyGoal }] : [];
   });
   if (matched.length === 0 && normalizedTraffic.length === 0) {
     return {
