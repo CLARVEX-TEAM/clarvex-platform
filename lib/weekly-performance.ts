@@ -4,6 +4,7 @@ import { aggregateKpis, aggregateStore, aggregateStoreTraffic, type KpiReportIte
 import { recalculateMonths } from "@/lib/kpi-capture";
 import { prisma } from "@/lib/prisma";
 import { reconstructRdvWeek } from "@/lib/rdv-week";
+import { participaEnCuota } from "@/lib/meta-personal";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { weeklyPerformancePeriods } from "@/lib/weekly-performance-periods";
 import { weeklyReportChanged } from "@/lib/weekly-performance-documents";
@@ -106,7 +107,7 @@ export async function getWeeklyPerformance(
     prisma.store.findUnique({ where: { id: storeId }, select: { id: true, name: true } }),
     prisma.user.findMany({
       where: { storeId, ...PERSON_WHERE, role: { in: [...TEAM_ROLES] } },
-      select: { id: true, name: true, role: true, photoUrl: true, employeeNumber: true },
+      select: { id: true, name: true, role: true, photoUrl: true, employeeNumber: true, hasSalesTarget: true },
       orderBy: [{ role: "asc" }, { name: "asc" }]
     }),
     prisma.schedule.findMany({
@@ -202,7 +203,7 @@ export async function getWeeklyPerformance(
     };
   }
 
-  const team: FairQuotaPerson[] = people.map((person) => ({
+  const team: FairQuotaPerson[] = people.filter(participaEnCuota).map((person) => ({
     userId: person.id,
     name: person.name,
     role: person.role as FairQuotaPerson["role"],

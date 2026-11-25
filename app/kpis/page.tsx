@@ -94,7 +94,7 @@ export default function KpisPage() {
           <EmptyState
             icon={Settings2}
             title="KPIs en pausa"
-            description="Estamos adaptando la app al esquema nuevo de tu marca. En cuanto el RDV esté conectado, tus indicadores vuelven a aparecer aquí."
+            description={session.hasSalesTarget === false ? "Tu puesto no tiene una meta de ventas asignada." : "Estamos adaptando la app al esquema nuevo de tu marca. En cuanto el RDV esté conectado, tus indicadores vuelven a aparecer aquí."}
           />
         </AppFrame>
       </>

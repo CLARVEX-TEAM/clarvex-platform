@@ -43,7 +43,7 @@ async function resolve(storeId: string, text: string) {
   const candidates = await prisma.user.findMany({
     // `PERSON_WHERE` ya filtra activos y excluye al usuario del kiosko, que está
     // dado de alta como ASESOR y no es una persona — ver `lib/store-people`.
-    where: { storeId, ...PERSON_WHERE },
+    where: { storeId, ...PERSON_WHERE, hasSalesTarget: true },
     select: { id: true, name: true, employeeNumber: true }
   });
   const match = matchCuotaJusta(parsed.value.people, candidates);

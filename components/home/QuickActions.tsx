@@ -20,20 +20,22 @@ import { useSuperficiePwa } from "@/lib/superficie-pwa";
 interface QuickActionsProps {
   variant?: "manager" | "advisor";
   delay?: number;
+  knownKpisEnabled?: boolean;
 }
 
-export function QuickActions({ variant = "manager", delay = 0.30 }: QuickActionsProps) {
+export function QuickActions({ variant = "manager", delay = 0.30, knownKpisEnabled }: QuickActionsProps) {
   // Se asume encendido hasta saber lo contrario: si la consulta falla, es mejor
   // un acceso de más que ver la rejilla reacomodarse al cargar.
   const [kpisEnabled, setKpisEnabled] = useState(true);
   const pwa = useSuperficiePwa();
   useEffect(() => {
+    if (knownKpisEnabled !== undefined) return;
     getSession().then((session) => setKpisEnabled(session?.kpisEnabled !== false)).catch(() => undefined);
-  }, []);
+  }, [knownKpisEnabled]);
 
   // `accesosPara` decide por PUESTO; aquí la variante ya viene resuelta por la
   // portada, así que se le pasa un puesto representativo de cada lado.
-  const actions = accesosPara(variant === "manager" ? "GERENTE" : "ASESOR", kpisEnabled);
+  const actions = accesosPara(variant === "manager" ? "GERENTE" : "ASESOR", knownKpisEnabled ?? kpisEnabled);
 
   if (pwa) {
     const destacados = ["/horarios", "/pendientes", "/conteos", "/capacitacion"];
