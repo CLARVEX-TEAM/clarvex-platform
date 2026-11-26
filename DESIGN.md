@@ -98,7 +98,6 @@ rounded:
   desktop-period: "5px"
   card-shared: "20px"
   login-shell: "16px"
-  nav-dock: "22px"
   sheet: "32px 32px 0 0"
   pill: "9999px"
 spacing:
@@ -203,9 +202,11 @@ components:
   nav-bottom:
     backgroundColor: "rgb(var(--ch-card) / 0.92)"
     textColor: "{colors.papel-ink}"
-    rounded: "{rounded.nav-dock}"
+    rounded: "{rounded.pill}"
     padding: "6px"
-    maxWidth: "520px"
+    maxWidth: "max-content"
+    itemSize: "44px"
+    iconSize: "20px"
     offsetBottom: "calc(12px + var(--safe-bottom))"
     backdropFilter: "blur(18px) saturate(140%)"
 ---
@@ -228,16 +229,16 @@ El dashboard de escritorio aplica el mismo principio con mayor densidad: el bann
 
 Las portadas móviles Manager y Advisor eliminan ShineBorder y beam sin perder métricas ni accesos. En escritorio, `operacion.module.css` comparte la misma elevación baja entre hojas, barras, resúmenes y días; Equipo, Horarios, Conteos y KPIs quedan bajo esa regla común. La recuperación de PIN de la PWA adopta la superficie neutra del sistema y la revisión independiente cerró en `ship`, sin bloqueos.
 
-La saturación se evita por presupuesto de atención, no por reducir el contraste: la portada prioriza **una venta, dos KPIs, cuatro accesos y el primer pendiente**. Pendientes puede reunir hasta tres filas dentro de un solo contenedor, pero no las convierte en módulos rivales; el resto se consulta con «Ver todos». No hay héroe azul, rejilla dominante de tarjetas ni adornos que compitan con la siguiente acción.
+La saturación se evita por presupuesto de atención, no por reducir el contraste: la portada prioriza **una venta, dos KPIs, cuatro accesos y el primer pendiente**. Pendientes puede reunir hasta tres filas dentro de un solo contenedor, pero no las convierte en módulos rivales; el resto se consulta con «Ver todos». Una sola tarjeta azul presenta la jornada; no hay una rejilla de tarjetas de acento ni adornos que compitan con la siguiente acción.
 
 **Key Characteristics:**
 - Lectura operativa móvil, con una sola cifra dominante por contexto.
 - Superficies neutras, borde fino y elevación baja; el vidrio se reserva para lo que flota.
-- Azul funcional para acciones, selección, enlaces y progreso, no para llenar la escena.
+- Una tarjeta azul para la jornada; el resto del azul se limita a acciones, selección, enlaces y progreso.
 - Geist, cifras tabulares y jerarquía por tamaño y peso antes que por color.
 - Login PWA con una tarjeta única centrada en ambos ejes y todos los pasos sobre la misma superficie, en móvil y escritorio.
 - Dashboard neutro con una cifra dominante y métricas agrupadas por divisores, extensible a los demás módulos de escritorio.
-- Operación sin ShineBorder, beams ni resplandores decorativos; contraste y jerarquía sustituyen al efecto.
+- Efectos acotados a Mi día PWA: brillo del resumen, cifras animadas y presentación breve del clima; el resto de la operación evita coreografía decorativa.
 - Estados honestos: ausencia de captura, cero real, descanso y falta de meta no se confunden.
 
 ## Colors
@@ -267,9 +268,10 @@ La superficie nace de los canales `--ch-*` definidos en `app/globals.css` y acti
 - **Celda actual de Equipo:** `bg-[rgb(var(--desk-accent-quiet))]` con `text-ink`; medido 15.42:1 en claro y 12.94:1 en oscuro. El encabezado del día añade `text-accent` y «(hoy)» para lector de pantalla, por lo que el estado no depende solo del fondo.
 - **Sobre acento:** `--desk-on-accent` sobre `--desk-accent` conserva 5.55:1 en claro y 7.23:1 en oscuro. No sustituirlo por `ch-ink` en oscuro: esa combinación queda en 2.40:1.
 - **Texto general:** `ink` sobre lienzo alcanza 16.90:1 en claro y 17.38:1 en oscuro; `muted` 5.37:1 y 6.53:1; `desk-ink-2` 9.59:1 y 10.68:1.
+- **Jornada azul PWA:** blanco sobre `#1458bd` alcanza 6.645:1; texto secundario blanco al 80 % alcanza 4.863:1 y supera AA también sobre esa superficie en ambos temas.
 - **Estados:** success 4.96:1/8.78:1, warn 4.63:1/10.23:1 y danger 5.28:1/6.46:1, en claro/oscuro respectivamente. Estos ratios pertenecen a los pares definidos en `desktop.css`; no se extrapolan a opacidades o combinaciones nuevas sin volver a medir.
 
-**The Functional Accent Rule.** El azul comunica que algo es accionable, está seleccionado o expresa avance. No se usa como gran fondo, aura permanente ni recurso para hacer “premium” una tarjeta. El botón primario sí es azul; las acciones secundarias vuelven a tarjeta, borde y tinta.
+**The Functional Accent Rule.** El azul comunica que algo es accionable, está seleccionado o expresa avance. La excepción es la única tarjeta de jornada de Mi día PWA, donde el azul `#1458bd` identifica el resumen principal sin convertir el resto de la pantalla en una escena de acento. Fuera de esa tarjeta no se usa como gran fondo, aura permanente ni recurso para hacer “premium” una tarjeta. El botón primario sí es azul; las acciones secundarias vuelven a tarjeta, borde y tinta.
 
 ## Typography
 
@@ -296,7 +298,7 @@ En el dashboard, la introducción usa 30 px/675 y los títulos de sección 16 px
 
 ## Layout
 
-`AppFrame` limita la columna móvil a **448 px**, con **16 px** laterales, **12 px** superiores y un despeje inferior de **80 px + `--safe-bottom`**. La cabecera comparte esa medida y respeta las áreas seguras publicadas por Android o `env()` fuera del contenedor. El dock PWA se centra de forma independiente con `width: min(calc(100% - 24px), 520px)` y se separa del borde inferior `12 px + var(--safe-bottom)`; no vuelve a ser una barra pegada ni hereda el máximo de 448 px.
+`AppFrame` limita la columna móvil a **448 px**, con **16 px** laterales, **12 px** superiores y un despeje inferior de **80 px + `--safe-bottom`**. La cabecera comparte esa medida y respeta las áreas seguras publicadas por Android o `env()` fuera del contenedor. La píldora PWA se centra de forma independiente con `width: max-content` y `max-width: calc(100% - 24px)`; mide 274 × 58 px con cinco destinos separados 10 px y se separa del borde inferior `12 px + var(--safe-bottom)`. No vuelve a ser una barra pegada ni hereda el máximo de 448 px.
 
 El login PWA usa `rgb(var(--ch-void))` como lienzo y `card` para el formulario. `.page` centra `.center` en ambos ejes; esta columna y la tarjeta tienen un máximo de 440 px, sin columna editorial ni preview en ningún breakpoint. La tarjeta conserva 16 px de radio y padding `clamp(24px, 4vw, 36px)`; hasta 480 px usa 26/22 px. En viewports de 680 px de alto o menos la alineación pasa al inicio para mantener accesible el desplazamiento vertical. Las áreas seguras se suman al padding de la página y la composición solo se monta en la variante PWA; no sustituye los pasos nativos.
 
@@ -322,7 +324,7 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 
 ### Shadow Vocabulary
 - **Grupo operativo** (`0 3px 12px rgb(15 23 42 / 0.04)`): KPIs, accesos, pendientes, tienda, mañana y tarjetas del dashboard; también la elevación común de `.sheet`, `.toolbar`, `.summary` y `.day` en las vistas de operación.
-- **Resumen principal** (`0 4px 16px rgb(15 23 42 / 0.05)`): una sola tarjeta de venta.
+- **Resumen principal** (`0 8px 24px rgb(20 88 189 / 0.20)`): una sola tarjeta azul de jornada; la sombra toma el color de la superficie y no se repite en los KPIs.
 - **Grupo de trabajo** (`0 8px 22px rgb(20 21 26 / 0.07)`): Jornada, corrección y revisión.
 - **Flotante** (`0 8px 28px rgb(0 0 0 / 0.18)`): vocabulario heredado para barras flotantes.
 - **Dock PWA** (`0 12px 36px rgb(15 23 42 / 0.14)`; oscuro `0 14px 40px rgb(0 0 0 / 0.38)`): sombra suave de la superficie flotante, con desenfoque de 18 px y saturación de 140 % solo por estar sobre el contenido.
@@ -338,7 +340,7 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 - **Controles e iconos internos:** 12 px; los campos conservan esa escala más precisa.
 - **Login PWA:** 16 px para la única tarjeta en todos los tamaños; campos y botones usan 14 px. El avatar de bienvenida usa 22 px; ya no existen teclas propias en esta variante.
 - **Escritorio:** tarjetas de 16 px, meta de 12 px, botones/avisos de 8 px, filas/badges/avatar de 6 px y opción de periodo de 5 px. Estos radios preexistentes, incluidos los advisories del detector, forman la escala deliberada del dashboard; no son defectos funcionales.
-- **Botones, badges y carriles:** completamente redondeados. **Navegación PWA:** dock de 22 px, enlaces de 14 px e icono activo de 11 px; no se trata como una píldora pegada al borde.
+- **Botones, badges y carriles:** completamente redondeados. **Navegación PWA:** píldora flotante con destinos circulares de 44 px; no se trata como una barra pegada al borde.
 - **Hoja inferior:** 32 px solo en las esquinas superiores.
 - **Bordes:** 1 px con `line`; divisores internos en listas, no contornos dobles.
 
@@ -347,16 +349,18 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 ### Cabecera y navegación
 - **AppHeader:** perfil de 36 px, título y subtítulo a la izquierda, campana de 44 px a la derecha. Es sticky, compacta al hacer scroll y mantiene el subtítulo solo cuando hay espacio. El contador usa peligro + número.
 - **Barra inferior de APK (`BarraTelefonoApk`):** píldora flotante con Mi día, Conteos, Escanear, KPIs cuando está habilitado y Todo. Cada destino mide 44 px, usa `aria-label` y `aria-current`; el activo combina fondo neutro, tinta e icono reforzado. Escanear es tinta sobre tarjeta y muestra aro cuando está activo. No se dibuja en kiosco. La navegación Android no cambió con el dock PWA.
-- **Dock flotante PWA:** `components/ui/BarraTelefonoWeb.tsx` y las reglas `.pwa-nav*` de `app/pwa.css` fijan una superficie centrada de máximo 520 px, a `12 px + var(--safe-bottom)` del borde inferior. Usa fondo `card` translúcido —92 % en claro y 94 % en oscuro—, borde fino `line`, radio de 22 px y sombra suave. El blur de 18 px con saturación de 140 % está justificado únicamente por ser una superficie flotante.
-- **Destinos PWA:** Inicio, Ventas, Plan, Chat y Más conservan sus rutas, la condición `kpisEnabled`, la navegación oculta en kiosco y el retorno a Mi día. Inicio abre `/mi-dia` cuando la PWA está instalada y `/manager` o `/advisor` en una pestaña normal; Mi día conserva el estado activo de Inicio.
-- **Enlaces y activo PWA:** cada enlace mide 60 px de alto, con icono de 34 px y etiqueta de 11 px. El destino activo muestra un cuadrado azul con icono blanco y trazo reforzado a 2.2, etiqueta azul en negrita 700 y `aria-current="page"`; el contenedor del icono usa radio de 11 px.
-- **Validación de navegación:** se probaron los cinco destinos y el regreso a Mi día. En 360 px no hay overflow y el dock mide 336 px; en 900 px alcanza su máximo de 520 px. `tests/insets-barras-sistema.test.ts` valida el `bottom` con `safe-bottom` en el CSS real. La suite registra 1939 pruebas y 14 visuales en verde, con lint y TypeScript limpios. Capturas: `.impeccable/review/nav-mobile-light.png`, `.impeccable/review/nav-mobile-dark.png` y `.impeccable/review/nav-desktop.png`. Trabajo local, sin despliegue.
+- **Píldora flotante PWA:** `components/ui/BarraTelefonoWeb.tsx` y las reglas `.pwa-nav*` de `app/pwa.css` centran una cápsula de ancho automático a `12 px + var(--safe-bottom)` del borde inferior. Usa fondo `card` translúcido —92 % en claro y 94 % en oscuro—, borde fino `line`, radio completo y sombra suave. El blur de 18 px con saturación de 140 % está justificado únicamente por ser una superficie flotante.
+- **Destinos PWA:** Inicio, Ventas, Conteos, Chat y Más conservan sus rutas, la condición `kpisEnabled`, la navegación oculta en kiosco y el retorno a Mi día. Inicio abre `/mi-dia` cuando la PWA está instalada y `/manager` o `/advisor` en una pestaña normal; Mi día conserva el estado activo de Inicio. Plan salió de la navegación y del catálogo general, pero su ruta interna sigue disponible desde Mi día y notificaciones.
+- **Enlaces y activo PWA:** cada enlace mide 44 × 44 px, con icono de 20 px, `aria-label` y `aria-current="page"`. No hay etiquetas visibles. El destino activo muestra un círculo neutro con tinta y trazo reforzado a 2.2, siguiendo la selección de la APK en vez del antiguo cuadrado azul.
+- **Validación de navegación:** la píldora mide 274 × 58 px, con 10 px entre destinos y 12 px de separación inferior. La sonda con CSS real comprobó 360, 400 y 900 px, ambos temas, una sola selección, nombres accesibles y ausencia de overflow. Pasaron 18 pruebas de accesos/rutas/áreas seguras y ESLint de los archivos afectados. TypeScript y build completos quedan bloqueados por la instalación local incompleta de Prisma. Capturas locales: `.impeccable/review/nav-mobile-light.png`, `.impeccable/review/nav-mobile-dark.png` y `.impeccable/review/nav-desktop.png`. Trabajo local, sin despliegue.
 
 ### ResumenDelDia
-- **Venta:** tarjeta de 16 px y 20 px internos. La cifra domina; meta/restante explica; porcentaje y barra solo existen si hay meta mayor que cero.
+- **Venta:** tarjeta azul `#1458bd` de 16 px y 20 px internos, con texto blanco y `ShineBorder` de 16 s. La cifra domina y usa `AnimatedNumber`; meta/restante explica; porcentaje y barra solo existen si hay meta mayor que cero.
 - **Momentos:** antes muestra cuenta regresiva; durante y cierre muestran venta; descanso sustituye la cifra por «Descansas». La altura mínima de 104 px evita saltos.
-- **KPIs:** exactamente Tickets y Prendas en la portada, con UPT como detalle de Tickets.
-- **Clima:** chip opcional, nunca bloquea la jornada ni introduce una segunda jerarquía visual.
+- **KPIs:** exactamente Tickets y Prendas en la portada, con `TicketCheck`, `ShoppingBag`, UPT como detalle de Tickets y cifras animadas. Horarios, Pendientes y Comunicados usan `CalendarDays`, `ListTodo` y `BellRing`; Conteos conserva `Boxes`.
+- **Clima:** chip opcional, nunca bloquea la jornada ni introduce una segunda jerarquía visual. En la primera carga puede presentar `ClimaIntro` dentro de la tarjeta durante unos dos segundos; desaparece sin ocultar permanentemente ningún dato.
+- **Movimiento reducido:** la entrada del clima no se monta y los números aparecen directamente en su valor final; el brillo continuo también se detiene.
+- **Validación:** 400/900 px en claro y oscuro, escritorio y movimiento reducido, sin overflow ni excepciones. Capturas `.impeccable/review/mi-dia-pwa-light.png`, `mi-dia-pwa-dark.png`, `mi-dia-pwa-desktop.png` y `mi-dia-pwa-intro.png`; 27 pruebas pertinentes y ESLint aprobados. TypeScript y build completos siguen bloqueados por Prisma. Trabajo local, sin despliegue.
 
 ### Accesos y pendientes
 - **Quick:** destino de 68 px con icono de 36 px sobre azul al 10 %, título y una sola línea de detalle. Solo Horarios, Pendientes, Comunicados y Conteos.
@@ -407,6 +411,7 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 - `LoginShell` envuelve todos los pasos en `MotionConfig reducedMotion="user"`. `PinStep` y `ConfirmStep` entran y salen con opacidad y un desplazamiento de 12 px durante 350 ms, con easing `cubic-bezier(0.22, 1, 0.36, 1)`; no existe animación editorial ni pulso de `PinDots`. El foco del campo de PIN transiciona borde, sombra y fondo durante 180 ms. Todo queda condicionado a la preferencia de movimiento del usuario.
 - `.tappable` responde durante 220 ms y escala a 0.94; el botón compartido usa 0.97 con el muelle existente (`stiffness: 520`, `damping: 30`, `mass: 0.6`). No hay rebote decorativo al hover.
 - Las barras de progreso transicionan su ancho durante 500 ms; la meta de escritorio usa 180 ms ease-out y se desactiva con movimiento reducido. La navegación de escritorio cambia color en 200 ms; el dock PWA transiciona color, fondo y respuesta táctil durante 180 ms. La hoja usa el muelle ya implementado.
+- En Mi día PWA, `AnimatedNumber` recorre la venta y los KPIs una sola vez; `ShineBorder` tarda 16 s y solo existe en la tarjeta principal. `ClimaIntro` es la única presentación de entrada: no hay revelados escalonados por sección.
 - `prefers-reduced-motion` elimina transformaciones, shimmer y animaciones continuas; la información permanece completa. La respuesta háptica complementa, nunca sustituye, el feedback visual.
 
 ### Accesibilidad
@@ -429,10 +434,10 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 - **Do** conservar rutas, permisos, contenido y comportamiento al extender el rediseño.
 
 ### Don't:
-- **Don't** introducir héroes azules, degradados de texto, meteoros, glow ambiental o sombras de color en la portada operativa y el acceso.
+- **Don't** multiplicar las tarjetas azules ni introducir degradados de texto, meteoros o glow ambiental en la portada operativa y el acceso; la excepción única es el resumen de Mi día PWA.
 - **Don't** dar a cada paso del login una tarjeta, radio o lenguaje visual propio.
 - **Don't** reintroducir el banner azul del dashboard ni separar sus seis métricas en tarjetas rivales.
-- **Don't** añadir ShineBorder, beams, glow o degradados decorativos a portadas, operación o recuperación.
+- **Don't** añadir ShineBorder, beams, glow o degradados decorativos fuera del resumen de Mi día PWA.
 - **Don't** añadir más KPIs, accesos destacados o tarjetas rivales para llenar el primer viewport.
 - **Don't** mostrar cero, 0 % o «Descansas» cuando el dato todavía no existe.
 - **Don't** aplicar `[data-surface="papel"]` a nuevas superficies sin revisar sus componentes heredados ni ambos temas; hoy se activa solo para `ClarvexApp/` y no es una frontera de seguridad.

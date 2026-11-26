@@ -5,15 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  BellRing,
   Boxes,
+  CalendarDays,
   CalendarPlus,
   Check,
   ChevronRight,
-  ClipboardCheck,
   CloudUpload,
   Clock3,
   ExternalLink,
-  Megaphone,
+  ListTodo,
   RefreshCw,
   ShieldCheck,
   Shirt,
@@ -25,6 +26,7 @@ import { AppFrame, AppHeader, Button, Card, ProgressBar } from "@/components/ui"
 import { Manana, type MananaDatos } from "@/components/my-day/pwa/MananaPwa";
 import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/pwa/ResumenDelDiaPwa";
+import { ClimaIntro } from "@/components/my-day/ClimaIntro";
 import { TarjetaTienda } from "@/components/my-day/pwa/TarjetaTiendaPwa";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
@@ -152,6 +154,8 @@ export default function MyDayPage() {
    * un requisito para ver tu turno.
    */
   const [clima, setClima] = useState<Clima | null>(null);
+  const [ciudad, setCiudad] = useState("");
+  const [introPendiente, setIntroPendiente] = useState(true);
   const [showCorrection, setShowCorrection] = useState(false);
   const [sending, setSending] = useState(false);
   const [reviewing, setReviewing] = useState<string | null>(null);
@@ -219,6 +223,7 @@ export default function MyDayPage() {
       .then((payload) => {
         if (!vigente || !payload?.clima) return;
         setClima(payload.clima);
+        setCiudad(payload.ciudad);
       })
       .catch(() => undefined);
     return () => { vigente = false; };
@@ -425,14 +430,15 @@ export default function MyDayPage() {
           performance={data.performance}
           uniform={data.uniform}
           clima={clima}
+          intro={clima && introPendiente ? <ClimaIntro clima={clima} ciudad={ciudad} onTerminar={() => setIntroPendiente(false)} /> : null}
         /> : <AccesoAConteos />}
 
         <section className="mt-4" aria-labelledby="mi-dia-accesos">
           <h2 id="mi-dia-accesos" className="text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <Quick href="/horarios" icon={<Clock3 size={18} />} label="Horarios" detail={data.shift?.summary ?? "Consultar"} />
-            <Quick href="/pendientes" icon={<ClipboardCheck size={18} />} label="Pendientes" detail={`${data.counts.openPendings} abiertos`} />
-            <Quick href="/comunicados" icon={<Megaphone size={18} />} label="Comunicados" detail={`${data.counts.unreadAnnouncements} sin leer`} />
+            <Quick href="/horarios" icon={<CalendarDays size={18} />} label="Horarios" detail={data.shift?.summary ?? "Consultar"} />
+            <Quick href="/pendientes" icon={<ListTodo size={18} />} label="Pendientes" detail={`${data.counts.openPendings} abiertos`} />
+            <Quick href="/comunicados" icon={<BellRing size={18} />} label="Comunicados" detail={`${data.counts.unreadAnnouncements} sin leer`} />
             <Quick href="/conteos" icon={<Boxes size={18} />} label="Conteos" detail="Inventario y marbetes" />
           </div>
         </section>

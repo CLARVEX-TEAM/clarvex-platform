@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ROUTES_WITH_NAV } from "../components/AppChrome";
 import { navItems } from "../components/ui/LiquidBottomNav";
+import { NAV_WEB } from "../components/ui/BarraTelefonoWeb";
 import {
   ACCESOS_ASESOR,
   ACCESOS_GERENCIA,
@@ -46,6 +47,7 @@ const DESDE_SU_PADRE: Record<string, string> = {
   "/checklist/config": "se configura desde /checklist",
   "/conteos/marbetes": "se abre desde /conteos",
   "/soporte": "cuelga de /perfil, junto a los datos de la cuenta",
+  "/plan": "se abre desde Mi día y las notificaciones; ya no forma parte del catálogo general",
   "/admin": "administración de TODAS las tiendas; se entra desde el escritorio, no es una herramienta del día"
 };
 
@@ -71,6 +73,14 @@ test("ninguna pantalla del telefono se queda sin puerta de entrada", () => {
     `Estas pantallas llevan barra inferior y no se puede llegar a ellas:\n${huerfanas.join("\n")}\n` +
       "Agrégalas a lib/accesos-telefono.ts, o si se abren desde otra pantalla, documenta el camino en DESDE_SU_PADRE."
   );
+});
+
+test("la barra PWA sustituye Plan por Conteos y Plan sale del catálogo general", () => {
+  assert.deepEqual(
+    NAV_WEB.map((item) => item.href),
+    ["/manager", "/kpis", "/conteos", "/chat", "/todo"]
+  );
+  assert.equal(ACCESOS_GERENCIA.some((acceso) => acceso.href === "/plan"), false);
 });
 
 test("ningun acceso apunta a una pantalla que no existe", () => {

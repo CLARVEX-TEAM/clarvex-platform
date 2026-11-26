@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ShoppingBag, TicketCheck } from "lucide-react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { ShineBorder } from "@/components/externos/shine-border";
 import { ClimaChip } from "@/components/my-day/ClimaIntro";
 import type { Clima } from "@/lib/clima";
 import { money } from "@/lib/format";
@@ -35,11 +38,14 @@ function razon(arriba: number, abajo: number): string {
   return (arriba / abajo).toFixed(2);
 }
 
-function Kpi({ label, value, detail }: { label: string; value: number; detail: string }) {
+function Kpi({ label, value, detail, icon }: { label: string; value: number; detail: string; icon: ReactNode }) {
   return (
     <div className="rounded-2xl border border-line bg-card p-4 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
-      <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.03em] text-ink">{value}</p>
+      <div className="flex items-center gap-2">
+        <span aria-hidden className="grid size-8 place-items-center rounded-xl bg-volt/10 text-volt">{icon}</span>
+        <p className="text-xs font-medium text-muted">{label}</p>
+      </div>
+      <p className="mt-3 text-2xl font-semibold tabular-nums tracking-[-0.03em] text-ink"><AnimatedNumber value={String(value)} duration={0.8} /></p>
       <p className="mt-1 text-xs text-muted">{detail}</p>
     </div>
   );
@@ -51,7 +57,8 @@ export function ResumenDelDia({
   attendance,
   performance,
   uniform: _uniform,
-  clima
+  clima,
+  intro
 }: {
   nombre: string;
   shift: Turno;
@@ -59,6 +66,7 @@ export function ResumenDelDia({
   performance: Rendimiento;
   uniform: Uniforme;
   clima?: Clima | null;
+  intro?: ReactNode;
 }) {
   const [ahora, setAhora] = useState<Date | null>(null);
 
@@ -89,38 +97,40 @@ export function ResumenDelDia({
         {clima ? <div className="shrink-0"><ClimaChip clima={clima} /></div> : null}
       </div>
 
-      <section className="relative mt-4 overflow-hidden rounded-2xl border border-line bg-card p-5 shadow-[0_4px_16px_rgb(15_23_42/0.05)]" aria-label="Resumen de venta">
+      <section className="relative mt-4 overflow-hidden rounded-2xl bg-[#1458bd] p-5 text-white shadow-[0_8px_24px_rgb(20_88_189/0.20)]" aria-label="Resumen de venta">
+        <ShineBorder borderWidth={1} duration={16} shineColor={["#FFFFFF", "#8BB8FF", "#FFFFFF"]} />
+        {intro}
         <div className="relative">
           {momento === null ? (
-            <div aria-hidden className="h-[104px] animate-pulse rounded-xl bg-panel" />
+            <div aria-hidden className="h-[104px] animate-pulse rounded-xl bg-white/20" />
           ) : momento === "libre" ? (
             <div className="min-h-[104px]">
-              <p className="text-sm font-medium text-muted">Hoy</p>
-              <p className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-ink">Descansas</p>
-              <p className="mt-2 text-sm text-muted">{shift?.summary ?? "No tienes turno cargado para hoy."}</p>
+              <p className="text-sm font-medium text-white/80">Hoy</p>
+              <p className="mt-2 text-3xl font-semibold tracking-[-0.035em]">Descansas</p>
+              <p className="mt-2 text-sm text-white/80">{shift?.summary ?? "No tienes turno cargado para hoy."}</p>
             </div>
           ) : momento === "antes" ? (
             <div className="min-h-[104px]">
-              <p className="text-sm font-medium text-muted">Entras en</p>
-              <p className="mt-1 text-4xl font-semibold leading-tight tabular-nums tracking-[-0.04em] text-ink">
+              <p className="text-sm font-medium text-white/80">Entras en</p>
+              <p className="mt-1 text-4xl font-semibold leading-tight tabular-nums tracking-[-0.04em]">
                 {duracionCorta(faltanParaEntrar(entrada) ?? 0)}
               </p>
-              <p className="mt-2 text-sm text-muted">Turno de {shift?.start} a {shift?.end}</p>
+              <p className="mt-2 text-sm text-white/80">Turno de {shift?.start} a {shift?.end}</p>
             </div>
           ) : (
             <div className="min-h-[104px]">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-muted">Venta de hoy</p>
+                <p className="text-sm font-medium text-white/80">Venta de hoy</p>
                 {avance !== null ? (
-                  <span className="rounded-full bg-volt/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-volt">
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">
                     {Math.round(avance * 100)}%
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1.5 text-4xl font-semibold leading-tight tabular-nums tracking-[-0.04em] text-ink">
-                {money(performance.sales)}
+              <p className="mt-1.5 text-4xl font-semibold leading-tight tabular-nums tracking-[-0.04em]">
+                <AnimatedNumber value={money(performance.sales)} />
               </p>
-              <p className="mt-1.5 text-sm text-muted">
+              <p className="mt-1.5 text-sm text-white/80">
                 {avance !== null
                   ? performance.sales >= performance.goal
                     ? `Meta cumplida +${money(performance.sales - performance.goal)}`
@@ -128,9 +138,9 @@ export function ResumenDelDia({
                   : "La meta de hoy todavía no está cargada"}
               </p>
               {avance !== null ? (
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line" role="presentation">
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/25" role="presentation">
                   <div
-                    className="h-full rounded-full bg-volt transition-[width] duration-500"
+                    className="h-full rounded-full bg-white transition-[width] duration-500"
                     style={{ width: `${Math.min(100, Math.max(0, avance * 100))}%` }}
                   />
                 </div>
@@ -141,8 +151,8 @@ export function ResumenDelDia({
       </section>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Kpi label="Tickets" value={performance.transactions} detail={`${razon(performance.pieces, performance.transactions)} UPT`} />
-        <Kpi label="Prendas" value={performance.pieces} detail="Vendidas hoy" />
+        <Kpi label="Tickets" value={performance.transactions} detail={`${razon(performance.pieces, performance.transactions)} UPT`} icon={<TicketCheck size={17} strokeWidth={1.8} />} />
+        <Kpi label="Prendas" value={performance.pieces} detail="Vendidas hoy" icon={<ShoppingBag size={17} strokeWidth={1.8} />} />
       </div>
 
     </header>

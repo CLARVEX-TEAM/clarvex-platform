@@ -50,20 +50,37 @@ Todos los pasos fueron probados con autenticación simulada y el recorrido
 funciona; las capturas están en `.impeccable/review/` y el recorrido de login
 quedó verificado también en producción.
 
-**Navegación PWA flotante, publicada en producción.** `components/ui/BarraTelefonoWeb.tsx`
-y `.pwa-nav*` en `app/pwa.css` implementan un dock centrado de máximo 520 px,
-con fondo `card` translúcido, blur propio de superficie flotante, borde fino,
-radio de 22 px, sombra suave y separación de `12 px + safe-bottom`. Inicio,
-Ventas, Plan, Chat y Más conservan rutas, `kpisEnabled`, kiosco oculto y retorno
-a Mi día. Cada enlace mide 60 px, con icono de 34 px y etiqueta de 11 px; el
-activo usa cuadrado azul, icono blanco reforzado, etiqueta azul en negrita y
-`aria-current="page"`. `BarraTelefonoApk` y Android no cambiaron.
-Se validaron los cinco destinos y el regreso, 360 px sin overflow con dock de
-336 px y 900 px con máximo de 520 px. `tests/insets-barras-sistema.test.ts`
-comprueba el `bottom` con safe-area en CSS real; 1939 pruebas, 14 visuales,
-lint y TypeScript quedaron en verde. Capturas en `.impeccable/review/`:
-`nav-mobile-light.png`, `nav-mobile-dark.png` y `nav-desktop.png`, todas
-verificadas también en producción.
+**Navegación PWA tipo APK, cambio local no desplegado.** `components/ui/BarraTelefonoWeb.tsx`
+y `.pwa-nav*` en `app/pwa.css` implementan ahora una píldora centrada de ancho
+automático, con fondo `card` translúcido, blur de superficie flotante, borde fino,
+sombra suave y separación de `12 px + safe-bottom`. Inicio, Ventas, Conteos, Chat
+y Más conservan rutas, `kpisEnabled`, kiosco oculto y retorno a Mi día. Plan salió
+de la navegación y del catálogo general; su ruta interna se conserva para los
+enlaces de Mi día y notificaciones. Cada destino mide 44 × 44 px, usa icono de
+20 px, `aria-label` y `aria-current`; el activo combina fondo neutro, tinta e
+icono reforzado. `BarraTelefonoApk` y Android no cambiaron. El dock anterior de
+PR 204 sigue siendo el publicado hasta que se decida un despliegue.
+Validación local: 18 pruebas de accesos/rutas/áreas seguras, ESLint de los archivos
+afectados y sonda visual con el CSS real a 360, 400 y 900 px, sin overflow; la
+píldora mide 274 × 58 px, con 10 px entre destinos. TypeScript y build completos quedan bloqueados por la
+instalación local incompleta de Prisma; no se desplegó. Capturas locales en
+`.impeccable/review/`: `nav-mobile-light.png`, `nav-mobile-dark.png` y
+`nav-desktop.png`.
+
+**Mi día PWA con efectos de la APK, cambio local no desplegado.** La tarjeta
+principal de `components/my-day/pwa/ResumenDelDiaPwa.tsx` usa azul `#1458bd`,
+texto blanco, `ShineBorder` y `AnimatedNumber`; Tickets y Prendas incorporan
+iconos Lucide específicos y cifras animadas. Horarios, Pendientes y Comunicados
+usan iconos de calendario, lista y campana. La primera carga puede mostrar
+`ClimaIntro` dentro de la tarjeta, con salida breve; `prefers-reduced-motion`
+la omite y también detiene los demás recorridos. Android conserva su interfaz.
+La revisión con datos simulados cubrió 400/900 px en claro y oscuro, escritorio
+y movimiento reducido, sin overflow ni excepciones; el texto secundario al 80 %
+sobre azul alcanza 4.86:1. Pasaron 27 pruebas de momentos, accesos, áreas
+seguras y reconocimientos, además de ESLint y el detector visual. TypeScript y
+build completos siguen bloqueados por la instalación local de Prisma. Capturas:
+`.impeccable/review/mi-dia-pwa-light.png`, `mi-dia-pwa-dark.png`,
+`mi-dia-pwa-desktop.png` y `mi-dia-pwa-intro.png`. No se desplegó.
 
 ## Estado funcional y ruta después de APK 1.6 — 17 de septiembre de 2026
 

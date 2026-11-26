@@ -5,7 +5,6 @@ import {
   Boxes,
   CalendarClock,
   CalendarDays,
-  CheckSquare,
   ClipboardCheck,
   ClipboardList,
   Clock,
@@ -47,7 +46,6 @@ export type AccesoTelefono = {
 
 /** Gerencia y subgerencia. */
 export const ACCESOS_GERENCIA: AccesoTelefono[] = [
-  { href: "/plan", icon: CheckSquare, label: "Crear plan del día" },
   { href: "/pendientes", icon: ClipboardList, label: "Crear pendiente" },
   { href: "/bitacora", icon: BookOpen, label: "Bitácora" },
   { href: "/chat", icon: MessageSquare, label: "Chat del equipo" },

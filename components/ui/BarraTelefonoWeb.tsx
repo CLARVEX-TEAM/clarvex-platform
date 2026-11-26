@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, CheckSquare, Home, LayoutGrid, MessageSquare } from "lucide-react";
+import { BarChart3, Boxes, Home, LayoutGrid, MessageSquare } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
 import { esAplicacionInstalada } from "@/lib/puente-nativo";
@@ -15,7 +15,7 @@ import { portadaDe } from "@/lib/portada";
 export const NAV_WEB: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/manager", label: "Inicio", icon: Home },
   { href: "/kpis", label: "Ventas", icon: BarChart3 },
-  { href: "/plan", label: "Plan", icon: CheckSquare },
+  { href: "/conteos", label: "Conteos", icon: Boxes },
   { href: "/chat", label: "Chat", icon: MessageSquare },
   { href: "/todo", label: "Más", icon: LayoutGrid }
 ];
@@ -45,7 +45,7 @@ export function BarraTelefonoWeb() {
 
   return (
     <nav aria-label="Navegación principal" className="pwa-nav">
-      <div className="pwa-nav-items" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <div className="pwa-nav-items">
         {items.map((item) => {
           const active = item.href === activeHref;
           return (
@@ -53,11 +53,11 @@ export function BarraTelefonoWeb() {
               key={item.href}
               href={item.href === "/manager" ? homeHref : item.href}
               aria-current={active ? "page" : undefined}
+              aria-label={item.label}
               onClick={() => { if (!active) haptic("light"); }}
               className="pwa-nav-item"
             >
-              <span className="pwa-nav-icon"><item.icon size={21} strokeWidth={active ? 2.2 : 1.7} /></span>
-              <span className="pwa-nav-label">{item.label}</span>
+              <span className="pwa-nav-icon"><item.icon size={20} strokeWidth={active ? 2.2 : 1.7} /></span>
             </Link>
           );
         })}

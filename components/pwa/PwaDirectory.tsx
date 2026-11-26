@@ -2,20 +2,19 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BarChart3, Bell, CheckSquare, ChevronRight, ClipboardCheck, HelpCircle, Megaphone, Search, UserRound, X } from "lucide-react";
+import { ArrowUpRight, BarChart3, Bell, ChevronRight, ClipboardCheck, HelpCircle, Megaphone, Search, UserRound, X } from "lucide-react";
 import { accesosPara, esGerencia, type AccesoTelefono } from "@/lib/accesos-telefono";
 import type { User } from "@/lib/types";
 import styles from "./PwaDirectory.module.css";
 
 const grupos = [
-  { titulo: "Tu jornada", rutas: ["/horarios", "/plan", "/pendientes", "/checklist", "/asistencia", "/uniformes", "/solicitudes"] },
+  { titulo: "Tu jornada", rutas: ["/horarios", "/pendientes", "/checklist", "/asistencia", "/uniformes", "/solicitudes"] },
   { titulo: "Tienda y resultados", rutas: ["/kpis", "/conteos", "/faltantes", "/equipo", "/campanas/tailored-help"] },
   { titulo: "Conecta y aprende", rutas: ["/comunicados", "/chat", "/bitacora", "/capacitacion", "/kudos", "/encuestas"] },
   { titulo: "Tu cuenta", rutas: ["/perfil", "/credencial", "/notificaciones", "/soporte", "/suscripcion"] }
 ];
 
 const accesosComunes: AccesoTelefono[] = [
-  { href: "/plan", label: "Plan del día", icon: CheckSquare },
   { href: "/perfil", label: "Mi perfil", icon: UserRound },
   { href: "/notificaciones", label: "Notificaciones", icon: Bell },
   { href: "/comunicados", label: "Comunicados", icon: Megaphone },
@@ -23,7 +22,6 @@ const accesosComunes: AccesoTelefono[] = [
 ];
 
 const etiquetas: Record<string, string> = {
-  "/plan": "Plan del día",
   "/pendientes": "Pendientes",
   "/kpis": "Ventas y metas"
 };
