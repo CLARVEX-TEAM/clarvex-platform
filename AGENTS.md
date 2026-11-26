@@ -1,5 +1,21 @@
 # AGENTS.md
 
+## Rediseño PWA publicado — 26 de noviembre de 2026
+
+PR 204 integrado en `3c3daa3` y desplegado por el workflow oficial
+`45752719326`, con CI verde del mismo SHA. Producción activa:
+`/home/ubuntu/clarvex/releases/20261126-040717-3c3daa3`, build `mwx17kre`.
+Los dos workers están online con cwd/ejecutable de esa release y las 126
+migraciones al día. Respaldo previo:
+`/home/ubuntu/backups/pre-pwa-20261126-040523.dump` (1.5 MB).
+
+Validado antes del PR: 1,941 pruebas, 14 visuales, ESLint, TypeScript y build
+de 80 páginas. Verificado en producción: salud pública OK, `/api/mi-dia` y la
+ruta nativa en 401 sin sesión, login PWA centrado sin NumPad, Mi día con dock
+de cinco destinos y sin overflow ni excepciones, y login Android original.
+Capturas: `output/revision-revolut/prod-login-pwa.png`,
+`prod-mi-dia-pwa.png` y `prod-login-apk.png`. No se requirió reinstalar la APK.
+
 ## «Mi día» como portada de la PWA instalada
 
 «Mi día» es la portada de la APK y de la PWA instalada. El reparto usa
@@ -19,9 +35,9 @@ Las variantes nuevas viven en `components/my-day/pwa/` y `app/login/LoginPwa.tsx
 Las rutas `/mi-dia` y `/login` eligen una u otra por plataforma. Los tokens y
 componentes compartidos conservan la apariencia nativa bajo
 `html[data-surface="papel"]`; no se modificó el proyecto Android ni su diseño.
-El diseño y este cambio de plataforma están en el árbol local; no hay despliegue.
+La implementación quedó publicada con el PR 204, merge `3c3daa3`.
 
-**Login PWA premium centrado, terminado en local.** La implementación de
+**Login PWA premium centrado, publicado en producción.** La implementación de
 `app/login/LoginShell.tsx`, `app/login/login.module.css`,
 `app/login/PinStep.tsx`, `app/login/ConfirmStep.tsx` y `app/login/LoginPwa.tsx`
 usa una sola tarjeta de máximo 440 px, centrada en ambos ejes y con radio de
@@ -31,10 +47,10 @@ cuarto dígito; el teclado del dispositivo sustituye al NumPad. Los componentes
 PWA `app/login/NumPad.tsx` y `app/login/PinDots.tsx` fueron retirados. Android
 conserva sin cambios `app/login/LoginNativo.tsx` y `app/login/nativo/`.
 Todos los pasos fueron probados con autenticación simulada y el recorrido
-funciona; las capturas están en `.impeccable/review/`. Esta nota documenta el
-estado local y no afirma despliegue.
+funciona; las capturas están en `.impeccable/review/` y el recorrido de login
+quedó verificado también en producción.
 
-**Navegación PWA flotante, terminada en local.** `components/ui/BarraTelefonoWeb.tsx`
+**Navegación PWA flotante, publicada en producción.** `components/ui/BarraTelefonoWeb.tsx`
 y `.pwa-nav*` en `app/pwa.css` implementan un dock centrado de máximo 520 px,
 con fondo `card` translúcido, blur propio de superficie flotante, borde fino,
 radio de 22 px, sombra suave y separación de `12 px + safe-bottom`. Inicio,
@@ -46,8 +62,8 @@ Se validaron los cinco destinos y el regreso, 360 px sin overflow con dock de
 336 px y 900 px con máximo de 520 px. `tests/insets-barras-sistema.test.ts`
 comprueba el `bottom` con safe-area en CSS real; 1939 pruebas, 14 visuales,
 lint y TypeScript quedaron en verde. Capturas en `.impeccable/review/`:
-`nav-mobile-light.png`, `nav-mobile-dark.png` y `nav-desktop.png`. No hay
-despliegue.
+`nav-mobile-light.png`, `nav-mobile-dark.png` y `nav-desktop.png`, todas
+verificadas también en producción.
 
 ## Estado funcional y ruta después de APK 1.6 — 17 de septiembre de 2026
 
