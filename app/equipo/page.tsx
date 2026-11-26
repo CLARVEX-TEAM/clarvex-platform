@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth";
 import { fetchAppData } from "@/lib/app-data";
 import { AppFrame, AppHeader, Button, Card, ProfileAvatar } from "@/components/ui";
 import { SelectorChips } from "@/components/ui/SelectorChips";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 type Row = {
@@ -49,7 +49,7 @@ export default function TeamDatesPage() {
   useEffect(() => {
     getSession().then((current) => {
       if (!current) { router.replace("/login"); return; }
-      if (current.role === "ASESOR") { router.replace(portadaDe(current, enContenedorNativo())); return; }
+      if (current.role === "ASESOR") { router.replace(portadaDe(current, esAplicacionInstalada())); return; }
       setCurrentUserId(current.id);
     });
   }, [router]);

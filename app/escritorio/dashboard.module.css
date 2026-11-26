@@ -7,9 +7,6 @@
   --accent: rgb(var(--desk-accent));
   --quiet: rgb(var(--desk-accent-quiet));
   --surface: rgb(var(--ch-panel));
-  --sale: #f4f7ff;
-  --sale-line: #d8e3fb;
-  --sale-track: #d8e3f9;
   --warning-bg: #fff0d9;
   --warning-ink: #804709;
   --success-bg: #e5f5eb;
@@ -22,9 +19,6 @@
 }
 
 :global(.dark) .dashboard {
-  --sale: #131d30;
-  --sale-line: #263755;
-  --sale-track: #2b3e60;
   --warning-bg: #392819;
   --warning-ink: #f3be83;
   --success-bg: #173629;
@@ -94,23 +88,20 @@
 .skeletonSale, .skeletonAttention, .skeletonChart, .skeletonTeam {
   min-width: 0;
   border: 1px solid var(--rule);
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   background: var(--tile);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 0.04);
 }
 
-.sales { grid-area: sales; border-color: var(--sale-line); overflow: hidden; }
+.sales { grid-area: sales; overflow: hidden; }
 .salesTop {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
   gap: 1.25rem;
-  padding: clamp(1.4rem, 3vw, 2.25rem);
-  --ink: #ffffff;
-  --muted: #cfdef8;
-  --accent: #a6d2ff;
-  --sale-track: #486693;
+  padding: clamp(1.25rem, 2.4vw, 2rem);
   color: var(--ink);
-  background: linear-gradient(105deg, #142f56, #21477a);
+  background: var(--tile);
 }
 
 .salesTop h2, .sectionHead h2 { font-size: 1rem; line-height: 1.25; font-weight: 675; letter-spacing: -0.018em; }
@@ -128,17 +119,17 @@
 }
 
 .amount + p { margin-top: 0.375rem; }
-.goal { min-width: 0; }
+.goal { min-width: 0; padding: 0.875rem 1rem; border-radius: 0.75rem; background: var(--surface); }
 .goalHead { font-size: 0.875rem; color: var(--muted); }
 .goalHead strong { font-size: 1.125rem; color: var(--ink); }
 .goalFoot { margin-top: 0.375rem; color: var(--muted); font-size: 0.8125rem; }
 .goalFoot strong { color: var(--accent); }
 
-.meter { height: 0.5rem; margin-top: 0.625rem; border-radius: 1rem; background: var(--sale-track); overflow: hidden; }
+.meter { height: 0.375rem; margin-top: 0.625rem; border-radius: 1rem; background: var(--rule); overflow: hidden; }
 .meter span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 180ms ease-out; }
 
 .metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; }
-.metrics > div { min-width: 0; padding: 0.75rem 1rem; border-top: 1px solid var(--sale-line); }
+.metrics > div { min-width: 0; padding: 0.875rem 1rem; border-top: 1px solid var(--rule); }
 .metrics > div + div { border-inline-start: 1px solid var(--rule); }
 .metrics dt { color: var(--muted); font-size: 0.8125rem; }
 .metrics dd { margin: 0.1875rem 0 0; font-size: 1.25rem; line-height: 1.25; font-weight: 675; overflow-wrap: anywhere; }

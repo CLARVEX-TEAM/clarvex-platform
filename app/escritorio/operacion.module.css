@@ -10,6 +10,7 @@
   border-radius: 1rem;
   background: rgb(var(--ch-card));
   color: rgb(var(--ch-ink));
+  box-shadow: 0 3px 12px rgb(15 23 42 / 0.04);
 }
 .sheet {
   padding: clamp(1rem, 2vw, 1.75rem);

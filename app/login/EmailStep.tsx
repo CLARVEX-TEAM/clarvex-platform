@@ -3,33 +3,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
-import { ClarvexIcon } from "@/components/ClarvexIcon";
+import { Button } from "@/components/ui";
 
-/**
- * Captura del correo, justo después de entrar con el PIN.
- *
- * ¿Por qué aquí y no en la pantalla de recuperación? Porque aquí HAY SESIÓN.
- * Pedirlo en `/recuperar` significaría aceptar el correo que teclee cualquiera
- * que sepa un número de empleado, y esos números no son secretos: se los saben
- * entre compañeros. Quien lo escribiera recibiría el enlace y se quedaría con
- * la cuenta ajena.
- *
- * El momento correcto es este: se captura mientras la persona TODAVÍA puede
- * entrar, para que el día que olvide su PIN el correo ya esté ahí.
- *
- * Se puede posponer. Obligar bloquearía el acceso a alguien que solo quiere
- * fichar su checklist, y volverá a aparecer en el siguiente inicio de sesión.
- */
 export function EmailStep({
   name,
-  isDark,
-  card,
   onSave,
   onSkip
 }: {
   name: string;
-  isDark: boolean;
-  card: string;
   onSave: (email: string) => Promise<void>;
   onSkip: () => void;
 }) {
@@ -57,31 +38,21 @@ export function EmailStep({
   return (
     <motion.div
       key="email"
-      initial={{ opacity: 0, x: 48 }}
+      initial={{ opacity: 0, x: 32 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -48 }}
-      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-screen flex-col items-center justify-center px-5"
+      exit={{ opacity: 0, x: -32 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div
-        className="mb-4 flex size-[60px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.32)]"
-        style={{ background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)" }}
-      >
-        <ClarvexIcon size={34} />
-      </div>
-      <p className="mb-5 text-[10px] font-semibold tracking-[0.42em] text-blue-600">CLARVEX TEAM</p>
+      <span className="grid size-11 place-items-center rounded-[14px] bg-volt/10 text-volt"><Mail size={20} /></span>
+      <h2 className="mt-4 text-2xl font-semibold tracking-[-0.035em] text-ink">Tu correo</h2>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        {name ? `${name}, ` : ""}déjanos tu correo. Es la única forma de recuperar tu acceso si algún día olvidas tu PIN. Sin él, tu gerente tendrá que restablecerlo.
+      </p>
 
-      <form onSubmit={submit} className={`w-full max-w-sm rounded-3xl p-6 ${card}`}>
-        <div className="mb-1 flex items-center gap-2">
-          <Mail className="text-blue-600" size={16} />
-          <span className="text-sm font-semibold text-blue-700">Tu correo</span>
-        </div>
-        <p className={`mb-5 text-sm leading-relaxed ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-          {name ? `${name}, ` : ""}déjanos tu correo. Es la única forma de recuperar tu acceso solo si algún día
-          olvidas tu PIN. Sin él tendrás que pedirle a tu gerente que te lo restablezca.
-        </p>
-
+      <form onSubmit={submit} className="mt-6">
+        <label htmlFor="login-email" className="block text-xs font-semibold text-ink">Correo electrónico</label>
         <input
+          id="login-email"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -89,28 +60,13 @@ export function EmailStep({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="tucorreo@ejemplo.com"
-          className={`mb-4 w-full rounded-xl border px-4 py-3 text-base outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 ${
-            isDark ? "border-slate-700 bg-slate-950 text-slate-100" : "border-slate-300 bg-white text-slate-900"
-          }`}
+          className="mt-2 min-h-13 w-full rounded-[14px] border border-line bg-panel px-4 text-base text-ink outline-none transition placeholder:text-muted focus:border-volt focus:ring-4 focus:ring-volt/10"
         />
-
-        {error ? <p className="mb-3 text-sm font-semibold text-red-500">{error}</p> : null}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="mb-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-        >
-          {busy ? "Guardando…" : "Guardar y entrar"}
-        </button>
-        <button
-          type="button"
-          onClick={onSkip}
-          disabled={busy}
-          className={`w-full rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:opacity-60 ${
-            isDark ? "text-slate-400 hover:text-slate-200" : "text-slate-500 hover:text-slate-700"
-          }`}
-        >
+        {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p> : null}
+        <Button type="submit" variant="primary" loading={busy} className="mt-5 min-h-13 w-full rounded-[14px]">
+          Guardar y entrar
+        </Button>
+        <button type="button" onClick={onSkip} disabled={busy} className="mt-2 min-h-11 w-full text-sm font-medium text-muted transition hover:text-ink disabled:opacity-55">
           Ahora no
         </button>
       </form>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 export default function HomePage() {
@@ -22,7 +22,7 @@ export default function HomePage() {
         try {
           const session = await getSession();
           if (cancelled) return;
-          router.replace(session ? portadaDe(session, enContenedorNativo()) : "/login");
+          router.replace(session ? portadaDe(session, esAplicacionInstalada()) : "/login");
           return;
         } catch {
           if (cancelled) return;

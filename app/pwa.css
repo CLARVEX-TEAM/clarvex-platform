@@ -1,41 +1,71 @@
-/* La ruta aporta el marcador durante SSR. El atributo nativo gana desde el
-   primer pintado. También cubre los diálogos que se montan en document.body. */
+/* ============================================
+   CLARVEX TEAM — ESTILO REVOLUT
+   Limpio, blanco, tarjetas redondeadas, bold
+   ============================================ */
+
 :root:not([data-surface="papel"]):has([data-pwa-page]) {
-  --ch-void: 244 247 252;
-  --ch-panel: 235 240 248;
+  /* Fondos: gris muy claro, casi blanco */
+  --ch-void: 247 248 250;
+  --ch-panel: 255 255 255;
   --ch-card: 255 255 255;
-  --ch-line: 219 227 239;
-  --ch-ink: 24 39 64;
-  --ch-muted: 88 105 130;
-  --ch-volt: 41 78 185;
-  --bg: #f4f7fc;
-  --primary: #294eb9;
-  --glass-border: #dbe3ef;
+
+  /* Líneas sutiles */
+  --ch-line: 229 231 235;
+
+  /* Texto: negro suave */
+  --ch-ink: 17 24 39;
+  --ch-muted: 107 114 128;
+
+  /* Acento: azul vibrante Revolut */
+  --ch-volt: 0 102 255;
+
+  /* Variables legacy */
+  --bg: #f7f8fa;
+  --primary: #0066ff;
+  --glass-border: #e5e7eb;
   --surface: #ffffff;
   --glass: #ffffff;
-  --pwa-accent-soft: #e8efff;
-  --pwa-sale-bg: #e8efff;
-  --pwa-sale-line: #cbd9fa;
-  --pwa-section-space: 18px;
+
+  /* Acentos suaves */
+  --pwa-accent-soft: #e6f0ff;
+  --pwa-sale-bg: #e6f0ff;
+  --pwa-sale-line: #b3d1ff;
+
+  /* Espaciado generoso */
+  --pwa-section-space: 24px;
+
+  /* Sombras suaves estilo Revolut */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 24px rgba(0, 0, 0, 0.06);
+  --shadow-nav: 0 -1px 3px rgba(0, 0, 0, 0.04);
+
+  /* Radios más grandes */
+  --radius-card: 24px;
+  --radius-button: 14px;
+  --radius-input: 12px;
+
   color-scheme: light;
-  scrollbar-color: rgb(var(--ch-muted) / 0.4) rgb(var(--ch-void));
+  scrollbar-color: rgb(var(--ch-muted) / 0.3) rgb(var(--ch-void));
 
   &.dark {
-    --ch-void: 16 24 39;
-    --ch-panel: 30 42 61;
-    --ch-card: 23 34 53;
-    --ch-line: 48 65 88;
-    --ch-ink: 234 240 250;
-    --ch-muted: 164 180 204;
-    --ch-volt: 151 182 255;
-    --bg: #101827;
-    --primary: #97b6ff;
-    --glass-border: #304158;
-    --surface: #172235;
-    --glass: #172235;
-    --pwa-accent-soft: #263c62;
-    --pwa-sale-bg: #20365c;
-    --pwa-sale-line: #3a5380;
+    --ch-void: 10 10 12;
+    --ch-panel: 24 24 27;
+    --ch-card: 24 24 27;
+    --ch-line: 42 42 48;
+    --ch-ink: 250 250 252;
+    --ch-muted: 156 163 175;
+    --ch-volt: 51 133 255;
+    --bg: #0a0a0c;
+    --primary: #3385ff;
+    --glass-border: #2a2a30;
+    --surface: #18181b;
+    --glass: #18181b;
+    --pwa-accent-soft: #1e3a5f;
+    --pwa-sale-bg: #1e3a5f;
+    --pwa-sale-line: #3b82f6;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.25), 0 10px 24px rgba(0, 0, 0, 0.2);
+    --shadow-nav: 0 -1px 3px rgba(0, 0, 0, 0.2);
     color-scheme: dark;
   }
 
@@ -85,58 +115,227 @@
   & .home-updated { display: block; font-size: 10px; }
   & :is([class~="text-ink/55"], [class~="text-ink/50"], [class~="text-muted/55"], [class~="text-muted/70"]) { color: rgb(var(--ch-muted)); }
 
-  & :is(.solid-card, .card-3d) {
-    box-shadow: none;
-    border-color: rgb(var(--ch-line));
+  /* ============================================
+     TARJETAS ESTILO REVOLUT
+     ============================================ */
+
+  & :is(.solid-card, .card-3d, .app-card) {
+    background: rgb(var(--ch-card));
+    border: 1px solid rgb(var(--ch-line));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 200ms ease, transform 200ms ease;
   }
 
-  & .app-card { border-radius: 16px; }
-  & .app-card > :is(h2, h3) { letter-spacing: -0.02em; }
-  & .app-btn { border-radius: 12px; min-height: 46px; }
-  & .app-btn-primary { color: #fff; background: #294eb9; border-color: #294eb9; }
-  & .text-white:is(.bg-volt, [class~="dark:bg-volt"]) { background-color: #294eb9; }
+  & :is(.solid-card, .card-3d, .app-card):hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Tarjetas de KPI destacadas */
+  & .kpi-card {
+    background: rgb(var(--ch-card));
+    border: 1px solid rgb(var(--ch-line));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+  }
+
+  & .kpi-card .kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: rgb(var(--ch-ink));
+  }
+
+  & .kpi-card .kpi-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--ch-muted));
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  & .app-card { border-radius: var(--radius-card); }
+  & .app-card > :is(h2, h3) {
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: rgb(var(--ch-ink));
+  }
+
+  /* ============================================
+     BOTONES ESTILO REVOLUT
+     ============================================ */
+
+  & .app-btn {
+    border-radius: var(--radius-button);
+    min-height: 48px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: all 200ms ease;
+  }
+
+  & .app-btn-primary {
+    color: #fff;
+    background: rgb(var(--ch-volt));
+    border-color: rgb(var(--ch-volt));
+    box-shadow: 0 2px 8px rgba(0, 102, 255, 0.25);
+  }
+
+  & .app-btn-primary:hover {
+    background: #0052cc;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.35);
+    transform: translateY(-1px);
+  }
+
+  & .app-btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 102, 255, 0.2);
+  }
+
+  & .text-white:is(.bg-volt, [class~="dark:bg-volt"]) {
+    background-color: rgb(var(--ch-volt));
+  }
+
+  /* Botón secundario */
+  & .app-btn-secondary {
+    background: rgb(var(--ch-panel));
+    border: 1px solid rgb(var(--ch-line));
+    color: rgb(var(--ch-ink));
+  }
+
+  & .app-btn-secondary:hover {
+    background: rgb(var(--ch-void));
+    border-color: rgb(var(--ch-muted));
+  }
+
+  /* ============================================
+     INPUTS ESTILO REVOLUT
+     ============================================ */
 
   & :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
-    border-radius: 12px;
-    border-color: rgb(var(--ch-line));
+    border-radius: var(--radius-input);
+    border: 1.5px solid rgb(var(--ch-line));
     caret-color: rgb(var(--ch-volt));
     font-size: 16px;
+    background: rgb(var(--ch-card));
+    transition: border-color 200ms ease, box-shadow 200ms ease;
   }
 
-  & :where(input, textarea)::placeholder { color: rgb(var(--ch-muted)); opacity: 1; }
-  & :where(input, textarea, select):focus-visible { outline: 2px solid rgb(var(--ch-volt)); outline-offset: 2px; }
-  & :where(a, button):focus-visible { outline: 2px solid rgb(var(--ch-volt)); outline-offset: 3px; }
-  & input:is([type="checkbox"], [type="radio"]) { accent-color: rgb(var(--ch-volt)); }
+  & :where(input, textarea, select):focus {
+    border-color: rgb(var(--ch-volt));
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+  }
+
+  & :where(input, textarea)::placeholder {
+    color: rgb(var(--ch-muted));
+    opacity: 0.7;
+  }
+
+  & :where(input, textarea, select):focus-visible {
+    outline: none;
+    border-color: rgb(var(--ch-volt));
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+  }
+
+  & :where(a, button):focus-visible {
+    outline: 2px solid rgb(var(--ch-volt));
+    outline-offset: 3px;
+  }
+
+  & input:is([type="checkbox"], [type="radio"]) {
+    accent-color: rgb(var(--ch-volt));
+  }
+
+  /* ============================================
+     NAVEGACIÓN INFERIOR ESTILO REVOLUT
+     ============================================ */
 
   & .pwa-nav {
     position: fixed;
-    z-index: 30;
-    inset: auto 0 0;
-    padding-top: 8px;
-    padding-inline: max(12px, env(safe-area-inset-left));
-    border-top: 1px solid rgb(var(--ch-line));
-    background: rgb(var(--ch-card));
+    z-index: 40;
+    left: 50%;
+    bottom: calc(12px + var(--safe-bottom));
+    width: min(calc(100% - 24px), 520px);
+    padding: 6px;
+    transform: translateX(-50%);
+    border: 1px solid rgb(var(--ch-line) / 0.85);
+    border-radius: 22px;
+    background: rgb(var(--ch-card) / 0.92);
+    box-shadow: 0 12px 36px rgb(15 23 42 / 0.14);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
 
-  & .pwa-nav-items { display: grid; max-width: 528px; margin-inline: auto; gap: 4px; }
+  & .pwa-nav-items {
+    display: grid;
+    max-width: none;
+    margin: 0;
+    gap: 2px;
+  }
+
   & .pwa-nav-item {
     display: flex;
-    min-height: 54px;
+    min-height: 60px;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 4px;
-    border-radius: 12px;
+    gap: 3px;
+    border-radius: 14px;
     color: rgb(var(--ch-muted));
-    font-size: 11px;
-    line-height: 1.2;
-    font-weight: 550;
-    transition: color 160ms ease, background-color 160ms ease;
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
     -webkit-tap-highlight-color: transparent;
   }
-  & .pwa-nav-icon { display: grid; width: 42px; height: 28px; place-items: center; border-radius: 10px; }
-  & .pwa-nav-item[aria-current="page"] { color: rgb(var(--ch-volt)); font-weight: 650; }
-  & .pwa-nav-item[aria-current="page"] .pwa-nav-icon { background: var(--pwa-accent-soft); }
+
+  & .pwa-nav-label {
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  & .pwa-nav-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 11px;
+    color: inherit;
+    transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  & .pwa-nav-icon svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
+  }
+
+  & .pwa-nav-item[aria-current="page"] {
+    color: rgb(var(--ch-volt));
+    background: transparent;
+  }
+
+  & .pwa-nav-item[aria-current="page"] .pwa-nav-label {
+    font-weight: 700;
+  }
+
+  & .pwa-nav-item[aria-current="page"] .pwa-nav-icon {
+    background: rgb(var(--ch-volt));
+    color: #fff;
+    box-shadow: 0 4px 12px rgb(0 102 255 / 0.2);
+  }
+
+  & .pwa-nav-item[aria-current="page"] .pwa-nav-icon svg {
+    stroke-width: 2.2;
+  }
+
+  & .pwa-nav-item:active {
+    transform: scale(0.96);
+  }
+
+  &.dark .pwa-nav {
+    background: rgb(var(--ch-card) / 0.94);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.38);
+  }
 
   & :is(.tab-glass-shell, .tabs-glass) {
     border-radius: 14px;
@@ -145,29 +344,107 @@
     backdrop-filter: none;
   }
 
+  /* ============================================
+     HOME SALES — ESTILO REVOLUT
+     ============================================ */
+
   & .home-sales {
-    padding: 22px 20px;
-    border-radius: 20px;
-    border-color: var(--pwa-sale-line);
-    background: var(--pwa-sale-bg);
+    padding: 28px 24px;
+    border-radius: var(--radius-card);
+    border: 1px solid rgb(var(--ch-line));
+    background: rgb(var(--ch-card));
+    box-shadow: var(--shadow-card);
   }
 
-  & .home-sales > p:first-of-type { font-size: clamp(30px, 8.5vw, 42px); }
-  & .home-sales > div:first-child > p { text-transform: none; font-size: 13px; letter-spacing: 0; }
-  & .home-sales > p:last-of-type { line-height: 1.7; }
-  & .home-sales > div:last-child { height: 7px; background: rgb(var(--ch-volt) / 0.15); }
-  & .home-sales > div:last-child > div { background: rgb(var(--ch-volt)); }
+  & .home-sales > p:first-of-type {
+    font-size: clamp(36px, 9vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: rgb(var(--ch-ink));
+  }
 
-  & .home-kpis { gap: 12px; }
-  & .home-kpis > * { border-radius: 16px; }
-  & .home-kpis > :nth-child(2) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #b9ded1); }
-  & .home-kpis > :nth-child(3) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #d3c5f4); }
-  & .home-kpis > :nth-child(4) { background: color-mix(in srgb, rgb(var(--ch-card)) 88%, #f0d1b5); }
-  & .home-kpis svg { color: rgb(var(--ch-muted)); }
+  & .home-sales > div:first-child > p {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: rgb(var(--ch-muted));
+  }
 
-  & .home-actions a { min-height: 64px; border-radius: 14px; }
-  & .home-actions a > span:first-child { background: var(--pwa-accent-soft); color: rgb(var(--ch-volt)); border: 0; }
-  & .home-actions a > span:last-child { font-size: 13px; }
+  & .home-sales > p:last-of-type {
+    line-height: 1.6;
+    color: rgb(var(--ch-muted));
+    font-size: 14px;
+  }
+
+  & .home-sales > div:last-child {
+    height: 6px;
+    background: rgb(var(--ch-line));
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  & .home-sales > div:last-child > div {
+    background: rgb(var(--ch-volt));
+    border-radius: 3px;
+  }
+
+  /* ============================================
+     KPI CARDS — ESTILO REVOLUT
+     ============================================ */
+
+  & .home-kpis {
+    gap: 16px;
+  }
+
+  & .home-kpis > * {
+    border-radius: var(--radius-card);
+    background: rgb(var(--ch-card));
+    border: 1px solid rgb(var(--ch-line));
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+  }
+
+  & .home-kpis svg {
+    color: rgb(var(--ch-muted));
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ============================================
+     HOME ACTIONS — ESTILO REVOLUT
+     ============================================ */
+
+  & .home-actions a {
+    min-height: 72px;
+    border-radius: var(--radius-card);
+    background: rgb(var(--ch-card));
+    border: 1px solid rgb(var(--ch-line));
+    box-shadow: var(--shadow-card);
+    transition: all 200ms ease;
+  }
+
+  & .home-actions a:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+  }
+
+  & .home-actions a > span:first-child {
+    background: var(--pwa-accent-soft);
+    color: rgb(var(--ch-volt));
+    border: 0;
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+  }
+
+  & .home-actions a > span:last-child {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgb(var(--ch-ink));
+  }
 
   & .pwa-static-border { padding: 0 !important; background: none !important; animation: none !important; }
   & .pwa-static-border > [aria-hidden] { display: none; }
@@ -183,6 +460,18 @@
   }
   & :is(.papel-elev, .papel-elev-alta) { box-shadow: none; }
   & .papel-elev { border-color: rgb(var(--ch-line)); }
+
+  & .pwa-recovery-logo {
+    border-radius: 16px;
+    background: rgb(var(--ch-volt)) !important;
+    box-shadow: none;
+  }
+
+  & .pwa-recovery-card {
+    border-radius: 16px;
+    background: rgb(var(--ch-card));
+    box-shadow: 0 4px 16px rgb(15 23 42 / 0.05);
+  }
 
   @media (min-width: 600px) {
     & .app-frame { padding-inline: 24px; }

@@ -1,0 +1,178 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: calc(32px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+  background: rgb(var(--ch-void));
+  color: rgb(var(--ch-ink));
+}
+
+.center {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+}
+
+.brandMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgb(var(--ch-volt));
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(0 102 255 / 0.18);
+}
+
+.brandName {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.brandName span {
+  color: rgb(var(--ch-muted));
+  font-weight: 650;
+}
+
+.formCard {
+  width: 100%;
+  padding: clamp(24px, 4vw, 36px);
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 16px;
+  background: rgb(var(--ch-card));
+  box-shadow: 0 16px 48px rgb(15 23 42 / 0.08);
+}
+
+.secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 18px;
+  color: rgb(var(--ch-muted));
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.secure svg {
+  flex-shrink: 0;
+  color: rgb(var(--ch-volt));
+}
+
+.footer {
+  margin-top: 22px;
+  color: rgb(var(--ch-muted));
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.footer div {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.footer a {
+  text-underline-offset: 3px;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+.footer p {
+  margin-top: 3px;
+}
+
+.page .formCard input.pinField {
+  width: 100%;
+  min-height: 64px;
+  margin-top: 28px;
+  padding: 0 12px 0 24px;
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 14px;
+  outline: none;
+  background: rgb(var(--ch-panel));
+  color: rgb(var(--ch-ink));
+  caret-color: rgb(var(--ch-volt));
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.48em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.page .formCard input.pinField::placeholder,
+.page .formCard :global(#employee-number)::placeholder,
+.page .formCard :global(#login-email)::placeholder {
+  color: rgb(var(--ch-muted));
+  opacity: 1;
+}
+
+:global(.dark) .formCard :global(.app-btn):disabled {
+  opacity: 0.82;
+}
+
+.pinField:focus {
+  border-color: rgb(var(--ch-volt));
+  background: rgb(var(--ch-card));
+  box-shadow: 0 0 0 4px rgb(var(--ch-volt) / 0.12);
+}
+
+.pinField[aria-invalid="true"] {
+  border-color: #ef4444;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: calc(24px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
+  }
+
+  .brandMark {
+    margin-bottom: 24px;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .formCard {
+    padding: 26px 22px;
+    box-shadow: 0 12px 36px rgb(15 23 42 / 0.06);
+  }
+
+  .pinField {
+    letter-spacing: 0.4em;
+  }
+}
+
+@media (max-height: 680px) {
+  .page {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinField {
+    transition: none;
+  }
+}

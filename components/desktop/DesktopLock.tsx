@@ -232,21 +232,11 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#070b16] text-white">
-      {/* Glows de fondo */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 20% 0%, rgba(37,99,235,0.28), transparent 60%), radial-gradient(55% 45% at 85% 20%, rgba(124,58,237,0.18), transparent 60%)"
-        }}
-      />
+
 
       {/* Marca */}
       <div className="relative z-10 flex items-center gap-2.5 px-8 py-6">
-        <span
-          className="grid size-9 place-items-center rounded-xl shadow-[0_8px_24px_rgba(37,99,235,0.45)]"
-          style={{ background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)" }}
-        >
+        <span className="grid size-9 place-items-center rounded-xl bg-volt">
           <ClarvexIcon size={20} />
         </span>
         <span className="text-[12px] font-semibold tracking-[0.36em] text-blue-300">CLARVEX TEAM</span>

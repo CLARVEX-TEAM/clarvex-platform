@@ -7,7 +7,7 @@ import { AppFrame, AppHeader, Badge, Button, Card } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
 import { nativeDeviceFetch, registerNativeDevice } from "@/lib/native-device-client";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { enContenedorNativo, esAplicacionInstalada } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 type Device = {
@@ -43,7 +43,7 @@ export default function DevicesPage() {
       const session = await getSession();
       if (!session) { router.replace("/login"); return; }
       if (!enContenedorNativo() || (session.role !== "GERENTE" && session.role !== "SUBGERENTE" && !session.platformAdmin)) {
-        router.replace(portadaDe(session, enContenedorNativo()));
+        router.replace(portadaDe(session, esAplicacionInstalada()));
         return;
       }
       await registerNativeDevice("PERSONAL");

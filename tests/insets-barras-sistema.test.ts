@@ -88,6 +88,18 @@ test("la barra inferior y el hueco de las pantallas suben con la barrita de gest
     .filter((archivo) => /^BarraTelefono.*\.tsx$/.test(archivo));
   assert.ok(barras.length >= 2, `se esperaban las dos barras del teléfono, se encontraron ${barras.length}`);
   for (const archivo of barras) {
+    if (archivo === "BarraTelefonoWeb.tsx") {
+      // El dock PWA declara su posición en CSS, no con una utilidad de Tailwind.
+      // Se valida la regla real: `bottom` debe incluir el área segura.
+      const pwaNav = /\.pwa-nav\s*\{([^}]*)\}/.exec(leer("app/pwa.css"));
+      assert.ok(pwaNav, "no se encontró .pwa-nav en app/pwa.css");
+      assert.match(
+        pwaNav[1],
+        /bottom:\s*calc\([^)]*var\(--safe-bottom\)\)/,
+        "el dock PWA no despeja la barrita de gestos"
+      );
+      continue;
+    }
     assert.match(
       leer(`components/ui/${archivo}`),
       /(bottom|pb)-\[calc\([^\]]*var\(--safe-bottom\)\)\]/,

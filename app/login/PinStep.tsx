@@ -2,85 +2,62 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
-import { ClarvexIcon } from "@/components/ClarvexIcon";
-import { PinDots } from "./PinDots";
-import { NumPad } from "./NumPad";
+import styles from "./login.module.css";
 
 export function PinStep({
   pin,
   requiresPinSetup,
   error,
-  isDark,
-  card,
-  physicalKeyboard,
-  onKey
+  onChange
 }: {
   pin: string;
   requiresPinSetup: boolean;
   error: string;
-  isDark: boolean;
-  card: string;
-  physicalKeyboard: boolean;
-  onKey: (k: string) => void;
+  onChange: (value: string) => void;
 }) {
   return (
     <motion.div
       key="pin"
-      initial={{ opacity: 0, x: 48 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -48 }}
-      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="pt-safe flex min-h-screen flex-col"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="text-center"
     >
-      {/* Sección superior */}
-      <div className="flex flex-1 flex-col items-center justify-center px-5 pt-10">
-        {/* Logo pequeño */}
-        <div
-          className="mb-4 flex size-[60px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.32)]"
-          style={{ background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)" }}
-        >
-          <ClarvexIcon size={34} />
-        </div>
-        <p className="mb-5 text-[10px] font-semibold tracking-[0.42em] text-blue-600">CLARVEX TEAM</p>
+      <h2 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Tu PIN personal</h2>
+      <p className="mx-auto mt-3 max-w-[30ch] text-sm leading-6 text-muted">
+        {requiresPinSetup ? "Crea un PIN de 4 dígitos para proteger tu cuenta." : "Escribe los 4 dígitos para entrar a tu espacio de trabajo."}
+      </p>
 
-        {/* Card con dots */}
-        <div className={`w-full max-w-sm rounded-3xl p-6 ${card}`}>
-          <div className="mb-1 flex items-center gap-2">
-            <ShieldCheck className="text-blue-600" size={16} />
-            <span className="text-sm font-semibold text-blue-700">Acceso seguro</span>
-          </div>
-          <p className={`mb-6 text-sm ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            {requiresPinSetup ? "Crea tu PIN personal de 4 dígitos" : "Ingresa tu PIN personal"}
-          </p>
+      <label htmlFor="login-pin" className="sr-only">PIN personal de 4 dígitos</label>
+      <input
+        id="login-pin"
+        name="pin"
+        data-testid="pin-input"
+        type="password"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        autoComplete={requiresPinSetup ? "new-password" : "current-password"}
+        enterKeyHint="done"
+        autoFocus
+        maxLength={4}
+        value={pin}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="••••"
+        aria-invalid={Boolean(error)}
+        className={styles.pinField}
+      />
 
-          <PinDots filled={pin.length} />
+      <p className="mt-3 text-xs leading-5 text-muted">Se abrirá el teclado de tu dispositivo.</p>
+      {error ? <p role="alert" className="mt-4 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p> : null}
 
-          {error ? <p className="mt-3 text-center text-sm font-semibold text-red-500">{error}</p> : null}
-
-          {!requiresPinSetup ? (
-            <p className={`mt-4 text-center text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
-              <Link
-                href="/recuperar"
-                className="font-semibold text-blue-600 underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-hidden"
-              >
-                ¿Olvidaste tu PIN?
-              </Link>
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Teclado: numérico en táctil; en escritorio se usa el teclado físico */}
-      <div className="pb-10 pt-5">
-        {physicalKeyboard ? (
-          <p className={`text-center text-sm font-semibold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            Escribe tu PIN con el teclado
-          </p>
-        ) : (
-          <NumPad onKey={onKey} />
-        )}
-      </div>
+      {!requiresPinSetup ? (
+        <p className="mt-5 text-xs text-muted">
+          <Link href="/recuperar" className="font-semibold text-volt underline-offset-4 hover:underline focus-visible:underline">
+            ¿Olvidaste tu PIN?
+          </Link>
+        </p>
+      ) : null}
     </motion.div>
   );
 }

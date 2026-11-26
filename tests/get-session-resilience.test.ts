@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getSession } from "../lib/auth";
+import { getSession, loginWithPin } from "../lib/auth";
 
 /*
  * Por qué existen estas pruebas.
@@ -70,4 +70,29 @@ test("getSession NO reintenta cuando el servidor contesta que no", async () => {
   // al login tres veces por nada.
   assert.equal(session, null);
   assert.equal(calls.count, 1);
+});
+
+
+test("loginWithPin convierte una respuesta vacía del servidor en un error legible", async () => {
+  stubFetch(() => Promise.resolve(new Response(null, { status: 500 })));
+
+  await assert.rejects(
+    () => loginWithPin("102259", "1234"),
+    /No fue posible completar la solicitud. Inténtalo de nuevo./
+  );
+});
+
+test("loginWithPin rechaza un JSON vacío exitoso sin mostrar el error del navegador", async () => {
+  stubFetch(() => Promise.resolve(new Response(null, { status: 200 })));
+
+  await assert.rejects(
+    () => loginWithPin("102259", "1234"),
+    /El servidor devolvió una respuesta inválida. Inténtalo de nuevo./
+  );
+});
+
+test("loginWithPin conserva el mensaje JSON del servidor", async () => {
+  stubFetch(() => Promise.resolve(jsonResponse({ error: "Credenciales invalidas." }, 401)));
+
+  await assert.rejects(() => loginWithPin("102259", "0000"), /Credenciales invalidas./);
 });

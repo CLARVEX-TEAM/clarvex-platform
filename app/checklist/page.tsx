@@ -14,7 +14,7 @@ import { AppFrame, AppHeader, Badge, Card, ProgressBar } from "@/components/ui";
 import { puedeConAsistenciaAxo } from "@/lib/operational-checklist-reminders";
 import { NumberTicker } from "@/components/externos/number-ticker";
 import { ShineBorder } from "@/components/externos/shine-border";
-import { enContenedorNativo, scannerDocumentosNativo, urlArchivoNativo } from "@/lib/puente-nativo";
+import { enContenedorNativo, esAplicacionInstalada, scannerDocumentosNativo, urlArchivoNativo } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 import { useSuperficiePapel } from "@/lib/superficie-papel";
 import { EVENTO_ENTREGA, encolar } from "@/lib/cola-envio";
@@ -94,7 +94,7 @@ export default function ChecklistPage() {
     getSession().then((current) => {
       if (!current) { router.replace("/login"); return; }
       // El usuario kiosko SÍ entra aquí aunque sea ASESOR (es su única pantalla).
-      if (!current.checklistOnly && current.role === "ASESOR") { router.replace(portadaDe(current, enContenedorNativo())); return; }
+      if (!current.checklistOnly && current.role === "ASESOR") { router.replace(portadaDe(current, esAplicacionInstalada())); return; }
       setSession(current);
     });
   }, [router]);

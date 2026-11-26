@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { enContenedorNativo, rutaDeInicio } from "../lib/puente-nativo";
+import { enContenedorNativo, esAplicacionInstalada, rutaDeInicio } from "../lib/puente-nativo";
 
 /*
  * Por qué existen estas pruebas.
@@ -23,12 +23,15 @@ const UA_APP = "Mozilla/5.0 (Linux; Android 17; Pixel 9 Pro XL; wv) AppleWebKit/
 const UA_CHROME = "Mozilla/5.0 (Linux; Android 17; Pixel 9 Pro XL) AppleWebKit/537.36 Chrome/141.0.0.0 Mobile Safari/537.36";
 
 /** Monta un `window`/`navigator` de mentira y devuelve cómo deshacerlo. */
-function entorno({ puente, agente }: { puente?: unknown; agente?: string }): () => void {
+function entorno({ puente, agente, instalada = false }: { puente?: unknown; agente?: string; instalada?: boolean }): () => void {
   const previoWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
   const previoNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
 
   Object.defineProperty(globalThis, "window", {
-    value: puente === undefined ? {} : { Capacitor: puente },
+    value: {
+      ...(puente === undefined ? {} : { Capacitor: puente }),
+      matchMedia: (consulta: string) => ({ matches: instalada && consulta === "(display-mode: standalone)" })
+    },
     configurable: true,
     writable: true
   });
@@ -89,6 +92,38 @@ test("el navegador normal y la PWA siguen siendo web", () => {
   }
 });
 
+test("la PWA instalada elige Mi día sin fingir capacidades nativas", () => {
+  const deshacer = entorno({ agente: UA_CHROME, instalada: true });
+  try {
+    assert.equal(esAplicacionInstalada(), true);
+    assert.equal(enContenedorNativo(), false, "la PWA no tiene puente de Android");
+    assert.equal(rutaDeInicio("/manager"), "/mi-dia");
+    assert.equal(rutaDeInicio("/advisor"), "/mi-dia");
+  } finally {
+    deshacer();
+  }
+});
+
+test("una pestaña normal sigue eligiendo la portada web", () => {
+  const deshacer = entorno({ agente: UA_CHROME, instalada: false });
+  try {
+    assert.equal(esAplicacionInstalada(), false);
+    assert.equal(rutaDeInicio("/manager"), "/manager");
+    assert.equal(rutaDeInicio("/advisor"), "/advisor");
+  } finally {
+    deshacer();
+  }
+});
+
+test("la APK es una aplicación instalada aunque standalone no coincida", () => {
+  const deshacer = entorno({ agente: UA_APP, instalada: false });
+  try {
+    assert.equal(esAplicacionInstalada(), true);
+  } finally {
+    deshacer();
+  }
+});
+
 test("un puente que dice que NO manda sobre el agente ausente", () => {
   const deshacer = entorno({ puente: { isNativePlatform: () => false }, agente: UA_CHROME });
   try {
@@ -102,6 +137,7 @@ test("fuera del navegador no revienta", () => {
   // Se ejecuta en el servidor al renderizar: sin `window` ni `navigator` tiene
   // que contestar «web» y no lanzar.
   assert.equal(enContenedorNativo(), false);
+  assert.equal(esAplicacionInstalada(), false);
 });
 
 test("el boton de inicio lleva a Mi dia dentro de la APK", () => {

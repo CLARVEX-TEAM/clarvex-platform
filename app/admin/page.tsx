@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth";
 import { money } from "@/lib/format";
 import { AppFrame, AppHeader, Button, Card } from "@/components/ui";
 import { AppSelect } from "@/components/forms";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 type CommissionRuleRow = {
@@ -140,7 +140,7 @@ export default function AdminPage() {
   useEffect(() => {
     getSession().then((current) => {
       if (!current) { router.replace("/login"); return; }
-      if (!current.platformAdmin) { router.replace(portadaDe(current, enContenedorNativo())); return; }
+      if (!current.platformAdmin) { router.replace(portadaDe(current, esAplicacionInstalada())); return; }
       void loadStores();
     });
   }, [router]);

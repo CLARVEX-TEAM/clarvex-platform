@@ -7,7 +7,7 @@ import { useSession } from "@/lib/use-session";
 import { leerJson, mensajeDeFallo, sinConexion } from "@/lib/respuesta-api";
 import { money } from "@/lib/format";
 import { AppFrame, AppHeader, Badge, Button, Card } from "@/components/ui";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ export default function SubscriptionPage() {
   const { session, failed: sinSesion } = useSession({ redirectOnMissing: true });
   useEffect(() => {
     if (!session) return;
-    if (session.role === "ASESOR") { router.replace(portadaDe(session, enContenedorNativo())); return; }
+    if (session.role === "ASESOR") { router.replace(portadaDe(session, esAplicacionInstalada())); return; }
     load();
   }, [session, router, load]);
 

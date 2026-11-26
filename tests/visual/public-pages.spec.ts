@@ -41,20 +41,21 @@ const HIDE_ANIMATED_BACKGROUND = `
  * Acotando al contenido, la prueba vigila lo que de verdad interesa —
  * maquetación, tipografía y color— y deja fuera el ruido del entorno.
  */
-async function prepare(page: import("@playwright/test").Page, path: string) {
-  // El intro de apertura (SplashIntro) cubre la pantalla entera durante 2,5 s y
-  // se muestra una vez por sesión. Cada prueba abre un contexto nuevo, así que
-  // salía SIEMPRE, y ocultarlo después de navegar no servía: se monta más tarde
-  // que la limpieza. Marcarlo como ya visto ANTES de navegar es lo único que lo
-  // evita de forma fiable. Es la misma marca que usa la app en producción.
+test.beforeEach(async ({ page }) => {
+  // El intro cubre la pantalla al abrir, y un service worker nuevo recarga una
+  // vez al tomar control. Toda prueba ya abre el build final: ambos estados se
+  // marcan antes de cualquier navegación para no destruir el contexto a medias.
   await page.addInitScript(() => {
     try {
       sessionStorage.setItem("clarvex-splash", "1");
+      sessionStorage.setItem("clarvex-sw-refreshed", "1");
     } catch {
       /* sin sessionStorage: nada que hacer */
     }
   });
+});
 
+async function prepare(page: import("@playwright/test").Page, path: string) {
   await page.goto(path);
   await page.addStyleTag({ content: HIDE_ANIMATED_BACKGROUND });
 
@@ -144,6 +145,52 @@ test.describe("tokens y efectos", () => {
     // Es el fallo que la migración a Tailwind v4 habría desplegado en silencio.
     expect(color).toMatch(/^rgba?\(/);
     expect(color).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test("los acentos suaves de PWA producen fondos válidos", async ({ page }) => {
+    await page.goto("/login");
+    const backgrounds = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.setAttribute("data-pwa-page", "");
+      probe.innerHTML = `
+        <div class="pwa-nav-items">
+          <a class="pwa-nav-item" aria-current="page"><span class="pwa-nav-icon"></span></a>
+        </div>
+        <div class="home-actions"><a href="#"><span>Icono</span><span>Acción</span></a></div>
+      `;
+      document.body.appendChild(probe);
+      const navIcon = probe.querySelector(".pwa-nav-icon");
+      const actionIcon = probe.querySelector(".home-actions a > span:first-child");
+      if (!(navIcon instanceof HTMLElement) || !(actionIcon instanceof HTMLElement)) {
+        throw new Error("No se pudo montar la sonda de acentos PWA");
+      }
+      const colors = [getComputedStyle(navIcon).backgroundColor, getComputedStyle(actionIcon).backgroundColor];
+      probe.remove();
+      return colors;
+    });
+
+    for (const color of backgrounds) {
+      expect(color).toMatch(/^rgba?\(/);
+      expect(color).not.toBe("rgba(0, 0, 0, 0)");
+    }
+  });
+
+  test("el primer paso del login conserva la superficie del tema", async ({ page }) => {
+    await page.goto("/login");
+    const card = page.getByTestId("employee-card");
+    await expect(card).toBeVisible();
+    const expected = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const color = (name: string) => `rgb(${root.getPropertyValue(name).trim().split(/\s+/).join(", ")})`;
+      return {
+        background: color("--ch-void"),
+        card: color("--ch-card"),
+        ink: color("--ch-ink")
+      };
+    });
+    await expect(page.locator("main").first()).toHaveCSS("background-color", expected.background);
+    await expect(card).toHaveCSS("background-color", expected.card);
+    await expect(card.locator("span").first()).toHaveCSS("color", expected.ink);
   });
 
   test("los keyframes de los efectos llegan al CSS servido", async ({ page }) => {

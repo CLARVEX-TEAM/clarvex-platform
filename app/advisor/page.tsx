@@ -32,9 +32,8 @@ import { AchievementsCard } from "@/components/home/AchievementsCard";
 import { QuincenaCard } from "@/components/home/QuincenaCard";
 import { useAppData } from "@/lib/use-app-data";
 import { BlurFade } from "@/components/magic/BlurFade";
-import { ShineBorder } from "@/components/magic/ShineBorder";
 import { debeIrAMiDia } from "@/lib/portada";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 
 const cardAnim = (delay: number) => ({
   initial: { opacity: 0, y: 12 },
@@ -88,12 +87,12 @@ export default function AdvisorDashboard() {
         if (!session) {
           noteLoginBounce("advisor");
           router.replace("/login");
-        } else if (debeIrAMiDia(session, enContenedorNativo())) {
+        } else if (debeIrAMiDia(session, esAplicacionInstalada())) {
           /*
            * ⚠️ La guarda va en el DESTINO, no solo en quien navega. Esta pantalla
-           * es la portada de la WEB: dentro de la APK no se debe ver nunca, y se
-           * llega por más de veinte sitios. Arreglar los orígenes uno a uno ya
-           * dejó fuera el login y el fallo se reportó dos veces el mismo día.
+           * es la portada del NAVEGADOR: en la APK o la PWA instalada se abre
+           * «Mi día». La guarda va también en el destino para cubrir cualquier
+           * enlace anterior que apunte aquí.
            */
           router.replace("/mi-dia");
         } else {
@@ -296,11 +295,7 @@ export default function AdvisorDashboard() {
       <Confetti show={celebrate} />
       <PullToRefresh onRefresh={load}>
       <AppFrame>
-        {/* ShineBorder aquí y no BorderBeam: esto está SIN ATENDER, y este
-            efecto insiste. El haz marca importancia; el brillo del contorno
-            pide acción. Desaparece solo cuando ya no hay comunicados sin leer. */}
         {unread.length > 0 && (
-          <ShineBorder className="mb-3" tone="ember">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -322,12 +317,9 @@ export default function AdvisorDashboard() {
               Leer
             </Link>
           </motion.div>
-          </ShineBorder>
         )}
 
-        {/* `beam` solo aquí: es la tarjeta principal de la pantalla. Si lo lleva
-            más de una, ninguna destaca y el efecto pierde su función. */}
-        <DailySalesCard sales={daily.dailySales} goal={daily.dailyGoal} delay={0.08} beam />
+        <DailySalesCard sales={daily.dailySales} goal={daily.dailyGoal} delay={0.08} />
 
         {/* Gamificación (Nivel, XP y Retos).
             BlurFade SUSTITUYE aquí a cardAnim, no se suma: dos entradas sobre
