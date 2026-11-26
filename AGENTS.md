@@ -2,19 +2,17 @@
 
 ## Rediseño PWA publicado — 26 de noviembre de 2026
 
-PR 204 integrado en `3c3daa3` y desplegado por el workflow oficial
-`45752719326`, con CI verde del mismo SHA. Producción activa:
-`/home/ubuntu/clarvex/releases/20261126-040717-3c3daa3`, build `mwx17kre`.
+`c275620` integrado en `main` y desplegado por el workflow oficial
+`45782538147`, con CI verde `45782520076` del mismo SHA. Producción activa:
+`/home/ubuntu/clarvex/releases/20261126-082549-c275620`, build `mw589d7n`.
 Los dos workers están online con cwd/ejecutable de esa release y las 126
-migraciones al día. Respaldo previo:
-`/home/ubuntu/backups/pre-pwa-20261126-040523.dump` (1.5 MB).
+migraciones al día.
 
-Validado antes del PR: 1,941 pruebas, 14 visuales, ESLint, TypeScript y build
-de 80 páginas. Verificado en producción: salud pública OK, `/api/mi-dia` y la
-ruta nativa en 401 sin sesión, login PWA centrado sin NumPad, Mi día con dock
-de cinco destinos y sin overflow ni excepciones, y login Android original.
-Capturas: `output/revision-revolut/prod-login-pwa.png`,
-`prod-mi-dia-pwa.png` y `prod-login-apk.png`. No se requirió reinstalar la APK.
+Validado en CI: 1,942 pruebas, 14 visuales, ESLint, TypeScript y build. Verificado
+en producción: salud pública OK, `/mi-dia` redirige a login sin sesión,
+`/api/mi-dia` y la ruta nativa responden 401 sin sesión, y ambos workers usan la
+release nueva. Mi día incorpora la píldora tipo APK, la tarjeta azul con efectos,
+iconos Lucide y movimiento reducido. No se requirió reinstalar la APK.
 
 ## «Mi día» como portada de la PWA instalada
 
@@ -50,7 +48,7 @@ Todos los pasos fueron probados con autenticación simulada y el recorrido
 funciona; las capturas están en `.impeccable/review/` y el recorrido de login
 quedó verificado también en producción.
 
-**Navegación PWA tipo APK, cambio local no desplegado.** `components/ui/BarraTelefonoWeb.tsx`
+**Navegación PWA tipo APK, publicada en producción.** `components/ui/BarraTelefonoWeb.tsx`
 y `.pwa-nav*` en `app/pwa.css` implementan ahora una píldora centrada de ancho
 automático, con fondo `card` translúcido, blur de superficie flotante, borde fino,
 sombra suave y separación de `12 px + safe-bottom`. Inicio, Ventas, Conteos, Chat
@@ -58,16 +56,14 @@ y Más conservan rutas, `kpisEnabled`, kiosco oculto y retorno a Mi día. Plan s
 de la navegación y del catálogo general; su ruta interna se conserva para los
 enlaces de Mi día y notificaciones. Cada destino mide 44 × 44 px, usa icono de
 20 px, `aria-label` y `aria-current`; el activo combina fondo neutro, tinta e
-icono reforzado. `BarraTelefonoApk` y Android no cambiaron. El dock anterior de
-PR 204 sigue siendo el publicado hasta que se decida un despliegue.
+icono reforzado. `BarraTelefonoApk` y Android no cambiaron.
 Validación local: 18 pruebas de accesos/rutas/áreas seguras, ESLint de los archivos
 afectados y sonda visual con el CSS real a 360, 400 y 900 px, sin overflow; la
-píldora mide 274 × 58 px, con 10 px entre destinos. TypeScript y build completos quedan bloqueados por la
-instalación local incompleta de Prisma; no se desplegó. Capturas locales en
-`.impeccable/review/`: `nav-mobile-light.png`, `nav-mobile-dark.png` y
-`nav-desktop.png`.
+píldora mide 274 × 58 px, con 10 px entre destinos. La CI completa y el build
+quedaron verdes antes de publicar `c275620`. Capturas en `.impeccable/review/`:
+`nav-mobile-light.png`, `nav-mobile-dark.png` y `nav-desktop.png`.
 
-**Mi día PWA con efectos de la APK, cambio local no desplegado.** La tarjeta
+**Mi día PWA con efectos de la APK, publicado en producción.** La tarjeta
 principal de `components/my-day/pwa/ResumenDelDiaPwa.tsx` usa azul `#1458bd`,
 texto blanco, `ShineBorder` y `AnimatedNumber`; Tickets y Prendas incorporan
 iconos Lucide específicos y cifras animadas. Horarios, Pendientes y Comunicados
@@ -78,9 +74,9 @@ La revisión con datos simulados cubrió 400/900 px en claro y oscuro, escritori
 y movimiento reducido, sin overflow ni excepciones; el texto secundario al 80 %
 sobre azul alcanza 4.86:1. Pasaron 27 pruebas de momentos, accesos, áreas
 seguras y reconocimientos, además de ESLint y el detector visual. TypeScript y
-build completos siguen bloqueados por la instalación local de Prisma. Capturas:
-`.impeccable/review/mi-dia-pwa-light.png`, `mi-dia-pwa-dark.png`,
-`mi-dia-pwa-desktop.png` y `mi-dia-pwa-intro.png`. No se desplegó.
+build quedaron verdes en CI antes de publicar `c275620`. Capturas:
+`.impeccable/review/mi-dia-pwa-light.png`, `mi-dia-pwa-dark.png` y
+`mi-dia-pwa-desktop.png`; la presentación está en `mi-dia-pwa-intro.png`.
 
 ## Estado funcional y ruta después de APK 1.6 — 17 de septiembre de 2026
 
