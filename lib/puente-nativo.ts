@@ -155,20 +155,29 @@ export function enContenedorNativo(): boolean {
 }
 
 /**
+ * `true` en la APK y en la PWA instalada; `false` en una pestaña del navegador.
+ *
+ * Sirve únicamente para elegir la experiencia de inicio. Las capacidades de
+ * Android siguen consultando `enContenedorNativo()` y sus plugins: una PWA no
+ * tiene Keystore, CalendarioClarvex ni las demás funciones nativas.
+ */
+export function esAplicacionInstalada(): boolean {
+  if (enContenedorNativo()) return true;
+  return typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia("(display-mode: standalone)").matches;
+}
+
+/**
  * A dónde lleva «volver al inicio».
  *
- * ⚠️ Siete pantallas --Conteos, Pendientes, Plan, Bitácora, Equipo, Suscripción
- * y Administración-- piden volver a `/manager`, que era la portada cuando se
- * escribieron. Dentro de la APK la portada es «Mi día», así que ese botón
- * sacaba de la experiencia de la app a la de la web, con el mismo efecto que el
- * fallo de arranque pero provocado a mano.
- *
- * Solo traduce las DOS portadas. Cualquier otro destino se respeta tal cual:
- * un «atrás» que lleva a la pantalla padre no tiene nada que ver con esto.
+ * Las portadas `/manager` y `/advisor` se sustituyen por «Mi día» tanto en la
+ * APK como en la PWA instalada. Cualquier otro destino se respeta tal cual: un
+ * «atrás» que lleva a la pantalla padre no tiene nada que ver con esto.
  */
 export function rutaDeInicio(destino: string): string {
   if (destino !== "/manager" && destino !== "/advisor") return destino;
-  return enContenedorNativo() ? "/mi-dia" : destino;
+  return esAplicacionInstalada() ? "/mi-dia" : destino;
 }
 
 /** "android", "ios" o "web". Sirve para etiquetar el aparato al registrarlo. */

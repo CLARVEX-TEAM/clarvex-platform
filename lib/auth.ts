@@ -26,8 +26,9 @@ type EmployeeLookup = {
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
-  const payload = await response.json() as T & { error?: string };
-  if (!response.ok) throw new Error(payload.error ?? "No fue posible completar la solicitud.");
+  const payload = await response.json().catch(() => null) as (T & { error?: string }) | null;
+  if (!response.ok) throw new Error(payload?.error ?? "No fue posible completar la solicitud. Inténtalo de nuevo.");
+  if (payload === null) throw new Error("El servidor devolvió una respuesta inválida. Inténtalo de nuevo.");
   return payload;
 }
 

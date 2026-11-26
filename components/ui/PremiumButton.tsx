@@ -5,6 +5,7 @@ import type { HTMLMotionProps } from "framer-motion";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { tactileSpring } from "./shared";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
 
 export function PremiumButton({
   children,
@@ -35,6 +36,7 @@ export function PremiumButton({
    * botón solo, sin que nadie lo tocara, y la sombra azul teñía el papel
    * blanco que hay debajo.
    */
+  const pwa = useSuperficiePwa();
   return (
     <motion.button
       {...props}
@@ -44,7 +46,8 @@ export function PremiumButton({
       whileTap={{ scale: 0.97 }}
       transition={tactileSpring}
       className={cn(
-        "app-btn tappable relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full border px-4 text-sm font-semibold tracking-[-0.01em] focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/40 disabled:cursor-not-allowed disabled:opacity-55",
+        "app-btn tappable relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full border px-4 text-sm font-semibold tracking-[-0.01em] focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/40 disabled:cursor-not-allowed",
+        pwa ? "disabled:opacity-65" : "disabled:opacity-55",
         variant === "primary" && "app-btn-primary border-volt bg-volt text-white hover:bg-[#1D4ED8]",
         variant === "success" && "border-mint bg-mint text-white",
         variant === "danger" && "border-orchid/40 bg-card text-orchid hover:bg-orchid/6",

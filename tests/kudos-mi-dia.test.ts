@@ -40,9 +40,9 @@ test("⚠️ la tarjeta NO se pinta sin reconocimiento", () => {
   /*
    * Una tarjeta vacía diciendo «0 este mes» todos los días es un recordatorio
    * diario de que nadie te reconoció — lo contrario de para lo que existe. La
-   * condición vive en `app/mi-dia/page.tsx` y esto la fija.
+   * condición vive en la variante PWA de Mi día y esto la fija.
    */
-  const fuente = readFileSync("app/mi-dia/page.tsx", "utf8");
+  const fuente = readFileSync("components/my-day/pwa/MiDiaPwa.tsx", "utf8");
   assert.match(
     fuente,
     /data\.kudos && data\.kudos\.recibidosMes > 0/,
@@ -53,7 +53,7 @@ test("⚠️ la tarjeta NO se pinta sin reconocimiento", () => {
 test("solo se pide lo ULTIMO, no el historial entero", () => {
   // «Mi día» es una pantalla de arranque: una lista de reconocimientos la
   // convertiría en otra cosa y empujaría abajo lo que hay que hacer hoy.
-  const fuente = readFileSync("app/api/app/native/my-day/route.ts", "utf8");
+  const fuente = readFileSync("lib/my-day-data.ts", "utf8");
   assert.match(fuente, /toUserId: session\.userId/, "solo los RECIBIDOS");
   assert.match(fuente, /take: 50/, "con tope, para contar sin traerlo todo");
 });

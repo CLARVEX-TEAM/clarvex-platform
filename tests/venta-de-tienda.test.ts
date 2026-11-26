@@ -111,10 +111,11 @@ test("⚠️ el orden no baila entre cargas con dos personas iguales", () => {
  * dentro de la respuesta que recibe un asesor: el dato estaría entregado y solo
  * sin pintar. La regla de roles de este proyecto dice que un asesor no ve
  * ventas ni metas que no sean las suyas, y eso es sobre el dato, no sobre el
- * píxel. Esta prueba mira el propio handler porque es lo único que lo demuestra.
+ * píxel. Esta prueba mira el ensamblado compartido por ambas rutas porque es
+ * lo único que lo demuestra para la APK y la PWA.
  */
 test("⚠️ la venta de tienda ni se CONSULTA para quien no es gerencia", () => {
-  const ruta = join(__dirname, "..", "app", "api", "app", "native", "my-day", "route.ts");
+  const ruta = join(__dirname, "..", "lib", "my-day-data.ts");
   // Los saltos de línea los pone el formateador y cambian solos; lo que se
   // comprueba es el orden de las piezas, no cómo quedó repartido en renglones.
   const fuente = readFileSync(ruta, "utf8").replace(/\s+/g, " ");
@@ -220,7 +221,7 @@ test("⚠️ sin horario cargado NO se filtra a nadie", () => {
 test("⚠️ el endpoint pasa el horario del día a resumirTienda", () => {
   // Sin esta línea todo lo de arriba queda escrito y sin usar: la pantalla
   // seguiría enseñando al equipo entero y las pruebas en verde.
-  const ruta = join(__dirname, "..", "app", "api", "app", "native", "my-day", "route.ts");
+  const ruta = join(__dirname, "..", "lib", "my-day-data.ts");
   const codigo = readFileSync(ruta, "utf8");
   assert.match(codigo, /enTurnoHoy\(horariosDeHoy\)/);
   assert.match(codigo, /prisma\.schedule\.findMany/);

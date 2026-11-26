@@ -8,6 +8,7 @@ import { GlassCard } from "./GlassCard";
 import { StatusBadge } from "./StatusBadge";
 import { ProgressBar } from "./ProgressBar";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { useSuperficiePwa } from "@/lib/superficie-pwa";
 
 export function KPIStatCard({
   label,
@@ -40,14 +41,17 @@ export function KPIStatCard({
     const span = max - min || 1;
     return trend.map((v) => 18 + ((v - min) / span) * 82);
   })();
+  const pwa = useSuperficiePwa();
   return (
-    <GlassCard className={cn(compact ? "min-h-[98px] p-3" : "min-h-[142px] p-4")}>
+    <GlassCard className={cn(pwa
+      ? compact ? "min-h-[100px] p-4" : "min-h-[140px] p-5"
+      : compact ? "min-h-[98px] p-3" : "min-h-[142px] p-4")}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{label}</p>
-        {icon ? <span className={cn("grid place-items-center border border-line bg-volt/10", compact ? "size-7 rounded-[14px]" : "size-9 rounded-[18px]", accentText[tone])}>{icon}</span> : null}
+        <p className={cn("text-[11px] uppercase text-muted", pwa ? "font-semibold tracking-[0.08em]" : "font-bold tracking-[0.12em]")}>{label}</p>
+        {icon ? <span className={cn("grid place-items-center bg-volt/10", pwa ? compact ? "size-8 rounded-[12px]" : "size-10 rounded-[14px]" : compact ? "size-7 rounded-[14px]" : "size-9 rounded-[18px]", !pwa && "border border-line", accentText[tone])}>{icon}</span> : null}
         {!icon && delta ? <StatusBadge tone="success">{delta}</StatusBadge> : null}
       </div>
-      <p className={cn("font-semibold leading-none tracking-[-0.03em]", compact ? "mt-1.5 text-[1.4rem]" : "mt-3 text-[1.72rem]", accentText[tone])}><AnimatedNumber value={value} /></p>
+      <p className={cn("leading-none tracking-[-0.03em]", pwa ? "font-bold text-ink" : "font-semibold", pwa ? compact ? "mt-2 text-[1.5rem]" : "mt-3 text-[1.875rem]" : compact ? "mt-1.5 text-[1.4rem]" : "mt-3 text-[1.72rem]", !pwa && accentText[tone])}><AnimatedNumber value={value} /></p>
       {bars ? (
         <div className={cn("flex items-end", compact ? "mt-2 h-3 gap-1" : "mt-3 h-7 gap-1.5")}>
           {bars.map((height, index) => (

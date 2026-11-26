@@ -28,7 +28,6 @@ import { isOpenPending, type User } from "@/lib/types";
 import { AppFrame, Badge, Card, ProfileAvatar, ProgressBar, priorityTone } from "@/components/ui";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { HomeHeader } from "@/components/home/HomeHeader";
-import { ShineBorder } from "@/components/magic/ShineBorder";
 import { DailySalesCard } from "@/components/home/DailySalesCard";
 import { QuickKpiGrid, type KpiCardData } from "@/components/home/QuickKpiGrid";
 import { StoreStatusCard } from "@/components/home/StoreStatusCard";
@@ -44,7 +43,7 @@ import { DesktopAutoRedirect } from "@/components/desktop/DesktopAutoRedirect";
 import { DesktopSwitchLink } from "@/components/desktop/DesktopSwitchLink";
 import { useAppData } from "@/lib/use-app-data";
 import { debeIrAMiDia } from "@/lib/portada";
-import { enContenedorNativo } from "@/lib/puente-nativo";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
 
 const cardAnim = (delay: number) => ({
   initial: { opacity: 0, y: 12 },
@@ -63,12 +62,12 @@ export default function ManagerDashboard() {
         if (!session) {
           noteLoginBounce("manager");
           router.replace("/login");
-        } else if (debeIrAMiDia(session, enContenedorNativo())) {
+        } else if (debeIrAMiDia(session, esAplicacionInstalada())) {
           /*
            * ⚠️ La guarda va en el DESTINO, no solo en quien navega. Esta pantalla
-           * es la portada de la WEB: dentro de la APK no se debe ver nunca, y se
-           * llega por más de veinte sitios. Arreglar los orígenes uno a uno ya
-           * dejó fuera el login y el fallo se reportó dos veces el mismo día.
+           * es la portada del NAVEGADOR: en la APK o la PWA instalada se abre
+           * «Mi día». La guarda va también en el destino para cubrir cualquier
+           * enlace anterior que apunte aquí.
            */
           router.replace("/mi-dia");
         } else {
@@ -223,10 +222,7 @@ export default function ManagerDashboard() {
       />
       <PullToRefresh onRefresh={load}>
       <AppFrame>
-        {/* ShineBorder: esto está SIN ATENDER y el contorno lo pide. Se apaga
-            solo cuando no quedan comunicados sin confirmar. */}
         {data.announcements.filter((item) => !item.readBy.includes(manager?.id ?? "")).length > 0 && (
-          <ShineBorder className="mb-3" tone="ember">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -250,16 +246,13 @@ export default function ManagerDashboard() {
               Leer
             </Link>
           </motion.div>
-          </ShineBorder>
         )}
 
-        {/* `beam` solo en esta: es la tarjeta principal de la pantalla. */}
         <DailySalesCard
           sales={store?.dailySales ?? 0}
           goal={store?.dailyGoal ?? 0}
           label="Venta diaria tienda"
           delay={0.08}
-          beam
         />
 
         <BuenFinBanner />

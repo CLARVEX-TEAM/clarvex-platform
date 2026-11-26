@@ -59,7 +59,7 @@ export default function RecuperarPage() {
       >
         <div className="mb-6 flex flex-col items-center">
           <div
-            className="mb-4 flex size-[60px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.32)]"
+            className="pwa-recovery-logo mb-4 flex size-[60px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.32)]"
             style={{ background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)" }}
           >
             <ClarvexIcon size={34} />
@@ -67,7 +67,7 @@ export default function RecuperarPage() {
           <p className="text-[10px] font-semibold tracking-[0.42em] text-volt">CLARVEX TEAM</p>
         </div>
 
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-xs dark:border-line dark:bg-panel">
+        <div className="pwa-recovery-card rounded-3xl border border-line bg-white p-6 shadow-xs dark:border-line dark:bg-panel">
           {sent ? (
             <div>
               <div className="mb-3 flex items-center gap-2">

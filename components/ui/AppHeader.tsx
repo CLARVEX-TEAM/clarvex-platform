@@ -78,9 +78,9 @@ export function AppHeader({
           {backHref ? (
             /*
               ⚠️ `rutaDeInicio` traduce `/manager` y `/advisor` a «Mi día»
-              dentro de la APK. Se hace AQUÍ y no en las siete pantallas que lo
-              piden: así la próxima que escriba `backHref="/manager"` queriendo
-              decir «al inicio» tampoco saca al usuario a la portada de la web.
+              en la APK y en la PWA instalada. Se hace AQUÍ y no en cada
+              pantalla: así un `backHref="/manager"` que significa «al inicio»
+              tampoco saca al usuario a la portada de la web.
             */
             <Link href={rutaDeInicio(backHref)} className="tappable solid-card mt-0.5 grid size-9 shrink-0 place-items-center rounded-[18px] text-ink/70" aria-label="Regresar al inicio">
               <ArrowLeft size={18} />

@@ -1,5 +1,54 @@
 # AGENTS.md
 
+## «Mi día» como portada de la PWA instalada
+
+«Mi día» es la portada de la APK y de la PWA instalada. El reparto usa
+`esAplicacionInstalada()` (`display-mode: standalone` o contenedor nativo); una
+pestaña normal conserva `/manager` o `/advisor` como portada, y el kiosco
+`/checklist`. Abrir `/mi-dia` directamente en una pestaña sí permite revisar la
+experiencia PWA en responsive, sin redirigir a la portada anterior.
+La PWA consulta `GET /api/mi-dia` con su sesión habitual. La APK conserva
+`GET /api/app/native/my-day` con registro y firma del dispositivo. Ambas rutas
+comparten `lib/my-day-data.ts`, sin duplicar las consultas ni los permisos.
+Las correcciones de asistencia y la administración de dispositivos siguen
+exigiendo la firma nativa y no se ofrecen como acciones disponibles en la PWA.
+
+**El rediseño Revolut es exclusivo de la PWA.** Android vuelve a su interfaz
+anterior en `components/my-day/MiDiaNativo.tsx` y `app/login/LoginNativo.tsx`.
+Las variantes nuevas viven en `components/my-day/pwa/` y `app/login/LoginPwa.tsx`.
+Las rutas `/mi-dia` y `/login` eligen una u otra por plataforma. Los tokens y
+componentes compartidos conservan la apariencia nativa bajo
+`html[data-surface="papel"]`; no se modificó el proyecto Android ni su diseño.
+El diseño y este cambio de plataforma están en el árbol local; no hay despliegue.
+
+**Login PWA premium centrado, terminado en local.** La implementación de
+`app/login/LoginShell.tsx`, `app/login/login.module.css`,
+`app/login/PinStep.tsx`, `app/login/ConfirmStep.tsx` y `app/login/LoginPwa.tsx`
+usa una sola tarjeta de máximo 440 px, centrada en ambos ejes y con radio de
+16 px, sin columna editorial ni preview. PIN y confirmación usan campos nativos
+`type="password"`, `inputMode="numeric"` y `maxLength={4}`, con avance al
+cuarto dígito; el teclado del dispositivo sustituye al NumPad. Los componentes
+PWA `app/login/NumPad.tsx` y `app/login/PinDots.tsx` fueron retirados. Android
+conserva sin cambios `app/login/LoginNativo.tsx` y `app/login/nativo/`.
+Todos los pasos fueron probados con autenticación simulada y el recorrido
+funciona; las capturas están en `.impeccable/review/`. Esta nota documenta el
+estado local y no afirma despliegue.
+
+**Navegación PWA flotante, terminada en local.** `components/ui/BarraTelefonoWeb.tsx`
+y `.pwa-nav*` en `app/pwa.css` implementan un dock centrado de máximo 520 px,
+con fondo `card` translúcido, blur propio de superficie flotante, borde fino,
+radio de 22 px, sombra suave y separación de `12 px + safe-bottom`. Inicio,
+Ventas, Plan, Chat y Más conservan rutas, `kpisEnabled`, kiosco oculto y retorno
+a Mi día. Cada enlace mide 60 px, con icono de 34 px y etiqueta de 11 px; el
+activo usa cuadrado azul, icono blanco reforzado, etiqueta azul en negrita y
+`aria-current="page"`. `BarraTelefonoApk` y Android no cambiaron.
+Se validaron los cinco destinos y el regreso, 360 px sin overflow con dock de
+336 px y 900 px con máximo de 520 px. `tests/insets-barras-sistema.test.ts`
+comprueba el `bottom` con safe-area en CSS real; 1939 pruebas, 14 visuales,
+lint y TypeScript quedaron en verde. Capturas en `.impeccable/review/`:
+`nav-mobile-light.png`, `nav-mobile-dark.png` y `nav-desktop.png`. No hay
+despliegue.
+
 ## Estado funcional y ruta después de APK 1.6 — 17 de septiembre de 2026
 
 La versión vigente es APK 1.6/código 8 con la web del merge `1d08e2c` en la
@@ -10,11 +59,11 @@ APK; se recibe al volver a cargar el contenedor con conexión.
 
 ### Qué está terminado en 1.6 y cuándo aparece
 
-- «Mi día» es una portada exclusiva del contenedor Android personal. Resume
-  turno, uniforme, asistencia, venta/meta/restante, tickets, prendas, plan,
-  pendientes, comunicados y accesos rápidos. El navegador/PWA conserva su
-  portada; el perfil kiosco abre directamente Checklist y recibe 403 si intenta
-  usar la API de «Mi día».
+- «Mi día» es la portada del contenedor Android personal y de la PWA instalada.
+  Resume turno, uniforme, asistencia, venta/meta/restante, tickets, prendas,
+  plan, pendientes, comunicados y accesos rápidos. El navegador normal conserva
+  `/manager` o `/advisor`; el perfil kiosco abre directamente Checklist y recibe
+  403 si intenta usar cualquiera de las dos APIs de «Mi día».
 - Accesos rápidos muestra Horarios, Pendientes, Comunicados y Conteos para los
   usuarios de la portada. Checklist y Dispositivos aparecen solo cuando la API
   concede capacidad de gerencia: GERENTE, SUBGERENTE o administrador de

@@ -17,13 +17,13 @@ import { debeIrAMiDia, esVerificacionPublica, portadaDe } from "../lib/portada";
  * sino que NADIE se salte la regla.
  */
 
-test("dentro de la app se entra por «Mi día», sea cual sea el puesto", () => {
+test("en la APK y en la PWA instalada se entra por «Mi día», sea cual sea el puesto", () => {
   assert.equal(portadaDe({ role: "GERENTE" }, true), "/mi-dia");
   assert.equal(portadaDe({ role: "SUBGERENTE" }, true), "/mi-dia");
   assert.equal(portadaDe({ role: "ASESOR" }, true), "/mi-dia");
 });
 
-test("fuera de la app cada quien conserva su portada de siempre", () => {
+test("en una pestaña del navegador cada quien conserva su portada web", () => {
   assert.equal(portadaDe({ role: "GERENTE" }, false), "/manager");
   assert.equal(portadaDe({ role: "SUBGERENTE" }, false), "/manager");
   assert.equal(portadaDe({ role: "ASESOR" }, false), "/advisor");

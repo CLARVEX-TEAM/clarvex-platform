@@ -7,6 +7,8 @@ import type { LucideIcon } from "lucide-react";
 import { BarChart3, CheckSquare, Home, LayoutGrid, MessageSquare } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
+import { esAplicacionInstalada } from "@/lib/puente-nativo";
+import { portadaDe } from "@/lib/portada";
 
 
 /** Navegación de la PWA. Todas las herramientas están en Más, según el puesto. */
@@ -27,7 +29,7 @@ export function BarraTelefonoWeb() {
   useEffect(() => {
     getSession()
       .then((session) => {
-        setHomeHref(session?.role === "ASESOR" ? "/advisor" : "/manager");
+        setHomeHref(session ? portadaDe(session, esAplicacionInstalada()) : "/manager");
         setKpisEnabled(session?.kpisEnabled !== false);
         setKiosk(session?.checklistOnly === true);
       })
@@ -37,12 +39,12 @@ export function BarraTelefonoWeb() {
   if (kiosk !== false) return null;
 
   const items = kpisEnabled ? NAV_WEB : NAV_WEB.filter((item) => item.href !== "/kpis");
-  const activeHref = pathname === "/manager" || pathname === "/advisor"
+  const activeHref = pathname === "/manager" || pathname === "/advisor" || pathname === "/mi-dia"
     ? "/manager"
     : items.find((item) => item.href !== "/todo" && pathname.startsWith(item.href))?.href ?? "/todo";
 
   return (
-    <nav aria-label="Navegación principal" className={"pwa-nav pb-[calc(0.5rem+var(--safe-bottom))]"}>
+    <nav aria-label="Navegación principal" className="pwa-nav">
       <div className="pwa-nav-items" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
           const active = item.href === activeHref;
@@ -55,7 +57,7 @@ export function BarraTelefonoWeb() {
               className="pwa-nav-item"
             >
               <span className="pwa-nav-icon"><item.icon size={21} strokeWidth={active ? 2.2 : 1.7} /></span>
-              <span>{item.label}</span>
+              <span className="pwa-nav-label">{item.label}</span>
             </Link>
           );
         })}

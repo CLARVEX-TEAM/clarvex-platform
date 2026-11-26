@@ -19,8 +19,8 @@ export type QuienEntra = {
 };
 
 /**
- * @param enApp `enContenedorNativo()`. Se pasa en vez de leerse aquí para que
- *   esta decisión se pueda probar sin navegador, que es lo que la hizo falible.
+ * @param enApp `esAplicacionInstalada()`: APK o PWA instalada. Se pasa en vez
+ *   de leerse aquí para probar la decisión sin navegador.
  */
 export function portadaDe(quien: QuienEntra, enApp: boolean): string {
   /*
@@ -35,10 +35,10 @@ export function portadaDe(quien: QuienEntra, enApp: boolean): string {
 }
 
 /**
- * Si esta portada web hay que abandonarla porque estamos dentro de la APK.
+ * Si esta portada web hay que abandonarla porque estamos en una app instalada.
  *
  * Es la guarda del destino: la usan `/manager` y `/advisor` al montar, de modo
- * que da igual por dónde se haya llegado.
+ * que da igual por dónde se haya llegado desde la APK o la PWA instalada.
  */
 export function debeIrAMiDia(quien: QuienEntra, enApp: boolean): boolean {
   return portadaDe(quien, enApp) === "/mi-dia";

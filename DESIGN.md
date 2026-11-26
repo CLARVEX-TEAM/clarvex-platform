@@ -1,0 +1,439 @@
+---
+name: CLARVEX Team — Papel
+description: Sistema visual Operate para consultar la jornada y actuar desde un teléfono, con cifras claras y acento funcional.
+colors:
+  papel-fondo: "#F7F5F0"
+  papel-panel: "#F0EEE8"
+  papel-card: "#FFFFFF"
+  papel-line: "#E3DFD6"
+  papel-ink: "#15171C"
+  papel-muted: "#6B6F7A"
+  papel-accent: "#2740C8"
+  papel-fondo-dark: "#15171C"
+  papel-panel-dark: "#1D2029"
+  papel-card-dark: "#23262F"
+  papel-line-dark: "#262A35"
+  papel-ink-dark: "#F2F1ED"
+  papel-muted-dark: "#9B9FAC"
+  papel-accent-dark: "#6E8BFF"
+  success: "#22C55E"
+  warning: "#F59E0B"
+  danger: "#EF4444"
+  info: "#0EA5E9"
+  on-accent: "#FFFFFF"
+  desktop-accent: "rgb(var(--desk-accent))"
+  desktop-accent-quiet: "rgb(var(--desk-accent-quiet))"
+  desktop-on-accent: "rgb(var(--desk-on-accent))"
+typography:
+  display:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.04em"
+    fontFeature: '"tnum"'
+  desktop-display:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "clamp(2.125rem, 4.2vw, 4.25rem)"
+    fontWeight: 725
+    lineHeight: 1.03
+    letterSpacing: "-0.04em"
+    fontFeature: '"tnum"'
+  login-pin:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "2rem"
+    fontWeight: 650
+    lineHeight: 1
+    letterSpacing: "0.48em"
+    fontFeature: '"tnum"'
+  headline:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.333
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.556
+    letterSpacing: "-0.025em"
+  body:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.429
+  label:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.333
+  eyebrow:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 600
+    lineHeight: 1.45
+    letterSpacing: "0.14em"
+  metric-small:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.333
+    letterSpacing: "-0.03em"
+    fontFeature: '"tnum"'
+  metric-store:
+    fontFamily: "var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+    fontFeature: '"tnum"'
+rounded:
+  control: "12px"
+  login-control: "14px"
+  card: "16px"
+  desktop-goal: "12px"
+  desktop-control: "8px"
+  desktop-queue: "6px"
+  desktop-period: "5px"
+  card-shared: "20px"
+  login-shell: "16px"
+  nav-dock: "22px"
+  sheet: "32px 32px 0 0"
+  pill: "9999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "20px"
+  "6": "24px"
+  "7": "28px"
+  "8": "32px"
+  "11": "44px"
+  "12": "48px"
+  "13": "52px"
+  "14": "56px"
+  "16": "64px"
+  "20": "80px"
+components:
+  card-operate:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+    padding: "16px"
+  card-sales:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+    padding: "20px"
+  quick-action:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+    padding: "0 14px"
+  button-primary:
+    backgroundColor: "{colors.papel-accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
+    height: "48px"
+  button-secondary:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-accent}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
+    height: "48px"
+  input-field:
+    backgroundColor: "{colors.papel-panel}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.control}"
+    padding: "12px"
+    height: "48px"
+  select-trigger:
+    backgroundColor: "{colors.papel-panel}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+    padding: "0 16px"
+    height: "56px"
+  desktop-sales:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+    padding: "clamp(20px, 2.4vw, 32px)"
+  desktop-goal:
+    backgroundColor: "{colors.papel-panel}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.desktop-goal}"
+    padding: "14px 16px"
+  desktop-metric-band:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.card}"
+  login-shell:
+    backgroundColor: "{colors.papel-card}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.login-shell}"
+    padding: "clamp(24px, 4vw, 36px)"
+    maxWidth: "440px"
+  login-field:
+    backgroundColor: "{colors.papel-panel}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.login-control}"
+    padding: "0 16px"
+    height: "56px"
+  login-pin-field:
+    backgroundColor: "{colors.papel-panel}"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.login-control}"
+    padding: "0 12px 0 24px"
+    height: "64px"
+  login-action:
+    backgroundColor: "{colors.papel-accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.login-control}"
+    padding: "0 16px"
+    height: "52px"
+    disabledOpacityDark: 0.82
+  badge-progress:
+    backgroundColor: "rgb(var(--ch-volt) / 0.10)"
+    textColor: "{colors.papel-accent}"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  nav-bottom:
+    backgroundColor: "rgb(var(--ch-card) / 0.92)"
+    textColor: "{colors.papel-ink}"
+    rounded: "{rounded.nav-dock}"
+    padding: "6px"
+    maxWidth: "520px"
+    offsetBottom: "calc(12px + var(--safe-bottom))"
+    backdropFilter: "blur(18px) saturate(140%)"
+---
+
+# Design System: CLARVEX Team — Papel
+
+## Overview
+
+**Creative North Star: "La jornada en una mirada"**
+
+El rediseño es un sistema **Operate exclusivo de la PWA**: la persona abre la aplicación instalada en piso de venta, entre clientes e interrupciones, y debe entender su situación antes de decidir qué hacer. El acabado toma la claridad editorial de Apple Music, la lectura de cifras de Revolut y la densidad controlada de Linear, sin copiar sus piezas ni convertir la portada en un panel analítico. La APK conserva su interfaz anterior y no hereda este rediseño.
+
+La composición sigue una secuencia fija: perfil y notificaciones; saludo y venta con progreso; dos KPIs; cuatro accesos rápidos; encabezado y primer pendiente; dock flotante de navegación. Los estados antes del turno, durante la jornada, cierre y descanso cambian el contenido, no la estructura. Jornada, tienda, plan, correcciones y mañana continúan debajo.
+
+«Mi día» es la portada de la APK y de la PWA instalada; ambas consumen la misma jornada real, pero solo la PWA usa esta jerarquía rediseñada. La APK renderiza `components/my-day/MiDiaNativo.tsx` con su composición anterior. Una pestaña normal sigue abriendo Manager o Advisor como portada, y `/mi-dia` permite consultar directamente la experiencia PWA en responsive. Las acciones que requieren firma de Android no se muestran como disponibles en la PWA, y su dock flotante de cinco destinos conserva el vocabulario visual propio de la web instalada.
+
+El login de la PWA prolonga esa misma calma antes de entrar con una sola tarjeta centrada horizontal y verticalmente, de máximo 440 px y radio de 16 px, sin columna editorial ni vista previa de Mi día. Identidad, saludo, PIN, confirmación, perfil, correo y estado listo comparten superficie y vocabulario, sin convertir cada paso en una pantalla visualmente distinta. Android usa `app/login/LoginNativo.tsx` y `app/login/nativo/`, y conserva el acceso anterior sin cambios.
+
+El dashboard de escritorio aplica el mismo principio con mayor densidad: el banner azul se sustituye por una tarjeta neutra de venta, la meta vive en un panel recesivo y seis métricas forman una banda con divisores. Una cifra domina cada contexto; el azul queda para la acción, selección y progreso. Este vocabulario se reutiliza en Equipo, Horarios, KPIs y Conteos.
+
+Las portadas móviles Manager y Advisor eliminan ShineBorder y beam sin perder métricas ni accesos. En escritorio, `operacion.module.css` comparte la misma elevación baja entre hojas, barras, resúmenes y días; Equipo, Horarios, Conteos y KPIs quedan bajo esa regla común. La recuperación de PIN de la PWA adopta la superficie neutra del sistema y la revisión independiente cerró en `ship`, sin bloqueos.
+
+La saturación se evita por presupuesto de atención, no por reducir el contraste: la portada prioriza **una venta, dos KPIs, cuatro accesos y el primer pendiente**. Pendientes puede reunir hasta tres filas dentro de un solo contenedor, pero no las convierte en módulos rivales; el resto se consulta con «Ver todos». No hay héroe azul, rejilla dominante de tarjetas ni adornos que compitan con la siguiente acción.
+
+**Key Characteristics:**
+- Lectura operativa móvil, con una sola cifra dominante por contexto.
+- Superficies neutras, borde fino y elevación baja; el vidrio se reserva para lo que flota.
+- Azul funcional para acciones, selección, enlaces y progreso, no para llenar la escena.
+- Geist, cifras tabulares y jerarquía por tamaño y peso antes que por color.
+- Login PWA con una tarjeta única centrada en ambos ejes y todos los pasos sobre la misma superficie, en móvil y escritorio.
+- Dashboard neutro con una cifra dominante y métricas agrupadas por divisores, extensible a los demás módulos de escritorio.
+- Operación sin ShineBorder, beams ni resplandores decorativos; contraste y jerarquía sustituyen al efecto.
+- Estados honestos: ausencia de captura, cero real, descanso y falta de meta no se confunden.
+
+## Colors
+
+La superficie nace de los canales `--ch-*` definidos en `app/globals.css` y activados por `[data-surface="papel"]`. El frontmatter es la referencia normativa; en componentes se consumen los nombres semánticos `void`, `panel`, `card`, `line`, `ink`, `muted` y `volt`.
+
+### Primary
+- **Azul Papel / Azul noche** (`papel-accent` / `papel-accent-dark`): enlaces, botón primario, iconos de acción, selección, porcentaje y barras de avance. En oscuro se eleva la luminosidad para conservar su lectura, no para aumentar su presencia.
+- **Azul de escritorio** (`desktop-accent`): acción primaria, enlace, selección de periodo y progreso; `desktop-accent-quiet` cubre selección suave y `desktop-on-accent` su texto. No se sustituye por un hex local.
+
+### Neutral
+- **Papel** (`papel-fondo`): lienzo cálido de día; evita el blanco clínico sin convertirse en beige decorativo.
+- **Panel** (`papel-panel`): campos, carriles de progreso, iconos y estados neutros recesivos.
+- **Tarjeta** (`papel-card`): superficie principal de lectura y agrupación.
+- **Línea** (`papel-line`): bordes y divisores; estructura antes que sombra.
+- **Tinta** (`papel-ink`): cifras, títulos y contenido primario.
+- **Secundario** (`papel-muted`): metadatos y explicaciones; no sustituye al contenido primario.
+- **Noche** (`papel-fondo-dark`, `papel-panel-dark`, `papel-card-dark`, `papel-line-dark`, `papel-ink-dark`, `papel-muted-dark`): inversión tonal completa, no un filtro sobre la versión clara.
+
+### Semantic
+- **Éxito** (`success`): confirmación y aprobación, acompañado de texto o icono.
+- **Advertencia** (`warning`): aviso offline y estados que requieren atención.
+- **Peligro** (`danger`): errores, rechazo y contador de notificaciones.
+- **Información** (`info`): confirmaciones de cola o sincronización.
+
+### Contrast reviewed
+- **Celda actual de Equipo:** `bg-[rgb(var(--desk-accent-quiet))]` con `text-ink`; medido 15.42:1 en claro y 12.94:1 en oscuro. El encabezado del día añade `text-accent` y «(hoy)» para lector de pantalla, por lo que el estado no depende solo del fondo.
+- **Sobre acento:** `--desk-on-accent` sobre `--desk-accent` conserva 5.55:1 en claro y 7.23:1 en oscuro. No sustituirlo por `ch-ink` en oscuro: esa combinación queda en 2.40:1.
+- **Texto general:** `ink` sobre lienzo alcanza 16.90:1 en claro y 17.38:1 en oscuro; `muted` 5.37:1 y 6.53:1; `desk-ink-2` 9.59:1 y 10.68:1.
+- **Estados:** success 4.96:1/8.78:1, warn 4.63:1/10.23:1 y danger 5.28:1/6.46:1, en claro/oscuro respectivamente. Estos ratios pertenecen a los pares definidos en `desktop.css`; no se extrapolan a opacidades o combinaciones nuevas sin volver a medir.
+
+**The Functional Accent Rule.** El azul comunica que algo es accionable, está seleccionado o expresa avance. No se usa como gran fondo, aura permanente ni recurso para hacer “premium” una tarjeta. El botón primario sí es azul; las acciones secundarias vuelven a tarjeta, borde y tinta.
+
+## Typography
+
+**Display Font:** Geist autoalojada mediante `next/font`, con la pila sans del sistema como respaldo.
+
+**Body Font:** la misma familia; no hay una segunda tipografía para crear jerarquía.
+
+**Character:** sans funcional, peso 600 en cifras y títulos, tracking cerrado solo en tamaños grandes. `font-feature-settings: "tnum"` y `tabular-nums` mantienen estables importes, porcentajes, horas y KPIs.
+
+### Hierarchy
+- **Venta de escritorio** (`clamp(2.125rem, 4.2vw, 4.25rem)`, 725, line-height 1.03, tracking −0.04 em): única cifra dominante del dashboard.
+- **PIN y confirmación del login PWA** (32 px, 650, line-height 1, tracking 0.48 em; 0.40 em hasta 480 px): campo nativo de contraseña con cifras tabulares, centrado y sin puntos animados. No existe una jerarquía editorial paralela.
+- **Display** (36 px, 600, tracking −0.04 em): venta personal o cuenta regresiva. Una por resumen.
+- **Métrica de tienda** (30 px, 600, tracking −0.03 em): venta de tienda, separada de la cifra personal.
+- **Saludo y KPI** (24 px, 600): bienvenida y valores de Tickets/Prendas.
+- **Título de sección** (18 px, 600): Accesos rápidos, Pendientes, Jornada y Plan.
+- **Cuerpo** (14 px): detalle operativo, enlaces y texto de filas.
+- **Etiqueta** (12 px): metadatos y acciones secundarias; nunca para ocultar información esencial.
+- **Versalita** (11 px, tracking 0.14–0.16 em): rótulos breves como «La tienda hoy» y «Mañana».
+
+La cabecera compartida bajo Papel usa 1.35 rem para el título y 12 px para el subtítulo; oculta el eyebrow repetitivo de marca y elimina el degradado del texto.
+
+En el dashboard, la introducción usa 30 px/675 y los títulos de sección 16 px/675. El cuerpo operativo y las etiquetas usan 13 px, las métricas 20 px/675 y las pistas 11 px/450; los pesos 525, 550 y 625 completan metadatos y tablas. Estos tamaños y pesos preexistentes, aunque el detector los marque como advisories, son decisiones deliberadas de densidad tipográfica de escritorio, no defectos funcionales.
+
+## Layout
+
+`AppFrame` limita la columna móvil a **448 px**, con **16 px** laterales, **12 px** superiores y un despeje inferior de **80 px + `--safe-bottom`**. La cabecera comparte esa medida y respeta las áreas seguras publicadas por Android o `env()` fuera del contenedor. El dock PWA se centra de forma independiente con `width: min(calc(100% - 24px), 520px)` y se separa del borde inferior `12 px + var(--safe-bottom)`; no vuelve a ser una barra pegada ni hereda el máximo de 448 px.
+
+El login PWA usa `rgb(var(--ch-void))` como lienzo y `card` para el formulario. `.page` centra `.center` en ambos ejes; esta columna y la tarjeta tienen un máximo de 440 px, sin columna editorial ni preview en ningún breakpoint. La tarjeta conserva 16 px de radio y padding `clamp(24px, 4vw, 36px)`; hasta 480 px usa 26/22 px. En viewports de 680 px de alto o menos la alineación pasa al inicio para mantener accesible el desplazamiento vertical. Las áreas seguras se suman al padding de la página y la composición solo se monta en la variante PWA; no sustituye los pasos nativos.
+
+Las áreas seguras se suman siempre a una base: escritorio `40/22 px`, tableta `32/20 px` y móvil `24/18 px`, mediante `calc(base + var(--safe-top))` y `calc(base + var(--safe-bottom))`.
+
+El dashboard es un contenedor de consulta propia (`container-type: inline-size`) con separación de 16 px. Su rejilla inicial coloca Venta a todo lo ancho; Tendencia junto a Atención; Equipo junto a Celebraciones. En el corte responsive revisado alrededor de 1200 px, implementado como `@container (max-width: 70rem)` —1120 px con raíz de 16 px—, **Equipo y Celebraciones pasan cada uno a ancho completo**. A 48 rem la composición queda en una columna y las seis métricas pasan de seis a tres columnas.
+
+Equipo quedó aprobado además en un viewport de 1200 px: es una validación de ancho, no un breakpoint nuevo. Su matriz semanal conserva 940 px mínimos dentro de scroll horizontal cuando hace falta; las hojas operativas usan padding fluido de 16 a 28 px y los resúmenes se adaptan con `auto-fit` y mínimos de 144 px.
+
+El ritmo se apoya en múltiplos de 4 px. Las separaciones dominantes son **12 px** entre tarjetas y accesos, **16 px** entre módulos de la portada y **24 px** antes de contenido secundario. Venta, tienda y mañana usan **20 px** internos; KPIs y tarjetas compartidas usan **16 px**.
+
+- Venta ocupa todo el ancho; Tickets y Prendas forman una sola pareja a dos columnas con 12 px de separación.
+- Accesos rápidos es una cuadrícula 2 × 2; cada destino mide al menos 68 px de alto.
+- Pendientes agrupa filas de al menos 64 px en un contenedor con divisores, no una tarjeta por tarea.
+- Los controles táctiles parten de 44 px; botones e inputs llegan a 48 px y el selector a 56 px.
+- El texto largo se trunca dentro de contenedores `min-w-0`; no se permite que una tienda, tarea o nombre desplace las acciones.
+
+Al extender a escritorio se conservan roles, ritmo y jerarquía, pero no la columna de 448 px ni la cuadrícula móvil como molde rígido. La densidad debe responder al ancho disponible sin convertir cada dato en una tarjeta nueva.
+
+## Elevation & Depth
+
+La profundidad es híbrida y contenida. El borde define las superficies; una sombra baja refuerza los grupos principales; la elevación perceptible pertenece a navegación, hojas y diálogos. La cabecera Papel es opaca, sin desenfoque ni sombra. El fondo animado, los meteoros y la retícula quedan apagados.
+
+### Shadow Vocabulary
+- **Grupo operativo** (`0 3px 12px rgb(15 23 42 / 0.04)`): KPIs, accesos, pendientes, tienda, mañana y tarjetas del dashboard; también la elevación común de `.sheet`, `.toolbar`, `.summary` y `.day` en las vistas de operación.
+- **Resumen principal** (`0 4px 16px rgb(15 23 42 / 0.05)`): una sola tarjeta de venta.
+- **Grupo de trabajo** (`0 8px 22px rgb(20 21 26 / 0.07)`): Jornada, corrección y revisión.
+- **Flotante** (`0 8px 28px rgb(0 0 0 / 0.18)`): vocabulario heredado para barras flotantes.
+- **Dock PWA** (`0 12px 36px rgb(15 23 42 / 0.14)`; oscuro `0 14px 40px rgb(0 0 0 / 0.38)`): sombra suave de la superficie flotante, con desenfoque de 18 px y saturación de 140 % solo por estar sobre el contenido.
+- **Heredada Papel** (`papel-elev`): `0 1px 2px rgb(7 31 71 / 0.06), 0 10px 28px rgb(7 31 71 / 0.10)`; disponible, no obligatoria para cada tarjeta.
+- **Login shell PWA** (`0 16px 48px rgb(15 23 42 / 0.08)`): única tarjeta de formulario; hasta 480 px baja a `0 12px 36px rgb(15 23 42 / 0.06)`. No hay una sombra separada para relato o preview.
+
+**The Quiet Surface Rule.** No elevar todo para crear riqueza. Si una superficie no flota, primero usar `card` + `line`; la sombra nunca debe competir con la cifra ni duplicar el lenguaje de un diálogo.
+
+## Shapes
+
+- **Tarjetas del piloto:** curvas de 16 px, suficientes para suavizar sin convertir cada bloque en pastilla.
+- **Tarjetas compartidas `.app-card`:** 20 px bajo Papel; no confundir este radio con el de las tarjetas específicas del resumen.
+- **Controles e iconos internos:** 12 px; los campos conservan esa escala más precisa.
+- **Login PWA:** 16 px para la única tarjeta en todos los tamaños; campos y botones usan 14 px. El avatar de bienvenida usa 22 px; ya no existen teclas propias en esta variante.
+- **Escritorio:** tarjetas de 16 px, meta de 12 px, botones/avisos de 8 px, filas/badges/avatar de 6 px y opción de periodo de 5 px. Estos radios preexistentes, incluidos los advisories del detector, forman la escala deliberada del dashboard; no son defectos funcionales.
+- **Botones, badges y carriles:** completamente redondeados. **Navegación PWA:** dock de 22 px, enlaces de 14 px e icono activo de 11 px; no se trata como una píldora pegada al borde.
+- **Hoja inferior:** 32 px solo en las esquinas superiores.
+- **Bordes:** 1 px con `line`; divisores internos en listas, no contornos dobles.
+
+## Components
+
+### Cabecera y navegación
+- **AppHeader:** perfil de 36 px, título y subtítulo a la izquierda, campana de 44 px a la derecha. Es sticky, compacta al hacer scroll y mantiene el subtítulo solo cuando hay espacio. El contador usa peligro + número.
+- **Barra inferior de APK (`BarraTelefonoApk`):** píldora flotante con Mi día, Conteos, Escanear, KPIs cuando está habilitado y Todo. Cada destino mide 44 px, usa `aria-label` y `aria-current`; el activo combina fondo neutro, tinta e icono reforzado. Escanear es tinta sobre tarjeta y muestra aro cuando está activo. No se dibuja en kiosco. La navegación Android no cambió con el dock PWA.
+- **Dock flotante PWA:** `components/ui/BarraTelefonoWeb.tsx` y las reglas `.pwa-nav*` de `app/pwa.css` fijan una superficie centrada de máximo 520 px, a `12 px + var(--safe-bottom)` del borde inferior. Usa fondo `card` translúcido —92 % en claro y 94 % en oscuro—, borde fino `line`, radio de 22 px y sombra suave. El blur de 18 px con saturación de 140 % está justificado únicamente por ser una superficie flotante.
+- **Destinos PWA:** Inicio, Ventas, Plan, Chat y Más conservan sus rutas, la condición `kpisEnabled`, la navegación oculta en kiosco y el retorno a Mi día. Inicio abre `/mi-dia` cuando la PWA está instalada y `/manager` o `/advisor` en una pestaña normal; Mi día conserva el estado activo de Inicio.
+- **Enlaces y activo PWA:** cada enlace mide 60 px de alto, con icono de 34 px y etiqueta de 11 px. El destino activo muestra un cuadrado azul con icono blanco y trazo reforzado a 2.2, etiqueta azul en negrita 700 y `aria-current="page"`; el contenedor del icono usa radio de 11 px.
+- **Validación de navegación:** se probaron los cinco destinos y el regreso a Mi día. En 360 px no hay overflow y el dock mide 336 px; en 900 px alcanza su máximo de 520 px. `tests/insets-barras-sistema.test.ts` valida el `bottom` con `safe-bottom` en el CSS real. La suite registra 1939 pruebas y 14 visuales en verde, con lint y TypeScript limpios. Capturas: `.impeccable/review/nav-mobile-light.png`, `.impeccable/review/nav-mobile-dark.png` y `.impeccable/review/nav-desktop.png`. Trabajo local, sin despliegue.
+
+### ResumenDelDia
+- **Venta:** tarjeta de 16 px y 20 px internos. La cifra domina; meta/restante explica; porcentaje y barra solo existen si hay meta mayor que cero.
+- **Momentos:** antes muestra cuenta regresiva; durante y cierre muestran venta; descanso sustituye la cifra por «Descansas». La altura mínima de 104 px evita saltos.
+- **KPIs:** exactamente Tickets y Prendas en la portada, con UPT como detalle de Tickets.
+- **Clima:** chip opcional, nunca bloquea la jornada ni introduce una segunda jerarquía visual.
+
+### Accesos y pendientes
+- **Quick:** destino de 68 px con icono de 36 px sobre azul al 10 %, título y una sola línea de detalle. Solo Horarios, Pendientes, Comunicados y Conteos.
+- **Pendientes:** filas con título, prioridad/fecha y chevron. La acción «Ver todos» es enlace azul con área mínima de 44 px. Sin pendientes se ofrece la siguiente acción real, no un vacío ornamental.
+
+### TarjetaTienda
+- Es exclusiva de gerencia y permanece separada del resumen personal: «cómo voy yo» y «cómo va la tienda» nunca compiten por la misma cifra grande.
+- Sin captura muestra una explicación, no `$0.00`. Sin meta no dibuja porcentaje ni barra.
+- Tickets, piezas y UPT se alinean tras un divisor. Las barras del equipo comparan contra la mayor venta, no contra la meta; la persona actual se distingue con azul pleno y las demás con azul atenuado.
+
+### Jornada, plan y Manana
+- **Jornada:** Turno, Uniforme y Asistencia comparten una superficie con filas de 64 px. Calendario y Corregir son acciones puntuales; Checklist y Dispositivos solo aparecen por capacidad.
+- **Plan:** lista abierta, filas de 56 px y estado completado con check + texto tachado, no solo verde.
+- **Manana:** tarjeta neutra que solo aparece con turno cargado. Distingue trabajo, inventario y descanso; el uniforme se muestra únicamente si se trabaja. Nunca inferir descanso de datos ausentes.
+
+### Login
+- **Shell centrado:** `app/login/LoginShell.tsx` y `app/login/login.module.css` componen marca, una única `formCard`, acceso privado y pie legal. La tarjeta se centra horizontal y verticalmente, mide hasta 440 px y usa 16 px de radio; no hay relato editorial, columna auxiliar ni vista previa de Mi día. Las sombras pequeñas de logo/avatar son elevación local, no un halo de fondo.
+- **Pasos:** `app/login/LoginPwa.tsx` coordina Employee, Greeting, Pin, Confirm, Profile, Email y Ready sobre la misma `formCard` y con acento funcional. La superficie no cambia de color ni de radio entre pasos.
+- **Controles:** los campos generales conservan 56 px —52 px en `EmailStep`—, las acciones 52 px y las filas de perfil 56 px. `app/login/PinStep.tsx` y `app/login/ConfirmStep.tsx` usan campos nativos `type="password"`, `inputMode="numeric"` y `maxLength={4}`, de 64 px de alto y cifras de 32 px. La entrada se limita a cuatro dígitos y avanza al completar el cuarto.
+- **Contraste:** los placeholders usan `muted` con opacidad 1 y miden **4.8344900814:1 en claro** y **6.9782879812:1 en oscuro**. El copyright es metadata deliberada de 10 px con line-height 1.7. Los errores usan rojo 600 en claro y rojo 400 en oscuro con `role="alert"`. El CTA conserva `disabled` nativo y en oscuro usa opacidad **0.82**; la opacidad no sustituye al bloqueo funcional.
+- **Teclado:** la PWA no renderiza NumPad ni `PinDots`; el teclado del dispositivo cumple esa función. Los componentes `app/login/NumPad.tsx` y `app/login/PinDots.tsx` de la variante PWA fueron retirados. Android conserva los suyos bajo `app/login/nativo/` y su flujo en `app/login/LoginNativo.tsx` permanece sin cambios. Enter envía formularios, Espacio activa botones mediante su semántica nativa y el teclado físico admite dígitos y Backspace respetando Ctrl/Cmd/Alt.
+- **Validación:** empleado, saludo, PIN, correo, creación/confirmación, perfil y listo fueron probados con autenticación simulada; el recorrido funciona. Las capturas de la revisión están en `.impeccable/review/`.
+
+### Dashboard de escritorio
+- **Venta neutra:** la tarjeta principal usa `card`, borde `line`, 16 px y la sombra de Grupo operativo; no vuelve al banner azul. Venta y meta se reparten en dos columnas, con padding fluido de 20 a 32 px, y la cifra puede crecer sin una segunda métrica rival.
+- **Meta recesiva:** panel con fondo `panel`, radio de 12 px y padding 14/16 px. El carril mide 6 px y solo el relleno usa `--desk-accent`; alcance y diferencia se expresan también en texto. Sin captura o sin meta no se inventa progreso.
+- **Banda de métricas:** Tickets, Unidades, UPT, Conversión, Ticket promedio y AUR comparten un solo `<dl>`. Cada celda tiene borde superior y divisores laterales, no una tarjeta propia; valores de 20 px y pistas recesivas conservan la lectura tabular.
+- **Módulos siguientes:** Tendencia, Atención, Equipo y Celebraciones usan tarjetas de 16 px, padding de 18 px y elevación baja. Las filas de atención miden 44 px; periodo, tablas y badges conservan los radios documentados.
+- **Regla de continuación:** Equipo, Horarios, KPIs y Conteos deben reutilizar una cifra dominante por contexto, superficies neutras, azul funcional y métricas agrupadas con divisores. No traducir esa densidad en una rejilla de tarjetas independientes.
+
+### Vistas operativas y recuperación
+- **Portadas Manager/Advisor:** conservan venta, métricas, accesos y contenido de rol, pero eliminan ShineBorder y beam. La información y la acción vuelven a mandar sobre el efecto; no reintroducir un borde animado para distinguir la tarjeta principal.
+- **Superficie de operación:** `.sheet`, `.toolbar`, `.summary` y `.day` comparten `card`, `line`, 16 px y elevación baja. La navegación seleccionada usa acento + `desk-accent-quiet`; el día actual puede añadir borde y marca interior de 3 px sin elevar la tarjeta.
+- **Equipo/Horarios/Conteos/KPIs:** reutilizan esa superficie común y las métricas agrupadas. En Equipo, el día actual de cada celda usa `desk-accent-quiet`; la tabla conserva scroll horizontal en lugar de comprimir turnos o nombres.
+- **Recuperación:** solicitud y token usan una columna máxima de 384 px, tarjeta de 16 px con 24 px internos y la sombra de Resumen principal. Fondo `panel`, superficie `card`, foco azul y errores/avisos con texto e icono; no hay fondos con degradado decorativo.
+- **DesktopLock, excepción actual:** el archivo conserva una superficie oscura dedicada y acentos heredados —gradiente de avatar y halos en PIN/botones—. No se promueven como tokens ni como referencia para nuevas tarjetas neutras; al extender el bloqueo se debe converger a `card`, `line`, `ink` y acento funcional en vez de amplificarlos.
+- **Extensión:** cualquier módulo restante debe heredar superficie, elevación, contraste y estados textuales antes de pensar en animación. Una vista operativa no necesita ShineBorder, beam, glow ni gradiente para demostrar jerarquía.
+
+### Botones, campos y estados
+- **Primario:** azul, texto blanco, altura mínima de 48 px, forma de píldora y una sola acción dominante por contexto. `success` usa verde; `danger` es contorno rojo; `glass` es contorno azul; `ghost` vuelve a neutro.
+- **Loading/success/disabled:** spinner o check sustituye el icono, el botón se bloquea y disabled reduce opacidad sin eliminar el foco del resto de la interfaz.
+- **Inputs:** panel, borde `line`, 12 px de radio y 48 px mínimos. `AppSelect` usa 56 px, foco con anillo azul y hoja inferior de opciones de 56 px.
+- **Loading de página:** bloques que reproducen la composición; el resumen reserva 104 px. El `Skeleton` compartido usa shimmer, sujeto a movimiento reducido.
+- **Error:** mensaje explícito y Reintentar. **Offline:** aviso ámbar + icono + copia de última jornada. **Cola:** aviso informativo de envío posterior. Ninguno se comunica solo por color.
+
+### Movimiento y respuesta
+- `AppFrame` entra 10 px con opacidad durante 240 ms y easing `cubic-bezier(0.22, 1, 0.36, 1)`; el cambio de ruta general es instantáneo para evitar parpadeo.
+- `LoginShell` envuelve todos los pasos en `MotionConfig reducedMotion="user"`. `PinStep` y `ConfirmStep` entran y salen con opacidad y un desplazamiento de 12 px durante 350 ms, con easing `cubic-bezier(0.22, 1, 0.36, 1)`; no existe animación editorial ni pulso de `PinDots`. El foco del campo de PIN transiciona borde, sombra y fondo durante 180 ms. Todo queda condicionado a la preferencia de movimiento del usuario.
+- `.tappable` responde durante 220 ms y escala a 0.94; el botón compartido usa 0.97 con el muelle existente (`stiffness: 520`, `damping: 30`, `mass: 0.6`). No hay rebote decorativo al hover.
+- Las barras de progreso transicionan su ancho durante 500 ms; la meta de escritorio usa 180 ms ease-out y se desactiva con movimiento reducido. La navegación de escritorio cambia color en 200 ms; el dock PWA transiciona color, fondo y respuesta táctil durante 180 ms. La hoja usa el muelle ya implementado.
+- `prefers-reduced-motion` elimina transformaciones, shimmer y animaciones continuas; la información permanece completa. La respuesta háptica complementa, nunca sustituye, el feedback visual.
+
+### Accesibilidad
+- Objetivo WCAG AA para cada nuevo uso; medir contraste en ambos temas en vez de asumirlo por el token.
+- Foco global visible de 2 px con offset de 2 px; botones y select añaden anillo azul. En el dashboard el foco usa `--desk-accent`, 2 px y offset de 3 px. No suprimir el foco sin reemplazo equivalente.
+- Mantener objetivos de al menos 44 px y despeje con `--safe-top`/`--safe-bottom`.
+- Todo icono interactivo sin texto conserva nombre accesible; la selección usa `aria-current`, y progreso/estado siempre tienen equivalente textual.
+- Comprobar zoom, truncado, lector de pantalla, teclado, movimiento reducido y conectividad intermitente al extender el sistema.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** reutilizar los tokens semánticos y primitivos existentes antes de crear valores locales.
+- **Do** mantener una sola cifra principal y una sola acción primaria por contexto.
+- **Do** preservar juntos los pares claro/oscuro y probar cada estado sin datos, con cero y con meta.
+- **Do** trasladar a login y escritorio la jerarquía, el acento funcional y los estados honestos; adaptar la geometría al espacio real.
+- **Do** mantener todos los pasos de acceso sobre una sola superficie y conservar Enter/Espacio nativos.
+- **Do** reutilizar en Equipo, Horarios, KPIs y Conteos la cifra dominante, las superficies neutras y las métricas con divisores del dashboard.
+- **Do** conservar las métricas y accesos aprobados al retirar efectos, y medir cada nuevo par texto/fondo en ambos temas.
+- **Do** conservar rutas, permisos, contenido y comportamiento al extender el rediseño.
+
+### Don't:
+- **Don't** introducir héroes azules, degradados de texto, meteoros, glow ambiental o sombras de color en la portada operativa y el acceso.
+- **Don't** dar a cada paso del login una tarjeta, radio o lenguaje visual propio.
+- **Don't** reintroducir el banner azul del dashboard ni separar sus seis métricas en tarjetas rivales.
+- **Don't** añadir ShineBorder, beams, glow o degradados decorativos a portadas, operación o recuperación.
+- **Don't** añadir más KPIs, accesos destacados o tarjetas rivales para llenar el primer viewport.
+- **Don't** mostrar cero, 0 % o «Descansas» cuando el dato todavía no existe.
+- **Don't** aplicar `[data-surface="papel"]` a nuevas superficies sin revisar sus componentes heredados ni ambos temas; hoy se activa solo para `ClarvexApp/` y no es una frontera de seguridad.
+- **Don't** añadir librerías, familias tipográficas o tokens paralelos para reproducir lo que el sistema ya resuelve.

@@ -287,7 +287,7 @@ export default function EscritorioEquipo() {
                           const shift = byDate.get(date);
                           const isToday = date === todayKey;
                           return (
-                            <td key={date} className={`py-2.5 pl-3 ${isToday ? "bg-accent-quiet" : ""}`}>
+                            <td key={date} className={`py-2.5 pl-3 ${isToday ? "bg-[rgb(var(--desk-accent-quiet))]" : ""}`}>
                               {!shift ? (
                                 <span className="text-caption text-muted">—</span>
                               ) : shift.status === "WORKING" && shift.startTime ? (
