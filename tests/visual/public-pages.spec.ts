@@ -159,12 +159,12 @@ test.describe("tokens y efectos", () => {
         <div class="home-actions"><a href="#"><span>Icono</span><span>Acción</span></a></div>
       `;
       document.body.appendChild(probe);
-      const navIcon = probe.querySelector(".pwa-nav-icon");
+      const navItem = probe.querySelector(".pwa-nav-item[aria-current]");
       const actionIcon = probe.querySelector(".home-actions a > span:first-child");
-      if (!(navIcon instanceof HTMLElement) || !(actionIcon instanceof HTMLElement)) {
+      if (!(navItem instanceof HTMLElement) || !(actionIcon instanceof HTMLElement)) {
         throw new Error("No se pudo montar la sonda de acentos PWA");
       }
-      const colors = [getComputedStyle(navIcon).backgroundColor, getComputedStyle(actionIcon).backgroundColor];
+      const colors = [getComputedStyle(navItem).backgroundColor, getComputedStyle(actionIcon).backgroundColor];
       probe.remove();
       return colors;
     });
