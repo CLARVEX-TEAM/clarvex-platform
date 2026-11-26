@@ -1,3 +1,4 @@
+import { sinMetaPorId } from "@/lib/meta-personal";
 import type { DataSource } from "@/lib/prisma-client";
 import { encodeSyncLogMessage, getNextSyncAt, serializeDataSource, type AttendanceSyncMetrics, type DiscountSyncMetrics, type KpiSyncMetrics, type ScheduleSyncMetrics } from "@/lib/data-source";
 import { downloadExcelWorkbook, summarizeWorkbook } from "@/lib/excel-proxy";
@@ -214,19 +215,28 @@ async function importKpis(workbook: Parameters<typeof parseKpiWorkbook>[0], stor
   const users = parsed.employeeNumbers.length > 0
     ? await prisma.user.findMany({
         where: { storeId, OR: [{ employeeNumber: { in: parsed.employeeNumbers } }, { employeeNumberAliases: { some: { employeeNumber: { in: parsed.employeeNumbers } } } }] },
-        select: { id: true, employeeNumber: true, employeeNumberAliases: { select: { employeeNumber: true } } }
+        select: { id: true, employeeNumber: true, hasSalesTarget: true, employeeNumberAliases: { select: { employeeNumber: true } } }
       })
     : [];
+  const withoutTarget = sinMetaPorId(users);
   const userByEmployee = buildUserByEmployeeNumber(users);
   const employeesNotFound = parsed.employeeNumbers.filter((employeeNumber) => !userByEmployee.has(employeeNumber));
   const matchedRecords = parsed.records.flatMap((record) => {
     const userId = userByEmployee.get(record.employeeNumber);
     const commissionMinimum = parsed.employeeCommissionMinimums[record.employeeNumber] ?? null;
-    return userId ? [{ ...record, userId, ranking: 0, monthlySales: 0, monthlyGoal: 0, commissionMinimum }] : [];
+    if (!userId) return [];
+    const sinMeta = withoutTarget.has(userId);
+    return [{ ...record, userId, dailyGoal: sinMeta ? 0 : record.dailyGoal, achievement: sinMeta ? 0 : record.achievement, ranking: 0, monthlySales: 0, monthlyGoal: 0, commissionMinimum }];
   });
 
   applyKpiRankings(matchedRecords);
   applyMonthlyTotals(matchedRecords, parsed.employeeTtlsGoals);
+
+  for (const record of matchedRecords) {
+    if (withoutTarget.has(record.userId)) {
+      record.monthlyGoal = 0;
+    }
+  }
 
   const userIds = Array.from(new Set(matchedRecords.map((record) => record.userId)));
   const dates = Array.from(new Map(matchedRecords.map((record) => [record.date.toISOString(), record.date])).values());

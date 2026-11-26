@@ -47,7 +47,7 @@ export async function respuestaMiDia(
   const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos] = await Promise.all([
     prisma.user.findFirst({
       where: { id: session.userId, storeId: session.storeId, active: true },
-      select: { id: true, name: true, role: true, photoUrl: true, uniformVariant: true }
+      select: { id: true, name: true, role: true, photoUrl: true, uniformVariant: true, hasSalesTarget: true }
     }),
     prisma.store.findUnique({ where: { id: session.storeId }, select: { name: true } }),
     prisma.schedule.findUnique({
@@ -294,6 +294,7 @@ export async function respuestaMiDia(
         : null
     },
     capabilities: {
+      hasSalesTarget: user.hasSalesTarget,
       canCorrectAttendance: accionesNativas,
       canReviewCorrections: manager && accionesNativas,
       canOpenChecklist: manager,

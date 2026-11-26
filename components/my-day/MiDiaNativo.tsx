@@ -24,6 +24,7 @@ import {
 import { AppFrame, AppHeader, Button, Card, ProgressBar } from "@/components/ui";
 import { ClimaIntro } from "@/components/my-day/ClimaIntro";
 import { Manana, type MananaDatos } from "@/components/my-day/Manana";
+import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/ResumenDelDia";
 import { TarjetaTienda } from "@/components/my-day/TarjetaTienda";
 import { BandaCampana } from "@/components/campana/BandaCampana";
@@ -88,7 +89,7 @@ type MyDay = {
   counts: { unreadAnnouncements: number; unreadNotifications: number; openPendings: number; pendingCorrections: number };
   /** Reconocimiento recibido en el mes retail. Solo lo último; el resto en `/kudos`. */
   kudos?: { recibidosMes: number; ultimo: { emoji: string; message: string | null; deQuien: string; cuando: string } | null };
-  capabilities: { canReviewCorrections: boolean; canOpenChecklist: boolean; canManageDevices: boolean };
+  capabilities: { hasSalesTarget?: boolean; canReviewCorrections: boolean; canOpenChecklist: boolean; canManageDevices: boolean };
 };
 
 type CorrectionDraft = {
@@ -142,7 +143,7 @@ export default function MyDayPage() {
    * acceso de más es mejor que ver la rejilla reacomodarse sola al cargar.
    * Es el mismo criterio de la barra inferior.
    */
-  const [kpisEnabled, setKpisEnabled] = useState(true);
+  const [hasSalesTarget, setHasSalesTarget] = useState(true);
   /*
    * El clima y su bienvenida.
    *
@@ -173,7 +174,7 @@ export default function MyDayPage() {
     try {
       const session = await getSession();
       if (!session) { router.replace("/login"); return; }
-      setKpisEnabled(session.kpisEnabled !== false);
+      setHasSalesTarget(session.hasSalesTarget !== false);
       if (!enContenedorNativo()) {
         router.replace(session.role === "ASESOR" ? "/advisor" : "/manager");
         return;
@@ -196,7 +197,8 @@ export default function MyDayPage() {
     } catch (loadError) {
       const session = await getSession().catch(() => null);
       const cached = session ? readCache(session.id) : null;
-      if (cached) {
+      if (cached && session) {
+        setHasSalesTarget(session.hasSalesTarget !== false);
         setData(cached);
         setOffline(true);
       } else {
@@ -383,6 +385,7 @@ export default function MyDayPage() {
   }
 
   const firstName = data.user.name.split(" ")[0];
+  const showSales = hasSalesTarget && data.capabilities.hasSalesTarget !== false;
   const openTasks = data.plan?.tasks.filter((task) => !task.completed) ?? [];
   const ownCorrections = data.corrections.filter((item) => item.userId === data.user.id);
   const reviewCorrections = data.capabilities.canReviewCorrections
@@ -431,7 +434,7 @@ export default function MyDayPage() {
           pequeño, y el bloque azul salía mucho más alto que cualquier recuadro
           de la pantalla.
         */}
-        <ResumenDelDia
+        {showSales ? <ResumenDelDia
           nombre={firstName}
           appVersion={data.device.appVersion}
           shift={data.shift}
@@ -444,7 +447,7 @@ export default function MyDayPage() {
               <ClimaIntro clima={clima} ciudad={ciudad} onTerminar={() => setIntroPendiente(false)} />
             ) : null
           }
-        />
+        /> : <AccesoAConteos />}
 
         {/*
           La venta de la TIENDA, justo debajo y solo para gerencia.

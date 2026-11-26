@@ -37,7 +37,7 @@ export async function GET() {
   const usableBiometric = user.biometricEnabled
     ? (await prisma.webAuthnCredential.count({ where: { userId: user.id, rpId: RP_ID } })) > 0
     : false;
-  return NextResponse.json({ user: { ...publicUser({ ...user, biometricEnabled: usableBiometric }), storeName: user.store.name, kpisEnabled: user.store.kpisEnabled, platformAdmin: user.platformAdmin, checklistOnly: user.checklistOnly, demo: user.isDemo, needsEmail: !hasRealEmail(user.email) } }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ user: { ...publicUser({ ...user, biometricEnabled: usableBiometric }), storeName: user.store.name, kpisEnabled: user.store.kpisEnabled && user.hasSalesTarget, hasSalesTarget: user.hasSalesTarget, platformAdmin: user.platformAdmin, checklistOnly: user.checklistOnly, demo: user.isDemo, needsEmail: !hasRealEmail(user.email) } }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function DELETE(request: Request) {

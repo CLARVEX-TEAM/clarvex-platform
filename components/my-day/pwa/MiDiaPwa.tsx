@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { AppFrame, AppHeader, Button, Card, ProgressBar } from "@/components/ui";
 import { Manana, type MananaDatos } from "@/components/my-day/pwa/MananaPwa";
+import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/pwa/ResumenDelDiaPwa";
 import { TarjetaTienda } from "@/components/my-day/pwa/TarjetaTiendaPwa";
 import { BandaCampana } from "@/components/campana/BandaCampana";
@@ -87,7 +88,7 @@ type MyDay = {
   counts: { unreadAnnouncements: number; unreadNotifications: number; openPendings: number; pendingCorrections: number };
   /** Reconocimiento recibido en el mes retail. Solo lo último; el resto en `/kudos`. */
   kudos?: { recibidosMes: number; ultimo: { emoji: string; message: string | null; deQuien: string; cuando: string } | null };
-  capabilities: { canCorrectAttendance: boolean; canReviewCorrections: boolean; canOpenChecklist: boolean; canManageDevices: boolean };
+  capabilities: { hasSalesTarget?: boolean; canCorrectAttendance: boolean; canReviewCorrections: boolean; canOpenChecklist: boolean; canManageDevices: boolean };
 };
 
 type CorrectionDraft = {
@@ -141,7 +142,7 @@ export default function MyDayPage() {
    * acceso de más es mejor que ver la rejilla reacomodarse sola al cargar.
    * Es el mismo criterio de la barra inferior.
    */
-  const [kpisEnabled, setKpisEnabled] = useState(true);
+  const [hasSalesTarget, setHasSalesTarget] = useState(true);
   /*
    * El clima y su bienvenida.
    *
@@ -169,7 +170,7 @@ export default function MyDayPage() {
     try {
       const session = await getSession();
       if (!session) { router.replace("/login"); return; }
-      setKpisEnabled(session.kpisEnabled !== false);
+      setHasSalesTarget(session.hasSalesTarget !== false);
       const nativa = enContenedorNativo();
       if (nativa) await registerNativeDevice(session.checklistOnly ? "KIOSK" : "PERSONAL");
       const response = nativa
@@ -191,7 +192,8 @@ export default function MyDayPage() {
     } catch (loadError) {
       const session = await getSession().catch(() => null);
       const cached = session ? readCache(session.id) : null;
-      if (cached) {
+      if (cached && session) {
+        setHasSalesTarget(session.hasSalesTarget !== false);
         setData(cached);
         setOffline(true);
       } else {
@@ -377,6 +379,7 @@ export default function MyDayPage() {
   }
 
   const firstName = data.user.name.split(" ")[0];
+  const showSales = hasSalesTarget && data.capabilities.hasSalesTarget !== false;
   const openTasks = data.plan?.tasks.filter((task) => !task.completed) ?? [];
   const ownCorrections = data.corrections.filter((item) => item.userId === data.user.id);
   const reviewCorrections = data.capabilities.canReviewCorrections
@@ -415,14 +418,14 @@ export default function MyDayPage() {
           </div>
         ) : null}
 
-        <ResumenDelDia
+        {showSales ? <ResumenDelDia
           nombre={firstName}
           shift={data.shift}
           attendance={data.attendance}
           performance={data.performance}
           uniform={data.uniform}
           clima={clima}
-        />
+        /> : <AccesoAConteos />}
 
         <section className="mt-4" aria-labelledby="mi-dia-accesos">
           <h2 id="mi-dia-accesos" className="text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>

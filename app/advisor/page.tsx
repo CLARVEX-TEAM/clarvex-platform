@@ -19,6 +19,7 @@ import { AppFrame, Badge, Card, NotificationCard, SimulatorCard } from "@/compon
 import { TaskList } from "@/components/TaskList";
 import { Confetti } from "@/components/Confetti";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { DailySalesCard } from "@/components/home/DailySalesCard";
 import { QuickKpiGrid, type KpiCardData } from "@/components/home/QuickKpiGrid";
@@ -108,7 +109,7 @@ export default function AdvisorDashboard() {
 
   // Confetti al alcanzar la meta del día (una sola vez por día/sesión).
   useEffect(() => {
-    if (!data || !user) return;
+    if (!data || !user || user.hasSalesTarget === false) return;
     const goalReached = data.dashboardDaily.dailyGoal > 0 && data.dashboardDaily.dailySales >= data.dashboardDaily.dailyGoal;
     if (!goalReached) return;
     const key = `clarvex-celebrate-${user.id}-${data.dashboardDaily.date}`;
@@ -135,7 +136,7 @@ export default function AdvisorDashboard() {
    * mensaje, sin botón, para siempre. La pantalla de error tiene que poder
    * aparecer justamente cuando falta el usuario.
    */
-  if ((!user && sessionFailed) || (!data && loadFailed)) {
+  if ((!user && sessionFailed) || (!data && loadFailed && user?.hasSalesTarget !== false)) {
     return (
       <div className="grid min-h-screen place-items-center px-8 text-center">
         <div>
@@ -155,6 +156,22 @@ export default function AdvisorDashboard() {
           </button>
         </div>
       </div>
+    );
+  }
+
+  if (user?.hasSalesTarget === false) {
+    return (
+      <>
+        <HomeHeader name={user.name} role={user.role} photoUrl={user.photoUrl} storeName={user.storeName}
+          lastUpdated={lastUpdated} onLogout={handleLogout} />
+        <AppFrame>
+          <div className="space-y-4">
+            <AccesoAConteos />
+            <UniformToday />
+            <QuickActions variant="advisor" knownKpisEnabled={false} />
+          </div>
+        </AppFrame>
+      </>
     );
   }
 

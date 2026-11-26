@@ -22,7 +22,7 @@ export const NAV_WEB: { href: string; label: string; icon: LucideIcon }[] = [
 
 export function BarraTelefonoWeb() {
   const [homeHref, setHomeHref] = useState("/manager");
-  const [kpisEnabled, setKpisEnabled] = useState(true);
+  const [kpisEnabled, setKpisEnabled] = useState(false);
   const [kiosk, setKiosk] = useState<boolean | null>(null);
   const pathname = usePathname() ?? "";
 

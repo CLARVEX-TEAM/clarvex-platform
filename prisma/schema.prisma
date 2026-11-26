@@ -217,6 +217,7 @@ model User {
   /// Usuario de DEMOSTRACIÓN (tienda demo pública). Su sesión es de SOLO
   /// LECTURA: el middleware corta cualquier método que no sea GET.
   isDemo                        Boolean                       @default(false)
+  hasSalesTarget                Boolean                       @default(true)
   failedPinAttempts             Int                           @default(0)
   pinLockedUntil                DateTime?
   pinLockoutCount               Int                           @default(0)
