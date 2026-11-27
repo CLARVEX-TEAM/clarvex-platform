@@ -155,7 +155,8 @@ export async function GET(request: Request) {
           hoursSpentMinutes: hoursBalance?.spent ?? 0
         } : {}),
         active: user.active,
-        checklistOnly: user.checklistOnly
+        checklistOnly: user.checklistOnly,
+        isSeasonal: user.isSeasonal
       };
     }),
     kpis: kpis.map(toKpiPayload),

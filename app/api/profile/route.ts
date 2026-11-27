@@ -18,6 +18,7 @@ const schema = z.object({
   paidDays: z.number().min(-1000).max(1000).optional(), // solo gerencia
   active: z.boolean().optional(), // solo gerencia, sobre otro integrante
   checklistOnly: z.boolean().optional(), // solo gerencia, sobre otro integrante (kiosko)
+  isSeasonal: z.boolean().optional(), // solo gerencia: un descanso semanal no genera pago de día
   pin: z.string().regex(/^\d{4}$/, "El PIN debe tener 4 dígitos.").optional(), // solo gerencia, reset PIN
   // Correo real. Cualquiera puede poner el suyo (es su propio dato, no un
   // privilegio); gerencia puede ponérselo a su equipo. Sin esto, el
@@ -30,13 +31,14 @@ function toDate(value: string | null | undefined): Date | null | undefined {
   return value === null ? null : new Date(`${value}T00:00:00.000Z`);
 }
 
-function serialize(user: { birthDate: Date | null; hireDate: Date | null; hoursOwed: number; vacationDays: number; paidDays: number; email?: string }) {
+function serialize(user: { birthDate: Date | null; hireDate: Date | null; hoursOwed: number; vacationDays: number; paidDays: number; isSeasonal?: boolean; email?: string }) {
   return {
     birthDate: user.birthDate ? user.birthDate.toISOString().slice(0, 10) : null,
     hireDate: user.hireDate ? user.hireDate.toISOString().slice(0, 10) : null,
     hoursOwed: user.hoursOwed,
     vacationDays: user.vacationDays,
     paidDays: user.paidDays,
+    isSeasonal: user.isSeasonal ?? false,
     // Vacío en vez del relleno: la interfaz debe pedirlo, no mostrar un correo
     // falso que parece configurado.
     email: hasRealEmail(user.email) ? user.email ?? "" : ""
@@ -46,7 +48,7 @@ function serialize(user: { birthDate: Date | null; hireDate: Date | null; hoursO
 export async function GET() {
   const session = await requireSession();
   if (isApiError(session)) return session;
-  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, email: true } });
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, isSeasonal: true, email: true } });
   return NextResponse.json(serialize(user ?? { birthDate: null, hireDate: null, hoursOwed: 0, vacationDays: 0, paidDays: 0 }));
 }
 
@@ -65,7 +67,7 @@ export async function PUT(request: Request) {
     targetUserId = target.id;
   }
 
-  const data: { birthDate?: Date | null; hireDate?: Date | null; hoursOwed?: number; vacationDays?: number; vacationBaselineAt?: Date; paidDays?: number; active?: boolean; checklistOnly?: boolean; pinHash?: string; email?: string; sessionVersion?: { increment: number } } = {};
+  const data: { birthDate?: Date | null; hireDate?: Date | null; hoursOwed?: number; vacationDays?: number; vacationBaselineAt?: Date; paidDays?: number; active?: boolean; checklistOnly?: boolean; isSeasonal?: boolean; pinHash?: string; email?: string; sessionVersion?: { increment: number } } = {};
   const birth = toDate(parsed.data.birthDate);
   const hire = toDate(parsed.data.hireDate);
   if (birth !== undefined) data.birthDate = birth;
@@ -90,6 +92,7 @@ export async function PUT(request: Request) {
       if (current && current.vacationDays !== parsed.data.vacationDays) data.vacationBaselineAt = new Date();
     }
     if (parsed.data.paidDays !== undefined) data.paidDays = parsed.data.paidDays;
+    if (parsed.data.isSeasonal !== undefined) data.isSeasonal = parsed.data.isSeasonal;
     if (parsed.data.pin !== undefined) data.pinHash = await hashPin(parsed.data.pin);
     // Activar/desactivar cuenta: solo sobre otro integrante (nadie puede desactivarse a sí mismo).
     if (parsed.data.active !== undefined) {
@@ -111,7 +114,7 @@ export async function PUT(request: Request) {
     const user = await prisma.user.update({
       where: { id: targetUserId },
       data: { ...data, ...(pinChanged ? { sessionVersion: { increment: 1 } } : {}) },
-      select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, email: true }
+      select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, isSeasonal: true, email: true }
     });
     return NextResponse.json(serialize(user));
   } catch (error) {

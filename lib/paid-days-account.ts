@@ -45,7 +45,7 @@ export async function paidDaysBalances(userIds: string[], now = new Date()): Pro
 
   const users = await prisma.user.findMany({
     where: { id: { in: userIds } },
-    select: { id: true, paidDays: true, paidDaysBaselineAt: true }
+    select: { id: true, paidDays: true, paidDaysBaselineAt: true, isSeasonal: true }
   });
 
   // Sin fecha de corte no se sabe qué ya estaba contado: no se cuenta nada y el
@@ -89,8 +89,9 @@ export async function paidDaysBalances(userIds: string[], now = new Date()): Pro
   return new Map(users.map((user) => {
     const baselineAt = user.paidDaysBaselineAt;
     const baseline = user.paidDays;
-    // Sin corte no se cuenta nada: el saldo capturado manda.
-    const earned = baselineAt ? paidDaysEarned(daysByUser.get(user.id) ?? [], today) : 0;
+    // Sin corte no se cuenta nada: el saldo capturado manda. En temporada tampoco
+    // se generan días: un descanso semanal es su esquema normal, no una deuda.
+    const earned = baselineAt ? paidDaysEarned(daysByUser.get(user.id) ?? [], today, user.isSeasonal) : 0;
     const counted = baselineAt ? takenByUser.get(user.id) : undefined;
 
     return [user.id, {

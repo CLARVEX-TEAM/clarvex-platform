@@ -69,6 +69,8 @@ export type User = {
   platformAdmin?: boolean;
   /** Usuario "kiosko" de la tienda: solo ve el checklist (escaneos del cierre). */
   checklistOnly?: boolean;
+  /** Asesor de temporada: un descanso semanal no genera pago de día. */
+  isSeasonal?: boolean;
   /**
    * Sesión de demostración pública: cuenta COMPARTIDA y de solo lectura.
    *

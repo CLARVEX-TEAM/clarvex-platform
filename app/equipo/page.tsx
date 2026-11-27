@@ -17,7 +17,7 @@ type Row = {
   vacationDays: string;
   /** Lo que se muestra: el saldo real y de dónde sale. No se editan. */
   vacationAvailable: number; vacationEarned: number; vacationTaken: number; vacationPlanned: number;
-  paidDays: string; active: boolean; checklistOnly: boolean;
+  paidDays: string; active: boolean; checklistOnly: boolean; isSeasonal: boolean;
 };
 
 /*
@@ -66,7 +66,7 @@ export default function TeamDatesPage() {
         vacationEarned: u.vacationEarned ?? 0,
         vacationTaken: u.vacationTaken ?? 0,
         vacationPlanned: u.vacationPlanned ?? 0,
-        paidDays: String(u.paidDays ?? 0), active: u.active ?? true, checklistOnly: u.checklistOnly ?? false
+        paidDays: String(u.paidDays ?? 0), active: u.active ?? true, checklistOnly: u.checklistOnly ?? false, isSeasonal: u.isSeasonal ?? false
       }))))
       .catch(() => setError("No se pudo cargar el equipo."))
       .finally(() => setLoading(false));
@@ -145,7 +145,7 @@ export default function TeamDatesPage() {
       const response = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: row.id, birthDate: row.birthDate || null, hireDate: row.hireDate || null, hoursOwed: Number(row.hoursOwed) || 0, vacationDays: Number(row.vacationDays) || 0, paidDays: Number(row.paidDays) || 0 })
+        body: JSON.stringify({ userId: row.id, birthDate: row.birthDate || null, hireDate: row.hireDate || null, hoursOwed: Number(row.hoursOwed) || 0, vacationDays: Number(row.vacationDays) || 0, paidDays: Number(row.paidDays) || 0, isSeasonal: row.isSeasonal })
       });
       if (!response.ok) throw new Error();
       setSavedId(row.id);
@@ -169,7 +169,7 @@ export default function TeamDatesPage() {
       });
       const payload = await response.json() as { user?: { id: string; name: string }; error?: string };
       if (!response.ok || !payload.user) throw new Error(payload.error ?? "No se pudo agregar al integrante.");
-      setRows((current) => [...current, { id: payload.user!.id, name: payload.user!.name, photoUrl: null, birthDate: "", hireDate: "", hoursOwed: "0", vacationDays: "0", vacationAvailable: 0, vacationEarned: 0, vacationTaken: 0, vacationPlanned: 0, paidDays: "0", active: true, checklistOnly: false }]);
+      setRows((current) => [...current, { id: payload.user!.id, name: payload.user!.name, photoUrl: null, birthDate: "", hireDate: "", hoursOwed: "0", vacationDays: "0", vacationAvailable: 0, vacationEarned: 0, vacationTaken: 0, vacationPlanned: 0, paidDays: "0", active: true, checklistOnly: false, isSeasonal: false }]);
       setAddedMessage(`${payload.user.name} ya puede iniciar sesión con el número ${newNumber} y crear su PIN.`);
       setNewName("");
       setNewNumber("");
@@ -327,6 +327,21 @@ export default function TeamDatesPage() {
                   <label className="grid gap-1">
                     <span className="text-xs font-bold text-muted">Días de pago de día</span>
                     <input type="number" step="1" min="0" inputMode="numeric" value={row.paidDays} onChange={(event) => update(row.id, "paidDays", event.target.value)} className={inputClass} />
+                  </label>
+                  <label className="col-span-2 flex min-h-11 items-center gap-3 rounded-2xl bg-panel px-3 py-2">
+                    <input
+                      type="checkbox"
+                      checked={row.isSeasonal}
+                      onChange={(event) => {
+                        setRows((current) => current.map((item) => item.id === row.id ? { ...item, isSeasonal: event.target.checked } : item));
+                        setSavedId(null);
+                      }}
+                      className="size-4 shrink-0 accent-volt"
+                    />
+                    <span>
+                      <span className="block text-sm font-bold text-ink">Asesor de temporada</span>
+                      <span className="block text-xs text-muted">Un descanso por semana no genera días de pago.</span>
+                    </span>
                   </label>
                   {/* El saldo que de verdad manda. Se muestra aquí para que no se
                       confunda con el campo de arriba, que es solo el punto de partida. */}

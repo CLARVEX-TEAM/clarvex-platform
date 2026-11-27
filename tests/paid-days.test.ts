@@ -99,3 +99,13 @@ test("mezcla de pasadas, en curso y futuras", () => {
   ];
   assert.equal(paidDaysEarned(historia, HOY), 1);
 });
+
+test("un asesor de temporada no genera dias por descansar una vez", () => {
+  const enCurso = days("2026-08-16", full(1));
+  assert.equal(paidDaysEarned(enCurso, HOY, true), 0);
+});
+
+test("un asesor de temporada tampoco genera dias sin descansos capturados", () => {
+  const enCurso = days("2026-08-16", full(0));
+  assert.equal(paidDaysEarned(enCurso, HOY, true), 0);
+});

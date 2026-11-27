@@ -63,8 +63,13 @@ export function weekOf(date: Date): string {
  * La semana EN CURSO sí cuenta, porque su reparto ya está hecho. Si después se
  * le agrega un descanso, el día ganado desaparece solo: esto se calcula en cada
  * lectura, nunca se guarda.
+ *
+ * Un asesor de temporada tiene un descanso semanal como esquema normal: no genera
+ * días de pago, pero conserva intactos su saldo manual y los días ya tomados.
  */
-export function paidDaysEarned(days: WeekDay[], today: Date): number {
+export function paidDaysEarned(days: WeekDay[], today: Date, isSeasonal = false): number {
+  if (isSeasonal) return 0;
+
   const byWeek = new Map<string, string[]>();
   for (const day of days) {
     const bucket = byWeek.get(day.week);

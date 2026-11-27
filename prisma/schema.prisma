@@ -218,6 +218,8 @@ model User {
   /// LECTURA: el middleware corta cualquier método que no sea GET.
   isDemo                        Boolean                       @default(false)
   hasSalesTarget                Boolean                       @default(true)
+  /// Asesor de temporada: un descanso semanal es su esquema normal y no genera pago de día.
+  isSeasonal                    Boolean                       @default(false)
   failedPinAttempts             Int                           @default(0)
   pinLockedUntil                DateTime?
   pinLockoutCount               Int                           @default(0)
