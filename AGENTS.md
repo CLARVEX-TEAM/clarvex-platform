@@ -1,5 +1,23 @@
 # AGENTS.md
 
+## ⚠️ Kimi y Claude trabajan juntos — léelo antes de tocar nada
+
+Desde el 28 de noviembre de 2026 hay DOS agentes en este proyecto. El acuerdo
+completo está en `docs/dos-agentes.md`. Lo mínimo:
+
+- **Kimi trabaja en `D:\Documents\clarvex-kimi`** (su propio worktree), nunca
+  en `D:\Documents\New project`, que es de Claude.
+- **Nunca directo en `main`.** Rama `kimi/<tema>` y PR. Solo Adrián integra.
+- **Al empezar y al terminar cada paso**, leer y escribir el tablero:
+  `D:\Documents\clarvex-coordinacion\tablero.md` (archivos tomados, pedidos,
+  bitácora). Sin secretos ahí.
+- **Todo PR que toque `middleware.ts`, auth, sesiones, migraciones, comisiones
+  o pagos pide revisión a Claude** en el tablero antes de integrarse.
+- ⚠️ Los candados del kiosko (`checklistOnly`) y de la demo viven SOLO en el
+  middleware (`lib/candados-api.ts`); `requireSession` no los repite. Una ruta
+  que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
+  el 27 nov 2026 con las rutas de Retool.
+
 ## Migración de Clarvex Escritorio a Retool publicada — 28 de noviembre de 2026
 
 Retool es ya la superficie principal de escritorio para operación gerencial.

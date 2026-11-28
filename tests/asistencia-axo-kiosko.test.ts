@@ -54,7 +54,9 @@ test("⚠️ el middleware abre la ruta EXACTA, nunca el prefijo", () => {
    * sueldo-- al aparato menos protegido de la tienda. El símbolo de que está
    * bien es el `===`, no el `startsWith`.
    */
-  const fuente = sinComentarios(readFileSync("middleware.ts", "utf8"));
+  // Las reglas del kiosko viven en `lib/candados-api.ts` desde el 28 nov 2026;
+  // el middleware las aplica. Se revisan los dos: ninguno puede abrir el prefijo.
+  const fuente = sinComentarios(readFileSync("lib/candados-api.ts", "utf8") + readFileSync("middleware.ts", "utf8"));
   assert.match(fuente, /pathname === "\/api\/attendance-axo"/, "la ruta se compara exacta");
   assert.equal(
     /startsWith\("\/api\/attendance/.test(fuente),

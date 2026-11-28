@@ -29,15 +29,23 @@ test("APK: las notificaciones solo navegan a rutas internas", async () => {
 
 test("kiosko: puede consultar actualizaciones, pero no otras APIs ni métodos", async () => {
   const exports: Record<string, unknown> = {};
+  const transpilar = (archivo: string) => ts.transpileModule(readFileSync(archivo, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  // Los candados se cargan REALES, no simulados: son lo que esta prueba vigila.
+  const candados: Record<string, unknown> = {};
+  vm.runInNewContext(transpilar("lib/candados-api.ts"), { exports: candados });
   const deps: Record<string, unknown> = {
     "next/server": { NextResponse: { next: () => ({ status: 200 }), json: (_body: unknown, init: { status: number }) => init } },
     "@/lib/access-control": { canManageDataSources: () => false },
-    "@/lib/session-token": { SESSION_COOKIE: "test", bearerToken: () => null, verifySessionToken: async (token: string) => token === "kiosk" ? { checklistOnly: true } : null }
+    "@/lib/candados-api": candados,
+    "@/lib/session-token": {
+      SESSION_COOKIE: "test",
+      bearerToken: () => null,
+      verifySessionToken: async (token: string) => token === "kiosk" ? { checklistOnly: true } : token === "demo" ? { demo: true } : token === "gerente" ? { role: "GERENTE" } : null
+    }
   };
-  const code = ts.transpileModule(readFileSync("middleware.ts", "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
-  }).outputText;
-  vm.runInNewContext(code, { exports, process: { env: {} }, require: (id: string) => {
+  vm.runInNewContext(transpilar("middleware.ts"), { exports, process: { env: {} }, require: (id: string) => {
     assert.ok(id in deps, `Dependencia inesperada: ${id}`); return deps[id];
   } });
   const run = exports.middleware as (req: unknown) => Promise<{ status: number }>;
@@ -50,7 +58,16 @@ test("kiosko: puede consultar actualizaciones, pero no otras APIs ni métodos", 
     ["/api/push/device", "POST", "kiosk", 200],
     ["/api/app-data", "GET", "kiosk", 403],
     ["/api/app/version", "GET", "", 401],
-    ["/api/checklist", "GET", "kiosk", 200]
+    ["/api/checklist", "GET", "kiosk", 200],
+    // Rutas abiertas a Retool (lista de captura): sin sesión pasan al handler,
+    // que valida el secreto; con sesión de kiosko o demo se cortan aquí.
+    ["/api/announcements", "POST", "", 200],
+    ["/api/announcements", "POST", "kiosk", 403],
+    ["/api/conteos/abc/capture", "POST", "kiosk", 403],
+    ["/api/kudos", "POST", "demo", 403],
+    ["/api/notifications", "DELETE", "demo", 403],
+    ["/api/announcements", "GET", "demo", 200],
+    ["/api/announcements", "POST", "gerente", 200]
   ] as const) {
     const res = await run({ nextUrl: { pathname: path }, method,
       cookies: { get: () => token ? { value: token } : undefined }, headers: new Headers() });

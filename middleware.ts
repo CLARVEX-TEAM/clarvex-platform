@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { canManageDataSources } from "@/lib/access-control";
 import { bearerToken, SESSION_COOKIE, verifySessionToken, type Session } from "@/lib/session-token";
+import { candadoDeSesionEnApi } from "@/lib/candados-api";
 
 const managerRoutes = ["/manager", "/pendientes", "/bitacora", "/comunicados", "/datos", "/escritorio", "/dispositivos"];
 const advisorRoutes = ["/advisor", "/kpis", "/horarios", "/actividad"];
@@ -285,34 +286,25 @@ export async function middleware(request: NextRequest) {
   // API: gate global con allowlist pública. Los handlers siguen haciendo
   // requireSession / requireCron / roles (sessionVersion, store, etc.).
   if (pathname.startsWith("/api/")) {
-    if (isPublicApi(pathname)) return NextResponse.next();
+    /*
+     * ⚠️ Las rutas de CAPTURA no son públicas: las comparten Retool (sin
+     * cookie, con su secreto) y la app (con sesión). Sin sesión pasan y el
+     * handler valida el secreto; CON sesión se les aplican los candados del
+     * kiosko y la demo como a cualquier otra. Dejarlas pasar sin mirarlos
+     * abrió ~45 rutas a los dos el 27 de noviembre de 2026.
+     */
+    const capturaConSesion = Boolean(session) && isCaptureRoute(pathname);
+    if (isPublicApi(pathname) && !capturaConSesion) return NextResponse.next();
     if (!session) {
       return NextResponse.json({ error: "Sesion requerida." }, { status: 401 });
     }
-    // Usuario kiosko: solo las APIs del checklist (y auth/sesión). Cualquier otra
-    // se corta aquí, además de que los handlers ya validan rol.
-    // El kiosko también necesita consultar la APK disponible. La ruta sigue
-    // exigiendo sesión y firma su propio enlace temporal de descarga.
-    const consultaActualizacion = pathname === "/api/app/version" && request.method === "GET";
-    // La identidad nativa y FCM forman parte del propio kiosko. Los handlers
-    // siguen exigiendo sesión y, al asociar la instalación, firma de Keystore.
-    const identidadDelKiosko = pathname.startsWith("/api/app/native/") || pathname === "/api/push/device";
-    /*
-     * La asistencia de AXO: el kiosko ES el aparato que esta a la mano cuando se
-     * abre la tienda, que es cuando hay que pasar la lista al Forms.
-     *
-     * ⚠️ Ruta EXACTA, no un prefijo. Abrir todo lo que empiece por
-     * `/api/attendance` dejaria entrar de paso a la captura de asistencia
-     * --que escribe el banco de minutos-- al aparato menos protegido de la
-     * tienda. Es el tipo de descuido que no se ve hasta que alguien lo usa.
-     */
-    const asistenciaAxo = pathname === "/api/attendance-axo";
-    if (session.checklistOnly && !pathname.startsWith("/api/checklist") && !pathname.startsWith("/api/auth/") && !consultaActualizacion && !identidadDelKiosko && !asistenciaAxo) {
+    // Kiosko: solo checklist, auth, APK, identidad nativa y asistencia AXO.
+    // Demo: solo lectura. Las reglas viven en `lib/candados-api.ts`.
+    const candado = candadoDeSesionEnApi(session, pathname, request.method);
+    if (candado === "kiosko") {
       return NextResponse.json({ error: "Sin permiso." }, { status: 403 });
     }
-    // Sesión DEMO: SOLO LECTURA. Cualquier método que cambie estado se corta aquí
-    // (se permite /api/auth para poder cerrar la sesión demo). Es el candado real.
-    if (session.demo && request.method !== "GET" && !pathname.startsWith("/api/auth/")) {
+    if (candado === "demo") {
       return NextResponse.json({ error: "Modo demostración: solo lectura." }, { status: 403 });
     }
     return NextResponse.next();
