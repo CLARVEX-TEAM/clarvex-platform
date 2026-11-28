@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { notificationScope, serializeNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const requestedLimit = Number(request.nextUrl.searchParams.get("limit") ?? 100);
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
 
 // Borra notificaciones del usuario. ?onlyRead=true borra solo las leídas.
 export async function DELETE(request: NextRequest) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const onlyRead = request.nextUrl.searchParams.get("onlyRead") === "true";
   const where = { ...notificationScope(session), ...(onlyRead ? { readAt: { not: null } } : {}) };
