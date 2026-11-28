@@ -1,5 +1,41 @@
 # AGENTS.md
 
+## Migración de Clarvex Escritorio a Retool publicada — 28 de noviembre de 2026
+
+Retool es ya la superficie principal de escritorio para operación gerencial.
+La aplicación publicada es `captura-clarvex`, commit `152f2fa`, accesible en
+`https://captura.adrianluna.mx/rr/app/captura-clarvex`. Clarvex conserva la
+base de datos, las APIs, las reglas de negocio y la PWA/APK móvil. **Venta en
+vivo quedó expresamente excluida por decisión del usuario.**
+
+Publicados en Clarvex: `0ac42dc`, `65fc85c`, `d9da1da`, `01d222c` y `953dc81`.
+En Retool están Inicio con tendencia/celebraciones, KPIs con análisis,
+proyecciones, Excel y Reporte IA, Equipo, Conteos con Dama/marbetes/QR,
+Pendientes, Comunicados con imágenes, Solicitudes con cambios de descanso,
+Plan del día, Faltantes, Bitácora con comentarios/evidencias, Kudos, Encuestas,
+Capacitación, Notificaciones y Mi perfil. Se conservan los módulos anteriores
+de captura, horarios, asistencia, kardex, descuentos, uniformes, Cuota Justa,
+Ticket electrónico, Traspasos, Tailored Help y Auditoría.
+
+La autorización funciona con sesión normal o `ADMIN_CAPTURE_SECRET`; las
+funciones de Retool obtienen la tienda de `requireManagerIdentity`, nunca de un
+selector del navegador. Cuando existe, el correo de Retool se vincula con la
+cuenta real de Clarvex para auditoría, lecturas, fotos y notificaciones. Las
+rutas de conteos y operación no duplican reglas: conteo ciego, tercer conteo,
+marbetes, comisiones, saldos, rotación de tareas, inventario y escrituras siguen
+en Clarvex. Instrument Sans quedó empaquetada y el contraste secundario corregido.
+
+Validación: 1,950 pruebas, ESLint, TypeScript, build completo y `retool check`.
+CI verde en `46088141262`, `46088980874`, `46089881764`, `46090561330` y
+`46091649647`; despliegue final `46091993709`. Retool aprobó 69 funciones
+nuevas con `retool publish --approve-functions`. Producción responde salud OK
+y las nuevas rutas devuelven 401 sin autorización.
+
+**Migración todavía incompleta:** faltan Checklist, Chat y la administración
+completa de plataforma. Falta también la aceptación visual autenticada y las
+redirecciones finales de Clarvex Escritorio a Retool. No afirmar todavía que
+existe una sola plataforma de escritorio ni redirigir módulos aún no migrados.
+
 ## Rediseño PWA publicado — 26 de noviembre de 2026
 
 `c275620` integrado en `main` y desplegado por el workflow oficial
