@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCommissionPerson } from "../lib/commission-read";
+import { retoolManagerSession } from "../lib/retool-session";
 import type { CommissionRule } from "../lib/types";
 
 const advisorRules: CommissionRule[] = [
@@ -51,4 +52,21 @@ test("buildCommissionPerson: subgerente usa reglas de su rol sobre venta de tien
   assert.equal(person.achievementVsMinimum, 100);
   assert.equal(person.commissionPercent, 1.16);
   assert.equal(person.commissionAmount, 2320);
+});
+
+test("Retool calcula noviembre con el puesto real y la venta total de tienda", () => {
+  const person = buildCommissionPerson(
+    { userId: "store", userName: "Tienda", role: "GERENTE", sales: 1_516_200.74, goal: 1_865_007.46, commissionMinimum: null },
+    managerRules,
+    "SUBGERENTE",
+    "MINIMO"
+  );
+  assert.equal(person.minimum, 1_621_745.62);
+  assert.equal(person.commissionPercent, 0.93);
+  assert.equal(person.commissionAmount, 14_100.67);
+});
+
+test("la sesión Retool conserva el puesto de gerencia identificado", () => {
+  assert.equal(retoolManagerSession("store", "persona@correo.com", "SUBGERENTE").role, "SUBGERENTE");
+  assert.equal(retoolManagerSession("store", "gerencia@correo.com").role, "GERENTE");
 });

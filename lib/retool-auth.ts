@@ -15,6 +15,7 @@ export async function requireSessionOrRetool(request: Request, roles?: Role[]): 
   const storeId = params.get("storeId");
   if (!storeId) return NextResponse.json({ error: "Tienda inválida." }, { status: 400 });
   const actor = params.get("actor")?.trim().toLowerCase();
+  const fallbackRole = params.get("role") === "SUBGERENTE" ? "SUBGERENTE" : "GERENTE";
   if (actor) {
     const user = await prisma.user.findFirst({
       where: { storeId, email: actor, active: true },
@@ -22,5 +23,5 @@ export async function requireSessionOrRetool(request: Request, roles?: Role[]): 
     });
     if (user) return { ...retoolManagerSession(storeId, actor), userId: user.id, name: user.name, employeeNumber: user.employeeNumber, role: user.role };
   }
-  return retoolManagerSession(storeId, actor);
+  return retoolManagerSession(storeId, actor, fallbackRole);
 }

@@ -6,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { mergeRdvWeeks } from "@/lib/rdv-week";
 import type { Session } from "@/lib/session-token";
 import { buildWorkingScheduleKeys } from "@/lib/working-days";
-import { withAccruedCommission } from "@/lib/commission-fallback";
 
 // Servicio único de reporte de KPIs por período (semana/mes retail). Extraído
 // de app/api/kpis/route.ts para que la ruta HTTP y el Copilot compartan
@@ -105,17 +104,8 @@ export async function getKpiReport(session: Session, { period, selectedDate, asO
   }) : [];
   const workingKeys = buildWorkingScheduleKeys(schedules);
   const useMonthlyGoal = period === "month";
-  const normalizedRules = rules.map((rule) => ({
-    id: rule.id, storeId: rule.storeId, role: rule.role,
-    minSales: Number(rule.minSales), maxSales: rule.maxSales === null ? null : Number(rule.maxSales),
-    minAchievement: Number(rule.minAchievement), maxAchievement: rule.maxAchievement === null ? null : Number(rule.maxAchievement),
-    commissionPercent: Number(rule.commissionPercent), active: rule.active,
-    payoutType: rule.payoutType,
-    fixedAmount: rule.fixedAmount === null ? null : Number(rule.fixedAmount),
-    fixedAmountHigh: rule.fixedAmountHigh === null ? null : Number(rule.fixedAmountHigh)
-  }));
-  const storeReports = aggregateKpis(rows, useMonthlyGoal, workingKeys).map((item) => withAccruedCommission(item, normalizedRules, commissionStore?.commissionBasis ?? "MINIMO"));
-  const allReports = manager ? storeReports : aggregateKpis(allRows, useMonthlyGoal, workingKeys).map((item) => withAccruedCommission(item, normalizedRules, commissionStore?.commissionBasis ?? "MINIMO"));
+  const storeReports = aggregateKpis(rows, useMonthlyGoal, workingKeys);
+  const allReports = manager ? storeReports : aggregateKpis(allRows, useMonthlyGoal, workingKeys);
   const team = allReports
     .filter((item) => item.role === "ASESOR")
     .sort((a, b) => b.sales - a.sales || b.achievement - a.achievement);
@@ -150,7 +140,6 @@ export async function getKpiReport(session: Session, { period, selectedDate, asO
   // Tickets y piezas ya salen de sumar el período en `storeReports`: no llevan
   // override. Solo la meta lo necesita, por el `monthlyGoal` del párrafo de arriba.
   const store = manager ? aggregateStore(storeReports, trafficForStore, storeGoalOverride, undefined, undefined, ttlsCommissionMinimum) : null;
-  if (store) Object.assign(store, withAccruedCommission(store, normalizedRules, commissionStore?.commissionBasis ?? "MINIMO"));
   const workedDays = session.role === "ASESOR"
     ? Array.from(workingKeys).filter((key) => key.startsWith(`${session.userId}:`)).length
     : null;

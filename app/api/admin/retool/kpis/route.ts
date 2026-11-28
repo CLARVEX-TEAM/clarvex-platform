@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireAdminCapture } from "@/lib/admin-capture-auth";
+import { isApiError } from "@/lib/api";
 import { commissionReference, projectMonthlyCommission } from "@/lib/commission";
+import { buildCommissionPerson } from "@/lib/commission-read";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { buildWeekHistory } from "@/lib/kpi-history";
 import { parsePeriodDate, type KpiPeriod } from "@/lib/kpi-period";
@@ -8,7 +9,7 @@ import { ventaPorDia } from "@/lib/kpi-dias";
 import { computeMonthWeeks, computeReceiptLine, localDateKey } from "@/lib/kpi-view";
 import type { KpiResponse } from "@/lib/kpi-view";
 import { prisma } from "@/lib/prisma";
-import { retoolManagerSession } from "@/lib/retool-session";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { signR2Url } from "@/lib/r2";
 import { getKpiReport } from "@/lib/services/kpi-service";
 
@@ -32,12 +33,10 @@ async function signReportPhotos(report: KpiResponse): Promise<KpiResponse> {
 }
 
 export async function GET(request: Request) {
-  const unauthorized = requireAdminCapture(request);
-  if (unauthorized) return unauthorized;
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
+  if (isApiError(session)) return session;
   const url = new URL(request.url);
-  const storeId = url.searchParams.get("storeId") ?? "";
-  if (!storeId) return NextResponse.json({ error: "Tienda inválida." }, { status: 400 });
-  const session = retoolManagerSession(storeId);
+  const storeId = session.storeId;
   const view = url.searchParams.get("view") ?? "report";
 
   if (view === "report") {
@@ -45,7 +44,19 @@ export async function GET(request: Request) {
     if (periodParam !== "week" && periodParam !== "month") return NextResponse.json({ error: "period debe ser week o month." }, { status: 400 });
     const selectedDate = parsePeriodDate(url.searchParams.get("date"));
     if (!selectedDate) return NextResponse.json({ error: "date debe usar formato YYYY-MM-DD." }, { status: 400 });
-    const report = await getKpiReport(session, { period: periodParam as KpiPeriod, selectedDate });
+    const baseReport = await getKpiReport(session, { period: periodParam as KpiPeriod, selectedDate });
+    const commission = baseReport.store
+      ? buildCommissionPerson(baseReport.store, baseReport.commissionRules, session.role, baseReport.commissionBasis)
+      : null;
+    const report: KpiResponse = {
+      ...baseReport,
+      store: baseReport.store && commission ? {
+        ...baseReport.store,
+        commissionAmount: commission.commissionAmount,
+        commissionPercent: commission.commissionPercent,
+        commissionMinimum: commission.hasMinimum ? commission.minimum : null
+      } : baseReport.store
+    };
     const monthWeeks = computeMonthWeeks(report);
     const store = report.store;
     const projection = monthWeeks && store && store.sales > 0
@@ -55,7 +66,7 @@ export async function GET(request: Request) {
           weeksElapsed: monthWeeks.weeksElapsed,
           totalWeeks: monthWeeks.totalWeeks,
           rules: report.commissionRules,
-          role: "GERENTE"
+          role: session.role
         })
       : null;
     const salesProjection = monthWeeks && store && store.sales > 0 && store.goal > 0
@@ -81,7 +92,7 @@ export async function GET(request: Request) {
     const receipts = await Promise.all(starts.map(async (start) => {
       const report = await getKpiReport(session, { period: "month", selectedDate: new Date(`${start}T00:00:00.000Z`) });
       if (!report.store) return null;
-      const main = computeReceiptLine(report.store, "GERENTE", report.commissionRules);
+      const main = computeReceiptLine(report.store, session.role, report.commissionRules);
       const team = report.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", report.commissionRules));
       return {
         label: report.retailMonthLabel ?? start,
