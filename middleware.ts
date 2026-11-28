@@ -156,13 +156,23 @@ const captureRoutes = new Set([
   "/api/pendings",
   "/api/announcements",
   "/api/ai/tasks-optimize",
-  "/api/ai/announcements-gen"
+  "/api/ai/announcements-gen",
+  "/api/shift-requests",
+  "/api/shift-swaps",
+  "/api/plans",
+  "/api/plans/generate",
+  "/api/plans/chores",
+  "/api/plans/publish"
 ]);
 
 const captureRoutePatterns = [
   /^\/api\/conteos\/[^/]+(?:\/(?:tags|capture|presence|export|no-upc))?$/,
   /^\/api\/pendings\/[^/]+(?:\/cursos)?$/,
-  /^\/api\/announcements\/[^/]+(?:\/read)?$/
+  /^\/api\/announcements\/[^/]+(?:\/read)?$/,
+  /^\/api\/shift-requests\/[^/]+$/,
+  /^\/api\/shift-swaps\/[^/]+$/,
+  /^\/api\/plans\/[^/]+(?:\/activities)?$/,
+  /^\/api\/activities\/[^/]+$/
 ];
 
 function isCaptureRoute(pathname: string): boolean {

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { createNotifications } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { dispatchPushToUsers } from "@/lib/push";
 import { validateProposal } from "@/lib/shift-swap";
+import { signR2Url } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -37,8 +39,8 @@ function serialize(swap: {
 }
 
 /** Gerencia ve todos; un asesor ve los suyos (los que propuso y los que recibió). */
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const manager = session.role === "GERENTE" || session.role === "SUBGERENTE";
 
@@ -56,7 +58,10 @@ export async function GET() {
   });
 
   return NextResponse.json(
-    { canApprove: manager, swaps: swaps.map(serialize) },
+    { canApprove: manager, swaps: await Promise.all(swaps.map(async (swap) => {
+      const item = serialize(swap);
+      return { ...item, requesterPhoto: await signR2Url(item.requesterPhoto), targetPhoto: await signR2Url(item.targetPhoto) };
+    })) },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }
@@ -70,7 +75,7 @@ const createSchema = z.object({
 
 /** POST — un asesor propone el intercambio a un compañero. */
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const parsed = await parseJson(request, createSchema);

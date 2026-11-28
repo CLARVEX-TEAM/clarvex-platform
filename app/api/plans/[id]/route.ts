@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(_request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
 
   const plan = await prisma.dayPlan.findFirst({ where: { id, storeId: session.storeId } });

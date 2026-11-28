@@ -1,7 +1,8 @@
 import { ADVISOR_WHERE } from "@/lib/store-people";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { assignChores, choreTitle, weekdayOf, type ChoreKey, type Counts } from "@/lib/chore-rules";
 
@@ -14,7 +15,7 @@ const DEFAULT_FOCUS = "Operación y piso de venta";
 const DEFAULT_MESSAGE = "Plan operativo del día generado automáticamente. Ajusta según las necesidades de la tienda.";
 
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, schema);
   if ("response" in parsed) return parsed.response;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
 import { firstName } from "@/lib/daily-summary";
@@ -9,14 +10,15 @@ import { hoursBalanceFor } from "@/lib/hours-account";
 import { paidDaysAvailable } from "@/lib/paid-days-account";
 import { vacationDaysAvailable } from "@/lib/vacation-account";
 import { prisma } from "@/lib/prisma";
+import { signR2Url } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const manager = session.role !== "ASESOR";
 
@@ -38,10 +40,10 @@ export async function GET() {
   ]);
 
   return NextResponse.json({
-    balance,
+    viewerId: session.userId,    balance,
     vacationDays: vacation,
     paidDays: me,
-    requests: requests.map((request) => ({
+    requests: await Promise.all(requests.map(async (request) => ({
       id: request.id,
       date: request.date,
       type: request.type,
@@ -51,8 +53,8 @@ export async function GET() {
       managerNote: request.managerNote,
       resolvedAt: request.resolvedAt?.toISOString() ?? null,
       createdAt: request.createdAt.toISOString(),
-      requester: { name: request.requester.name, photoUrl: request.requester.photoUrl }
-    }))
+      requester: { name: request.requester.name, photoUrl: await signR2Url(request.requester.photoUrl) }
+    })))
   });
 }
 
@@ -64,7 +66,7 @@ const schema = z.object({
 }).refine((data) => !isHourType(data.type) || (data.hours !== undefined && data.hours > 0), { message: "Indica las horas." });
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const parsed = await parseJson(request, schema);

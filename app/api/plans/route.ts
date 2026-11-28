@@ -1,7 +1,8 @@
 import { ADVISOR_WHERE } from "@/lib/store-people";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
@@ -17,8 +18,30 @@ const planSchema = z.object({
   activities: z.array(z.string().trim().min(3).max(300)).min(1).max(30)
 });
 
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
+  if (isApiError(session)) return session;
+  const plans = await prisma.dayPlan.findMany({
+    where: { storeId: session.storeId },
+    include: { activities: true },
+    orderBy: { date: "desc" }
+  });
+  return NextResponse.json({
+    plans: plans.map((plan) => ({
+      id: plan.id,
+      userId: plan.userId,
+      date: plan.date.toISOString().slice(0, 10),
+      dailyGoal: Number(plan.dailyGoal),
+      focus: plan.focus,
+      message: plan.message,
+      published: plan.publishedAt !== null,
+      activities: plan.activities.map((activity) => ({ id: activity.id, title: activity.title, completed: activity.completed, autoKey: activity.autoKey }))
+    }))
+  }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, planSchema);
   if ("response" in parsed) return parsed.response;
