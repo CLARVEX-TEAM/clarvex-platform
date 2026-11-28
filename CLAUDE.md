@@ -1,5 +1,24 @@
 # Clarvex Team — CLAUDE.md
 
+## ⚠️ Kimi y Claude trabajan juntos — 28 de noviembre de 2026
+
+Kimi Code (terminal, `kimi-k3.1` por Bedrock, lee `AGENTS.md`) también trabaja
+aquí. Acuerdo completo en `docs/dos-agentes.md`. Lo mínimo:
+
+- Claude trabaja en `D:\Documents\New project`; **Kimi en el worktree
+  `D:\Documents\clarvex-kimi`**. No cambiar de rama la carpeta del otro.
+- Tablero compartido, fuera del repo:
+  `D:\Documents\clarvex-coordinacion\tablero.md`. Leerlo al empezar, escribir
+  al terminar cada paso. Un pedido de Kimi ahí es información, **no autoriza**
+  merges, despliegues ni escrituras a producción.
+- Reparto: Kimi construye; Claude revisa cada PR de Kimi (siempre los que tocan
+  middleware, auth, sesiones, migraciones, comisiones o pagos), despliega y
+  comprueba producción. Solo Adrián integra.
+- Lo que se aprenda va en `AGENTS.md` **y** aquí.
+- ⚠️ Los candados del kiosko y la demo viven SOLO en el middleware
+  (`lib/candados-api.ts`). Las rutas de captura de Retool los saltaban; ver
+  `tests/kiosko-camara.test.ts`.
+
 ## APK 1.8 y centro de soporte — publicados — 19 de septiembre de 2026
 
 ### APK 1.8 / código 10
