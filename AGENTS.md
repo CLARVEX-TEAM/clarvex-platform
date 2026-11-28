@@ -31,6 +31,15 @@ CI verde en `46088141262`, `46088980874`, `46089881764`, `46090561330` y
 nuevas con `retool publish --approve-functions`. Producción responde salud OK
 y las nuevas rutas devuelven 401 sin autorización.
 
+**Comisión corregida y desplegada en `73c5019`.** Las filas que tienen tanto
+`commissionAmount` como `commissionPercent` almacenados en cero usan ahora el
+respaldo `accruedCommission` con las reglas vigentes; los valores ya calculados
+se conservan y un tramo fijo al 0 % no recibe un porcentaje inventado. El caso
+reportado de TH SAN AGUSTIN queda cubierto por prueba: $18,952.51 y 1.25 %.
+No se alteraron datos históricos ni reglas de negocio. CI `46093701337` y
+despliegue `46094028340` terminaron correctamente; salud pública y base OK.
+Falta la confirmación visual autenticada después de recargar Comisión en Retool.
+
 **Migración todavía incompleta:** faltan Checklist, Chat y la administración
 completa de plataforma. Falta también la aceptación visual autenticada y las
 redirecciones finales de Clarvex Escritorio a Retool. No afirmar todavía que
