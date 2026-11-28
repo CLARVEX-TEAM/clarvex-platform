@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { serializeComment } from "@/lib/discussion";
 import { authorizeResource, parseResourceTarget, targetWhere } from "@/lib/evidence";
 import { createNotifications } from "@/lib/notifications";
@@ -10,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const target = parseResourceTarget({
     pendingId: request.nextUrl.searchParams.get("pendingId") ?? undefined,
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, z.object({
     pendingId: z.string().trim().optional(),

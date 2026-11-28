@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { deleteFromR2 } from "@/lib/r2";
 
@@ -11,7 +12,7 @@ const schema = z.object({ status: z.enum(["ABIERTO", "RESUELTO"]) });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
 
   const parsed = await parseJson(request, schema);
@@ -33,7 +34,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(_request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
 
   const existing = await prisma.inventoryReport.findFirst({ where: { id, storeId: session.storeId }, select: { id: true, photoUrl: true } });

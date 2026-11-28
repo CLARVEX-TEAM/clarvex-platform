@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { enforceUploadRateLimit, isApiError, requireSession } from "@/lib/api";
+import { z } from "zod";
+import { enforceUploadRateLimit, isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { isInventoryCategory, INVENTORY_CATEGORY_LABELS } from "@/lib/inventory";
 import { validateEvidenceImage } from "@/lib/evidence";
 import { createNotifications } from "@/lib/notifications";
@@ -45,8 +47,8 @@ async function serialize(report: ReportWithUsers) {
   };
 }
 
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const reports = await prisma.inventoryReport.findMany({
     where: { storeId: session.storeId },
@@ -58,29 +60,54 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const limited = await enforceUploadRateLimit(session.userId);
   if (limited) return limited;
 
-  const form = await request.formData().catch(() => null);
-  const productName = form?.get("productName")?.toString().trim() ?? "";
-  const category = form?.get("category")?.toString().trim() ?? "";
-  const note = form?.get("note")?.toString().trim() ?? "";
+  let productName = "";
+  let category = "";
+  let note = "";
+  let bytes: Uint8Array | null = null;
+  let fileType = "";
+  if ((request.headers.get("content-type") ?? "").includes("application/json")) {
+    const parsed = await parseJson(request, z.object({
+      productName: z.string().trim().min(2).max(120),
+      category: z.string().trim().min(1),
+      note: z.string().trim().max(500).optional(),
+      photoBase64: z.string().max(8_000_000).optional(),
+      photoType: z.enum(["image/jpeg", "image/png", "image/webp"]).optional()
+    }));
+    if ("response" in parsed) return parsed.response;
+    productName = parsed.data.productName;
+    category = parsed.data.category;
+    note = parsed.data.note ?? "";
+    if (parsed.data.photoBase64 && parsed.data.photoType) {
+      bytes = Buffer.from(parsed.data.photoBase64, "base64");
+      fileType = parsed.data.photoType;
+    }
+  } else {
+    const form = await request.formData().catch(() => null);
+    productName = form?.get("productName")?.toString().trim() ?? "";
+    category = form?.get("category")?.toString().trim() ?? "";
+    note = form?.get("note")?.toString().trim() ?? "";
+    const rawFile = form?.get("photo");
+    if (rawFile instanceof File && rawFile.size > 0) {
+      bytes = new Uint8Array(await rawFile.arrayBuffer());
+      fileType = rawFile.type;
+    }
+  }
   if (productName.length < 2 || productName.length > 120) return NextResponse.json({ error: "Indica el producto (2-120 caracteres)." }, { status: 400 });
   if (!isInventoryCategory(category)) return NextResponse.json({ error: "Categoría inválida." }, { status: 400 });
   if (note.length > 500) return NextResponse.json({ error: "La nota no puede superar 500 caracteres." }, { status: 400 });
 
-  const rawFile = form?.get("photo");
-  const file = rawFile instanceof File && rawFile.size > 0 ? rawFile : null;
   let photoUrl: string | null = null;
-  if (file) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const validation = validateEvidenceImage(file, bytes);
+  if (bytes) {
+    const validation = validateEvidenceImage({ type: fileType, size: bytes.byteLength }, bytes);
     if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 });
     try {
       const key = storeKey(session.storeId, "inventory", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${validation.extension}`);
-      photoUrl = await uploadToR2(key, bytes, file.type);
+      photoUrl = await uploadToR2(key, bytes, fileType);
     } catch (error) {
       return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo subir la foto." }, { status: 500 });
     }

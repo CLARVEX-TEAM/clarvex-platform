@@ -162,7 +162,11 @@ const captureRoutes = new Set([
   "/api/plans",
   "/api/plans/generate",
   "/api/plans/chores",
-  "/api/plans/publish"
+  "/api/plans/publish",
+  "/api/inventory",
+  "/api/logs",
+  "/api/comments",
+  "/api/evidences/upload"
 ]);
 
 const captureRoutePatterns = [
@@ -172,7 +176,8 @@ const captureRoutePatterns = [
   /^\/api\/shift-requests\/[^/]+$/,
   /^\/api\/shift-swaps\/[^/]+$/,
   /^\/api\/plans\/[^/]+(?:\/activities)?$/,
-  /^\/api\/activities\/[^/]+$/
+  /^\/api\/activities\/[^/]+$/,
+  /^\/api\/inventory\/[^/]+$/
 ];
 
 function isCaptureRoute(pathname: string): boolean {

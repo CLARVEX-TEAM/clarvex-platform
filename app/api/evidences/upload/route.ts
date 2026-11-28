@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { enforceUploadRateLimit, isApiError, requireSession } from "@/lib/api";
+import { z } from "zod";
+import { enforceUploadRateLimit, isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { serializeEvidence } from "@/lib/discussion";
 import { authorizeResource, parseResourceTarget, targetWhere, validateEvidenceImage } from "@/lib/evidence";
 import { createNotifications } from "@/lib/notifications";
@@ -16,7 +18,7 @@ export const runtime = "nodejs";
 const MAX_FILES = 5;
 
 export async function GET(request: NextRequest) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const target = parseResourceTarget({
     pendingId: request.nextUrl.searchParams.get("pendingId") ?? undefined,
@@ -34,44 +36,58 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const limited = await enforceUploadRateLimit(session.userId);
   if (limited) return limited;
-  const form = await request.formData().catch(() => null);
-
-  const rawFiles = form?.getAll("files") ?? [];
-  const files = rawFiles.filter((f): f is File => f instanceof File);
-  if (files.length === 0) return NextResponse.json({ error: "Selecciona al menos una imagen." }, { status: 400 });
-  if (files.length > MAX_FILES) return NextResponse.json({ error: `Máximo ${MAX_FILES} fotos por evidencia.` }, { status: 400 });
-
-  const target = parseResourceTarget({
-    pendingId: form?.get("pendingId")?.toString(),
-    taskId: form?.get("taskId")?.toString(),
-    logEntryId: form?.get("logEntryId")?.toString()
-  });
+  type Candidate = { name: string; type: string; bytes: Uint8Array; extension: string };
+  const validated: Candidate[] = [];
+  let target: ReturnType<typeof parseResourceTarget>;
+  let note = "";
+  if ((request.headers.get("content-type") ?? "").includes("application/json")) {
+    const parsed = await parseJson(request, z.object({
+      logEntryId: z.string().min(1),
+      note: z.string().trim().max(500).optional(),
+      fileBase64: z.string().max(8_000_000),
+      fileType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+      fileName: z.string().trim().min(1).max(255)
+    }));
+    if ("response" in parsed) return parsed.response;
+    target = parseResourceTarget({ logEntryId: parsed.data.logEntryId });
+    note = parsed.data.note ?? "";
+    const bytes = Buffer.from(parsed.data.fileBase64, "base64");
+    const validation = validateEvidenceImage({ type: parsed.data.fileType, size: bytes.byteLength }, bytes);
+    if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 });
+    validated.push({ name: parsed.data.fileName, type: parsed.data.fileType, bytes, extension: validation.extension });
+  } else {
+    const form = await request.formData().catch(() => null);
+    const files = (form?.getAll("files") ?? []).filter((file): file is File => file instanceof File);
+    if (files.length === 0) return NextResponse.json({ error: "Selecciona al menos una imagen." }, { status: 400 });
+    if (files.length > MAX_FILES) return NextResponse.json({ error: `Máximo ${MAX_FILES} fotos por evidencia.` }, { status: 400 });
+    target = parseResourceTarget({
+      pendingId: form?.get("pendingId")?.toString(),
+      taskId: form?.get("taskId")?.toString(),
+      logEntryId: form?.get("logEntryId")?.toString()
+    });
+    note = form?.get("note")?.toString().trim() ?? "";
+    for (const file of files) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const validation = validateEvidenceImage(file, bytes);
+      if (!validation.valid) return NextResponse.json({ error: `${file.name}: ${validation.error}` }, { status: 400 });
+      validated.push({ name: file.name, type: file.type, bytes, extension: validation.extension });
+    }
+  }
   if (!target) return NextResponse.json({ error: "Indica exactamente un recurso." }, { status: 400 });
   const resource = await authorizeResource(prisma, session, target);
   if (!resource) return NextResponse.json({ error: "Recurso no encontrado o sin permiso." }, { status: 404 });
-  const note = form?.get("note")?.toString().trim() ?? "";
   if (note.length > 500) return NextResponse.json({ error: "La nota no puede superar 500 caracteres." }, { status: 400 });
 
-  // Validate all files before uploading anything
-  const validated: Array<{ file: File; bytes: Uint8Array; extension: string }> = [];
-  for (const file of files) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const validation = validateEvidenceImage(file, bytes);
-    if (!validation.valid) return NextResponse.json({ error: `${file.name}: ${validation.error}` }, { status: 400 });
-    validated.push({ file, bytes, extension: validation.extension });
-  }
-
-  // Upload sequentially — track URLs so we can roll back on DB failure
-  const uploaded: Array<{ url: string; file: File }> = [];
+  const uploaded: Array<{ url: string; file: { name: string; type: string } }> = [];
   try {
-    for (const { file, bytes, extension } of validated) {
+    for (const { name, type, bytes, extension } of validated) {
       const key = storeKey(session.storeId, "evidences", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${extension}`);
-      const url = await uploadToR2(key, bytes, file.type);
-      uploaded.push({ url, file });
+      const url = await uploadToR2(key, bytes, type);
+      uploaded.push({ url, file: { name, type } });
     }
   } catch (error) {
     await Promise.allSettled(uploaded.map(({ url }) => deleteFromR2(url)));

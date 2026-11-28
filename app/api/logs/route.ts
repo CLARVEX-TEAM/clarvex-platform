@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { signR2Url } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const entries = await prisma.storeLog.findMany({ where: { storeId: session.storeId }, orderBy: { createdAt: "asc" } });
   // La evidencia vive en R2 (bucket privado) → URL firmada, igual que en app-data.
@@ -16,7 +17,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, z.object({ category: z.string().trim().min(3).max(80), description: z.string().trim().min(3).max(2000) }));
   if ("response" in parsed) return parsed.response;
