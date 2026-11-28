@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { claveDiario, latir, presentes, retirar } from "@/lib/conteo-presence";
 import { COUNT_KIND_DAILY, SECTION_DAMA } from "@/lib/daily-count";
 import { huellaDelDia } from "@/lib/conteo-vivo";
@@ -39,7 +40,7 @@ function dayOf(date: string): Date {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const crudo = (await request.json().catch(() => ({}))) as unknown;
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
 
 /** Salir: al cerrar la pantalla, para no esperar a que caduque el latido. */
 export async function DELETE(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const crudo = (await request.json().catch(() => ({}))) as unknown;

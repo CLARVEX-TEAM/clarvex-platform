@@ -1,7 +1,8 @@
 import path from "node:path";
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
-import { requireSession, isApiError } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { kardexTheoreticalAt } from "@/lib/inventory-kardex";
 import { fillMesaControl, type MesaControlRow } from "@/lib/mesa-control";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,7 @@ const TEMPLATE_PATH = path.join(process.cwd(), "templates", "mesa-de-control.xls
 // GET — Mesa de Control del conteo en el formato oficial (plantilla AXO).
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(_req, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
 
   const [count, tags, store] = await Promise.all([
@@ -85,6 +86,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const buffer = await workbook.xlsx.writeBuffer();
   const dateLabel = count.date.toISOString().slice(0, 10);
   const fileName = `Mesa_de_Control_de_Inventarios_${dateLabel}.xlsx`;
+  if (_req.url.includes("format=base64")) {
+    return NextResponse.json({
+      ok: true,
+      filename: fileName,
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      base64: Buffer.from(buffer).toString("base64")
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   return new NextResponse(buffer as ArrayBuffer, {
     status: 200,
     headers: {

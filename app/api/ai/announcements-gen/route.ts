@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { enforceAiRateLimit, requireSession, isApiError } from "@/lib/api";
+import { enforceAiRateLimit, isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { ClarvexIntelligence } from "@/lib/clarvex-intelligence";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const limited = await enforceAiRateLimit(session.userId);
   if (limited) return limited;

@@ -1,0 +1,158 @@
+import { NextResponse } from "next/server";
+import { requireAdminCapture } from "@/lib/admin-capture-auth";
+import { commissionReference, projectMonthlyCommission } from "@/lib/commission";
+import { resolveMonterreyDate } from "@/lib/cron-time";
+import { buildWeekHistory } from "@/lib/kpi-history";
+import { parsePeriodDate, type KpiPeriod } from "@/lib/kpi-period";
+import { ventaPorDia } from "@/lib/kpi-dias";
+import { computeMonthWeeks, computeReceiptLine, localDateKey } from "@/lib/kpi-view";
+import type { KpiResponse } from "@/lib/kpi-view";
+import { prisma } from "@/lib/prisma";
+import { retoolManagerSession } from "@/lib/retool-session";
+import { signR2Url } from "@/lib/r2";
+import { getKpiReport } from "@/lib/services/kpi-service";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_DIAS = 45;
+
+async function signReportPhotos(report: KpiResponse): Promise<KpiResponse> {
+  const people = [report.store, report.own, ...report.team].filter((person) => person !== null);
+  const signed = await Promise.all(people.map(async (person) => [person.userId, await signR2Url(person.photoUrl)] as const));
+  const photos = new Map(signed);
+  const sign = <T extends { userId: string; photoUrl: string | null }>(person: T): T => ({ ...person, photoUrl: photos.get(person.userId) ?? null });
+  return {
+    ...report,
+    store: report.store ? sign(report.store) : null,
+    own: report.own ? sign(report.own) : null,
+    team: report.team.map(sign)
+  };
+}
+
+export async function GET(request: Request) {
+  const unauthorized = requireAdminCapture(request);
+  if (unauthorized) return unauthorized;
+  const url = new URL(request.url);
+  const storeId = url.searchParams.get("storeId") ?? "";
+  if (!storeId) return NextResponse.json({ error: "Tienda inválida." }, { status: 400 });
+  const session = retoolManagerSession(storeId);
+  const view = url.searchParams.get("view") ?? "report";
+
+  if (view === "report") {
+    const periodParam = url.searchParams.get("period") ?? "week";
+    if (periodParam !== "week" && periodParam !== "month") return NextResponse.json({ error: "period debe ser week o month." }, { status: 400 });
+    const selectedDate = parsePeriodDate(url.searchParams.get("date"));
+    if (!selectedDate) return NextResponse.json({ error: "date debe usar formato YYYY-MM-DD." }, { status: 400 });
+    const report = await getKpiReport(session, { period: periodParam as KpiPeriod, selectedDate });
+    const monthWeeks = computeMonthWeeks(report);
+    const store = report.store;
+    const projection = monthWeeks && store && store.sales > 0
+      ? projectMonthlyCommission({
+          salesToDate: store.sales,
+          minimumToDate: commissionReference({ goal: store.goal, minimum: store.commissionMinimum, basis: report.commissionBasis }),
+          weeksElapsed: monthWeeks.weeksElapsed,
+          totalWeeks: monthWeeks.totalWeeks,
+          rules: report.commissionRules,
+          role: "GERENTE"
+        })
+      : null;
+    const salesProjection = monthWeeks && store && store.sales > 0 && store.goal > 0
+      ? {
+          ...monthWeeks,
+          projectedSales: (store.sales / monthWeeks.weeksElapsed) * monthWeeks.totalWeeks,
+          goal: store.goal,
+          achievement: Math.round((((store.sales / monthWeeks.weeksElapsed) * monthWeeks.totalWeeks) / store.goal) * 100)
+        }
+      : null;
+    const enriched = {
+      ...report,
+      projection: projection && monthWeeks ? { ...monthWeeks, ...projection } : null,
+      salesProjection
+    };
+    return NextResponse.json({ ok: true, report: await signReportPhotos(enriched) }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  if (view === "receipts") {
+    const starts = (url.searchParams.get("months") ?? "").split(",").filter(Boolean).slice(0, 12);
+    if (starts.length === 0 || starts.some((date) => !DATE_RE.test(date))) return NextResponse.json({ error: "Meses inválidos." }, { status: 400 });
+    const today = localDateKey(new Date());
+    const receipts = await Promise.all(starts.map(async (start) => {
+      const report = await getKpiReport(session, { period: "month", selectedDate: new Date(`${start}T00:00:00.000Z`) });
+      if (!report.store) return null;
+      const main = computeReceiptLine(report.store, "GERENTE", report.commissionRules);
+      const team = report.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", report.commissionRules));
+      return {
+        label: report.retailMonthLabel ?? start,
+        start,
+        isCurrent: today >= report.startDate && today <= report.endDate,
+        main: { ...main, photoUrl: await signR2Url(main.photoUrl) },
+        team: await Promise.all(team.map(async (person) => ({ ...person, photoUrl: await signR2Url(person.photoUrl) })))
+      };
+    }));
+    return NextResponse.json({ ok: true, receipts: receipts.filter((receipt) => receipt !== null).sort((a, b) => b.start.localeCompare(a.start)) }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  if (view === "days") {
+    const start = url.searchParams.get("start") ?? "";
+    const end = url.searchParams.get("end") ?? "";
+    if (!DATE_RE.test(start) || !DATE_RE.test(end) || start > end) return NextResponse.json({ error: "Rango de días inválido." }, { status: 400 });
+    const desde = new Date(`${start}T00:00:00.000Z`);
+    const hasta = new Date(`${end}T00:00:00.000Z`);
+    if ((hasta.getTime() - desde.getTime()) / 86_400_000 > MAX_DIAS) return NextResponse.json({ error: `El rango no puede pasar de ${MAX_DIAS} días.` }, { status: 400 });
+    const rows = await prisma.kpi.findMany({
+      where: { storeId, date: { gte: desde, lte: hasta }, user: { checklistOnly: false } },
+      select: {
+        date: true, userId: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true,
+        user: { select: { name: true, role: true, photoUrl: true } }
+      }
+    });
+    const dias = ventaPorDia(rows.map((row) => ({
+      date: row.date,
+      userId: row.userId,
+      name: row.user.name,
+      role: row.user.role,
+      photoUrl: row.user.photoUrl,
+      dailySales: Number(row.dailySales),
+      dailyGoal: Number(row.dailyGoal),
+      transactions: row.transactions,
+      pieces: row.pieces,
+      traffic: row.traffic
+    })), { inicio: start, fin: end, hoy: resolveMonterreyDate().dateKey, soloUserId: null });
+    const signed = await Promise.all(dias.map(async (day) => ({
+      ...day,
+      personas: await Promise.all(day.personas.map(async (person) => ({ ...person, photoUrl: await signR2Url(person.photoUrl) })))
+    })));
+    return NextResponse.json({ ok: true, dias: signed }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  if (view === "history") {
+    const weeksParam = Number(url.searchParams.get("weeks") ?? "12");
+    const weeksLimit = Number.isFinite(weeksParam) ? Math.min(26, Math.max(4, Math.trunc(weeksParam))) : 12;
+    const weekStarts = await prisma.kpi.findMany({
+      where: { storeId, weekNumber: { not: null }, weekStart: { not: null }, weekEnd: { not: null } },
+      distinct: ["weekStart"],
+      select: { weekStart: true },
+      orderBy: { weekStart: "desc" },
+      take: 400
+    });
+    const sundays = Array.from(new Set(weekStarts.flatMap((row) => row.weekStart ? [sundayKey(row.weekStart)] : []))).sort((a, b) => b.localeCompare(a));
+    const oldestKey = sundays[Math.min(weeksLimit, sundays.length) - 1];
+    if (!oldestKey) return NextResponse.json({ ok: true, weeks: [] }, { headers: { "Cache-Control": "private, no-store" } });
+    const rows = await prisma.kpi.findMany({
+      where: { storeId, weekNumber: { not: null }, weekStart: { gte: new Date(`${oldestKey}T00:00:00.000Z`) } },
+      include: { user: { select: { name: true, role: true, photoUrl: true } } },
+      orderBy: [{ date: "asc" }, { userId: "asc" }]
+    });
+    return NextResponse.json({ ok: true, weeks: buildWeekHistory(rows) }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  return NextResponse.json({ error: "Vista inválida." }, { status: 400 });
+}
+
+function sundayKey(date: Date) {
+  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  day.setUTCDate(day.getUTCDate() - day.getUTCDay());
+  return day.toISOString().slice(0, 10);
+}

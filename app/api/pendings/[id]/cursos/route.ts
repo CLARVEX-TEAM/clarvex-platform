@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { serializePending } from "@/lib/pending";
 import { cerrarMatrizSiTermino, reabrirMatrizSiFalta } from "@/lib/matriz-cierre";
@@ -16,7 +17,7 @@ const cuerpo = z.object({ cursoId: z.string().min(1), hecho: z.boolean() });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, cuerpo);
   if ("response" in parsed) return parsed.response;

@@ -135,9 +135,39 @@ const captureRoutes = new Set([
   "/api/admin/capture/visual/reconocer",
   // Inicio gerencial de Retool: solo lectura, autorizado con el mismo secreto.
   "/api/admin/retool/dashboard",
+  // Equipo gerencial de Retool: directorio, saldos, semana y datos laborales.
+  "/api/admin/retool/team",
+  // Consulta gerencial de KPIs: periodos, días e histórico.
+  "/api/admin/retool/kpis",
+  // Marbetes QR listos para imprimir desde Retool.
+  "/api/admin/retool/marbetes",
+  // Exportación gerencial del mismo reporte de KPIs, también disponible con sesión.
+  "/api/reports/kpis",
+  // Reporte IA gerencial, con el mismo límite por cuenta que tiene Clarvex.
+  "/api/ai/reports",
   // Auditoria privada de Retool: solo plataforma, con encabezado server-side.
-  "/api/admin/retool/ops"
+  "/api/admin/retool/ops",
+  // Conteos físicos y diarios: las rutas conservan su autorización de sesión o
+  // ADMIN_CAPTURE_SECRET dentro de cada handler.
+  "/api/conteos",
+  "/api/conteos/tags",
+  "/api/conteos/diario",
+  "/api/conteos/diario/vivo",
+  "/api/pendings",
+  "/api/announcements",
+  "/api/ai/tasks-optimize",
+  "/api/ai/announcements-gen"
 ]);
+
+const captureRoutePatterns = [
+  /^\/api\/conteos\/[^/]+(?:\/(?:tags|capture|presence|export|no-upc))?$/,
+  /^\/api\/pendings\/[^/]+(?:\/cursos)?$/,
+  /^\/api\/announcements\/[^/]+(?:\/read)?$/
+];
+
+function isCaptureRoute(pathname: string): boolean {
+  return captureRoutes.has(pathname) || captureRoutePatterns.some((pattern) => pattern.test(pathname));
+}
 
 function isPublicApi(pathname: string): boolean {
   if (publicApiExact.has(pathname)) return true;
@@ -149,7 +179,7 @@ function isPublicApi(pathname: string): boolean {
   if (pathname === "/api/admin/sync-source") return true;
   // Captura manual desde el panel externo. Mismo criterio: rutas EXACTAS, y su
   // propio secreto (ADMIN_CAPTURE_SECRET) validado en cada handler.
-  if (captureRoutes.has(pathname)) return true;
+  if (isCaptureRoute(pathname)) return true;
   if (pathname.startsWith("/api/webhooks/")) return true;
   // Bot de WhatsApp de la tienda (Evolution → n8n → este endpoint). Valida
   // su propio secreto (WA_WEBHOOK_SECRET) en el handler.
@@ -191,7 +221,7 @@ function maintenanceResponse(request: NextRequest, session: Session | null): Nex
   // Captura desde el panel externo. Construir esa captura es justamente el
   // motivo de la ventana, así que cerrarle la puerta la volvería inútil. Va con
   // su propio secreto y es fail-closed, no queda nada abierto.
-  if (captureRoutes.has(pathname)) return null;
+  if (isCaptureRoute(pathname)) return null;
 
   if (pathname.startsWith("/api/")) {
     return NextResponse.json(

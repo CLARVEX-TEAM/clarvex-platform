@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession, isApiError, parseJson } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { suggestBodegaTagNumber } from "@/lib/cycle-count";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +32,7 @@ const schema = z.object({
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, schema);
   if ("response" in parsed) return parsed.response;

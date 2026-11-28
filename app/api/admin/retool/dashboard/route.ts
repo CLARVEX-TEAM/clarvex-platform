@@ -4,6 +4,7 @@ import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
 import { decodeSyncLogMessage, type KpiSyncMetrics } from "@/lib/data-source";
 import { buildRetailMonths, periodDateKey, selectRdvWeek, selectRetailMonth } from "@/lib/kpi-period";
+import { upcomingCelebrations } from "@/lib/celebrations";
 import { prisma } from "@/lib/prisma";
 import { signR2Url } from "@/lib/r2";
 import { buildManagerDashboardMetric } from "@/lib/retool-manager-dashboard";
@@ -18,6 +19,7 @@ import {
 import { retailMonthBoundsFor } from "@/lib/report-deadlines";
 import { mergeRdvWeeks, reconstructRdvWeek } from "@/lib/rdv-week";
 import { ADVISOR_WHERE, PERSON_WHERE } from "@/lib/store-people";
+import { buildSalesTrend } from "@/lib/trend";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -137,6 +139,7 @@ export async function GET(request: Request) {
     monthTotals,
     periodRows,
     advisors,
+    people,
     schedules,
     attendance,
     pendings,
@@ -163,6 +166,11 @@ export async function GET(request: Request) {
     prisma.user.findMany({
       where: { storeId, ...ADVISOR_WHERE },
       select: { id: true, name: true, employeeNumber: true, photoUrl: true },
+      orderBy: { name: "asc" }
+    }),
+    prisma.user.findMany({
+      where: { storeId, ...PERSON_WHERE },
+      select: { id: true, name: true, birthDate: true, hireDate: true },
       orderBy: { name: "asc" }
     }),
     prisma.schedule.findMany({
@@ -350,6 +358,20 @@ export async function GET(request: Request) {
     })
   });
 
+  const capturedDates = new Set(periodRows.flatMap((row) => {
+    const key = dateKey(row.date);
+    return Number(row.dailySales) !== 0 || row.transactions > 0 || row.pieces > 0 || (row.traffic ?? 0) > 0 ? [key] : [];
+  }));
+  const trend = buildSalesTrend(periodRows.flatMap((row) => {
+    const key = dateKey(row.date);
+    return capturedDates.has(key) ? [{ date: key, dailySales: Number(row.dailySales), dailyGoal: Number(row.dailyGoal) }] : [];
+  }), today);
+  const celebrations = upcomingCelebrations(people.map((person) => ({
+    ...person,
+    birthDate: maybeDateKey(person.birthDate),
+    hireDate: maybeDateKey(person.hireDate)
+  })), today).filter((person) => person.type === "cumple").slice(0, 4);
+
   return NextResponse.json({
     ok: true,
     generatedAt: new Date().toISOString(),
@@ -358,6 +380,8 @@ export async function GET(request: Request) {
     retailMonth: { start: periodDateKey(selectedRetailMonth.start), end: periodDateKey(selectedRetailMonth.end) },
     today: todayMetric,
     month: monthMetric,
+    trend,
+    celebrations,
     team: {
       activeAdvisors: advisors.length,
       workingToday,

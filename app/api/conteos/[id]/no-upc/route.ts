@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession, isApiError, parseJson } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ const addSchema = z.object({
 // POST — agregar renglón de "Piezas Sin UPC" (gerencia).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, addSchema);
   if ("response" in parsed) return parsed.response;
@@ -32,7 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 // DELETE — quitar un renglón. Body: { itemId }
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const body = (await request.json().catch(() => ({}))) as { itemId?: string };
   if (!body.itemId) return NextResponse.json({ error: "Falta el renglón." }, { status: 400 });

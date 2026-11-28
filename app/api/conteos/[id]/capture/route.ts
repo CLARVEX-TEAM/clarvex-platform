@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession, isApiError, parseJson } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { serializeEntry } from "@/lib/cycle-count";
 import { prisma } from "@/lib/prisma";
 
@@ -16,7 +17,7 @@ const captureSchema = z.object({
 // POST — capturar piezas de un marbete. Cualquier rol de la tienda cuenta.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, captureSchema);
   if ("response" in parsed) return parsed.response;

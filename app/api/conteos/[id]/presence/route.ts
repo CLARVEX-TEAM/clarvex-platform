@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { claveFisico, latir, presentes, retirar } from "@/lib/conteo-presence";
 import { prisma } from "@/lib/prisma";
 
@@ -16,9 +17,9 @@ async function countInStore(id: string, storeId: string) {
   return count !== null;
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   if (!(await countInStore(id, session.storeId))) return NextResponse.json({ error: "Conteo no encontrado." }, { status: 404 });
   const present = await presentes(claveFisico(id), session.userId);
@@ -27,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   if (!(await countInStore(id, session.storeId))) return NextResponse.json({ error: "Conteo no encontrado." }, { status: 404 });
   const body = (await request.json().catch(() => ({}))) as { tagNumber?: number };
@@ -37,9 +38,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   if (!(await countInStore(id, session.storeId))) return NextResponse.json({ error: "Conteo no encontrado." }, { status: 404 });
   await retirar(claveFisico(id), session.userId);

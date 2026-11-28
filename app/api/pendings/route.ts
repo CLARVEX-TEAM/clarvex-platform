@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
+import { signR2Url } from "@/lib/r2";
 import { pendingInput, serializePending } from "@/lib/pending";
 import { prisma } from "@/lib/prisma";
 import { createNotifications } from "@/lib/notifications";
@@ -7,8 +9,29 @@ import { dispatchPushToUsers } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
+  if (isApiError(session)) return session;
+  const [pendings, users] = await Promise.all([
+    prisma.pending.findMany({
+      where: { storeId: session.storeId },
+      include: { cursos: true },
+      orderBy: [{ priority: "desc" }, { dueDate: "asc" }]
+    }),
+    prisma.user.findMany({
+      where: { storeId: session.storeId, active: true, checklistOnly: false },
+      select: { id: true, name: true, role: true, photoUrl: true },
+      orderBy: [{ role: "asc" }, { name: "asc" }]
+    })
+  ]);
+  return NextResponse.json({
+    pendings: pendings.map(serializePending),
+    users: await Promise.all(users.map(async (user) => ({ ...user, photoUrl: await signR2Url(user.photoUrl) })))
+  }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, pendingInput);
   if ("response" in parsed) return parsed.response;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { DATA_SOURCE_ROLES } from "@/lib/access-control";
+import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { isApiError, requireSession } from "@/lib/api";
 import { decodeSyncLogMessage, type KpiSyncMetrics } from "@/lib/data-source";
 import { aggregateKpis, aggregateStore, aggregateStoreTraffic, type KpiReportItem } from "@/lib/kpi-report";
@@ -8,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { buildWeeklyCloseColumn, buildWeeklyCloseColumns, distributeWhatsappBudget } from "@/lib/weekly-close";
 import { buildWeeklyCloseSheet } from "@/lib/weekly-close-excel";
 import { buildWorkingScheduleKeys } from "@/lib/working-days";
+import { retoolManagerSession } from "@/lib/retool-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -38,8 +40,14 @@ const COLUMNS: Array<{ header: string; width: number; fmt?: string; value: (item
 ];
 
 export async function GET(request: Request) {
-  const session = await requireSession(DATA_SOURCE_ROLES);
-  if (isApiError(session)) return session;
+  let session = await requireSession(DATA_SOURCE_ROLES);
+  if (isApiError(session)) {
+    const unauthorized = requireAdminCapture(request);
+    if (unauthorized) return unauthorized;
+    const storeId = new URL(request.url).searchParams.get("storeId");
+    if (!storeId) return NextResponse.json({ error: "Tienda inválida." }, { status: 400 });
+    session = retoolManagerSession(storeId);
+  }
 
   const params = new URL(request.url).searchParams;
   const start = parseDate(params.get("start"));
@@ -139,6 +147,14 @@ export async function GET(request: Request) {
     });
     const weeklyBuffer = await workbook.xlsx.writeBuffer();
     const weeklyName = `cierre-semana${weekNumber ? `-${weekNumber}` : ""}-${params.get("start")}.xlsx`;
+    if (params.get("format") === "base64") {
+      return NextResponse.json({
+        ok: true,
+        filename: weeklyName,
+        contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        base64: Buffer.from(weeklyBuffer).toString("base64")
+      }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     return new NextResponse(weeklyBuffer as ArrayBuffer, {
       status: 200,
       headers: {
@@ -177,6 +193,14 @@ export async function GET(request: Request) {
 
   const buffer = await workbook.xlsx.writeBuffer();
   const fileName = `reporte-kpis-${params.get("start")}_${params.get("end")}.xlsx`;
+  if (params.get("format") === "base64") {
+    return NextResponse.json({
+      ok: true,
+      filename: fileName,
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      base64: Buffer.from(buffer).toString("base64")
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   return new NextResponse(buffer as ArrayBuffer, {
     status: 200,
     headers: {

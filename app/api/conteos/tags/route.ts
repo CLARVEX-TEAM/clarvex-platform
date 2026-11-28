@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession, isApiError, parseJson } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 // GET — catálogo de marbetes de la tienda (todos los roles: se usa al contar).
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const tags = await prisma.cycleCountTag.findMany({
@@ -36,7 +37,7 @@ const upsertSchema = z.object({
 
 // POST — gerencia administra el catálogo (rangos nuevos y ediciones).
 export async function POST(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, upsertSchema);
   if ("response" in parsed) return parsed.response;

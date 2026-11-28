@@ -4,6 +4,7 @@ import { isApiError, parseJson, requireSession } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { hashPin } from "@/lib/security";
 import { hasRealEmail, PLACEHOLDER_EMAIL_DOMAIN } from "@/lib/email";
+import { laborProfileDataWithCurrent } from "@/lib/labor-profile";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,11 +26,6 @@ const schema = z.object({
   // restablecimiento del PIN por correo no tiene a dónde escribir.
   email: z.string().trim().toLowerCase().email("El correo no es válido.").max(120).optional()
 });
-
-function toDate(value: string | null | undefined): Date | null | undefined {
-  if (value === undefined) return undefined; // sin cambio
-  return value === null ? null : new Date(`${value}T00:00:00.000Z`);
-}
 
 function serialize(user: { birthDate: Date | null; hireDate: Date | null; hoursOwed: number; vacationDays: number; paidDays: number; isSeasonal?: boolean; email?: string }) {
   return {
@@ -67,11 +63,10 @@ export async function PUT(request: Request) {
     targetUserId = target.id;
   }
 
-  const data: { birthDate?: Date | null; hireDate?: Date | null; hoursOwed?: number; vacationDays?: number; vacationBaselineAt?: Date; paidDays?: number; active?: boolean; checklistOnly?: boolean; isSeasonal?: boolean; pinHash?: string; email?: string; sessionVersion?: { increment: number } } = {};
-  const birth = toDate(parsed.data.birthDate);
-  const hire = toDate(parsed.data.hireDate);
-  if (birth !== undefined) data.birthDate = birth;
-  if (hire !== undefined) data.hireDate = hire;
+  const data: { birthDate?: Date | null; hireDate?: Date | null; hoursOwed?: number; vacationDays?: number; vacationBaselineAt?: Date; paidDays?: number; active?: boolean; checklistOnly?: boolean; isSeasonal?: boolean; pinHash?: string; email?: string; sessionVersion?: { increment: number } } = await laborProfileDataWithCurrent(
+    targetUserId,
+    session.role === "ASESOR" ? { birthDate: parsed.data.birthDate, hireDate: parsed.data.hireDate } : parsed.data
+  );
   if (parsed.data.email !== undefined) {
     // El dominio de relleno es marca interna de "sin correo": aceptarlo aquí
     // dejaría una cuenta que parece tener correo y nunca recibe nada.
@@ -82,16 +77,6 @@ export async function PUT(request: Request) {
   }
   // Solo gerencia puede ajustar los saldos (horas, vacaciones y pago de días) y PIN.
   if (session.role !== "ASESOR") {
-    if (parsed.data.hoursOwed !== undefined) data.hoursOwed = parsed.data.hoursOwed;
-    if (parsed.data.vacationDays !== undefined) {
-      data.vacationDays = parsed.data.vacationDays;
-      // La fecha de corte se mueve SOLO si el número de verdad cambió. Equipo manda
-      // este campo en cada guardado (aunque se haya editado otra cosa): recorrer el
-      // corte a ciegas borraría las vacaciones tomadas desde el corte anterior.
-      const current = await prisma.user.findUnique({ where: { id: targetUserId }, select: { vacationDays: true } });
-      if (current && current.vacationDays !== parsed.data.vacationDays) data.vacationBaselineAt = new Date();
-    }
-    if (parsed.data.paidDays !== undefined) data.paidDays = parsed.data.paidDays;
     if (parsed.data.isSeasonal !== undefined) data.isSeasonal = parsed.data.isSeasonal;
     if (parsed.data.pin !== undefined) data.pinHash = await hashPin(parsed.data.pin);
     // Activar/desactivar cuenta: solo sobre otro integrante (nadie puede desactivarse a sí mismo).

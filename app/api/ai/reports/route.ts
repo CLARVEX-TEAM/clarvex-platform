@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { denyDemo, enforceAiRateLimit, requireSession, isApiError } from "@/lib/api";
+import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { toUserFacingCopilotError } from "@/lib/ai/errors";
 import { ClarvexIntelligence } from "@/lib/clarvex-intelligence";
+import { retoolManagerSession } from "@/lib/retool-session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
-  if (isApiError(session)) return session;
+  let session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  if (isApiError(session)) {
+    const unauthorized = requireAdminCapture(request);
+    if (unauthorized) return unauthorized;
+    const params = new URL(request.url).searchParams;
+    const storeId = params.get("storeId");
+    if (!storeId) return NextResponse.json({ error: "Tienda inválida." }, { status: 400 });
+    session = retoolManagerSession(storeId, params.get("actor") ?? undefined);
+  }
   const demo = denyDemo(session);
   if (demo) return demo;
   const limited = await enforceAiRateLimit(session.userId);

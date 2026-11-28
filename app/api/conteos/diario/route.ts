@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession, isApiError, parseJson } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { entryNeedsRecount, entryReal } from "@/lib/cycle-count";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
@@ -81,7 +82,7 @@ async function buildState(storeId: string, section: string, date: string) {
 
 // GET — estado del conteo diario de la sección (todos los roles).
 export async function GET(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const url = new URL(request.url);
@@ -122,7 +123,7 @@ const openSchema = z.object({
  * de Postgres los pone en fila dentro de la transacción.
  */
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, openSchema);
   if ("response" in parsed) return parsed.response;
@@ -176,7 +177,7 @@ const saveSchema = z.object({
 
 // PATCH — captura un marbete. Si aún no es de la sección, lo enrola.
 export async function PATCH(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, saveSchema);
   if ("response" in parsed) return parsed.response;
@@ -294,7 +295,7 @@ const removeSchema = z.object({
  * recorrieran, el «marbete 3» de un reporte viejo pasaría a ser otro rack.
  */
 export async function DELETE(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, removeSchema);
   if ("response" in parsed) return parsed.response;
@@ -382,7 +383,7 @@ const renumberSchema = z.object({
  * final.
  */
 export async function PUT(request: Request) {
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, renumberSchema);
   if ("response" in parsed) return parsed.response;

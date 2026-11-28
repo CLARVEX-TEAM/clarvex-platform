@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requirePlatformAdmin, requireSession, isApiError, parseJson } from "@/lib/api";
+import { requirePlatformAdmin, isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { serializeEntry, suggestBodegaTagNumber } from "@/lib/cycle-count";
 import { kardexTheoreticalAt } from "@/lib/inventory-kardex";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 // GET — detalle del conteo: marbetes + capturas (todos los roles).
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(_req);
   if (isApiError(session)) return session;
 
   const count = await prisma.cycleCount.findFirst({
@@ -99,7 +100,7 @@ const patchSchema = z.object({
 // PATCH — gerencia cierra/reabre o ajusta teórico y notas.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession(["GERENTE", "SUBGERENTE"]);
+  const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, patchSchema);
   if ("response" in parsed) return parsed.response;
