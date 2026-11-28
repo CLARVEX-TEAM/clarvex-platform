@@ -1,7 +1,8 @@
 import { ADVISOR_WHERE, PERSON_WHERE } from "@/lib/store-people";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
 import { prisma } from "@/lib/prisma";
@@ -9,8 +10,8 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const isManager = session.role !== "ASESOR";
 
@@ -64,7 +65,7 @@ const createSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   if (session.role === "ASESOR") return NextResponse.json({ error: "Solo gerencia puede crear encuestas." }, { status: 403 });
 

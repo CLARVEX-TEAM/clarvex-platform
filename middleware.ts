@@ -166,7 +166,10 @@ const captureRoutes = new Set([
   "/api/inventory",
   "/api/logs",
   "/api/comments",
-  "/api/evidences/upload"
+  "/api/evidences/upload",
+  "/api/kudos",
+  "/api/surveys",
+  "/api/training"
 ]);
 
 const captureRoutePatterns = [
@@ -177,7 +180,9 @@ const captureRoutePatterns = [
   /^\/api\/shift-swaps\/[^/]+$/,
   /^\/api\/plans\/[^/]+(?:\/activities)?$/,
   /^\/api\/activities\/[^/]+$/,
-  /^\/api\/inventory\/[^/]+$/
+  /^\/api\/inventory\/[^/]+$/,
+  /^\/api\/surveys\/[^/]+(?:\/respond)?$/,
+  /^\/api\/training\/[^/]+(?:\/view|\/quiz)?$/
 ];
 
 function isCaptureRoute(pathname: string): boolean {

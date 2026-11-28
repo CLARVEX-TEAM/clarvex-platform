@@ -1,7 +1,8 @@
 import { ADVISOR_WHERE, PERSON_WHERE } from "@/lib/store-people";
 import { climateIndex, isSplit } from "@/lib/survey-climate";
 import { NextResponse } from "next/server";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
@@ -15,7 +16,7 @@ export const runtime = "nodejs";
 // es anónima, los textos no incluyen el nombre de quien respondió.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(_request);
   if (isApiError(session)) return session;
   if (session.role === "ASESOR") return NextResponse.json({ error: "Solo gerencia." }, { status: 403 });
 
@@ -75,7 +76,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(_request);
   if (isApiError(session)) return session;
   if (session.role === "ASESOR") return NextResponse.json({ error: "Solo gerencia puede eliminar encuestas." }, { status: 403 });
 
@@ -100,7 +101,7 @@ const patchSchema = z.discriminatedUnion("action", [
  * Es idempotente: publicar dos veces no manda el aviso dos veces.
  */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   if (session.role === "ASESOR") return NextResponse.json({ error: "No tienes permiso." }, { status: 403 });
 

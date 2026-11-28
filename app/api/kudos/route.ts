@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
+import { signR2Url } from "@/lib/r2";
 import { isValidKudoEmoji } from "@/lib/kudos";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
@@ -10,8 +12,8 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
@@ -37,15 +39,16 @@ export async function GET() {
   const topWeek = Array.from(counts.values()).sort((a, b) => b.count - a.count)[0] ?? null;
 
   return NextResponse.json({
-    kudos: kudos.map((kudo) => ({
+    viewerId: session.userId,
+    kudos: await Promise.all(kudos.map(async (kudo) => ({
       id: kudo.id,
       emoji: kudo.emoji,
       message: kudo.message,
-      from: { name: kudo.fromUser.name, photoUrl: kudo.fromUser.photoUrl },
-      to: { name: kudo.toUser.name, photoUrl: kudo.toUser.photoUrl },
+      from: { name: kudo.fromUser.name, photoUrl: await signR2Url(kudo.fromUser.photoUrl) },
+      to: { name: kudo.toUser.name, photoUrl: await signR2Url(kudo.toUser.photoUrl) },
       createdAt: kudo.createdAt.toISOString()
-    })),
-    topWeek
+    }))),
+    topWeek: topWeek ? { ...topWeek, photoUrl: await signR2Url(topWeek.photoUrl) } : null
   });
 }
 
@@ -56,7 +59,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
   const parsed = await parseJson(request, schema);
