@@ -3,7 +3,7 @@
 ## Migración de Clarvex Escritorio a Retool publicada — 28 de noviembre de 2026
 
 Retool es ya la superficie principal de escritorio para operación gerencial.
-La aplicación publicada es `captura-clarvex`, commit `152f2fa`, accesible en
+La aplicación publicada es `captura-clarvex`, commit `f86d2d2`, accesible en
 `https://captura.adrianluna.mx/rr/app/captura-clarvex`. Clarvex conserva la
 base de datos, las APIs, las reglas de negocio y la PWA/APK móvil. **Venta en
 vivo quedó expresamente excluida por decisión del usuario.**
@@ -41,7 +41,11 @@ una sola vez sobre la venta total de tienda con `buildCommissionPerson`. Recibo
 y proyección usan ese mismo puesto. Noviembre queda cubierto por prueba con base
 $1,621,745.62, comisión $14,100.67 y 0.93 %. No cambian reglas ni importes
 históricos almacenados. Validación local: 1,952 pruebas, ESLint, TypeScript,
-build completo y `retool check`.
+build completo y `retool check`. Publicado en Clarvex `2a908cc`, CI
+`46095801541` y despliegue `46096143794`, ambos verdes; Retool `f86d2d2`.
+La API real confirmó SUBGERENTE/0.93 % y los recibos de junio a noviembre. Al
+verificar, noviembre ya tenía venta nueva de $1,530,765.32 y comisión de
+$14,236.12; estos importes cambian con la captura, no son una cuota fija.
 
 **Migración todavía incompleta:** faltan Checklist, Chat y la administración
 completa de plataforma. Falta también la aceptación visual autenticada y las
