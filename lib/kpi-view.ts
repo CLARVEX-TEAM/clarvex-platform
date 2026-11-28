@@ -85,7 +85,7 @@ export const KPI_TABS: { id: KpiTab; label: string }[] = [
   { id: "recibo", label: "Recibo" }
 ];
 
-export type ReceiptLine = { name: string; photoUrl: string | null; sales: number; minimum: number; achievement: number; percent: number; commission: number; hasMinimum: boolean };
+export type ReceiptLine = { name: string; photoUrl: string | null; sales: number; goal: number; minimum: number; achievement: number; percent: number; commission: number; hasMinimum: boolean };
 export type ReceiptMonth = { label: string; start: string; isCurrent: boolean; main: ReceiptLine; team: ReceiptLine[] };
 
 // Mismo cálculo que la pestaña Comisión: alcance = venta ÷ mínimo, nivel por bracket.
@@ -100,6 +100,7 @@ export function computeReceiptLine(scope: { userName?: string; photoUrl?: string
     name: scope.userName ?? "",
     photoUrl: scope.photoUrl ?? null,
     sales: scope.sales,
+    goal: scope.goal,
     minimum,
     achievement,
     percent,

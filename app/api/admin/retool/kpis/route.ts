@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isApiError } from "@/lib/api";
-import { commissionReference, projectMonthlyCommission } from "@/lib/commission";
+import { commissionReference, commissionScenarios, formatCommissionLevel, projectMonthlyCommission, type CommissionBasis } from "@/lib/commission";
 import { buildCommissionPerson } from "@/lib/commission-read";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { buildWeekHistory } from "@/lib/kpi-history";
@@ -8,6 +8,8 @@ import { parsePeriodDate, type KpiPeriod } from "@/lib/kpi-period";
 import { ventaPorDia } from "@/lib/kpi-dias";
 import { computeMonthWeeks, computeReceiptLine, localDateKey } from "@/lib/kpi-view";
 import type { KpiResponse } from "@/lib/kpi-view";
+import type { KpiReportItem } from "@/lib/kpi-report";
+import type { CommissionRule, Role } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { signR2Url } from "@/lib/r2";
@@ -18,6 +20,32 @@ export const runtime = "nodejs";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DIAS = 45;
+
+function enrichCommissionItem(item: KpiReportItem, role: Role, rules: CommissionRule[], basis: CommissionBasis, includeScenarios = false): KpiReportItem {
+  const commission = buildCommissionPerson(item, rules, role, basis);
+  return {
+    ...item,
+    commissionAmount: commission.commissionAmount,
+    commissionPercent: commission.commissionPercent,
+    commissionMinimum: commission.hasMinimum ? commission.minimum : null,
+    ...(includeScenarios ? {
+      commissionScenarios: commissionScenarios({
+        sales: item.sales,
+        goal: item.goal,
+        minimum: item.commissionMinimum,
+        rules,
+        role,
+        basis
+      }).map((scenario) => ({
+        level: scenario.level,
+        sales: scenario.sales,
+        remaining: scenario.remaining,
+        amount: scenario.amount,
+        levelLabel: formatCommissionLevel(scenario.rule)
+      }))
+    } : {})
+  };
+}
 
 async function signReportPhotos(report: KpiResponse): Promise<KpiResponse> {
   const people = [report.store, report.own, ...report.team].filter((person) => person !== null);
@@ -45,17 +73,14 @@ export async function GET(request: Request) {
     const selectedDate = parsePeriodDate(url.searchParams.get("date"));
     if (!selectedDate) return NextResponse.json({ error: "date debe usar formato YYYY-MM-DD." }, { status: 400 });
     const baseReport = await getKpiReport(session, { period: periodParam as KpiPeriod, selectedDate });
-    const commission = baseReport.store
-      ? buildCommissionPerson(baseReport.store, baseReport.commissionRules, session.role, baseReport.commissionBasis)
-      : null;
     const report: KpiResponse = {
       ...baseReport,
-      store: baseReport.store && commission ? {
-        ...baseReport.store,
-        commissionAmount: commission.commissionAmount,
-        commissionPercent: commission.commissionPercent,
-        commissionMinimum: commission.hasMinimum ? commission.minimum : null
-      } : baseReport.store
+      store: baseReport.store
+        ? enrichCommissionItem(baseReport.store, session.role, baseReport.commissionRules, baseReport.commissionBasis, true)
+        : null,
+      team: baseReport.team.map((item) => item.role === "ASESOR"
+        ? enrichCommissionItem(item, "ASESOR", baseReport.commissionRules, baseReport.commissionBasis)
+        : item)
     };
     const monthWeeks = computeMonthWeeks(report);
     const store = report.store;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCommissionPerson } from "../lib/commission-read";
 import { retoolManagerSession } from "../lib/retool-session";
+import { computeReceiptLine } from "../lib/kpi-view";
 import type { CommissionRule } from "../lib/types";
 
 const advisorRules: CommissionRule[] = [
@@ -69,4 +70,10 @@ test("Retool calcula noviembre con el puesto real y la venta total de tienda", (
 test("la sesión Retool conserva el puesto de gerencia identificado", () => {
   assert.equal(retoolManagerSession("store", "persona@correo.com", "SUBGERENTE").role, "SUBGERENTE");
   assert.equal(retoolManagerSession("store", "gerencia@correo.com").role, "GERENTE");
+});
+
+test("el recibo conserva la meta para mostrar cuánto falta", () => {
+  const receipt = computeReceiptLine({ userName: "Tienda", sales: 650, goal: 1000, commissionMinimum: 800 }, "SUBGERENTE", managerRules);
+  assert.equal(receipt.goal, 1000);
+  assert.equal(receipt.minimum, 800);
 });

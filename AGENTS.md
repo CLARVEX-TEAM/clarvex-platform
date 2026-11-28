@@ -47,6 +47,17 @@ La API real confirmó SUBGERENTE/0.93 % y los recibos de junio a noviembre. Al
 verificar, noviembre ya tenía venta nueva de $1,530,765.32 y comisión de
 $14,236.12; estos importes cambian con la captura, no son una cuota fija.
 
+**Faltantes y métricas de Comisión, Recibo e Inicio.** La API de Retool agrega
+la meta a cada recibo y los escenarios de comisión al 100 % y 115 %, reutilizando
+`commissionScenarios`; las personas conservan su puesto y su venta de referencia.
+La interfaz muestra cuánto falta para meta y mínimo, sin IVA y con su equivalente
+al 16 %, además del avance por asesor y las tasas con dos decimales. El IVA es
+solo una conversión visual: no altera ventas, metas ni comisiones. Inicio incorpora
+faltantes, ticket promedio, seis indicadores, datos accesibles de la gráfica y
+faltante por asesor. Revisión con componentes reales a 1440 y 390 px, sin overflow
+ni excepciones. Validación: 1,953 pruebas de Clarvex, 12 de Retool, TypeScript,
+ESLint, builds y detector visual.
+
 **Migración todavía incompleta:** faltan Checklist, Chat y la administración
 completa de plataforma. Falta también la aceptación visual autenticada y las
 redirecciones finales de Clarvex Escritorio a Retool. No afirmar todavía que

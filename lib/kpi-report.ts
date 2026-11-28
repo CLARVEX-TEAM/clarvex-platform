@@ -31,6 +31,13 @@ export type KpiReportItem = {
   commissionAmount: number;
   commissionPercent: number;
   commissionMinimum: number | null;
+  commissionScenarios?: Array<{
+    level: number;
+    sales: number;
+    remaining: number;
+    amount: number | null;
+    levelLabel: string;
+  }>;
 };
 
 export type RawKpi = {
