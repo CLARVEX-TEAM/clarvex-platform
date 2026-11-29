@@ -138,6 +138,8 @@ const captureRoutes = new Set([
   "/api/admin/retool/dashboard",
   // Equipo gerencial de Retool: directorio, saldos, semana y datos laborales.
   "/api/admin/retool/team",
+  // Asistencia del mes en Retool: solo lectura, mismo cálculo que Escritorio.
+  "/api/admin/retool/attendance-month",
   // Consulta gerencial de KPIs: periodos, días e histórico.
   "/api/admin/retool/kpis",
   // Marbetes QR listos para imprimir desde Retool.
