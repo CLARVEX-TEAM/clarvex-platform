@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { PERSON_WHERE } from "@/lib/store-people";
+import { conAvisosDeVenta } from "@/lib/avisos-venta";
 import { dispatchPushToUsers } from "@/lib/push";
 import { enviarAvisoPorWhatsApp } from "@/lib/whatsapp-aviso";
 import { enviarMediaPorWhatsApp } from "@/lib/whatsapp-media";
@@ -34,8 +35,15 @@ export function diasDeLaSemana(inicio: Date): Date[] {
 
 type Persona = { id: string; name: string; role: string };
 
-async function personasDe(storeId: string): Promise<Persona[]> {
-  return prisma.user.findMany({ where: { storeId, ...PERSON_WHERE }, select: { id: true, name: true, role: true } });
+/**
+ * `deVenta`: metas y cierre son avisos de venta y dejan fuera a quien no vende
+ * (ver lib/avisos-venta). Los horarios no: esos sí le tocan a todo el equipo.
+ */
+async function personasDe(storeId: string, deVenta = false): Promise<Persona[]> {
+  return prisma.user.findMany({
+    where: { storeId, ...PERSON_WHERE, ...(deVenta ? conAvisosDeVenta() : {}) },
+    select: { id: true, name: true, role: true }
+  });
 }
 
 async function semanaDe(storeId: string, inicio: Date) {
@@ -67,7 +75,7 @@ function descansa(status: string | undefined, meta: number): boolean {
 export type MetasDePersona = { persona: Persona; dias: DiaMeta[]; huella: string };
 
 export async function metasDeLaSemana(storeId: string, inicio: Date): Promise<MetasDePersona[]> {
-  const [personas, semana] = await Promise.all([personasDe(storeId), semanaDe(storeId, inicio)]);
+  const [personas, semana] = await Promise.all([personasDe(storeId, true), semanaDe(storeId, inicio)]);
   const fechas = diasDeLaSemana(inicio);
   return personas
     .map((persona) => {
@@ -92,7 +100,7 @@ export type CierreDePersona = { persona: Persona; dias: DiaVenta[]; ventaAnterio
 export async function cierreDeLaSemana(storeId: string, inicio: Date): Promise<{ personas: CierreDePersona[]; sabadoCapturado: boolean }> {
   const anterior = new Date(inicio.getTime() - 7 * DIA_MS);
   const [personas, semana, previas] = await Promise.all([
-    personasDe(storeId),
+    personasDe(storeId, true),
     semanaDe(storeId, inicio),
     prisma.kpi.groupBy({
       by: ["userId"],
