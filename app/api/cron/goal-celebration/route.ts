@@ -7,6 +7,7 @@ import { buildGoalReachedMessage } from "@/lib/daily-summary";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { avisar } from "@/lib/whatsapp-canal";
 import { prisma } from "@/lib/prisma";
+import { conAvisosDeVenta } from "@/lib/avisos-venta";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
 
   for (const store of stores) {
     const [advisors, dayKpis, sentLogs] = await Promise.all([
-      prisma.user.findMany({ where: { storeId: store.id, ...ADVISOR_WHERE }, select: { id: true, name: true } }),
+      prisma.user.findMany({ where: { storeId: store.id, ...ADVISOR_WHERE, ...conAvisosDeVenta() }, select: { id: true, name: true } }),
       prisma.kpi.findMany({ where: { storeId: store.id, date: utcDate }, select: { userId: true, dailySales: true, dailyGoal: true } }),
       prisma.dailyNotificationLog.findMany({ where: { date: dateKey, type: LOG_TYPE }, select: { employeeId: true } })
     ]);
