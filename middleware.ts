@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { canManageDataSources } from "@/lib/access-control";
 import { bearerToken, SESSION_COOKIE, verifySessionToken, type Session } from "@/lib/session-token";
 import { candadoDeSesionEnApi } from "@/lib/candados-api";
+import { clasificarDispositivo, dispositivoPermitido, RUTA_SOLO_MOVIL } from "@/lib/dispositivo";
 
 const managerRoutes = ["/manager", "/pendientes", "/bitacora", "/comunicados", "/datos", "/escritorio", "/dispositivos"];
 const advisorRoutes = ["/advisor", "/kpis", "/horarios", "/actividad"];
@@ -312,8 +313,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  /*
+   * ⚠️ **Solo teléfono y APK** (4 de diciembre de 2026). Computadoras y
+   * tabletas van a `/solo-movil`, salvo administración de plataforma y la demo.
+   * Va DESPUÉS de las APIs a propósito: Retool, los crons y los webhooks no son
+   * navegadores y no deben pasar por aquí. Es comodidad, no seguridad: ver
+   * `lib/dispositivo.ts`.
+   */
+  const dispositivo = clasificarDispositivo(request.headers.get("user-agent"), request.headers.get("sec-ch-ua-mobile"));
+  const aparatoValido = dispositivoPermitido(dispositivo, session);
+  const soloMovil = () => NextResponse.redirect(new URL(RUTA_SOLO_MOVIL, request.url));
+
   if (pathname === "/login") {
+    // El login queda abierto en cualquier aparato: es por donde entra
+    // administración desde la computadora. Quien no lo es, cae en el aviso
+    // en cuanto tiene sesión.
     if (!session) return NextResponse.next();
+    if (!aparatoValido) return soloMovil();
     if (session.checklistOnly) return NextResponse.redirect(new URL("/checklist", request.url));
     if (session.role === "REGIONAL") {
       return NextResponse.redirect(new URL("/regional", request.url));
@@ -322,13 +338,15 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/") {
-    if (!session) return NextResponse.redirect(new URL("/login", request.url));
+    if (!session) return aparatoValido ? NextResponse.redirect(new URL("/login", request.url)) : soloMovil();
+    if (!aparatoValido) return soloMovil();
     if (session.checklistOnly) return NextResponse.redirect(new URL("/checklist", request.url));
     if (session.role === "REGIONAL") return NextResponse.redirect(new URL("/regional", request.url));
     return NextResponse.redirect(new URL(session.role === "ASESOR" ? "/advisor" : "/manager", request.url));
   }
 
-  if (!session) return NextResponse.redirect(new URL("/login", request.url));
+  if (!session) return aparatoValido ? NextResponse.redirect(new URL("/login", request.url)) : soloMovil();
+  if (!aparatoValido) return soloMovil();
 
   // Usuario kiosko de la tienda: encerrado en /checklist. Cualquier otra página
   // lo devuelve ahí. Es la protección real (no basta esconder botones).

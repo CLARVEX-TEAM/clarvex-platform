@@ -34,6 +34,10 @@ const PUBLICAS = new Set([
   "recuperar",
   "reset",
   "mantenimiento",
+  // Aviso a quien entra desde computadora o tableta (lib/dispositivo.ts). Es
+  // fijo: no ensena datos ni lee sesion, y no puede estar en el matcher o el
+  // middleware lo mandaria a si mismo en bucle.
+  "solo-movil",
   // Legales y de producto: existen para poder leerlas sin cuenta.
   "cookies",
   "legal",
