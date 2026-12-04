@@ -6,6 +6,7 @@ import { hashPin } from "@/lib/security";
 import { hasRealEmail, PLACEHOLDER_EMAIL_DOMAIN } from "@/lib/email";
 import { laborProfileDataWithCurrent } from "@/lib/labor-profile";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
+import { signR2Url } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,8 +46,11 @@ function serialize(user: { birthDate: Date | null; hireDate: Date | null; hoursO
 export async function GET(request: Request) {
   const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
-  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, isSeasonal: true, email: true } });
-  return NextResponse.json(serialize(user ?? { birthDate: null, hireDate: null, hoursOwed: 0, vacationDays: 0, paidDays: 0 }));
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { birthDate: true, hireDate: true, hoursOwed: true, vacationDays: true, paidDays: true, isSeasonal: true, email: true, photoUrl: true } });
+  // La foto vive en R2 privado: se manda firmada y caduca, nunca la llave cruda.
+  // Clarvex One (Retool) la pinta en su riel lateral.
+  const photoUrl = await signR2Url(user?.photoUrl).catch(() => null);
+  return NextResponse.json({ ...serialize(user ?? { birthDate: null, hireDate: null, hoursOwed: 0, vacationDays: 0, paidDays: 0 }), photoUrl });
 }
 
 export async function PUT(request: Request) {
