@@ -168,7 +168,10 @@ declare -A MAX_HORAS=(
   [capture-alert]=30
   [kardex-audit]=30
   [weekly-summary]=192          # semanal, con un dia de margen
-  [weekly-close-report]=192
+  # weekly-close-report se retiro del crontab el 8 nov 2026: duplicaba el cierre
+  # de semana que ya llega por WhatsApp (wa-cierre-semana). Su log viejo sigue
+  # ahi, y con esta entrada el vigilante avisaba a diario de un cron que no
+  # tiene que correr.
 )
 
 callados=()
