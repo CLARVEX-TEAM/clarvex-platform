@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { denyDemo, isApiError, parseJson, requireSession } from "@/lib/api";
+import { denyDemo, isApiError, parseJson } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { prisma } from "@/lib/prisma";
@@ -39,8 +40,9 @@ const altaSchema = z.object({
 });
 
 /** GET — la lista, la plantilla del formato y, para gerencia, a quién se puede evaluar. */
-export async function GET() {
-  const session = await requireSession();
+export async function GET(request: Request) {
+  // ⚠️ Con o sin Retool: Clarvex One llama con su secreto y el correo de quien opera.
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const gerencia = esGerencia(session);
 
@@ -79,7 +81,7 @@ export async function GET() {
 
 /** POST — gerencia registra un role play. El puntaje se calcula aquí, no se cree. */
 export async function POST(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const demo = denyDemo(session);
   if (demo) return demo;
@@ -90,6 +92,19 @@ export async function POST(request: Request) {
   const parsed = await parseJson(request, altaSchema);
   if ("response" in parsed) return parsed.response;
   const datos = parsed.data;
+
+  /*
+   * ⚠️ Quien evalúa tiene que ser una persona de Clarvex. Desde Retool, una cuenta
+   * cuyo correo no está dado de alta en la tienda llega con un usuario inventado
+   * (`retool:<correo>`), y guardar con él reventaría contra la llave foránea con
+   * un error que no dice nada. Se dice aquí qué pasa y cómo se arregla.
+   */
+  const evaluador = await prisma.user.findFirst({ where: { id: session.userId, storeId: session.storeId }, select: { id: true } });
+  if (!evaluador) {
+    return NextResponse.json({
+      error: "Tu cuenta de Clarvex One no está ligada a una persona de la tienda, y el role play necesita saber quién evaluó. Usa el mismo correo que tienes en Clarvex Team."
+    }, { status: 409 });
+  }
 
   if (datos.evaluatedId === session.userId) {
     return NextResponse.json({ error: "No puedes evaluarte a ti mismo." }, { status: 400 });

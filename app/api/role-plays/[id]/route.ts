@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { denyDemo, isApiError, requireSession } from "@/lib/api";
+import { denyDemo, isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { esGerencia } from "@/lib/role-play";
@@ -8,8 +9,8 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /** DELETE — gerencia borra un role play de su tienda; queda en la auditoría. */
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSession();
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const demo = denyDemo(session);
   if (demo) return demo;
