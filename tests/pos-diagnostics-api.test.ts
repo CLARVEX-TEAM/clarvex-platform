@@ -8,6 +8,7 @@ import * as zod from "zod";
 import * as ausentes from "../lib/pos-ausentes";
 import * as corte from "../lib/pos-corte";
 import * as productivity from "../lib/pos-productivity";
+import * as xstore from "../lib/pos-xstore";
 import { decodePosDocument } from "../lib/pos-failure-store";
 import type { PosFailure } from "../lib/pos-failure-store";
 import type { PosVisionTrace } from "../lib/pos-vision-diagnostics";
@@ -79,6 +80,9 @@ function capture(
   const route = load<typeof import("../app/api/admin/capture/kpis/pos-report/route")>(
     "app/api/admin/capture/kpis/pos-report/route.ts", {
       "next/server": next, zod, "@/lib/pos-corte": corte, "@/lib/admin-capture-auth": auth, "@/lib/pos-productivity": productivity, "@/lib/pos-ausentes": ausentes,
+      "@/lib/pos-xstore": xstore,
+      // Sin `formato`, el endpoint tiene que seguir leyendo el reporte de hoy.
+      "@/lib/pos-xstore-vision": { readXstoreReport: async () => assert.fail("sin formato no se lee como Xstore") },
       "@/lib/store-people": { PERSON_WHERE: { active: true } },
       "@/lib/prisma": { prisma: {
         posCorte: { findFirst: async ({where}: {where: {storeId: string; date: Date}}) => {
@@ -352,4 +356,46 @@ test("captura POS: quien SÍ vendió no se señala aunque esté en el horario", 
   ]).route.POST(request())).json();
   assert.deepEqual(json.scheduledMissing, []);
   assert.equal(json.scheduledMissingNotice, null);
+});
+
+test("captura POS: con formato xstore se lee el informe de Xstore y, sin confirmar el IVA, no se captura", async () => {
+  const saved: Array<Record<string, unknown>> = [];
+  let leidas = 0;
+  const route = load<typeof import("../app/api/admin/capture/kpis/pos-report/route")>(
+    "app/api/admin/capture/kpis/pos-report/route.ts", {
+      "next/server": next, zod, "@/lib/pos-corte": corte, "@/lib/admin-capture-auth": auth,
+      "@/lib/pos-productivity": productivity, "@/lib/pos-ausentes": ausentes, "@/lib/pos-xstore": xstore,
+      "@/lib/store-people": { PERSON_WHERE: { active: true } },
+      "@/lib/prisma": { prisma: { store: { findUnique: async () => ({ id: "TEST-STORE-A" }) } } },
+      "@/lib/pos-vision": {
+        isVisionConfigured: () => true,
+        readPosReport: async () => assert.fail("con formato xstore no se lee el reporte de hoy")
+      },
+      "@/lib/pos-xstore-vision": {
+        readXstoreReport: async () => {
+          leidas++;
+          return { ok: true, value: {
+            from: "2026-09-05", to: "2026-09-05", storeNumber: "738", total: { returns: 0, sales: 700 },
+            rows: [{ id: "1", name: "ASESOR SINTETICO", transactions: 2, avgArticles: 1.5, avgAmount: 350,
+              discountPct: 0, returnsPct: 0, returns: 0, sales: 700 }]
+          } };
+        }
+      },
+      "@/lib/pos-failure-store": { decodePosDocument, posFailureStore: () => ({
+        save: async (data: Record<string, unknown>) => { saved.push(data); return id; }
+      }) }
+    }, { ADMIN_CAPTURE_SECRET: secret }
+  );
+  const response = await route.POST(new Request("http://localhost/api/admin/capture/kpis/pos-report", {
+    method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ storeId: "TEST-STORE-A", formato: "xstore", imageBase64: original.toString("base64"), mimeType: "application/pdf" })
+  }));
+  assert.equal(response.status, 422);
+  assert.equal(leidas, 1);
+  const json = await response.json();
+  assert.match(json.error, /todavía no se puede capturar solo/);
+  assert.match(json.detail[0], /1 empleados y 700\.00 de ventas/);
+  // Queda archivado, que es lo que permite comparar la lectura con «Ventas rápidas».
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].stage, "validation");
 });

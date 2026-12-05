@@ -3,8 +3,10 @@ import { firmarLectura, centavos } from "@/lib/pos-corte";
 import { z } from "zod";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { avisoDeAusentes, quienFaltaEnElReporte } from "@/lib/pos-ausentes";
-import { matchPosRows, posCaptureRows } from "@/lib/pos-productivity";
+import { matchPosRows, posCaptureRows, type PosCapture } from "@/lib/pos-productivity";
 import { isVisionConfigured, readPosReport } from "@/lib/pos-vision";
+import { xstoreCaptureRows } from "@/lib/pos-xstore";
+import { readXstoreReport } from "@/lib/pos-xstore-vision";
 import { prisma } from "@/lib/prisma";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { decodePosDocument, posFailureStore } from "@/lib/pos-failure-store";
@@ -32,6 +34,12 @@ const bodySchema = z.object({
   supportsCuadre: z.boolean().optional(),
   supportsExternalReturns: z.boolean().optional(),
   storeId: z.string().min(1).max(64),
+  /*
+   * Qué informe es. Sin el campo, el de hoy, para que nada cambie hasta que la
+   * captura sepa pedir otro. `xstore` es «Productividad de empleado» del punto
+   * de venta de Axo One, desde enero de 2027: ver `lib/pos-xstore.ts`.
+   */
+  formato: z.enum(["productividad-vendedor", "xstore"]).default("productividad-vendedor"),
   // Captura del visor (~100 KB) o el PDF exportado (~32 KB). El techo deja margen.
   imageBase64: z.string().min(1).max(12_000_000),
   // Captura de pantalla o el PDF exportado: el lector acepta los dos.
@@ -86,14 +94,38 @@ export async function POST(request: Request) {
       diagnosticId, diagnosticSaved: diagnosticId !== null
     }, { status: 422, headers: { "Cache-Control": "private, no-store" } });
   };
-  const read = await readPosReport(document, parsed.data.mimeType, trace);
-  if (!read.ok) {
-    return reject("vision", "No se pudo leer el reporte.", [read.error]);
-  }
+  // Lo que viene después --emparejar, ausentes, corte-- es igual para los dos
+  // informes; solo cambia cómo se lee y se comprueba cada uno.
+  let fecha: string;
+  let storeNumber: string | null;
+  let filas: PosCapture[];
+  let conIva: number;
+  if (parsed.data.formato === "xstore") {
+    const read = await readXstoreReport(document, parsed.data.mimeType, trace);
+    if (!read.ok) return reject("vision", "No se pudo leer el informe de Xstore.", [read.error]);
+    const converted = xstoreCaptureRows(read.value);
+    if (!converted.ok) {
+      return reject("validation",
+        converted.pendiente ? "Este informe de Xstore todavía no se puede capturar solo." : "La lectura no cuadra.",
+        converted.error.split("\n"));
+    }
+    ({ rows: filas, conIva } = converted.value);
+    fecha = read.value.from;
+    storeNumber = read.value.storeNumber;
+  } else {
+    const read = await readPosReport(document, parsed.data.mimeType, trace);
+    if (!read.ok) {
+      return reject("vision", "No se pudo leer el reporte.", [read.error]);
+    }
 
-  const converted = posCaptureRows(read.value);
-  if (!converted.ok) {
-    return reject("validation", "La lectura no cuadra.", converted.error.split("\n"));
+    const converted = posCaptureRows(read.value);
+    if (!converted.ok) {
+      return reject("validation", "La lectura no cuadra.", converted.error.split("\n"));
+    }
+    filas = converted.value;
+    conIva = read.value.rows.reduce((s, f) => s + centavos(f.net), 0) / 100;
+    fecha = read.value.from;
+    storeNumber = read.value.storeNumber;
   }
 
   const people = await prisma.user.findMany({
@@ -102,7 +134,7 @@ export async function POST(request: Request) {
     where: { storeId: parsed.data.storeId, ...PERSON_WHERE },
     select: { id: true, name: true, employeeNumber: true }
   });
-  const match = matchPosRows(converted.value, people);
+  const match = matchPosRows(filas, people);
 
   // Un nombre ambiguo detiene TODO: colgarle la venta del día a quien no es le
   // mueve el alcance y la comisión a dos personas a la vez.
@@ -112,7 +144,7 @@ export async function POST(request: Request) {
   }
 
   const unknownNames = new Set(match.unmatched);
-  const externalReturns = converted.value
+  const externalReturns = filas
     .filter(row => row.dailySales < 0 && unknownNames.has(row.name))
     .map(row => ({ posName: row.name, dailySales: row.dailySales }));
 
@@ -137,7 +169,7 @@ export async function POST(request: Request) {
    *
    * Avisa y no detiene: se puede trabajar y no vender. Ver `lib/pos-ausentes`.
    */
-  const diaDelReporte = new Date(`${read.value.from}T00:00:00.000Z`);
+  const diaDelReporte = new Date(`${fecha}T00:00:00.000Z`);
   const horario = Number.isNaN(diaDelReporte.getTime())
     ? []
     : await prisma.schedule.findMany({
@@ -166,20 +198,19 @@ export async function POST(request: Request) {
   let cuadre;
   if (parsed.data.supportsCuadre) {
     const previo = await prisma.posCorte.findFirst({ where: { storeId: store.id, date: diaDelReporte }, orderBy: { revision: "desc" } });
-    const conIva = read.value.rows.reduce((s, f) => s + centavos(f.net), 0) / 100;
-    const sinIva = converted.value.reduce((s, f) => s + centavos(f.dailySales), 0) / 100;
-    const token = firmarLectura({ storeId: store.id, date: read.value.from, revision: previo?.revision ?? 0,
+    const sinIva = filas.reduce((s, f) => s + centavos(f.dailySales), 0) / 100;
+    const token = firmarLectura({ storeId: store.id, date: fecha, revision: previo?.revision ?? 0,
       conIva, sinIva, ventas: match.matched.map(({row, user}) => ({ employeeNumber: user.employeeNumber, dailySales: row.dailySales })),
       externas: externalReturns }, process.env.ADMIN_CAPTURE_SECRET!.trim());
     cuadre = { conIva, sinIva, token, anteriores: previo?.ajustes ?? [],
-      sinAsignar: converted.value.filter(f => unknownNames.has(f.name) && f.dailySales > 0)
+      sinAsignar: filas.filter(f => unknownNames.has(f.name) && f.dailySales > 0)
         .map(f => ({ posName: f.name, dailySales: f.dailySales })) };
   }
   return NextResponse.json({
     cuadre,
     ok: true,
-    date: read.value.from,
-    storeNumber: read.value.storeNumber,
+    date: fecha,
+    storeNumber,
     // Quien no aparece en el reporte NO se toca: no vendió o no trabajó, y eso
     // es distinto de ponerle cero a mano.
     entries: match.matched.map((item) => ({

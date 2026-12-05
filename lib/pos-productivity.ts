@@ -85,6 +85,11 @@ export type PosOutcome<T> = { ok: true; value: T } | { ok: false; error: string 
 /** Fila lista para capturar, ya convertida a lo que guarda Clarvex. */
 export type PosCapture = {
   name: string;
+  /**
+   * El ID de empleado que imprime el POS, si lo imprime. El reporte de hoy no
+   * lo trae; el informe de Xstore sí. Ver `matchPosRows`.
+   */
+  posId?: string | null;
   /** Venta SIN IVA. */
   dailySales: number;
   transactions: number;
@@ -401,6 +406,13 @@ export function sameSurname(left: string, right: string): boolean {
 
 export type PosPerson = { id: string; name: string; employeeNumber: string };
 
+/** «0081893» y «81893» son el mismo número; «DEMO-100» no es ninguno. */
+export function mismoNumero(left: string, right: string): boolean {
+  const limpio = (value: string) => (/^\d+$/.test(value.trim()) ? value.trim().replace(/^0+(?=\d)/, "") : null);
+  const a = limpio(left);
+  return a !== null && a === limpio(right);
+}
+
 export type PosMatch = {
   matched: Array<{ row: PosCapture; user: PosPerson }>;
   unmatched: string[];
@@ -433,11 +445,30 @@ export function matchPosRows(rows: PosCapture[], people: PosPerson[]): PosMatch 
       .map((parte) => parte.trim())
       .filter(Boolean);
 
-    const candidates = people.filter((person) =>
+    let candidates = people.filter((person) =>
       normalize(person.name)
         .split(/\s+/)
         .some((token) => partes.some((parte) => sameSurname(token, parte)))
     );
+
+    /*
+     * ⚠️ **El ID del POS CONFIRMA, no decide.**
+     *
+     * El informe de Xstore imprime un ID de empleado, y si es el mismo número
+     * que Clarvex tiene dado de alta, desempata entre dos personas con el mismo
+     * apellido. Pero no está confirmado que lo sea: si los dos sistemas
+     * numeran distinto, un ID suelto podría coincidir con el número de OTRA
+     * persona. Por eso solo cuenta junto al nombre:
+     *
+     * - el nombre encaja con varias y el ID con una de ellas: es esa;
+     * - el nombre encaja con una y el ID con otra: se contradicen, ambiguo;
+     * - el nombre no encaja con nadie: el ID solo no basta, sin emparejar.
+     */
+    const porId = row.posId ? people.filter((person) => mismoNumero(person.employeeNumber, row.posId ?? "")) : [];
+    if (porId.length === 1 && candidates.length > 0) {
+      const elegido = porId[0];
+      candidates = candidates.some((person) => person.id === elegido.id) ? [elegido] : [...candidates, elegido];
+    }
 
     // Una coincidencia aislada (p. ej. solo el nombre de pila) no basta para
     // descontar dinero. Gerencia puede elegir a esa misma persona al revisar.
