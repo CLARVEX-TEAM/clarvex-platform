@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isApiError, requireSession } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { prisma } from "@/lib/prisma";
 import { esGerencia, type Modalidad } from "@/lib/role-play";
 import { rolePlaysPdf } from "@/lib/role-play-pdf";
@@ -16,7 +17,7 @@ export const runtime = "nodejs";
  * suyos. Un id ajeno no da error: simplemente no sale, igual que si no existiera.
  */
 export async function GET(request: Request) {
-  const session = await requireSession();
+  const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
   const url = new URL(request.url);
   const ids = (url.searchParams.get("ids") ?? "").split(",").map((id) => id.trim()).filter(Boolean).slice(0, 60);

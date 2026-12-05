@@ -99,6 +99,18 @@ test("role play: las rutas exigen gerencia para escribir y pasan por la lista de
   assert.match(leer("app/api/role-plays/[id]/route.ts"), /if \(!esGerencia\(session\)\)/);
   // El PDF de alguien más solo lo saca gerencia.
   assert.match(leer("app/api/role-plays/pdf/route.ts"), /esGerencia\(session\) \? \{\} : \{ evaluatedId: session\.userId \}/);
+  /*
+   * ⚠️ Las tres tienen que aceptar la sesión de Retool: con `requireSession()` a
+   * secas, Clarvex One recibía «Sesion requerida» y la pestaña no cargaba. Pasó
+   * el mismo día que se publicó.
+   */
+  for (const ruta of ["app/api/role-plays/route.ts", "app/api/role-plays/[id]/route.ts", "app/api/role-plays/pdf/route.ts"]) {
+    const fuente = leer(ruta);
+    assert.ok(fuente.includes("requireSessionOrRetool(request"), `${ruta} no acepta la sesión de Retool`);
+    assert.ok(!/requireSession\(\)/.test(fuente), `${ruta} usa requireSession() a secas`);
+  }
+  // Desde Retool el evaluador puede ser inventado: se comprueba que exista antes de guardar.
+  assert.match(alta, /const evaluador = await prisma\.user\.findFirst/);
   const middleware = leer("middleware.ts");
   assert.ok(middleware.includes('"/api/role-plays",'));
   assert.ok(middleware.includes('"/api/role-plays/pdf",'));
