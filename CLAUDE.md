@@ -19,6 +19,31 @@ aquí. Acuerdo completo en `docs/dos-agentes.md`. Lo mínimo:
   (`lib/candados-api.ts`). Las rutas de captura de Retool los saltaban; ver
   `tests/kiosko-camara.test.ts`.
 
+## Role play de venta en Capacitación — 4 de diciembre de 2026
+
+Gerencia observa a alguien del equipo con un cliente --real o actuado-- y marca
+qué hizo de una lista fija; queda con puntaje, tres notas y las dos firmas, y se
+exporta en PDF con la cara del formato en papel que la tienda ya usaba. Vive en
+Clarvex One → Capacitación → «Role play».
+
+- La lista es la del papel de TH San Agustín: 19 puntos en 5 etapas
+  (Prechequeo, Inspirar, Comprometer, Entregar, Celebrar), 8 con estrella.
+  `lib/role-play.ts`. ⚠️ Los `id` no se renombran nunca: son la llave de cada
+  marca guardada.
+- ⚠️ **El puntaje es marcados entre 19, SIN pesos.** Las estrellas no valen más:
+  comprobado con los cuatro formatos llenos --12, 14, 15 y 16 de 19 dan 63, 74,
+  79 y 84 %, lo que imprimió el papel--. Lo calcula el servidor y se GUARDA.
+- ⚠️ **Los cortes de color (75 naranja, 90 verde) se dedujeron**, no venían en el
+  formato: 63 y 74 salieron en rojo, 79 y 84 en naranja. Dónde empieza el verde
+  no se ve en los ejemplos.
+- El PDF (`lib/role-play-pdf.ts`) usa Helvetica, que solo sabe Latin-1: todo
+  texto escrito por una persona pasa por `latin1()` o `pdf-lib` revienta con
+  una comilla tipográfica. Una página por role play; varios salen en un archivo.
+- Las firmas son PNG en data URL guardados en la fila (`RolePlay`, migración
+  `20261204200000_role_play`). No salen en la lista: solo dentro del PDF.
+- Solo GERENTE, SUBGERENTE o admin registran y borran; el resto ve y exporta
+  solo los suyos. Nadie se evalúa a sí mismo.
+
 ## APK 1.8 y centro de soporte — publicados — 19 de septiembre de 2026
 
 ### APK 1.8 / código 10
