@@ -174,6 +174,9 @@ const captureRoutes = new Set([
   "/api/kudos",
   "/api/surveys",
   "/api/training",
+  // Role play de venta: alta, lista y PDF. Cada handler exige gerencia para escribir.
+  "/api/role-plays",
+  "/api/role-plays/pdf",
   "/api/notifications",
   "/api/notifications/read-all",
   "/api/profile",
@@ -191,6 +194,7 @@ const captureRoutePatterns = [
   /^\/api\/inventory\/[^/]+$/,
   /^\/api\/surveys\/[^/]+(?:\/respond)?$/,
   /^\/api\/training\/[^/]+(?:\/view|\/quiz)?$/,
+  /^\/api\/role-plays\/[^/]+$/,
   /^\/api\/notifications\/[^/]+(?:\/read)?$/
 ];
 

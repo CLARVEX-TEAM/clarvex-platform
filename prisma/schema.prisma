@@ -108,6 +108,7 @@ model Store {
   surveys                        Survey[]
   trainingResources              TrainingResource[]
   trainingQuizzes                TrainingQuiz[]
+  rolePlays                      RolePlay[]
   users                          User[]
   aiMemories                     AiMemory[]
   aiPlanHistories                AiPlanHistory[]
@@ -265,6 +266,8 @@ model User {
   authoredTraining              TrainingResource[]            @relation("TrainingAuthor")
   trainingViews                 TrainingResourceView[]        @relation("TrainingViewer")
   trainingAttempts              TrainingAttempt[]             @relation("TrainingAttempts")
+  rolePlaysEvaluated            RolePlay[]                    @relation("RolePlayEvaluado")
+  rolePlaysGiven                RolePlay[]                    @relation("RolePlayEvaluador")
   legalAcceptances              LegalAcceptance[]
   store                         Store                         @relation(fields: [storeId], references: [id])
   webAuthnCredentials           WebAuthnCredential[]
@@ -342,6 +345,38 @@ model TrainingAttempt {
   @@index([userId, createdAt])
   @@index([quizId, createdAt])
   @@index([storeId, createdAt])
+}
+
+/// Role play de venta: gerencia observa a alguien del equipo con un cliente
+/// --real o actuado-- y marca qué hizo de la lista fija de `lib/role-play.ts`.
+///
+/// ⚠️ El puntaje se GUARDA aunque salga de `checks`: es lo que se firmó. Si la
+/// lista cambia algún día, el de un role play viejo no debe moverse solo.
+model RolePlay {
+  id                 String   @id @default(cuid())
+  storeId            String
+  evaluatorId        String
+  evaluatedId        String
+  /// El día del role play, sin hora.
+  date               DateTime @db.Date
+  /// ACTUADO o CON_CLIENTE.
+  modality           String
+  /// Ids marcados de la lista de `lib/role-play.ts`.
+  checks             Json
+  score              Int
+  didWell            String?
+  missed             String?
+  improve            String?
+  /// Firmas como PNG en data URL. Pesan pocos KB y no salen de la tienda.
+  evaluatorSignature String?
+  evaluatedSignature String?
+  createdAt          DateTime @default(now())
+  store              Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  evaluator          User     @relation("RolePlayEvaluador", fields: [evaluatorId], references: [id], onDelete: Cascade)
+  evaluated          User     @relation("RolePlayEvaluado", fields: [evaluatedId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, date])
+  @@index([evaluatedId, date])
 }
 
 model TrainingResourceView {
@@ -440,16 +475,16 @@ model EmployeeNumberAlias {
 }
 
 model PosCorte {
-  id         String   @id @default(cuid())
-  storeId    String
-  date       DateTime @db.Date
-  revision   Int
-  actor      String
-  conIva     Decimal  @db.Decimal(14, 2)
-  sinIva     Decimal  @db.Decimal(14, 2)
-  ajustes    Json
-  createdAt  DateTime @default(now())
-  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  id        String   @id @default(cuid())
+  storeId   String
+  date      DateTime @db.Date
+  revision  Int
+  actor     String
+  conIva    Decimal  @db.Decimal(14, 2)
+  sinIva    Decimal  @db.Decimal(14, 2)
+  ajustes   Json
+  createdAt DateTime @default(now())
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([storeId, date, revision])
 }
