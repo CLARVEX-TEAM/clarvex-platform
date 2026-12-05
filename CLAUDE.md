@@ -19,6 +19,54 @@ aquí. Acuerdo completo en `docs/dos-agentes.md`. Lo mínimo:
   (`lib/candados-api.ts`). Las rutas de captura de Retool los saltaban; ver
   `tests/kiosko-camara.test.ts`.
 
+## Lector del informe de Xstore — preparado, sin activar — 4 de diciembre de 2026
+
+En enero de 2027 entra Axo One con el punto de venta **Oracle Xstore**, y su
+informe diario por persona, «Productividad de empleado», **no se parece** al
+«Productividad del vendedor» que lee hoy `lib/pos-vision.ts`. Manuales en
+`D:\Documents\axo-one\manuales` (el de administración, págs. 54-56).
+
+`lib/pos-xstore.ts` comprueba y convierte; `lib/pos-xstore-vision.ts` lee con
+la MISMA maquinaria que el reporte de hoy (`leerDocumento` en `pos-vision.ts`:
+Bedrock, Gemini de red, relectura y diagnóstico privado). El endpoint
+`/api/admin/capture/kpis/pos-report` acepta `formato: "xstore"`; sin el campo
+sigue leyendo el reporte de hoy, así que nada cambia hasta que Retool lo pida.
+
+⚠️ **Tiene menos cuentas que el reporte de hoy.** Imprime casi solo promedios:
+
+- Las **piezas no vienen impresas**: se deducen de Artículos (media) ×
+  Transacciones. Con el promedio a dos decimales el entero es único mientras
+  haya menos de cien transacciones; si no cae cerca de un entero, algo se leyó
+  mal.
+- Ventas se atan al importe medio, y el pie **«Total»** es la única cuenta que
+  mira el informe entero. Cada fila viene redondeada aparte: once filas del
+  ejemplo suman 47,120.80 y el Total dice 47,120.79, así que la tolerancia es
+  medio centavo por fila.
+- **No hay bruto ni descuento en pesos**, solo un porcentaje de rebaja sin base
+  declarada. El margen DTO NO sale de aquí: va en `null`.
+- ⚠️ **Las fechas vienen DD/MM/AAAA y se convierten en el código**, no las
+  convierte el modelo: «06/07» volviéndose 7 de junio es una venta en el día
+  equivocado que nada detecta.
+
+⚠️ **El ID de empleado CONFIRMA, no decide.** Desempata dos apellidos iguales y
+delata una contradicción con el nombre, pero un ID sin nombre que encaje no
+asigna nada: no está confirmado que Xstore numere igual que Clarvex.
+
+⚠️ **Dos cosas solo las confirma un informe real**, y mientras tanto el informe
+se lee, se comprueba y se archiva, pero NO se captura (`XSTORE_SIN_CONFIRMAR`):
+
+1. **Si «Valor neto · Ventas» trae IVA.** Equivocarse mueve la venta de cada
+   persona un 14 %, y con ella la comisión. Pista: en «Ventas rápidas» Xstore
+   llama «netas» a las ventas SIN impuesto. Se confirma sacando el mismo día los
+   dos informes: si el Total coincide con «Ventas netas», va `false`.
+2. **Cómo cuenta las devoluciones** en las ventas y en el promedio de
+   artículos. Importa por el kardex: contar la pieza devuelta en las ventas Y en
+   su propio movimiento la devuelve al inventario dos veces. Un día con
+   devolución se captura a mano hasta escribir esa regla con un ejemplo real.
+
+Falta en Retool el selector de formato en KPIs; no tiene sentido antes de
+confirmar lo de arriba.
+
 ## APK 1.8 y centro de soporte — publicados — 19 de septiembre de 2026
 
 ### APK 1.8 / código 10

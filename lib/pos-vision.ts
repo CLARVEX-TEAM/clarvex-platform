@@ -272,18 +272,6 @@ export function isVisionConfigured(): boolean {
  * del reporte, venga de donde venga la lectura.
  */
 export async function readPosReport(imageBase64: string, mimeType: string, trace?: PosVisionTrace): Promise<VisionOutcome> {
-  const startedAt = Date.now();
-  const remaining = () => Math.max(0, BUDGET_MS - (Date.now() - startedAt));
-  const key = process.env.GEMINI_API_KEY ?? "";
-  const hasBedrock = bedrockConfigured();
-  if (!key && !hasBedrock) {
-    return { ok: false, error: "La lectura de capturas no está configurada en el servidor." };
-  }
-
-  let invalidReading = false;
-  let lastProblem = "";
-  const prompt = () => `${PROMPT}${invalidReading ? `\n\n${RELECTURA}` : ""}`;
-
   // El formato y las cuentas se comprueban ANTES de elegir la lectura. Antes
   // se devolvía el primer JSON válido y la API rechazaba sus cifras sin fallback.
   const candidate = (text: string): Validation & { retryable?: boolean } => {
@@ -298,6 +286,59 @@ export async function readPosReport(imageBase64: string, mimeType: string, trace
     return capture.ok ? validated : { ok: false, reason: capture.error };
   };
 
+  return leerDocumento({
+    prompt: PROMPT,
+    relectura: RELECTURA,
+    shape: SHAPE,
+    responseSchema: RESPONSE_SCHEMA,
+    candidate,
+    errorTrasReleer: "No pudimos verificar todas las columnas del reporte tras releerlo. " +
+      "Las devoluciones sí están admitidas; no se cambiaron cifras para hacerlas cuadrar. " +
+      "Sube el PDF original de un solo día o una captura directa del POS con todas las columnas visibles; también puedes capturarlo manualmente."
+  }, imageBase64, mimeType, trace);
+}
+
+/**
+ * Lo que distingue a un informe de otro: qué se le pide al modelo y cómo se
+ * decide si lo que devolvió es de fiar. Todo lo demás —el orden de los
+ * proveedores, los tiempos, la relectura y el registro de intentos— es común.
+ *
+ * Existe para que el informe de Xstore (`lib/pos-xstore-vision.ts`) se lea con
+ * EXACTAMENTE la misma maquinaria que el reporte de hoy, en vez de con una
+ * copia que con el tiempo se separaría de esta.
+ */
+export type EncargoDeLectura<T> = {
+  prompt: string;
+  relectura: string;
+  /** La forma del JSON en texto, para Bedrock, que no admite esquema. */
+  shape: string;
+  /** El esquema que se le impone a Gemini. */
+  responseSchema: unknown;
+  /**
+   * Decide si una respuesta vale. `retryable: false` corta los reintentos: es
+   * para lo que ninguna relectura arregla, como un informe de varios días.
+   */
+  candidate: (text: string) => { ok: true; value: T } | { ok: false; reason: string; retryable?: boolean };
+  /** Lo que se le dice a la persona cuando todas las lecturas fallaron las cuentas. */
+  errorTrasReleer: string;
+};
+
+export async function leerDocumento<T>(
+  encargo: EncargoDeLectura<T>, imageBase64: string, mimeType: string, trace?: PosVisionTrace
+): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
+  const startedAt = Date.now();
+  const remaining = () => Math.max(0, BUDGET_MS - (Date.now() - startedAt));
+  const key = process.env.GEMINI_API_KEY ?? "";
+  const hasBedrock = bedrockConfigured();
+  if (!key && !hasBedrock) {
+    return { ok: false, error: "La lectura de capturas no está configurada en el servidor." };
+  }
+
+  let invalidReading = false;
+  let lastProblem = "";
+  const prompt = () => `${encargo.prompt}${invalidReading ? `\n\n${encargo.relectura}` : ""}`;
+  const candidate = encargo.candidate;
+
   if (hasBedrock) {
     // Con un solo proveedor se permite una segunda transcripción del original.
     // Si existe Gemini, se prefiere su lectura independiente tras el fallo.
@@ -305,7 +346,7 @@ export async function readPosReport(imageBase64: string, mimeType: string, trace
     for (let attempt = 0; attempt < attempts && remaining() > 0; attempt++) {
       const attemptStart = Date.now();
       const outcome = await readWithBedrock(
-        `${prompt()}\n\n${SHAPE}`, imageBase64, mimeType, Math.min(TIMEOUT_MS, remaining())
+        `${prompt()}\n\n${encargo.shape}`, imageBase64, mimeType, Math.min(TIMEOUT_MS, remaining())
       );
       if (outcome.ok) {
         const validated = candidate(outcome.text);
@@ -349,7 +390,7 @@ export async function readPosReport(imageBase64: string, mimeType: string, trace
           generationConfig: {
             temperature: 0,
             responseMimeType: "application/json",
-            responseSchema: RESPONSE_SCHEMA,
+            responseSchema: encargo.responseSchema,
             thinkingConfig: { thinkingBudget: 0 }
           }
         })
@@ -383,14 +424,7 @@ export async function readPosReport(imageBase64: string, mimeType: string, trace
     }
   }
 
-  if (invalidReading) {
-    return {
-      ok: false,
-      error: "No pudimos verificar todas las columnas del reporte tras releerlo. " +
-        "Las devoluciones sí están admitidas; no se cambiaron cifras para hacerlas cuadrar. " +
-        "Sube el PDF original de un solo día o una captura directa del POS con todas las columnas visibles; también puedes capturarlo manualmente."
-    };
-  }
+  if (invalidReading) return { ok: false, error: encargo.errorTrasReleer };
   return {
     ok: false,
     error: `El lector no está disponible ahora mismo (${lastProblem || "sin respuesta"}). Intenta de nuevo en un par de minutos; si corre prisa, captura los números a mano.`
