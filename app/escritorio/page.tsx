@@ -23,7 +23,7 @@ const asMoney = (value: number | null) => value === null ? "—" : money(value);
 type Summary = ReturnType<typeof buildDesktopSummary>;
 
 export default function EscritorioDashboard() {
-  const { data, error, reload } = useDesktopData();
+  const { data, error, reload } = useDesktopData("dashboard");
   const { user } = useDesktopChrome();
   const { isDark } = useTheme();
   const [range, setRange] = useState<7 | 14>(14);

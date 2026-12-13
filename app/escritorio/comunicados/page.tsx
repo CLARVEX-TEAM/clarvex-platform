@@ -19,7 +19,7 @@ import {
 import { ShineBorder } from "@/components/magic/ShineBorder";
 
 export default function EscritorioComunicados() {
-  const { data, error, reload } = useDesktopData();
+  const { data, error, reload } = useDesktopData("announcements");
   const toast = useToast();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [title, setTitle] = useState("");

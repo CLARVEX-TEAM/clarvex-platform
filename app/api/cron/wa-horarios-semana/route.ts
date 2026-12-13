@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   const semanas = [estaSemana, new Date(estaSemana.getTime() + 7 * DIA_MS)];
   const ahora = Date.now();
   const stores = await prisma.store.findMany({ select: { id: true, name: true } });
-  const resumen = { tarjeta: 0, texto: 0, push: 0, sinCambios: 0, enEspera: 0, semanas: [] as string[] };
+  const resumen = { tarjeta: 0, texto: 0, push: 0, sinEntrega: 0, sinCambios: 0, enEspera: 0, semanas: [] as string[] };
 
   for (const store of stores) {
     await enviarUniformesPendientes(store.id);
@@ -115,6 +115,7 @@ export async function POST(request: Request) {
           }
         });
         resumen[via] += 1;
+        if (via === "sinEntrega") continue;
         enviados += 1;
         await prisma.retailAlertLog.create({ data: { storeId: store.id, userId: h.persona.id, periodKey: clave, alertType: ALERTA } });
       }

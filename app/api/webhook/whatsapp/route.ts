@@ -15,7 +15,7 @@ import { crearCodigoForms, FORMS_AXO, pideCodigoForms, URL_DEL_SCRIPT } from "@/
 import { pideVincularReloj } from "@/lib/reloj";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { registrarFeedback } from "@/lib/feedback-equipo-db";
-import { textoGracias } from "@/lib/feedback-equipo";
+import { opinionExplicita, textoGracias } from "@/lib/feedback-equipo";
 
 /**
  * Webhook de Evolution API (mensajes entrantes de WhatsApp, evento MESSAGES_UPSERT).
@@ -267,19 +267,19 @@ export async function POST(request: Request) {
     // ── Caso 3: TEXTO = conversación con límite de 10/día ─────────────────
     if (!texto) return NextResponse.json({ ok: true, ignorado: true });
 
-    // Feedback del equipo: si se le pidió su opinión hace menos de 3 días, lo
-    // que escriba se guarda para gerencia y no va al bot de siempre.
-    const feedback = await registrarFeedback({
-      storeId: STORE_ID,
-      userId: empleado.userId,
-      nombre: empleado.name,
-      texto,
-      esAudio: msg.tieneAudio
-    }).catch((error) => {
-      console.error("[webhook/whatsapp] feedback", error instanceof Error ? error.message : error);
-      return null;
-    });
-    if (feedback) {
+    // Solo la respuesta marcada como opinión sale del flujo operativo.
+    if (opinionExplicita(texto)) {
+      const feedback = await registrarFeedback({
+        storeId: STORE_ID, userId: empleado.userId, nombre: empleado.name, texto, esAudio: msg.tieneAudio
+      }).catch(() => undefined);
+      if (!feedback) {
+        await enviarAvisoPorWhatsApp({
+          phone: telefono,
+          text: feedback === null ? "No tienes una encuesta abierta. Tu comentario no se guardó."
+            : "No pude confirmar tu comentario. Inténtalo más tarde."
+        });
+        return NextResponse.json({ ok: true, accion: "feedback_sin_confirmar" });
+      }
       if (feedback.agradecer) {
         await enviarAvisoPorWhatsApp({ phone: telefono, text: textoGracias(empleado.name) });
       } else if (msg.id) {

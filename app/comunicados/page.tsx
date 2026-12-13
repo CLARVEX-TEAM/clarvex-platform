@@ -112,7 +112,7 @@ export default function ComunicadosPage() {
   }
 
   const load = useCallback(
-    () => fetchAppData()
+    () => fetchAppData({ scope: "announcements" })
       .then((payload) => { setData(payload); setAnnouncements(payload.announcements); })
       .catch(() => setData(null)),
     []

@@ -29,7 +29,7 @@ Object.defineProperties(store, {
 // Import estatico: el modulo solo toca `window.localStorage` dentro de sus
 // funciones, no al cargarse, asi que basta con que el sustituto exista antes de
 // llamarlas.
-import { clearAppDataCache, fetchAppData, lastKnownAppData } from "../lib/app-data";
+import { clearAppDataCache, fetchAppData, fetchAppDataSnapshot, lastKnownAppData, writeAppData } from "../lib/app-data";
 
 type Fetch = typeof globalThis.fetch;
 
@@ -103,7 +103,10 @@ test("sin red sirve la ultima copia en vez de fallar", async () => {
 
   const offline = stubOffline();
   try {
-    assert.deepEqual(await fetchAppData(), guardado);
+    const snapshot = await fetchAppDataSnapshot();
+    assert.deepEqual(snapshot.data, guardado);
+    assert.equal(snapshot.stale, true);
+    assert.equal(snapshot.at, JSON.parse(copia).at);
   } finally { offline.restore(); }
 });
 
@@ -115,4 +118,30 @@ test("sin copia y sin red, si falla", async () => {
   try {
     await assert.rejects(() => fetchAppData());
   } finally { offline.restore(); }
+});
+
+test("al publicar se invalida el borrador incluso dentro de los primeros 30 segundos", async () => {
+  clearAppDataCache();
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  let published = false;
+  globalThis.fetch = async (url, init) => {
+    urls.push(String(url));
+    if (init?.method === "POST") published = true;
+    return Response.json({ plans: [{ published }] });
+  };
+  try {
+    assert.equal((await fetchAppData({ scope: "plans" })).plans[0].published, false);
+    await fetchAppData({ scope: "pendings" });
+    await fetchAppData({ scope: "plans", includeInactive: true });
+    await writeAppData("plans", "/api/plans/publish", { method: "POST" });
+    assert.equal(lastKnownAppData({ scope: "plans" }), null);
+    assert.equal(lastKnownAppData({ scope: "plans", includeInactive: true }), null);
+    assert.ok(lastKnownAppData({ scope: "pendings" }));
+    assert.equal((await fetchAppData({ scope: "plans" })).plans[0].published, true);
+    await fetchAppData({ scope: "pendings", before: "next" });
+    await fetchAppData({ scope: "pendings" });
+    assert.deepEqual(urls, ["/api/app-data?scope=plans", "/api/app-data?scope=pendings",
+      "/api/app-data?includeInactive=1&scope=plans", "/api/plans/publish", "/api/app-data?scope=plans", "/api/app-data?scope=pendings&before=next"]);
+  } finally { globalThis.fetch = original; clearAppDataCache(); }
 });

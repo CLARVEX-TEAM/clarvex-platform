@@ -235,15 +235,34 @@ export async function drenar(): Promise<void> {
   }
 }
 
-export async function resumen(): Promise<ReturnType<typeof resumenDeLaCola>> {
-  return resumenDeLaCola(await leerTodo());
+export async function resumen() {
+  const cola = await leerTodo();
+  const errores = cola.filter(op => op.estado === "fallida").sort((a, b) => a.creada - b.creada)
+    .map(({ id, etiqueta, creada, ultimoError, ruta }) => ({
+      id, etiqueta, creada, ultimoError,
+      corregir: ruta === "/api/support" ? "/soporte"
+        : ruta.startsWith("/api/checklist") ? "/checklist" : "/mi-dia#correcciones"
+    }));
+  return { ...resumenDeLaCola(cola), errores };
 }
 
-/** Olvida las que se dieron por perdidas, cuando la persona ya las rehizo. */
-export async function olvidarFallidas(): Promise<void> {
-  const cola = await leerTodo();
-  for (const op of cola) {
-    if (op.estado === "fallida") await borrar(op.id);
+/** Solo resuelve el fallo elegido. La operación conserva cuerpo, orden y clave. */
+export async function resolverFallida(id: string, accion: "descartar" | "reintentar") {
+  if (drenando) return false;
+  drenando = true;
+  try {
+    const op = (await leerTodo()).find(item => item.id === id && item.estado === "fallida");
+    if (!op) return false;
+    if (accion === "descartar") {
+      await borrar(op.id);
+      return !(await leerTodo()).some(item => item.id === id);
+    }
+    const completa = await cuerpoDe(op);
+    if (!completa || !await guardar({ ...completa, estado: "pendiente", ultimoError: null })) return false;
+  } finally {
+    drenando = false;
+    avisar();
   }
-  avisar();
+  await drenar();
+  return true;
 }

@@ -50,7 +50,7 @@ const statusConfig: Record<ScheduleStatus, { label: string; tone: Parameters<typ
 const dayAbbr = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export default function EscritorioEquipo() {
-  const { data, error, reload } = useDesktopData();
+  const { data, error, reload } = useDesktopData("team");
   const toast = useToast();
   const [search, setSearch] = useState("");
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);

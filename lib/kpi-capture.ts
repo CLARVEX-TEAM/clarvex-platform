@@ -1,3 +1,4 @@
+import { includesSalesInput } from "./sales-capture";
 import { sinMetaPorId } from "@/lib/meta-personal";
 import { buildUserByEmployeeNumber } from "@/lib/employee-match";
 import {
@@ -56,11 +57,13 @@ export async function captureKpis(
   traffic: TrafficCaptureEntry[] = [],
   db: Prisma.TransactionClient = prisma
 ): Promise<{ ok: false; errors: string[] } | { ok: true; result: KpiCaptureResult }> {
-  const normalized: NormalizedKpiEntry[] = [];
+  const normalized: (NormalizedKpiEntry & { capture: boolean })[] = [];
   const errors: string[] = [];
   for (const entry of entries) {
     const outcome = normalizeKpiEntry(entry);
-    if (outcome.ok) normalized.push(outcome.value);
+    if (outcome.ok) {
+      normalized.push({ ...outcome.value, capture: includesSalesInput(entry) });
+    }
     else errors.push(outcome.error);
   }
   const normalizedTraffic: NormalizedTraffic[] = [];
@@ -165,6 +168,7 @@ export async function captureKpis(
       weekStart: week.weekStart,
       weekEnd: week.weekEnd,
       dailyGoal: item.dailyGoal,
+      salesCapturedAt: item.capture ? new Date() : undefined,
       dailySales: item.dailySales,
       transactions: item.transactions,
       pieces: item.pieces,
@@ -179,7 +183,11 @@ export async function captureKpis(
     try {
       await db.kpi.upsert({
         where: { userId_date: { userId: item.userId, date: item.date } },
-        update: data,
+        // Cambiar solo la meta no confirma un corte ni borra ventas existentes.
+        update: item.capture ? data : {
+          ...data, dailySales: undefined, transactions: undefined, pieces: undefined,
+          upt: undefined, avgTicket: undefined
+        },
         create: {
           ...data,
           userId: item.userId,

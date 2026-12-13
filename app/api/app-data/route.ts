@@ -4,7 +4,7 @@ import { buildUserDashboardKpi, dashboardDateKey, dashboardDateRange } from "@/l
 import { toKpiPayload } from "@/lib/kpi-payload";
 import { prisma } from "@/lib/prisma";
 import { signR2Url } from "@/lib/r2";
-import { serializarCursos } from "@/lib/pending";
+import { serializePending } from "@/lib/pending";
 import { hoursBalances } from "@/lib/hours-account";
 import { paidDaysBalances } from "@/lib/paid-days-account";
 import { vacationBalances } from "@/lib/vacation-account";
@@ -12,29 +12,42 @@ import { RP_ID } from "@/lib/webauthn";
 
 export const dynamic = "force-dynamic";
 
-function lower(value: string) {
-  return value.toLowerCase().replace("_", " ");
-}
+const HISTORY_SIZE = 25;
+const scopes = ["dashboard", "users", "team", "plans", "pendings", "logs", "announcements"];
 
 export async function GET(request: Request) {
   const session = await requireSession();
   if (isApiError(session)) return session;
+  const params = new URL(request.url).searchParams;
+  const scope = params.get("scope");
+  const cursor = params.get("before");
+  if ((scope !== null && !scopes.includes(scope)) || (cursor !== null &&
+      (scope !== "pendings" || !/^[a-zA-Z0-9_-]{1,128}$/.test(cursor)))) {
+    return NextResponse.json({ error: "Vista o página inválida." }, { status: 400 });
+  }
+  // Sin scope se conserva el contrato de clientes anteriores.
+  const full = scope === null;
+  const dashboard = full || scope === "dashboard";
+  const team = full || scope === "team";
   const manager = session.role !== "ASESOR";
+  const pendingWhere = { storeId: session.storeId, ...(manager ? {} : { ownerId: session.userId }) };
   const own = manager ? {} : { userId: session.userId };
   // Por defecto solo usuarios ACTIVOS y de carne y hueso: un asesor desactivado
   // no debe aparecer en cumpleaños, ranking ni equipo, y el usuario "kiosko"
   // (checklistOnly, el celular del cierre) tampoco — es una cuenta de dispositivo,
   // no un integrante. La pantalla de gestión de equipo (/equipo) pide
   // includeInactive=1 para poder reactivar cuentas y gestionar el modo kiosko.
-  const includeInactive = new URL(request.url).searchParams.get("includeInactive") === "1" && manager;
+  const includeInactive = team && params.get("includeInactive") === "1" && manager;
   const activeFilter = includeInactive ? {} : { active: true, checklistOnly: false };
   const dashboardDate = dashboardDateKey();
   const dashboardRange = dashboardDateRange(dashboardDate);
 
-  const [users, kpis, dashboardRows, plans, pendings, logEntries, announcements, schedules, evidences, commissionRules, commissionStore] = await Promise.all([
-    prisma.user.findMany({ where: { storeId: session.storeId, ...activeFilter }, orderBy: [{ role: "asc" }, { name: "asc" }] }),
-    prisma.kpi.findMany({ where: { storeId: session.storeId, ...own }, orderBy: [{ date: "desc" }, { ranking: "asc" }] }),
-    prisma.kpi.findMany({
+  const [users, kpis, dashboardRows, plans, pendings, history, logEntries, announcements, schedules, evidences, commissionRules, commissionStore] = await Promise.all([
+    cursor ? [] : prisma.user.findMany({ where: { storeId: session.storeId, ...activeFilter }, orderBy: [{ role: "asc" }, { name: "asc" }] }),
+    dashboard || team ? prisma.kpi.findMany({ where: { storeId: session.storeId, ...own,
+      ...(scope === "team" ? { date: { gte: dashboardRange.start, lt: dashboardRange.end } } : {})
+    }, orderBy: [{ date: "desc" }, { ranking: "asc" }] }) : [],
+    dashboard ? prisma.kpi.findMany({
       // Gerencia: todas las filas del día (para el TOTAL de tienda). Asesor: solo la suya.
       where: {
         storeId: session.storeId,
@@ -42,17 +55,24 @@ export async function GET(request: Request) {
         date: { gte: dashboardRange.start, lt: dashboardRange.end }
       },
       select: { dailyGoal: true, dailySales: true, transactions: true, pieces: true, traffic: true }
-    }),
-    prisma.dayPlan.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { userId: session.userId, publishedAt: { not: null } }) }, include: { activities: true }, orderBy: { date: "desc" } }),
-    prisma.pending.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { ownerId: session.userId }) }, include: { cursos: true }, orderBy: [{ priority: "desc" }, { dueDate: "asc" }] }),
-    prisma.storeLog.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { authorId: session.userId }) }, orderBy: { createdAt: "asc" } }),
-    prisma.announcement.findMany({ where: { storeId: session.storeId }, include: { reads: true, reactions: true }, orderBy: { createdAt: "desc" } }),
-    prisma.schedule.findMany({ where: { storeId: session.storeId, ...own }, orderBy: [{ userId: "asc" }, { date: "asc" }] }),
-    prisma.evidence.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { uploadedById: session.userId }) }, orderBy: { createdAt: "desc" } }),
-    prisma.commissionRule.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { OR: [{ role: session.role }, { role: null }] }) }, orderBy: [{ active: "desc" }, { role: "asc" }, { minAchievement: "asc" }] }),
+    }) : [],
+    dashboard || scope === "plans" ? prisma.dayPlan.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { userId: session.userId, publishedAt: { not: null } }) }, include: { activities: true }, orderBy: { date: "desc" } }) : [],
+    !cursor && (dashboard || scope === "pendings") ? prisma.pending.findMany({
+      where: { ...pendingWhere, ...(full ? {} : { status: { not: "COMPLETADO" as const } }) },
+      include: { cursos: true }, orderBy: [{ priority: "desc" }, { dueDate: "asc" }, { id: "asc" }]
+    }) : [],
+    scope === "pendings" ? prisma.pending.findMany({
+      where: { ...pendingWhere, status: "COMPLETADO", ...(cursor ? { id: { lt: cursor } } : {}) },
+      include: { cursos: true }, orderBy: { id: "desc" }, take: HISTORY_SIZE + 1
+    }) : [],
+    full || scope === "logs" ? prisma.storeLog.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { authorId: session.userId }) }, orderBy: { createdAt: "asc" } }) : [],
+    dashboard || scope === "announcements" ? prisma.announcement.findMany({ where: { storeId: session.storeId }, include: { reads: true, reactions: true }, orderBy: { createdAt: "desc" } }) : [],
+    dashboard ? prisma.schedule.findMany({ where: { storeId: session.storeId, ...own, ...(full ? {} : { date: dashboardRange.start }) }, orderBy: [{ userId: "asc" }, { date: "asc" }] }) : [],
+    full ? prisma.evidence.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { uploadedById: session.userId }) }, orderBy: { createdAt: "desc" } }) : [],
+    dashboard ? prisma.commissionRule.findMany({ where: { storeId: session.storeId, ...(manager ? {} : { OR: [{ role: session.role }, { role: null }] }) }, orderBy: [{ active: "desc" }, { role: "asc" }, { minAchievement: "asc" }] }) : [],
     // La BASE de comisión: contra el mínimo o contra la meta. En GUESS ese
     // denominador decide el bracket, y con él el pago.
-    prisma.store.findUnique({ where: { id: session.storeId }, select: { commissionBasis: true } })
+    dashboard ? prisma.store.findUnique({ where: { id: session.storeId }, select: { commissionBasis: true } }) : null
   ]);
   // Gerencia: TOTAL de tienda del día (suma de colaboradores = TOTALES; meta de
   // gerente/subgerente = meta de tienda). Asesor: su única fila del día.
@@ -77,13 +97,13 @@ export async function GET(request: Request) {
   // Saldo de vacaciones REAL (capturado + ganado en aniversarios − tomado en
   // Horarios). El campo crudo de la BD es solo el punto de partida: mostrarlo tal
   // cual enseñaría un número que se desfasa en cuanto alguien toma vacaciones.
-  const vacation = await vacationBalances(users.map((user) => user.id));
+  const vacation = team ? await vacationBalances(users.map((user) => user.id)) : null;
   // Mismo motivo para el pago de días: se gana solo cada semana que se descansa
   // de menos, y el campo crudo se desfasa en silencio.
-  const paid = await paidDaysBalances(users.map((user) => user.id));
+  const paid = team ? await paidDaysBalances(users.map((user) => user.id)) : null;
   // Y el banco de horas, que hasta ahora solo salia por /api/attendance: sin el
   // no habia forma de ver los tres saldos de una persona en el mismo sitio.
-  const hours = await hoursBalances(users.map((user) => user.id));
+  const hours = team ? await hoursBalances(users.map((user) => user.id)) : null;
 
   /*
    * Quién tiene biometría USABLE EN ESTE DOMINIO.
@@ -95,10 +115,10 @@ export async function GET(request: Request) {
    */
   const withCredential = new Set(
     (
-      await prisma.webAuthnCredential.findMany({
+      team ? await prisma.webAuthnCredential.findMany({
         where: { userId: { in: users.map((user) => user.id) }, rpId: RP_ID },
         select: { userId: true }
-      })
+      }) : []
     ).map((credential) => credential.userId)
   );
 
@@ -107,10 +127,10 @@ export async function GET(request: Request) {
     // ve gerencia o el propio colaborador. Cumpleaños y aniversario (birthDate/
     // hireDate) sí son visibles para todo el equipo (celebraciones).
     users: users.map((user) => {
-      const canSeeBalances = manager || user.id === session.userId;
-      const days = vacation.get(user.id);
-      const paidBalance = paid.get(user.id);
-      const hoursBalance = hours.get(user.id);
+      const canSeeBalances = team && (manager || user.id === session.userId);
+      const days = vacation?.get(user.id);
+      const paidBalance = paid?.get(user.id);
+      const hoursBalance = hours?.get(user.id);
       return {
         id: user.id, name: user.name, employeeNumber: user.employeeNumber, role: user.role, avatar: user.name.slice(0, 2).toUpperCase(), photoUrl: user.photoUrl, biometricEnabled: withCredential.has(user.id), lastLoginAt: user.lastLoginAt?.toISOString() ?? null,
         birthDate: user.birthDate ? user.birthDate.toISOString().slice(0, 10) : null,
@@ -162,7 +182,8 @@ export async function GET(request: Request) {
     kpis: kpis.map(toKpiPayload),
     dashboardDaily,
     plans: plans.map((plan) => ({ id: plan.id, userId: plan.userId, date: plan.date.toISOString().slice(0, 10), dailyGoal: Number(plan.dailyGoal), focus: plan.focus, message: plan.message, published: plan.publishedAt !== null, activities: plan.activities.map((activity) => ({ id: activity.id, title: activity.title, completed: activity.completed, autoKey: activity.autoKey })) })),
-    pendings: pendings.map((pending) => ({ id: pending.id, title: pending.title, description: pending.description, category: lower(pending.category), priority: lower(pending.priority), ownerId: pending.ownerId, status: lower(pending.status), dueDate: pending.dueDate.toISOString().slice(0, 10), tipo: pending.tipo === "CURSO" ? ("curso" as const) : ("pendiente" as const), cierreSolicitado: Boolean(pending.cierreSolicitadoAt), cursos: serializarCursos(pending.cursos) })),
+    pendings: [...pendings, ...history.slice(0, HISTORY_SIZE)].map(serializePending),
+    ...(scope === "pendings" ? { nextPendingCursor: history.length > HISTORY_SIZE ? history[HISTORY_SIZE - 1].id : null } : {}),
     logEntries: logEntries.map((entry, index) => ({ id: entry.id, date: entry.createdAt.toISOString(), authorId: entry.authorId, category: entry.category, description: entry.description, evidenceUrl: signedLogEvidence[index] })),
     announcements: announcements.map((announcement, index) => ({ id: announcement.id, title: announcement.title, body: announcement.body, imageUrl: signedAnnouncementImages[index], authorId: announcement.authorId, date: announcement.createdAt.toISOString().slice(0, 10), readBy: announcement.reads.map((read) => read.userId), reactions: announcement.reactions.map((reaction) => ({ emoji: reaction.emoji, userId: reaction.userId })) })),
     // date + status: la fuente de verdad de quién trabaja cada día es el archivo

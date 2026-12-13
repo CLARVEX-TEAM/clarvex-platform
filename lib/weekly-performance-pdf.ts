@@ -1,3 +1,5 @@
+import { splitBudget } from "@/lib/fair-quota";
+import { validateWeeklyExport } from "@/lib/weekly-performance-documents";
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { firstName, type WeeklyCloseColumn } from "@/lib/weekly-close";
 import type { WeeklyPerformanceState } from "@/lib/weekly-performance";
@@ -32,6 +34,7 @@ export async function buildWeeklyPerformancePdf(
   state: WeeklyPerformanceState,
   document: WeeklyPerformanceDocument = "combined"
 ) {
+  validateWeeklyExport(state, document);
   const pdf = await PDFDocument.create();
   const fonts = {
     regular: await pdf.embedFont(StandardFonts.Helvetica),
@@ -144,11 +147,11 @@ function drawQuotaWhatsapp(page: PDFPage, state: WeeklyPerformanceState, fonts: 
   const totalWidth = 154;
   const totalX = x + nameWidth + dayWidth * 7 + 4;
   const people = state.quota.days[0]?.allocations ?? [];
-  const dailyBudget = state.quota.days.length ? round2(state.plan.whatsappBudget / state.quota.days.length) : 0;
+  const budgets = splitBudget(state.plan.whatsappBudget, state.quota.days.length);
 
   cell(page, "PPTO", x, top, nameWidth, 13, { fill: YELLOW, font: fonts.bold, size: 7 });
   state.quota.days.forEach((_, dayIndex) => {
-    cell(page, money(dailyBudget), x + nameWidth + dayIndex * dayWidth, top, dayWidth, 13, {
+    cell(page, money(budgets[dayIndex]), x + nameWidth + dayIndex * dayWidth, top, dayWidth, 13, {
       fill: GREEN, font: fonts.regular, size: 7
     });
   });
@@ -184,7 +187,7 @@ function drawQuotaWhatsapp(page: PDFPage, state: WeeklyPerformanceState, fonts: 
     cell(page, percent(day.percentageTotal), x + nameWidth + dayIndex * dayWidth, totalY, percentWidth, 13, blueCell(fonts, 6.2));
     cell(page, money(sum(day.allocations.map((item) => item.whatsappGoal))), x + nameWidth + dayIndex * dayWidth + percentWidth, totalY, amountWidth, 13, blueCell(fonts, 6.2, "right"));
   });
-  cell(page, money(state.plan.whatsappBudget), totalX, totalY, totalWidth, 13, blueCell(fonts, 7, "right"));
+  cell(page, money(sum(Object.values(state.quota.personTotals).map(p => p.whatsappGoal))), totalX, totalY, totalWidth, 13, blueCell(fonts, 7, "right"));
 }
 
 function drawRdsPage(page: PDFPage, state: WeeklyPerformanceState, fonts: Fonts) {
@@ -198,7 +201,7 @@ function drawRdsPage(page: PDFPage, state: WeeklyPerformanceState, fonts: Fonts)
   const gapWidth = 6;
   const totalWidth = 96;
   const totalX = x + labelWidth + personWidth * 10 + gapWidth;
-  const columns = state.report.columns.slice(0, 10);
+  const columns = state.report.columns;
   let y = 510;
 
   cell(page, "ASESOR", x, y, labelWidth, 16, blueCell(fonts, 7.2));

@@ -1,3 +1,4 @@
+import { buildWeeklyPerformancePdf } from "../lib/weekly-performance-pdf";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
@@ -225,4 +226,36 @@ test("⚠️ las PERDIDAS del RDS van de 0 a 1: cero es rojo, nunca café", asyn
 
   // Los colores NO se tocan: son los extremos que ya traía el formato corporativo.
   assert.match(rds, /<color rgb="FFFF0000"\/><color rgb="FF00B050"\/>/);
+});
+
+test("ningún formato recorta la persona 11 del RDS, aunque la cuota tenga menos", async () => {
+  const oversized = { ...state, report: { ...state.report, columns: Array.from({ length: 11 }, (_, i) => ({ ...columns[0], userId: String(i) })) } };
+  await assert.rejects(buildWeeklyPerformanceWorkbook(oversized, "rds"), /máximo de 10/);
+  await assert.rejects(buildWeeklyPerformancePdf(oversized, "combined"), /máximo de 10/);
+  const quotaOnly = new ExcelJS.Workbook();
+  await quotaOnly.xlsx.load(await buildWeeklyPerformanceWorkbook(oversized, "quota") as unknown as ArrayBuffer);
+  assert.equal(quotaOnly.getWorksheet("CJ")!.getCell("C14").value, "Itzel");
+  assert.equal(quotaOnly.getWorksheet("RDS")!.actualRowCount, 0);
+});
+
+test("el RDS incluye hasta la última persona con nueve o diez columnas", async () => {
+  for (const length of [9, 10]) {
+    const team = Array.from({ length }, (_, i) => ({ ...columns[0], userId: String(i), name: "Persona" + i }));
+    const report = { ...state, report: { ...state.report, columns: team } };
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(await buildWeeklyPerformanceWorkbook(report, "rds") as unknown as ArrayBuffer);
+    assert.deepEqual(team.map((_, i) => book.getWorksheet("RDS")!.getCell(6, 4 + i).value), team.map(p => p.name));
+    assert.ok((await buildWeeklyPerformancePdf(report, "rds")).length > 0);
+  }
+});
+
+test("el Excel conserva el presupuesto y los centavos de cada persona", async () => {
+  const cuota = calculateFairQuota({ dates, people, presence, minimums, whatsappBudget: 1000 });
+  const libro = new ExcelJS.Workbook();
+  const buffer = await buildWeeklyPerformanceWorkbook({ ...state, quota: cuota, plan: { ...state.plan, whatsappBudget: 1000 } });
+  await libro.xlsx.load(buffer as unknown as ArrayBuffer);
+  const cj = libro.getWorksheet("CJ")!;
+  assert.equal(dates.reduce((s, _, i) => s + Math.round(Number(cj.getCell(27, 4 + 2 * i).value) * 100), 0), 100000);
+  cuota.days.forEach((day, i) => day.allocations.forEach((p, j) =>
+    assert.equal(cj.getCell(29 + j, 5 + 2 * i).value, p.whatsappGoal)));
 });

@@ -75,13 +75,14 @@ type MyDay = {
     leftAt: string | null;
     minutesLate: number;
   } | null;
-  performance: { sales: number; goal: number; progress: number; transactions: number; pieces: number };
+  performance: { captured?: boolean; sales: number; goal: number; progress: number; transactions: number; pieces: number };
   /**
    * La venta de la TIENDA. `null` para quien no es gerencia --el servidor ni la
    * consulta-- y también para gerencia cuando nadie ha capturado todavía; el rol
    * es lo único que separa los dos casos. Ver `lib/venta-de-tienda.ts`.
    */
   tienda?: VentaDeTienda | null;
+  metaTienda?: number;
   plan: { id: string; focus: string; message: string; tasks: Array<{ id: string; title: string; completed: boolean }> } | null;
   pendings: Array<{ id: string; title: string; priority: string; status: string; dueDate: string }>;
   announcements: Array<{ id: string; title: string; body: string; date: string; read: boolean }>;
@@ -460,7 +461,7 @@ export default function MyDayPage() {
           la de su turno. Separadas, el recuadro de arriba es EL MISMO que ve un
           asesor: una composición menos que mantener.
         */}
-        <TarjetaTienda datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
+        <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
 
         <BuenFinBanner />
 

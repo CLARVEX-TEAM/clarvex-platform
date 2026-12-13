@@ -15,6 +15,20 @@ test("reparte 10/15 y divide el remanente entre asesores presentes", () => {
   });
 });
 
+test("el saldo sin personal y el reparto en centavos cuadran incluso con un presupuesto pequeño", () => {
+  const dates = Array.from({ length: 7 }, (_, i) => String(i));
+  for (const budget of [0.02, 1000, 1381.06]) {
+    const presence = Object.fromEntries(dates.map(d => [d, people.map(p => p.userId)]));
+    const result = calculateFairQuota({ dates, people, presence, minimums: {}, whatsappBudget: budget });
+    const amounts = result.days.flatMap(d => d.allocations.map(a => Math.round(a.whatsappGoal * 100)));
+    assert.ok(amounts.every(n => n >= 0));
+    assert.equal(amounts.reduce((a,b) => a+b), Math.round(budget * 100));
+  }
+  const partial = calculateFairQuota({ dates, people, presence: Object.fromEntries(dates.slice(0,6).map(d => [d, ["a1"]])), minimums: {}, whatsappBudget: 1000 });
+  assert.equal(partial.personTotals.a1.whatsappGoal, 857.15);
+  assert.match(partial.warnings.join(" "), /142\.85 sin asignar/);
+});
+
 test("los porcentajes y metas se ajustan automáticamente por día", () => {
   const result = calculateFairQuota({
     dates: ["2026-08-23", "2026-08-24"], people,

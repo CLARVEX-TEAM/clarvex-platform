@@ -84,10 +84,11 @@ export type SaveWeeklyPerformanceInput = {
 export async function getWeeklyPerformance(
   storeId: string,
   reportDate: Date,
-  quotaDate?: Date
+  quotaDate?: Date,
+  db: Prisma.TransactionClient = prisma
 ): Promise<WeeklyPerformanceState> {
   const { report } = weeklyPerformancePeriods(reportDate, quotaDate);
-  const saved = await prisma.weeklyPerformanceClose.findUnique({
+  const saved = await db.weeklyPerformanceClose.findUnique({
     where: { storeId_weekStart: { storeId, weekStart: report.weekStart } }
   });
   const storedQuotaStart = saved?.quotaSavedAt
@@ -104,41 +105,41 @@ export async function getWeeklyPerformance(
     store, people, quotaSchedules, reportSchedules, previousSaved,
     history, reportRows, quotaRows, whatsappTarget
   ] = await Promise.all([
-    prisma.store.findUnique({ where: { id: storeId }, select: { id: true, name: true } }),
-    prisma.user.findMany({
+    db.store.findUnique({ where: { id: storeId }, select: { id: true, name: true } }),
+    db.user.findMany({
       where: { storeId, ...PERSON_WHERE, role: { in: [...TEAM_ROLES] } },
       select: { id: true, name: true, role: true, photoUrl: true, employeeNumber: true, hasSalesTarget: true },
       orderBy: [{ role: "asc" }, { name: "asc" }]
     }),
-    prisma.schedule.findMany({
+    db.schedule.findMany({
       where: { storeId, date: { gte: quotaPeriod.weekStart, lte: quotaPeriod.weekEnd } },
       select: { userId: true, date: true, status: true, statusRaw: true }
     }),
-    prisma.schedule.findMany({
+    db.schedule.findMany({
       where: { storeId, date: { gte: report.weekStart, lte: report.weekEnd } },
       select: { userId: true, date: true, status: true, statusRaw: true }
     }),
-    prisma.weeklyPerformanceClose.findUnique({
+    db.weeklyPerformanceClose.findUnique({
       where: { storeId_weekStart: { storeId, weekStart: previousReportStart } },
       select: { plan: true }
     }),
-    prisma.weeklyPerformanceClose.findMany({
+    db.weeklyPerformanceClose.findMany({
       where: { storeId }, orderBy: { weekStart: "desc" }, take: 12,
       select: {
         weekStart: true, weekEnd: true, weekNumber: true, status: true,
         quotaSavedAt: true, reportSavedAt: true, updatedAt: true, plan: true
       }
     }),
-    prisma.kpi.findMany({
+    db.kpi.findMany({
       where: { storeId, date: { gte: report.weekStart, lte: report.weekEnd } },
       include: { user: { select: { name: true, role: true, photoUrl: true } } },
       orderBy: [{ date: "asc" }, { userId: "asc" }]
     }),
-    prisma.kpi.findMany({
+    db.kpi.findMany({
       where: { storeId, date: { gte: quotaPeriod.weekStart, lte: quotaPeriod.weekEnd } },
       select: { date: true, dailyGoal: true }
     }),
-    prisma.kpiTarget.findUnique({
+    db.kpiTarget.findUnique({
       where: { storeId_metric_period: { storeId, metric: "whatsapp", period: "SEMANA" } },
       select: { value: true }
     })
@@ -276,7 +277,36 @@ export async function getWeeklyPerformance(
   };
 }
 
+export class WeeklyConflict extends Error {
+  constructor() {
+    super("La semana o los datos del cierre cambiaron. Actualiza Cuota Justa antes de guardar.");
+  }
+}
+
 export async function saveWeeklyPerformance(
+  storeId: string,
+  reportDate: Date,
+  quotaDate: Date,
+  input: SaveWeeklyPerformanceInput,
+  actor: string
+): Promise<WeeklyPerformanceState> {
+  try {
+    // Incluye la lectura, el recálculo y el cierre. Dos primeros guardados
+    // simultáneos tampoco pueden elegir semanas diferentes para el mismo RDS.
+    return await prisma.$transaction(
+      tx => saveInTransaction(tx, storeId, reportDate, quotaDate, input, actor),
+      { isolationLevel: "Serializable", timeout: 30_000 }
+    );
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2034", "P2002"].includes(error.code)) {
+      throw new WeeklyConflict();
+    }
+    throw error;
+  }
+}
+
+async function saveInTransaction(
+  tx: Prisma.TransactionClient,
   storeId: string,
   reportDate: Date,
   quotaDate: Date,
@@ -285,13 +315,8 @@ export async function saveWeeklyPerformance(
 ): Promise<WeeklyPerformanceState> {
   const { report, quota: quotaPeriod } = weeklyPerformancePeriods(reportDate, quotaDate);
   const scope = input.scope ?? "quota";
-  const current = await prisma.weeklyPerformanceClose.findUnique({
-    where: { storeId_weekStart: { storeId, weekStart: report.weekStart } },
-    select: { status: true }
-  });
-  if (current?.status === "FINALIZED") throw new Error("Este cierre ya fue finalizado y no admite cambios.");
-
-  const preview = await getWeeklyPerformance(storeId, reportDate, quotaDate);
+  const preview = await getWeeklyPerformance(storeId, reportDate, quotaDate, tx);
+  if (preview.status === "FINALIZED") throw new Error("Este cierre ya fue finalizado y no admite cambios.");
   if (scope === "report") {
     const reportSavedAt = new Date();
     const reportSnapshot = {
@@ -304,7 +329,7 @@ export async function saveWeeklyPerformance(
       ...preview.plan,
       quotaWeekStart: dayKey(quotaPeriod.weekStart)
     } as unknown as Prisma.InputJsonValue;
-    await prisma.weeklyPerformanceClose.upsert({
+    await tx.weeklyPerformanceClose.upsert({
       where: { storeId_weekStart: { storeId, weekStart: report.weekStart } },
       update: {
         weekEnd: report.weekEnd,
@@ -330,14 +355,23 @@ export async function saveWeeklyPerformance(
         updatedBy: actor
       }
     });
-    return getWeeklyPerformance(storeId, reportDate, quotaDate);
+    return getWeeklyPerformance(storeId, reportDate, quotaDate, tx);
   }
+
+  const dates = preview.quotaWeek.dates;
+  const mismatched = [...Object.keys(input.minimums), ...Object.keys(input.percentages ?? {})]
+    .some(date => !dates.includes(date));
+  // La primera captura admite días omitidos solo si están vacíos.
+  if (preview.quotaWeek.weekStart !== dayKey(quotaPeriod.weekStart) || mismatched ||
+      !Object.keys(input.minimums).length ||
+      dates.some(date => !Object.hasOwn(input.minimums, date) &&
+        (preview.quotaSavedAt || preview.plan.minimums[date] > 0))) throw new WeeklyConflict();
 
   const plan: WeeklyPerformancePlan = {
     minimums: input.minimums,
     percentages: input.percentages,
     upliftPercent: input.upliftPercent ?? 15,
-    whatsappBudget: input.whatsappBudget ?? 0,
+    whatsappBudget: round2(input.whatsappBudget ?? 0),
     reportWhatsappBudget: preview.report.whatsappBudget,
     quotaWeekStart: dayKey(quotaPeriod.weekStart)
   };
@@ -360,68 +394,66 @@ export async function saveWeeklyPerformance(
   })));
   const planJson = plan as unknown as Prisma.InputJsonValue;
 
-  await prisma.$transaction(async (tx) => {
-    for (const row of goalRows) {
-      const rdv = reconstructRdvWeek(row.date);
-      await tx.kpi.upsert({
-        where: { userId_date: { userId: row.userId, date: row.date } },
-        update: { dailyGoal: row.dailyGoal },
-        create: {
-          userId: row.userId,
-          storeId,
-          date: row.date,
-          dailyGoal: row.dailyGoal,
-          weekNumber: rdv.weekNumber,
-          weekStart: rdv.weekStart,
-          weekEnd: rdv.weekEnd,
-          dailySales: 0,
-          transactions: 0,
-          pieces: 0,
-          upt: 0,
-          avgTicket: 0,
-          ranking: 0,
-          monthlySales: 0,
-          monthlyGoal: 0
-        }
-      });
-    }
-    await tx.weeklyPerformanceClose.upsert({
-      where: { storeId_weekStart: { storeId, weekStart: report.weekStart } },
-      update: {
-        weekEnd: report.weekEnd,
-        weekNumber: report.weekNumber,
-        upliftPercent: plan.upliftPercent,
-        whatsappBudget: plan.whatsappBudget,
-        plan: planJson,
-        quotaSavedAt: new Date(),
-        quotaSavedBy: actor,
-        note: input.note?.trim() || null,
-        updatedBy: actor
-      },
+  for (const row of goalRows) {
+    const rdv = reconstructRdvWeek(row.date);
+    await tx.kpi.upsert({
+      where: { userId_date: { userId: row.userId, date: row.date } },
+      update: { dailyGoal: row.dailyGoal },
       create: {
+        userId: row.userId,
         storeId,
-        weekStart: report.weekStart,
-        weekEnd: report.weekEnd,
-        weekNumber: report.weekNumber,
-        upliftPercent: plan.upliftPercent,
-        whatsappBudget: plan.whatsappBudget,
-        plan: planJson,
-        quotaSavedAt: new Date(),
-        quotaSavedBy: actor,
-        note: input.note?.trim() || null,
-        createdBy: actor,
-        updatedBy: actor
+        date: row.date,
+        dailyGoal: row.dailyGoal,
+        weekNumber: rdv.weekNumber,
+        weekStart: rdv.weekStart,
+        weekEnd: rdv.weekEnd,
+        dailySales: 0,
+        transactions: 0,
+        pieces: 0,
+        upt: 0,
+        avgTicket: 0,
+        ranking: 0,
+        monthlySales: 0,
+        monthlyGoal: 0
       }
     });
-    await tx.kpiTarget.upsert({
-      where: { storeId_metric_period: { storeId, metric: "whatsapp", period: "SEMANA" } },
-      update: { value: plan.whatsappBudget },
-      create: { storeId, metric: "whatsapp", period: "SEMANA", value: plan.whatsappBudget, createdBy: actor }
-    });
+  }
+  await tx.weeklyPerformanceClose.upsert({
+    where: { storeId_weekStart: { storeId, weekStart: report.weekStart } },
+    update: {
+      weekEnd: report.weekEnd,
+      weekNumber: report.weekNumber,
+      upliftPercent: plan.upliftPercent,
+      whatsappBudget: plan.whatsappBudget,
+      plan: planJson,
+      quotaSavedAt: new Date(),
+      quotaSavedBy: actor,
+      note: input.note?.trim() || null,
+      updatedBy: actor
+    },
+    create: {
+      storeId,
+      weekStart: report.weekStart,
+      weekEnd: report.weekEnd,
+      weekNumber: report.weekNumber,
+      upliftPercent: plan.upliftPercent,
+      whatsappBudget: plan.whatsappBudget,
+      plan: planJson,
+      quotaSavedAt: new Date(),
+      quotaSavedBy: actor,
+      note: input.note?.trim() || null,
+      createdBy: actor,
+      updatedBy: actor
+    }
   });
-  await recalculateMonths(storeId, goalRows.map(({ userId, date }) => ({ userId, date })));
+  await tx.kpiTarget.upsert({
+    where: { storeId_metric_period: { storeId, metric: "whatsapp", period: "SEMANA" } },
+    update: { value: plan.whatsappBudget },
+    create: { storeId, metric: "whatsapp", period: "SEMANA", value: plan.whatsappBudget, createdBy: actor }
+  });
+  await recalculateMonths(storeId, goalRows, tx);
 
-  const refreshed = await getWeeklyPerformance(storeId, reportDate, quotaDate);
+  const refreshed = await getWeeklyPerformance(storeId, reportDate, quotaDate, tx);
   if (input.action === "finalize") {
     const finalizedAt = new Date();
     const snapshot: WeeklyPerformanceState = {
@@ -430,7 +462,7 @@ export async function saveWeeklyPerformance(
       finalizedAt: finalizedAt.toISOString(),
       finalizedBy: actor
     };
-    await prisma.weeklyPerformanceClose.update({
+    await tx.weeklyPerformanceClose.update({
       where: { storeId_weekStart: { storeId, weekStart: report.weekStart } },
       data: {
         status: "FINALIZED",
@@ -448,7 +480,7 @@ export async function saveWeeklyPerformance(
         updatedBy: actor
       }
     });
-    return getWeeklyPerformance(storeId, reportDate, quotaDate);
+    return getWeeklyPerformance(storeId, reportDate, quotaDate, tx);
   }
   return refreshed;
 }

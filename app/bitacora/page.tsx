@@ -1,9 +1,10 @@
 "use client";
 
+import { guardarRegistro, type ProgresoRegistro } from "@/lib/guardar-bitacora";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CalendarClock, FileText, ImagePlus, PenLine, X } from "lucide-react";
-import { fetchAppData, type AppData } from "@/lib/app-data";
+import { useOperationalData } from "@/lib/use-app-data";
 import { AppFrame, AppHeader, Badge, Button, Card, EmptyState, FloatingActionButton, Skeleton, StatCard } from "@/components/ui";
 import { SelectorChips } from "@/components/ui/SelectorChips";
 import { ResourceDiscussion } from "@/components/ResourceDiscussion";
@@ -21,8 +22,7 @@ type Categoria = (typeof CATEGORIAS)[number];
 const OPCIONES_CATEGORIA = CATEGORIAS.map((valor) => ({ value: valor, label: valor }));
 
 export default function BitacoraPage() {
-  const [data, setData] = useState<AppData | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const { data, setData, loadError, load, staleLabel } = useOperationalData("logs");
   const [category, setCategory] = useState<Categoria>(CATEGORIAS[0]);
   /*
    * ⚠️ El formulario nace CERRADO. Ocupaba media pantalla por encima de la
@@ -44,16 +44,12 @@ export default function BitacoraPage() {
   const [evidenceNote, setEvidenceNote] = useState("");
   const [formStatus, setFormStatus] = useState("");
   const [formStatusType, setFormStatusType] = useState<"neutral" | "success" | "error">("neutral");
+  const [progreso, setProgreso] = useState<ProgresoRegistro | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
   const preview = useMemo(() => evidence ? URL.createObjectURL(evidence) : null, [evidence]);
 
-  const load = useCallback(() => {
-    setLoadError(false);
-    fetchAppData().then(setData).catch(() => setLoadError(true));
-  }, []);
 
-  useEffect(() => { void load(); }, [load]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -84,30 +80,22 @@ export default function BitacoraPage() {
     setSubmitting(true);
     setFormStatus("Guardando..."); setFormStatusType("neutral");
     try {
-      const response = await fetch("/api/logs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category, description }) });
-      const payload = await response.json() as { logEntry?: AppData["logEntries"][number]; error?: string };
-      if (!response.ok || !payload.logEntry) { setFormStatusType("error"); setFormStatus(payload.error ?? "No se pudo guardar el registro."); return; }
-      if (comment.trim()) {
-        const commentResponse = await fetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logEntryId: payload.logEntry.id, body: comment }) });
-        if (!commentResponse.ok) { setFormStatusType("error"); setFormStatus("Registro guardado, pero el comentario no pudo guardarse."); return; }
-      }
-      if (evidence) {
-        const form = new FormData();
-        form.set("file", evidence);
-        form.set("note", evidenceNote);
-        form.set("logEntryId", payload.logEntry.id);
-        const evidenceResponse = await fetch("/api/evidences/upload", { method: "POST", body: form });
-        if (!evidenceResponse.ok) { setFormStatusType("error"); setFormStatus("Registro guardado, pero la evidencia no pudo subirse."); return; }
-      }
-      setData({ ...data, logEntries: [...data.logEntries, payload.logEntry] });
+      await guardarRegistro({ category, description, comment, evidence, evidenceNote }, progreso, paso => {
+        setProgreso(paso);
+        const entry = paso.registro;
+        if (entry) setData(actual => !actual || actual.logEntries.some(item => item.id === entry.id)
+          ? actual : { ...actual, logEntries: [...actual.logEntries, entry] });
+      });
+      setProgreso(null);
       setDescription(""); setComment(""); setEvidence(null); setEvidenceNote(""); setFormStatusType("success"); setFormStatus("Registro guardado.");
       // Se cierra solo: el registro ya esta en la lista de abajo, que es la
       // confirmacion real. Dejarlo abierto invita a guardarlo dos veces.
       setCreando(false);
       setSaved(true);
       setTimeout(() => setSaved(false), 1600);
-    } catch {
-      setFormStatusType("error"); setFormStatus("No se pudo guardar el registro.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "No se pudo guardar el registro.";
+      setFormStatusType("error"); setFormStatus(message);
     } finally {
       setSubmitting(false);
     }
@@ -117,6 +105,12 @@ export default function BitacoraPage() {
     <>
       <AppHeader title="Bitacora" subtitle="Registro cronologico de operacion de tienda." backHref="/manager" />
       <AppFrame>
+        {staleLabel && (
+          <div role="status" className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-panel p-3 text-sm">
+            <span>No se pudo actualizar. {staleLabel}</span>
+            <button type="button" className="py-2 font-semibold text-volt" onClick={() => void load(true)}>Reintentar</button>
+          </div>
+        )}
         <Card className="mb-3 py-3">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -176,29 +170,29 @@ export default function BitacoraPage() {
             {compacto ? (
             <div>
               <p className="mb-2 text-xs font-bold text-muted">Categoria</p>
-              <SelectorChips options={OPCIONES_CATEGORIA} value={category} onChange={setCategory} ariaLabel="Categoria del registro" />
+              <SelectorChips options={OPCIONES_CATEGORIA} value={category} onChange={valor => { if (!submitting && !progreso?.registro) setCategory(valor); }} ariaLabel="Categoria del registro" />
             </div>
             ) : (
-            <select value={category} onChange={(event) => setCategory(event.target.value as Categoria)} aria-label="Categoria del registro" className="fuera-de-papel min-h-12 rounded-2xl border border-line/80 bg-panel/75 px-3 py-3 text-ink outline-hidden transition focus:border-volt focus:ring-4 focus:ring-volt/15">
+            <select disabled={submitting || Boolean(progreso?.registro)} value={category} onChange={(event) => setCategory(event.target.value as Categoria)} aria-label="Categoria del registro" className="fuera-de-papel min-h-12 rounded-2xl border border-line/80 bg-panel/75 px-3 py-3 text-ink outline-hidden transition focus:border-volt focus:ring-4 focus:ring-volt/15">
               {CATEGORIAS.map((valor) => <option key={valor}>{valor}</option>)}
             </select>
             )}
-            <textarea value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-20 rounded-2xl border border-line/80 bg-panel/75 px-3 py-2.5 text-ink outline-hidden transition placeholder:text-ink/34 focus:border-volt focus:ring-4 focus:ring-volt/15" placeholder="Descripcion del registro" required />
-            <textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} className="min-h-16 rounded-2xl border border-line/80 bg-panel/75 px-3 py-2.5 text-ink outline-hidden transition placeholder:text-ink/34 focus:border-volt focus:ring-4 focus:ring-volt/15" placeholder="Comentario adicional (opcional)" />
+            <textarea disabled={submitting || Boolean(progreso?.registro)} value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-20 rounded-2xl border border-line/80 bg-panel/75 px-3 py-2.5 text-ink outline-hidden transition placeholder:text-ink/34 focus:border-volt focus:ring-4 focus:ring-volt/15" placeholder="Descripcion del registro" required />
+            <textarea disabled={submitting || progreso?.comentarioGuardado} value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} className="min-h-16 rounded-2xl border border-line/80 bg-panel/75 px-3 py-2.5 text-ink outline-hidden transition placeholder:text-ink/34 focus:border-volt focus:ring-4 focus:ring-volt/15" placeholder="Comentario adicional (opcional)" />
             {preview ? (
               <div className={`relative h-40 overflow-hidden rounded-2xl ${compacto ? "bg-panel" : "bg-slate-100 dark:bg-slate-700"}`}>
                 <Image src={preview} alt="Vista previa de evidencia" fill sizes="360px" className="object-cover" unoptimized />
-                <button type="button" onClick={() => setEvidence(null)} className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/90" aria-label="Quitar evidencia"><X size={16} /></button>
+                <button type="button" disabled={submitting} onClick={() => setEvidence(null)} className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/90" aria-label="Quitar evidencia"><X size={16} /></button>
               </div>
             ) : null}
             <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line bg-panel text-sm font-semibold text-ink">
               <ImagePlus size={17} /> {evidence ? "Cambiar evidencia" : "Agregar evidencia"}
-              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir archivo de evidencia" className="sr-only" onChange={(event) => setEvidence(event.target.files?.[0] ?? null)} />
+              <input type="file" disabled={submitting} accept="image/jpeg,image/png,image/webp" aria-label="Subir archivo de evidencia" className="sr-only" onChange={(event) => setEvidence(event.target.files?.[0] ?? null)} />
             </label>
-            {evidence ? <input value={evidenceNote} onChange={(event) => setEvidenceNote(event.target.value)} maxLength={500} className="min-h-12 rounded-2xl border border-line bg-panel px-3 outline-hidden focus:border-volt" placeholder="Nota de evidencia (opcional)" /> : null}
+            {evidence ? <input disabled={submitting} value={evidenceNote} onChange={(event) => setEvidenceNote(event.target.value)} maxLength={500} className="min-h-12 rounded-2xl border border-line bg-panel px-3 outline-hidden focus:border-volt" placeholder="Nota de evidencia (opcional)" /> : null}
             {formStatus ? <p className={`text-sm font-semibold ${formStatusType === "success" ? (compacto ? "text-mint" : "text-emerald-600 dark:text-emerald-400") : formStatusType === "error" ? (compacto ? "text-orchid" : "text-rose-600 dark:text-rose-400") : "text-muted"}`}>{formStatus}</p> : null}
             <Button type="submit" className="w-full" loading={submitting} success={saved} icon={<FileText size={17} />}>
-              Guardar registro
+              {progreso?.registro ? "Completar registro" : "Guardar registro"}
             </Button>
           </form>
         </Card>

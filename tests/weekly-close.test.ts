@@ -113,12 +113,13 @@ test("meta WhatsApp: sin PPTO capturado no hay metas", () => {
 });
 
 test("reparto por días laborados: gerente 10% fijo por día (como HORARIOS)", () => {
-  // Itzel (gerente) labora los 7 días → 10% del PPTO = $138.11 (igual que la referencia)
+  // Itzel (gerente) labora los 7 días → el residuo mayor corresponde a los dos asesores
   const roles = new Map<string, KpiReportItem["role"]>([["g1", "GERENTE"], ["a1", "ASESOR"], ["a2", "ASESOR"]]);
   const presence = new Map<string, Set<string>>();
   for (let day = 1; day <= 7; day += 1) presence.set(`2026-06-0${day}`, new Set(["g1", "a1", "a2"]));
   const result = distributeWhatsappBudget(1_381.06, presence, roles);
-  assert.equal(result.get("g1"), 138.11); // 10% × PPTO
+  assert.equal(result.get("g1"), 138.10);
+  assert.equal([...result.values()].reduce((s, v) => s + Math.round(v * 100), 0), 138106);
   // Los asesores se reparten el 90% en partes iguales: 45% cada uno
   assert.equal(result.get("a1"), 621.48);
   assert.equal(result.get("a2"), 621.48);

@@ -2,9 +2,8 @@
  * Feedback del equipo por WhatsApp: los textos y las reglas, sin base de datos.
  *
  * Gerencia manda a cada asesor un mensaje de disculpa por la semana de avisos
- * y le pide su opinión de la app. Lo que conteste en los días siguientes NO va
- * al bot de siempre: se guarda como feedback y se le agradece UNA vez. Ver
- * `lib/feedback-equipo-db.ts` y `scripts/pedir-feedback-equipo.ts`.
+ * y le pide su opinión. Solo el mensaje que identifica como opinión se
+ * guarda para el equipo. Ver `lib/feedback-equipo-db.ts` y `scripts/pedir-feedback-equipo.ts`.
  *
  * Va aparte de la parte con Prisma para poder probarlo: `lib/prisma` lanza
  * fuera de la configuración de integración.
@@ -43,17 +42,24 @@ export function textoPedido(nombre: string | null | undefined): string {
     "Aprovecha la herramienta: ahí puedes ver tu horario, tus pendientes y tu avance cuando quieras, sin tener que preguntar.",
     "Detrás de Clarvex Team está *Clarvex Technology*, la empresa que la creó y la sigue mejorando. Somos *Adrián Luna, Israel González, Ángel Martínez y Hannia Valencia*, y lo que nos digas llega directo a nosotros.",
     "Por eso queremos escucharte. Contéstanos aquí mismo, con toda confianza:\n1. ¿Qué te sirve más de los avisos y de la app?\n2. ¿Qué te estorba o te sobra?\n3. ¿Qué mejorarías o qué te gustaría que hiciera?",
+    "Durante los próximos 3 días empieza cada comentario con *Mi opinión* y luego escribe o dicta tu idea. Para consultar tu horario u otra cosa, pregunta como siempre.",
     "Gracias por tu apoyo. 🙌"
   ].join("\n\n");
 }
 
 export function textoGracias(nombre: string | null | undefined): string {
   const primero = primerNombre(nombre);
-  return `¡Gracias${primero ? `, ${primero}` : ""}! 🙌 Tu comentario ya le llegó al equipo de Clarvex Technology. Lo vamos a revisar con calma y te contaremos qué cambiamos gracias a lo que nos dijiste. Si se te ocurre algo más, escríbelo aquí cuando quieras.`;
+  return `¡Gracias${primero ? `, ${primero}` : ""}! 🙌 Tu comentario ya le llegó al equipo de Clarvex Technology. Lo vamos a revisar con calma y te contaremos qué cambiamos gracias a lo que nos dijiste. Para agregar algo, vuelve a empezar con *Mi opinión*.`;
 }
 
 /** ¿Un pedido hecho en `pedidoEn` sigue abierto en `ahora`? */
 export function pedidoVigente(pedidoEn: Date, ahora: Date): boolean {
   const transcurrido = ahora.getTime() - pedidoEn.getTime();
   return transcurrido >= 0 && transcurrido <= VENTANA_FEEDBACK_MS;
+}
+
+/** La intención se confirma por mensaje, también al dictar. */
+export function opinionExplicita(texto: string): string | null {
+  const match = /^(?:mi\s+opini[oó]n\b[\s:,.¡!–-]*|(?:opini[oó]n|feedback)\s*:\s*)([\s\S]*)$/iu.exec(texto.trim());
+  return match?.[1].trim() || null;
 }

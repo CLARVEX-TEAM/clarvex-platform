@@ -11,14 +11,15 @@ import {
   duracionCorta,
   faltanParaEntrar,
   momentoDelDia,
+  mensajeSinTurno,
   type EntradaMomento
 } from "@/lib/mi-dia-momento";
 
 const ZONA_TIENDA = "America/Monterrey";
 
-type Turno = { start: string | null; end: string | null; summary: string } | null;
+type Turno = { status?: string; start: string | null; end: string | null; summary: string } | null;
 type Asistencia = { status: string; leftAt: string | null } | null;
-type Rendimiento = { sales: number; goal: number; transactions: number; pieces: number };
+type Rendimiento = { captured?: boolean; sales: number; goal: number; transactions: number; pieces: number };
 type Uniforme = { top: string; bottom: string } | null;
 
 function minutosEnLaTienda(fecha: Date): number {
@@ -78,12 +79,14 @@ export function ResumenDelDia({
 
   const entrada: EntradaMomento = {
     minutosAhora: ahora ? minutosEnLaTienda(ahora) : null,
+    estadoHorario: shift?.status,
     inicio: shift?.start ?? null,
     fin: shift?.end ?? null,
     estadoAsistencia: attendance?.status ?? null,
     salida: attendance?.leftAt ?? null
   };
   const momento = momentoDelDia(entrada);
+  const aviso = mensajeSinTurno(entrada);
   const avance = performance.goal > 0 ? performance.sales / performance.goal : null;
   const saludo = momento === "cierre" ? "Cerraste" : momento === "antes" ? "Buen día" : "Hola";
 
@@ -103,11 +106,17 @@ export function ResumenDelDia({
         <div className="relative">
           {momento === null ? (
             <div aria-hidden className="h-[104px] animate-pulse rounded-xl bg-white/20" />
-          ) : momento === "libre" ? (
+          ) : momento === "libre" || momento === "pendiente" ? (
             <div className="min-h-[104px]">
               <p className="text-sm font-medium text-white/80">Hoy</p>
-              <p className="mt-2 text-3xl font-semibold tracking-[-0.035em]">Descansas</p>
-              <p className="mt-2 text-sm text-white/80">{shift?.summary ?? "No tienes turno cargado para hoy."}</p>
+              <p className="mt-2 text-3xl font-semibold tracking-[-0.035em]">{aviso.titulo}</p>
+              <p className="mt-2 text-sm text-white/80">{aviso.detalle}</p>
+            </div>
+          ) : performance.captured === false && momento !== "antes" ? (
+            <div className="min-h-[104px]">
+              <p className="text-sm">Venta de hoy</p>
+              <p className="mt-2 text-2xl font-semibold">Sin captura</p>
+              {performance.goal > 0 ? <p className="mt-2 text-sm">Meta {money(performance.goal)}</p> : null}
             </div>
           ) : momento === "antes" ? (
             <div className="min-h-[104px]">
@@ -150,10 +159,10 @@ export function ResumenDelDia({
         </div>
       </section>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      {performance.captured !== false && <div className="mt-3 grid grid-cols-2 gap-3">
         <Kpi label="Tickets" value={performance.transactions} detail={`${razon(performance.pieces, performance.transactions)} UPT`} icon={<TicketCheck size={17} strokeWidth={1.8} />} />
         <Kpi label="Prendas" value={performance.pieces} detail="Vendidas hoy" icon={<ShoppingBag size={17} strokeWidth={1.8} />} />
-      </div>
+      </div>}
 
     </header>
   );

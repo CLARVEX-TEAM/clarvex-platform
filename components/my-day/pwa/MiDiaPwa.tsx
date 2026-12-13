@@ -76,13 +76,14 @@ type MyDay = {
     leftAt: string | null;
     minutesLate: number;
   } | null;
-  performance: { sales: number; goal: number; progress: number; transactions: number; pieces: number };
+  performance: { captured?: boolean; sales: number; goal: number; progress: number; transactions: number; pieces: number };
   /**
    * La venta de la TIENDA. `null` para quien no es gerencia --el servidor ni la
    * consulta-- y también para gerencia cuando nadie ha capturado todavía; el rol
    * es lo único que separa los dos casos. Ver `lib/venta-de-tienda.ts`.
    */
   tienda?: VentaDeTienda | null;
+  metaTienda?: number;
   plan: { id: string; focus: string; message: string; tasks: Array<{ id: string; title: string; completed: boolean }> } | null;
   pendings: Array<{ id: string; title: string; priority: string; status: string; dueDate: string }>;
   announcements: Array<{ id: string; title: string; body: string; date: string; read: boolean }>;
@@ -454,7 +455,8 @@ export default function MyDayPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-ink">{pending.title}</span>
                   <span className="mt-0.5 block text-xs text-muted">
-                    {pending.priority === "HIGH" ? "Prioridad alta" : `Para ${shortDate(pending.dueDate)}`}
+                    {pending.priority === "CRITICA" ? "Prioridad crítica · " : pending.priority === "ALTA" ? "Prioridad alta · " : ""}
+                    Vence el {shortDate(pending.dueDate)}
                   </span>
                 </span>
                 <ChevronRight size={17} className="shrink-0 text-muted" />
@@ -471,7 +473,7 @@ export default function MyDayPage() {
           </div>
         </section>
 
-        <TarjetaTienda datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
+        <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
         <BuenFinBanner />
         <BandaCampana />
 

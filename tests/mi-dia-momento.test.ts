@@ -59,9 +59,18 @@ test("un dia de descanso NO enseña cuenta atras, aunque traiga horario", () => 
 });
 
 test("sin horario no se inventa uno", () => {
-  assert.equal(momentoDelDia({ ...base, inicio: null, fin: null }), "libre");
-  assert.equal(momentoDelDia({ ...base, inicio: "10:30", fin: null }), "libre");
-  assert.equal(momentoDelDia({ ...base, inicio: "Jornada programada", fin: "21:00" }), "libre");
+  assert.equal(momentoDelDia({ ...base, inicio: null, fin: null }), "pendiente");
+  assert.equal(momentoDelDia({ ...base, inicio: "10:30", fin: null }), "pendiente");
+  assert.equal(momentoDelDia({ ...base, inicio: "Jornada programada", fin: "21:00" }), "pendiente");
+});
+
+test("el horario distingue descanso explícito, inventario y vacaciones aun sin asistencia", () => {
+  const sinHoras = { ...base, inicio: null, fin: null };
+  for (const estadoHorario of ["OFF", "VACATION", "PAID_DAY"]) {
+    assert.equal(momentoDelDia({ ...sinHoras, estadoHorario }), "libre");
+  }
+  assert.equal(momentoDelDia({ ...sinHoras, estadoHorario: "INVENTORY" }), "pendiente");
+  assert.equal(momentoDelDia({ ...base, estadoHorario: "INVENTORY", minutosAhora: 720 }), "turno");
 });
 
 test("haber marcado salida manda sobre el reloj", () => {

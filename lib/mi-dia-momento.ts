@@ -21,7 +21,7 @@
  * abrir la app a las 9:15, a las 14:00 y a las 21:30 del mismo día.
  */
 
-export type MomentoDelDia = "antes" | "turno" | "cierre" | "libre";
+export type MomentoDelDia = "antes" | "turno" | "cierre" | "libre" | "pendiente";
 
 /**
  * Los estados de asistencia en los que la persona NO trabaja hoy.
@@ -47,9 +47,32 @@ export type EntradaMomento = {
   fin: string | null;
   /** Estado de asistencia de hoy, si ya hay fila. */
   estadoAsistencia: string | null;
+  estadoHorario?: string | null;
   /** Hora de salida marcada, si ya se fue. */
   salida: string | null;
 };
+
+function estadoSinTurno(entrada: EntradaMomento) {
+  if (entrada.estadoAsistencia && NO_LABORA.has(entrada.estadoAsistencia)) return entrada.estadoAsistencia;
+  const estado = entrada.estadoHorario;
+  return estado && ["OFF", "VACATION", "PAID_DAY", "TERMINATED"].includes(estado) ? estado : null;
+}
+
+export function mensajeSinTurno(entrada: EntradaMomento) {
+  switch (estadoSinTurno(entrada)) {
+    case "VACATION": return { titulo: "Vacaciones", detalle: "Hoy estás de vacaciones." };
+    case "PAID_DAY": return { titulo: "Día pagado", detalle: "Hoy no tienes jornada." };
+    case "TERMINATED": return { titulo: "Sin turno", detalle: "Consulta a gerencia si tienes dudas." };
+    case "OFF":
+    case "REST": return { titulo: "Descansas", detalle: "Hoy es tu día de descanso." };
+    default: return {
+      titulo: entrada.estadoHorario === "INVENTORY" ? "Inventario" : "Horario pendiente",
+      detalle: entrada.estadoHorario || entrada.inicio || entrada.fin
+        ? "Falta confirmar el horario completo. Consulta a gerencia."
+        : "Aún no se ha cargado tu turno de hoy. Confírmalo con gerencia."
+    };
+  }
+}
 
 /** `HH:MM` → minutos desde la medianoche. `null` si no es una hora. */
 export function minutosDeHora(valor: string | null): number | null {
@@ -69,7 +92,7 @@ export function minutosDeHora(valor: string | null): number | null {
  * sé», no elegir un momento por su cuenta.
  */
 export function momentoDelDia(entrada: EntradaMomento): MomentoDelDia | null {
-  if (entrada.estadoAsistencia && NO_LABORA.has(entrada.estadoAsistencia)) return "libre";
+  if (estadoSinTurno(entrada)) return "libre";
 
   const inicio = minutosDeHora(entrada.inicio);
   const fin = minutosDeHora(entrada.fin);
@@ -82,7 +105,7 @@ export function momentoDelDia(entrada: EntradaMomento): MomentoDelDia | null {
    * acabaría enseñando una cuenta atrás contra una hora inventada. Mejor decir
    * que no hay turno cargado.
    */
-  if (inicio === null || fin === null) return "libre";
+  if (inicio === null || fin === null || inicio === fin) return "pendiente";
 
   // Ya marcó salida: se fue, pase lo que pase con el reloj. Seguir diciendo
   // «te faltan» a quien ya cerró convierte el resumen en un reproche.

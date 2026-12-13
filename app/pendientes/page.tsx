@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EstadoPendiente } from "@/components/pendientes/EstadoPendiente";
 import { AvanceDeCursos, AvisoCierrePedido, TipoYCursos } from "@/components/pendientes/CursosDelPendiente";
 import { AlertTriangle, ClipboardCheck, Pencil, Plus, Sparkles, Trash2, UserRound, X } from "lucide-react";
-import { fetchAppData, type AppData } from "@/lib/app-data";
+import { useOperationalData } from "@/lib/use-app-data";
+import { writeAppData } from "@/lib/app-data";
 import { useSession } from "@/lib/use-session";
 import { isOpenPending, type CursoDePendiente, type Pending, type User } from "@/lib/types";
 import { AppFrame, AppHeader, Badge, Card, EmptyState, FloatingActionButton, priorityTone, Skeleton, statusTone } from "@/components/ui";
@@ -15,6 +16,7 @@ import { DeleteButton, SaveButton } from "@/components/ActionButtons";
 import { useInterfazCompacta, useSuperficiePwa } from "@/lib/superficie-pwa";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Capa } from "@/components/Capa";
+import { PendingHistory } from "@/components/pendientes/PendingHistory";
 import { useToast } from "@/components/Toast";
 import { AppDatePicker, AppInput, AppSelect, AppTextarea, type SelectOption } from "@/components/forms";
 import { PullToRefresh } from "@/components/PullToRefresh";
@@ -53,7 +55,7 @@ type Filter = "todos" | "urgentes" | "hoy";
 
 export default function PendientesPage() {
   const { session } = useSession();
-  const [data, setData] = useState<AppData | null>(null);
+  const { data, setData, loadError, load, staleLabel } = useOperationalData("pendings");
   const [filter, setFilter] = useState<Filter>("todos");
   /*
    * ⚠️ El formulario de crear nace CERRADO, y ese es el cambio que importa de
@@ -104,23 +106,24 @@ export default function PendientesPage() {
     }
   }
 
-  const load = useCallback(() => fetchAppData().then(setData).catch(() => setData(null)), []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   if (!data) {
     return (
       <>
-        <AppHeader title="Pendientes" subtitle="Cargando handover desde PostgreSQL." backHref="/manager" />
+        <AppHeader title="Pendientes" subtitle={loadError ? "No se pudo actualizar la información." : "Cargando…"} backHref="/manager" />
         <AppFrame>
-          <div className="space-y-3">
+          {loadError ? (
+            <Card className="text-center">
+              <p role="alert">Revisa tu conexión e inténtalo de nuevo.</p>
+              <button type="button" className="mt-3 px-4 py-2 font-semibold text-volt" onClick={() => void load()}>Reintentar</button>
+            </Card>
+          ) : <div className="space-y-3">
             <Skeleton className="h-12 rounded-full" />
             <Skeleton className="h-40 rounded-[28px]" />
             <Skeleton className="h-32 rounded-[28px]" />
             <Skeleton className="h-32 rounded-[28px]" />
-          </div>
+          </div>}
         </AppFrame>
       </>
     );
@@ -199,7 +202,7 @@ export default function PendientesPage() {
     const wasEdit = editId;
     setSubmitting(true);
     try {
-      const response = await fetch(wasEdit ? `/api/pendings/${wasEdit}` : "/api/pendings", {
+      const response = await writeAppData("pendings", wasEdit ? `/api/pendings/${wasEdit}` : "/api/pendings", {
         method: wasEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -225,7 +228,7 @@ export default function PendientesPage() {
   /** Gerencia marca o desmarca un curso de la matriz a mano. */
   async function marcarCurso(pendingId: string, curso: CursoDePendiente, hecho: boolean) {
     try {
-      const response = await fetch(`/api/pendings/${pendingId}/cursos`, {
+      const response = await writeAppData("pendings", `/api/pendings/${pendingId}/cursos`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cursoId: curso.id, hecho })
@@ -247,7 +250,7 @@ export default function PendientesPage() {
     const previous = data.pendings;
     setData({ ...data, pendings: data.pendings.filter((item) => item.id !== id) });
     try {
-      const response = await fetch(`/api/pendings/${id}`, { method: "DELETE" });
+      const response = await writeAppData("pendings", `/api/pendings/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("No se pudo eliminar.");
     } catch {
       setData({ ...data, pendings: previous });
@@ -260,7 +263,7 @@ export default function PendientesPage() {
 
   async function changeStatus(id: string, status: "PENDIENTE" | "EN_PROCESO" | "COMPLETADO") {
     if (!data) return;
-    const response = await fetch(`/api/pendings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    const response = await writeAppData("pendings", `/api/pendings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
     const payload = await response.json() as { pending?: Pending; error?: string };
     if (response.ok && payload.pending) {
       setData({ ...data, pendings: data.pendings.map((item) => item.id === id ? payload.pending! : item) });
@@ -273,8 +276,14 @@ export default function PendientesPage() {
   return (
     <>
       <AppHeader title="Pendientes" subtitle={isAdvisor ? "Tus pendientes asignados." : "Handover, responsables y fechas limite."} backHref={isAdvisor ? "/advisor" : "/manager"} />
-      <PullToRefresh onRefresh={load}>
+      <PullToRefresh onRefresh={async () => { await load(true); }}>
       <AppFrame>
+        {staleLabel && (
+          <div role="status" className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-panel p-3 text-sm">
+            <span>No se pudo actualizar. {staleLabel}</span>
+            <button type="button" className="py-2 font-semibold text-volt" onClick={() => void load(true)}>Reintentar</button>
+          </div>
+        )}
         {/*
           Lo primero: en qué estado está la cosa, en una línea.
 
@@ -511,6 +520,7 @@ export default function PendientesPage() {
             </Card>
           ))}
           </AnimatePresence>
+          {filter !== "hoy" && <PendingHistory cursor={data.nextPendingCursor} setData={setData} />}
           {visiblePendings.length === 0 ? (
             <Card>
               <EmptyState

@@ -1,3 +1,5 @@
+import { hasIndividualCapture as capturo } from "./sales-capture";
+
 /**
  * La venta DÍA POR DÍA de un periodo: la pestaña «Por día» de KPIs.
  *
@@ -23,6 +25,7 @@ export type FilaKpiDia = {
   name: string;
   role: string;
   photoUrl: string | null;
+  salesCapturedAt?: Date | null;
   dailySales: number;
   dailyGoal: number;
   transactions: number;
@@ -62,7 +65,6 @@ export type DiaDeVenta = {
 
 const centavos = (n: number) => Math.round(n * 100) / 100;
 const alcance = (venta: number, meta: number) => (meta > 0 ? Math.round((venta / meta) * 1000) / 10 : null);
-const capturo = (f: { dailySales: number; transactions: number; pieces: number }) => f.dailySales !== 0 || f.transactions > 0 || f.pieces > 0;
 
 /**
  * Los días de `inicio` a `fin` (AAAA-MM-DD), el más reciente primero, sin pasar

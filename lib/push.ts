@@ -48,12 +48,14 @@ export type PushPayload = {
  * comprueba lo suyo y se lanzan con `allSettled`.
  */
 export async function dispatchPushToUsers(userIds: string[], payload: PushPayload) {
-  if (userIds.length === 0) return;
+  if (userIds.length === 0) return 0;
   if (process.env.NODE_ENV === "test" || process.env.MOCK_EXTERNAL_SERVICES === "true") {
     console.log(`[push mock] Dispatching notification to ${userIds.length} users: ${payload.title}`);
-    return;
+    return 0;
   }
-  await Promise.allSettled([enviarWebPush(userIds, payload), enviarNativo(userIds, payload)]);
+  const results = await Promise.allSettled([enviarWebPush(userIds, payload), enviarNativo(userIds, payload)]);
+  // Aceptaciones del proveedor, no confirmaciones de lectura ni usuarios únicos.
+  return results.reduce((n, result) => n + (result.status === "fulfilled" ? result.value : 0), 0);
 }
 
 /**
@@ -71,29 +73,31 @@ async function enviarNativo(userIds: string[], payload: PushPayload) {
     where: { userId: { in: userIds }, user: { active: true }, ...(payload.silencioso ? { canalVentaEnVivo: true } : {}) },
     select: { token: true }
   });
-  if (aparatos.length === 0) return;
+  if (aparatos.length === 0) return 0;
 
-  const { caducados } = await enviarPorFcm(
+  const { caducados, enviados } = await enviarPorFcm(
     aparatos.map((a) => a.token),
     { title: payload.title, body: payload.body, icon: payload.icon, tag: payload.tag, url: payload.url, silencioso: payload.silencioso }
   );
 
   if (caducados.length > 0) {
-    await prisma.deviceToken.deleteMany({ where: { token: { in: caducados } } });
+    await prisma.deviceToken.deleteMany({ where: { token: { in: caducados } } }).catch(() => console.warn("[push] No se pudieron limpiar los dispositivos vencidos."));
   }
+  return enviados;
 }
 
 async function enviarWebPush(userIds: string[], payload: PushPayload) {
   if (!vapidPublicKey || !vapidPrivateKey) {
     console.warn("[push] VAPID keys missing — skipping dispatch");
-    return;
+    return 0;
   }
   // Filtro central: un usuario desactivado no recibe push aunque el caller no
   // haya filtrado su lista (cubre goles, resúmenes, comunicados, etc.).
   const subscriptions = await prisma.pushSubscription.findMany({
     where: { userId: { in: userIds }, user: { active: true } }
   });
-  if (subscriptions.length === 0) return;
+  if (subscriptions.length === 0) return 0;
+  let accepted = 0;
 
   const expiredIds: string[] = [];
   const tag = payload.tag ?? "clarvex-notification";
@@ -127,6 +131,7 @@ async function enviarWebPush(userIds: string[], payload: PushPayload) {
             ...(topic && !isApple ? { topic } : {})
           }
         );
+        accepted += 1;
       } catch (error: unknown) {
         const status = (error as { statusCode?: number }).statusCode;
         if (status === 410 || status === 404) {
@@ -147,6 +152,7 @@ async function enviarWebPush(userIds: string[], payload: PushPayload) {
   );
 
   if (expiredIds.length > 0) {
-    await prisma.pushSubscription.deleteMany({ where: { id: { in: expiredIds } } });
+    await prisma.pushSubscription.deleteMany({ where: { id: { in: expiredIds } } }).catch(() => console.warn("[push] No se pudieron limpiar las suscripciones vencidas."));
   }
+  return accepted;
 }

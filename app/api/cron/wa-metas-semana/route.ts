@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     select: { storeId: true, weekStart: true, weekEnd: true, weekNumber: true, store: { select: { name: true } } }
   });
 
-  const resumen = { semanas: cierres.length, tarjeta: 0, texto: 0, push: 0, sinCambios: 0, enEspera: 0 };
+  const resumen = { semanas: cierres.length, tarjeta: 0, texto: 0, push: 0, sinEntrega: 0, sinCambios: 0, enEspera: 0 };
 
   for (const cierre of cierres) {
     const semana = claveDia(cierre.weekStart);
@@ -97,6 +97,7 @@ export async function POST(request: Request) {
         }
       });
       resumen[via] += 1;
+      if (via === "sinEntrega") continue;
       enviados += 1;
 
       await prisma.retailAlertLog.create({

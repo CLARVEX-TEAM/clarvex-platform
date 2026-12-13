@@ -9,7 +9,9 @@ import { AvanceDeCursos, AvisoCierrePedido, TipoYCursos } from "@/components/pen
 import { Badge, ProfileAvatar, priorityTone, statusTone } from "@/components/ui";
 import { AppDatePicker, AppInput, AppSelect, AppTextarea, type SelectOption } from "@/components/forms";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PendingHistory } from "@/components/pendientes/PendingHistory";
 import { useToast } from "@/components/Toast";
+import { writeAppData } from "@/lib/app-data";
 import { useDesktopData } from "@/components/desktop/useDesktopData";
 import { DesktopError } from "@/components/desktop/DesktopError";
 import { useUnsavedGuard } from "@/components/desktop/useUnsavedGuard";
@@ -45,7 +47,7 @@ const priorityOptions: SelectOption[] = [
 const todayKey = () => dashboardDateKey();
 
 export default function EscritorioPendientes() {
-  const { data, setData, error, reload } = useDesktopData();
+  const { data, setData, error, reload } = useDesktopData("pendings");
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>("todos");
   const [title, setTitle] = useState("");
@@ -133,7 +135,7 @@ export default function EscritorioPendientes() {
     const wasEdit = editId;
     setSubmitting(true);
     try {
-      const response = await fetch(wasEdit ? `/api/pendings/${wasEdit}` : "/api/pendings", {
+      const response = await writeAppData("pendings", wasEdit ? `/api/pendings/${wasEdit}` : "/api/pendings", {
         method: wasEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -158,7 +160,7 @@ export default function EscritorioPendientes() {
 
   /** Gerencia marca o desmarca un curso de la matriz a mano. */
   async function marcarCurso(pendingId: string, curso: CursoDePendiente, hecho: boolean) {
-    const response = await fetch(`/api/pendings/${pendingId}/cursos`, {
+    const response = await writeAppData("pendings", `/api/pendings/${pendingId}/cursos`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ cursoId: curso.id, hecho })
@@ -171,7 +173,7 @@ export default function EscritorioPendientes() {
 
   async function changeStatus(id: string, status: "PENDIENTE" | "EN_PROCESO" | "COMPLETADO") {
     if (!data) return;
-    const response = await fetch(`/api/pendings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    const response = await writeAppData("pendings", `/api/pendings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
     const payload = await response.json() as { pending?: Pending; error?: string };
     if (response.ok && payload.pending) {
       const next = payload.pending;
@@ -189,7 +191,7 @@ export default function EscritorioPendientes() {
     const previous = data.pendings;
     setData({ ...data, pendings: data.pendings.filter((item) => item.id !== id) });
     try {
-      const response = await fetch(`/api/pendings/${id}`, { method: "DELETE" });
+      const response = await writeAppData("pendings", `/api/pendings/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("No se pudo eliminar.");
       toast("Pendiente eliminado.", "success");
     } catch {
@@ -276,6 +278,7 @@ export default function EscritorioPendientes() {
             </div>
 
             <div className="mt-4">
+              {filter !== "abiertos" && <PendingHistory cursor={data.nextPendingCursor} setData={setData} />}
               {shown.length === 0 ? (
                 <DeskEmpty
                   icon={ClipboardCheck}

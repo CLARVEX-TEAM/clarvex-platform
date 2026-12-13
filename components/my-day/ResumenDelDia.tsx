@@ -13,6 +13,7 @@ import {
   duracionCorta,
   faltanParaEntrar,
   momentoDelDia,
+  mensajeSinTurno,
   type EntradaMomento
 } from "@/lib/mi-dia-momento";
 
@@ -31,9 +32,9 @@ const ZONA_TIENDA = "America/Monterrey";
  * una regla que depende del reloj no la comprueba nadie a mano.
  */
 
-type Turno = { start: string | null; end: string | null; summary: string } | null;
+type Turno = { status?: string; start: string | null; end: string | null; summary: string } | null;
 type Asistencia = { status: string; leftAt: string | null } | null;
-type Rendimiento = { sales: number; goal: number; transactions: number; pieces: number };
+type Rendimiento = { captured?: boolean; sales: number; goal: number; transactions: number; pieces: number };
 type Uniforme = { top: string; bottom: string } | null;
 
 /** Minutos desde la medianoche EN MONTERREY, no en la zona del teléfono. */
@@ -166,6 +167,7 @@ export function ResumenDelDia({
 
   const entrada: EntradaMomento = {
     minutosAhora: ahora ? minutosEnLaTienda(ahora) : null,
+    estadoHorario: shift?.status,
     inicio: shift?.start ?? null,
     fin: shift?.end ?? null,
     estadoAsistencia: attendance?.status ?? null,
@@ -173,6 +175,7 @@ export function ResumenDelDia({
   };
 
   const momento = momentoDelDia(entrada);
+  const aviso = mensajeSinTurno(entrada);
   const falta = Math.max(0, performance.goal - performance.sales);
   const avance = performance.goal > 0 ? performance.sales / performance.goal : null;
   const sobrante = performance.sales - performance.goal;
@@ -214,7 +217,7 @@ export function ResumenDelDia({
            * real. Sin esto la pantalla da un tirón al llegar el reloj.
            */
           <div aria-hidden className="h-[104px] animate-pulse rounded-2xl bg-white/15" />
-        ) : momento === "libre" ? (
+        ) : momento === "libre" || momento === "pendiente" ? (
           <>
             {/*
               ⚠️ Aquí NO se usa el titular grande. Los 58 px están medidos para
@@ -223,12 +226,18 @@ export function ResumenDelDia({
               descansa no tiene ninguna cifra que perseguir.
             */}
             <div className="text-xs font-semibold uppercase tracking-[0.09em] opacity-80">Hoy</div>
-            <p className="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em]">Descansas</p>
+            <p className="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em]">{aviso.titulo}</p>
             <p className="mt-3 text-sm opacity-80">
-              {shift?.summary ?? "No tienes turno cargado para hoy."}
+              {aviso.detalle}
             </p>
           </>
-        ) : momento === "antes" ? (
+        ) : performance.captured === false && momento !== "antes" ? (
+            <div className="min-h-[104px]">
+              <p className="text-sm">Venta de hoy</p>
+              <p className="mt-2 text-2xl font-semibold">Sin captura</p>
+              {performance.goal > 0 ? <p className="mt-2 text-sm">Meta {money(performance.goal)}</p> : null}
+            </div>
+          ) : momento === "antes" ? (
           <>
             <Titular etiqueta="Entras en" valor={duracionCorta(faltanParaEntrar(entrada) ?? 0)} />
             <p className="mt-3 text-sm opacity-80">

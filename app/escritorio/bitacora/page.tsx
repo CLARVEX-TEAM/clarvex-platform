@@ -1,10 +1,10 @@
 "use client";
 
+import { guardarRegistro, type ProgresoRegistro } from "@/lib/guardar-bitacora";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, CalendarClock, ImagePlus, X } from "lucide-react";
-import type { AppData } from "@/lib/app-data";
 import { Badge } from "@/components/ui";
 import { ResourceDiscussion } from "@/components/ResourceDiscussion";
 import { useToast } from "@/components/Toast";
@@ -15,16 +15,16 @@ import {
   DeskEmpty, DeskPanel, DeskPrimaryButton, DeskReveal, DeskSection, DeskSkeleton, deskInput
 } from "@/components/desktop/DeskUI";
 
-type LogEntry = AppData["logEntries"][number];
 
 export default function EscritorioBitacora() {
-  const { data, setData, error, reload } = useDesktopData();
+  const { data, setData, error, reload } = useDesktopData("logs");
   const toast = useToast();
   const [category, setCategory] = useState("Apertura");
   const [description, setDescription] = useState("");
   const [comment, setComment] = useState("");
   const [evidence, setEvidence] = useState<File | null>(null);
   const [evidenceNote, setEvidenceNote] = useState("");
+  const [progreso, setProgreso] = useState<ProgresoRegistro | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
   const preview = useMemo(() => evidence ? URL.createObjectURL(evidence) : null, [evidence]);
@@ -50,26 +50,20 @@ export default function EscritorioBitacora() {
     if (!data || submitting) return;
     setSubmitting(true);
     try {
-      const response = await fetch("/api/logs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category, description }) });
-      const payload = await response.json() as { logEntry?: LogEntry; error?: string };
-      if (!response.ok || !payload.logEntry) { toast(payload.error ?? "No se pudo guardar el registro.", "error"); return; }
-      if (comment.trim()) {
-        await fetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logEntryId: payload.logEntry.id, body: comment }) }).catch(() => undefined);
-      }
-      if (evidence) {
-        const form = new FormData();
-        form.set("file", evidence);
-        form.set("note", evidenceNote);
-        form.set("logEntryId", payload.logEntry.id);
-        await fetch("/api/evidences/upload", { method: "POST", body: form }).catch(() => undefined);
-      }
-      setData({ ...data, logEntries: [...data.logEntries, payload.logEntry] });
+      await guardarRegistro({ category, description, comment, evidence, evidenceNote }, progreso, paso => {
+        setProgreso(paso);
+        const entry = paso.registro;
+        if (entry) setData(actual => !actual || actual.logEntries.some(item => item.id === entry.id)
+          ? actual : { ...actual, logEntries: [...actual.logEntries, entry] });
+      });
+      setProgreso(null);
       setDescription(""); setComment(""); setEvidence(null); setEvidenceNote("");
       toast("Registro guardado.", "success");
       setSaved(true);
       setTimeout(() => setSaved(false), 1600);
-    } catch {
-      toast("No se pudo guardar el registro.", "error");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "No se pudo guardar el registro.";
+      toast(message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -85,7 +79,7 @@ export default function EscritorioBitacora() {
               <form className="grid gap-3" onSubmit={createLog}>
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Categoría</span>
-                  <select value={category} onChange={(e) => setCategory(e.target.value)} className={deskInput}>
+                  <select disabled={submitting || Boolean(progreso?.registro)} value={category} onChange={(e) => setCategory(e.target.value)} className={deskInput}>
                     <option>Apertura</option>
                     <option>Cliente</option>
                     <option>Inventario</option>
@@ -97,7 +91,7 @@ export default function EscritorioBitacora() {
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Descripción</span>
                   <textarea
-                    value={description}
+                    disabled={submitting || Boolean(progreso?.registro)} value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
                     required
@@ -109,7 +103,7 @@ export default function EscritorioBitacora() {
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Comentario (opcional)</span>
                   <textarea
-                    value={comment}
+                    disabled={submitting || progreso?.comentarioGuardado} value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     maxLength={1000}
                     rows={2}
@@ -122,7 +116,7 @@ export default function EscritorioBitacora() {
                     <Image src={preview} alt="Vista previa de la evidencia" fill sizes="360px" className="object-cover" unoptimized />
                     <button
                       type="button"
-                      onClick={() => setEvidence(null)}
+                      disabled={submitting} onClick={() => setEvidence(null)}
                       className="absolute right-2 top-2 grid size-8 place-items-center rounded-lg bg-black/55 text-white"
                       aria-label="Quitar evidencia"
                     >
@@ -133,12 +127,12 @@ export default function EscritorioBitacora() {
 
                 <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-panel text-ui font-medium text-muted transition-colors hover:border-accent/40 hover:text-accent">
                   <ImagePlus size={16} /> {evidence ? "Cambiar evidencia" : "Agregar evidencia (opcional)"}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setEvidence(e.target.files?.[0] ?? null)} />
+                  <input type="file" disabled={submitting} accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setEvidence(e.target.files?.[0] ?? null)} />
                 </label>
 
                 {evidence ? (
                   <input
-                    value={evidenceNote}
+                    disabled={submitting} value={evidenceNote}
                     onChange={(e) => setEvidenceNote(e.target.value)}
                     maxLength={500}
                     placeholder="Nota de la evidencia (opcional)"
@@ -148,7 +142,7 @@ export default function EscritorioBitacora() {
                 ) : null}
 
                 <DeskPrimaryButton type="submit" disabled={submitting} className="w-full">
-                  {submitting ? "Guardando…" : saved ? "¡Guardado!" : "Guardar registro"}
+                  {submitting ? "Guardando…" : saved ? "¡Guardado!" : progreso?.registro ? "Completar registro" : "Guardar registro"}
                 </DeskPrimaryButton>
               </form>
             </DeskPanel>

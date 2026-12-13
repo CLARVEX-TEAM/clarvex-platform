@@ -1,3 +1,4 @@
+import * as colaOffline from "../lib/cola-offline";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -179,4 +180,33 @@ test("lo que Android marco como fallida se cuenta como fallida", async () => {
 
   const [listada] = await modulo.leerTodo();
   assert.equal(listada?.estado, "fallida", "y así la franja de arriba puede decirlo");
+});
+
+test("descartar una fallida no borra las demás y reintentar conserva el orden y la clave", async () => {
+  const { modulo, archivos } = escenario();
+  const enviadas: string[] = [];
+  const deps: Record<string, unknown> = {
+    "@/lib/cola-offline": colaOffline, "@/lib/cola-almacen": modulo, "@/lib/native-device-client": {}
+  };
+  const exports = {} as typeof import("../lib/cola-envio");
+  vm.runInNewContext(ts.transpileModule(readFileSync("lib/cola-envio.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText, {
+    exports, require: (id: string) => deps[id], Blob, FormData, Response,
+    fetch: async (_url: string, init: RequestInit) => {
+      enviadas.push(new Headers(init.headers).get("Idempotency-Key")!);
+      return Response.json({});
+    }
+  });
+  for (const [i, id] of ["fallo1", "pendiente", "fallo2"].entries()) {
+    await modulo.guardar({ ...base, id, creada: base.creada + i,
+      estado: id === "pendiente" ? "pendiente" : "fallida", campos: [], nombreArchivo: null, json: "{}" });
+  }
+  assert.equal((await exports.resumen()).errores.length, 2);
+  assert.equal(await exports.resolverFallida("pendiente", "descartar"), false);
+  assert.equal(await exports.resolverFallida("fallo1", "descartar"), true);
+  assert.deepEqual([...archivos.keys()], ["pendiente", "fallo2"]);
+  assert.equal(await exports.resolverFallida("fallo2", "reintentar"), true);
+  assert.deepEqual(enviadas, ["pendiente", "fallo2"]);
+  assert.equal(archivos.size, 0);
 });

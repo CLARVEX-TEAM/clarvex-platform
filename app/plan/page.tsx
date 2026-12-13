@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import { motion } from "framer-motion";
 import { ChevronRight, ClipboardList, Flame, Moon, Plus, Sparkles, SunMedium, X } from "lucide-react";
-import { fetchAppData, type AppData } from "@/lib/app-data";
+import { useOperationalData } from "@/lib/use-app-data";
+import { writeAppData, type AppData } from "@/lib/app-data";
 import { useSession } from "@/lib/use-session";
 import { money } from "@/lib/format";
 import type { Activity, User } from "@/lib/types";
@@ -30,7 +31,7 @@ function groupedActivities(activities: Activity[]) {
 
 export default function PlanPage() {
   const { session } = useSession();
-  const [data, setData] = useState<AppData | null>(null);
+  const { data, setData, loadError, load, staleLabel } = useOperationalData("plans");
   const [selectedDay, setSelectedDay] = useState("Hoy");
   const [userId, setUserId] = useState("");
   const [date, setDate] = useState(dashboardDateKey());
@@ -105,21 +106,24 @@ export default function PlanPage() {
     }
   }
 
-  useEffect(() => {
-    fetchAppData().then(setData).catch(() => setData(null));
-  }, []);
+
 
   if (!data) {
     return (
       <>
-        <AppHeader title="Plan del dia" subtitle="Cargando planes desde PostgreSQL." backHref="/manager" />
+        <AppHeader title="Plan del dia" subtitle={loadError ? "No se pudo actualizar la información." : "Cargando…"} backHref="/manager" />
         <AppFrame>
-          <div className="space-y-3">
+          {loadError ? (
+            <Card className="text-center">
+              <p role="alert">Revisa tu conexión e inténtalo de nuevo.</p>
+              <button type="button" className="mt-3 px-4 py-2 font-semibold text-volt" onClick={() => void load()}>Reintentar</button>
+            </Card>
+          ) : <div className="space-y-3">
             <Skeleton className="h-28 rounded-[28px]" />
             <Skeleton className="h-12 rounded-full" />
             <Skeleton className="h-44 rounded-[28px]" />
             <Skeleton className="h-44 rounded-[28px]" />
-          </div>
+          </div>}
         </AppFrame>
       </>
     );
@@ -147,7 +151,7 @@ export default function PlanPage() {
     const previous = data.plans;
     setData({ ...data, plans: data.plans.filter((plan) => plan.id !== id) });
     try {
-      const response = await fetch(`/api/plans/${id}`, { method: "DELETE" });
+      const response = await writeAppData("plans", `/api/plans/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("No se pudo eliminar.");
     } catch {
       setData({ ...data, plans: previous });
@@ -164,7 +168,7 @@ export default function PlanPage() {
     if (activityChips.length === 0) { toast("Agrega al menos una actividad.", "error"); return; }
     setSubmitting(true);
     try {
-      const response = await fetch("/api/plans", {
+      const response = await writeAppData("plans", "/api/plans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, date, dailyGoal: Number(dailyGoal) || 0, focus, message, activities: activityChips })
@@ -183,14 +187,21 @@ export default function PlanPage() {
     }
   }
 
+  async function refreshPlans() {
+    if (await load(true)) return true;
+    toast("El cambio se guardó, pero no se pudo actualizar la lista.", "error");
+    setData(null);
+    return false;
+  }
+
   async function generateDay() {
     if (!data || generating) return;
     setGenerating(true);
     try {
-      const res = await fetch("/api/plans/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate }) });
+      const res = await writeAppData("plans", "/api/plans/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate }) });
       const payload = await res.json() as { ok?: boolean; generated?: number; error?: string };
       if (!res.ok || !payload.ok) { toast(payload.error ?? "No se pudieron generar las actividades.", "error"); return; }
-      setData(await fetchAppData());
+      if (!await refreshPlans()) return;
       toast(payload.generated ? `Actividades generadas para ${payload.generated} asesor(es).` : "No hay asesores trabajando ese día.", payload.generated ? "success" : "info");
       setGenSaved(true); setTimeout(() => setGenSaved(false), 1600);
     } catch {
@@ -203,10 +214,10 @@ export default function PlanPage() {
   async function reassignChore(choreKey: string, toUserId: string) {
     if (!data || !toUserId) return;
     try {
-      const res = await fetch("/api/plans/chores", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate, choreKey, toUserId }) });
+      const res = await writeAppData("plans", "/api/plans/chores", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate, choreKey, toUserId }) });
       const payload = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok || !payload.ok) { toast(payload.error ?? "No se pudo reasignar la tarea.", "error"); return; }
-      setData(await fetchAppData());
+      if (!await refreshPlans()) return;
     } catch {
       toast("No se pudo reasignar la tarea.", "error");
     }
@@ -216,10 +227,10 @@ export default function PlanPage() {
     if (!data || publishing) return;
     setPublishing(true);
     try {
-      const res = await fetch("/api/plans/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate }) });
+      const res = await writeAppData("plans", "/api/plans/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: genDate }) });
       const payload = await res.json() as { ok?: boolean; published?: number; error?: string };
       if (!res.ok || !payload.ok) { toast(payload.error ?? "No se pudo enviar el plan.", "error"); return; }
-      setData(await fetchAppData());
+      if (!await refreshPlans()) return;
       toast(payload.published ? `Plan enviado a ${payload.published} asesor(es).` : "No había borradores por enviar.", payload.published ? "success" : "info");
       setPublished(true); setTimeout(() => setPublished(false), 1600);
     } catch {
@@ -248,6 +259,12 @@ export default function PlanPage() {
         backHref={isAdvisor ? "/advisor" : "/manager"}
       />
       <AppFrame>
+        {staleLabel && (
+          <div role="status" className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-panel p-3 text-sm">
+            <span>No se pudo actualizar. {staleLabel}</span>
+            <button type="button" className="py-2 font-semibold text-volt" onClick={() => void load(true)}>Reintentar</button>
+          </div>
+        )}
         {/* ── Day tabs ── */}
         <div className="no-scrollbar tab-glass-shell -mx-1 mb-3 flex gap-1 overflow-x-auto overflow-y-hidden p-1 scroll-px-4">
           {days.map((day) => (
@@ -510,7 +527,7 @@ function AddActivity({ planId, onAdded }: { planId: string; onAdded: (activity: 
     if (saving) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/plans/${planId}/activities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: value }) });
+      const res = await writeAppData("plans", `/api/plans/${planId}/activities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: value }) });
       const payload = await res.json() as { activity?: Activity; error?: string };
       if (!res.ok || !payload.activity) { toast(payload.error ?? "No se pudo agregar la actividad.", "error"); return; }
       onAdded(payload.activity);

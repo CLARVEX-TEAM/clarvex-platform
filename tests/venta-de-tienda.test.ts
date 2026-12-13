@@ -15,7 +15,7 @@ import { enTurnoHoy, resumirTienda, type FilaKpi } from "../lib/venta-de-tienda"
  */
 
 function fila(parcial: Partial<FilaKpi> & { userId: string; nombre: string }): FilaKpi {
-  return { venta: 0, meta: 0, tickets: 0, piezas: 0, ...parcial };
+  return { capturada: true, venta: 0, meta: 0, tickets: 0, piezas: 0, ...parcial };
 }
 
 const EQUIPO: FilaKpi[] = [
@@ -48,6 +48,7 @@ test("⚠️ sin ninguna fila devuelve null, que NO es cero", () => {
    */
   assert.equal(resumirTienda([], "yo"), null);
 
+  assert.equal(resumirTienda([fila({ userId: "u1", nombre: "Itzel", meta: 115, capturada: false })], "yo"), null);
   const enCero = resumirTienda([fila({ userId: "u1", nombre: "Itzel" })], "yo");
   assert.notEqual(enCero, null, "una tienda con captura en cero SI tiene datos");
   assert.equal(enCero?.venta, 0);

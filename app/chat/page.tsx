@@ -59,7 +59,7 @@ export default function ChatPage() {
 
   async function load() {
     try {
-      const [, appData] = await Promise.all([refreshRooms(), fetchAppData()]);
+      const [, appData] = await Promise.all([refreshRooms(), fetchAppData({ scope: "users" })]);
       setTeam(appData.users.filter((u) => u.id !== session?.id).map((u) => ({ id: u.id, name: u.name, photoUrl: u.photoUrl ?? null })));
     } catch {
       // Sin conexión al abrir: se muestra la pantalla vacía y el sondeo la

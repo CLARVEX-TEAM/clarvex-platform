@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   const ultimaLlamada = weekday === 1 && horaMonterrey() >= 12;
 
   const stores = await prisma.store.findMany({ select: { id: true, name: true } });
-  const resumen = { semana, tiendas: 0, tarjeta: 0, texto: 0, push: 0, esperando: 0, enEspera: 0 };
+  const resumen = { semana, tiendas: 0, tarjeta: 0, texto: 0, push: 0, sinEntrega: 0, esperando: 0, enEspera: 0 };
 
   for (const store of stores) {
     const { personas, sabadoCapturado } = await cierreDeLaSemana(store.id, inicio);
@@ -109,6 +109,7 @@ export async function POST(request: Request) {
         push: { title: `📊 Tu cierre de la semana ${semanaNumero}`, body: "Ya puedes ver cómo te fue cada día.", tag: `cierre-${semana}`, url: "/kpis" }
       });
       resumen[via] += 1;
+      if (via === "sinEntrega") continue;
       enviados += 1;
       await prisma.retailAlertLog.create({ data: { storeId: store.id, userId: c.persona.id, periodKey: semana, alertType: ALERTA } });
     }

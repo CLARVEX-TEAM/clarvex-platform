@@ -1,3 +1,4 @@
+import { validateWeeklyExport } from "@/lib/weekly-performance-documents";
 import { NextResponse } from "next/server";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { getWeeklyPerformance } from "@/lib/weekly-performance";
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const storeId = params.get("storeId") ?? "";
   const reportWeekStart = parseDay(params.get("reportWeekStart") ?? params.get("weekStart"));
-  const quotaWeekStart = parseDay(params.get("quotaWeekStart")) ?? nextWeek(reportWeekStart);
+  const quotaWeekStart = params.has("quotaWeekStart") ? parseDay(params.get("quotaWeekStart")) : nextWeek(reportWeekStart);
   const document = parseDocument(params.get("document"));
   const output = parseOutput(params.get("output"));
   if (!document) return NextResponse.json({ error: "Tipo de archivo invalido." }, { status: 400 });
@@ -51,6 +52,7 @@ export async function GET(request: Request) {
   if (!storeId || !reportWeekStart || !quotaWeekStart) return NextResponse.json({ error: "Tienda o semanas inválidas." }, { status: 400 });
   try {
     const state = await getWeeklyPerformance(storeId, reportWeekStart, quotaWeekStart);
+    validateWeeklyExport(state, document);
     const buffer = output === "pdf"
       ? await construirPdf(state, document)
       : await buildWeeklyPerformanceWorkbook(state, document);
@@ -80,7 +82,7 @@ export async function GET(request: Request) {
 function parseDay(value: string | null) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(`${value}T00:00:00.000Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
 }
 function nextWeek(value: Date | null) { return value ? new Date(value.getTime() + 7 * 86_400_000) : null; }
 function parseDocument(value: string | null): WeeklyPerformanceDocument | null {

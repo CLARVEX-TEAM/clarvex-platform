@@ -1,3 +1,15 @@
+import type { WeeklyPerformanceState } from "@/lib/weekly-performance";
+
+export function validateWeeklyExport(state: WeeklyPerformanceState, document: "quota" | "rds" | "combined") {
+  const quotaIds = new Set(state.quota.days.flatMap(day => day.allocations.map(p => p.userId)));
+  const overflow = { quota: quotaIds.size > 10, rds: state.report.columns.length > 10 };
+  if ((document !== "rds" && overflow.quota) || (document !== "quota" && overflow.rds)) {
+    const name = document !== "rds" && overflow.quota ? "Cuota Justa" : "El RDS";
+    throw new Error(`${name} admite un máximo de 10 colaboradores. No se generó un archivo incompleto.`);
+  }
+  return overflow;
+}
+
 export function weeklyReportChanged<T>(value: unknown, current: T) {
   const saved = reportFromSnapshot(value);
   return !sameReportValue(saved, current);

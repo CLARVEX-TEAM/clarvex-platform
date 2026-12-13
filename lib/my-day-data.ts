@@ -1,3 +1,4 @@
+import { hasIndividualCapture } from "@/lib/sales-capture";
 import { NextResponse } from "next/server";
 import { cambiosDeHorario } from "@/lib/cambios-turno";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
@@ -43,8 +44,19 @@ export async function respuestaMiDia(
    * más por persona en agosto.
    */
   const mesRetail = retailMonthBoundsFor(day);
+  // Los sellos de Kudos son instantes. Las fechas retail representan el día
+  // de tienda en Monterrey (UTC−6), incluido el último sábado completo.
+  const medianoche = (d: Date) => new Date(`${d.toISOString().slice(0, 10)}T00:00:00-06:00`);
+  const kudosDelMes = {
+    storeId: session.storeId, toUserId: session.userId,
+    createdAt: { gte: medianoche(mesRetail.start), lt: medianoche(new Date(mesRetail.end.getTime() + 86_400_000)) }
+  };
+  const abiertos = {
+    storeId: session.storeId, ownerId: session.userId,
+    status: { in: ["PENDIENTE", "EN_PROCESO"] as ("PENDIENTE" | "EN_PROCESO")[] }
+  };
 
-  const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos] = await Promise.all([
+  const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos, recibidosMes, openPendings, unreadAnnouncements] = await Promise.all([
     prisma.user.findFirst({
       where: { id: session.userId, storeId: session.storeId, active: true },
       select: { id: true, name: true, role: true, photoUrl: true, uniformVariant: true, hasSalesTarget: true }
@@ -70,7 +82,7 @@ export async function respuestaMiDia(
     prisma.kpi.findFirst({
       where: { storeId: session.storeId, userId: session.userId, date: { gte: range.start, lt: range.end } },
       orderBy: { updatedAt: "desc" },
-      select: { dailyGoal: true, dailySales: true, transactions: true, pieces: true }
+      select: { salesCapturedAt: true, traffic: true, dailyGoal: true, dailySales: true, transactions: true, pieces: true }
     }),
     /*
      * La venta de la TIENDA, solo para gerencia.
@@ -93,6 +105,8 @@ export async function respuestaMiDia(
           where: { storeId: session.storeId, date: { gte: range.start, lt: range.end }, user: PERSON_WHERE },
           select: {
             userId: true,
+            salesCapturedAt: true,
+            traffic: true,
             dailySales: true,
             dailyGoal: true,
             transactions: true,
@@ -124,7 +138,7 @@ export async function respuestaMiDia(
       orderBy: { updatedAt: "desc" }
     }),
     prisma.pending.findMany({
-      where: { storeId: session.storeId, ownerId: session.userId, status: { in: ["PENDIENTE", "EN_PROCESO"] } },
+      where: abiertos,
       orderBy: [{ priority: "desc" }, { dueDate: "asc" }],
       take: 5
     }),
@@ -144,17 +158,15 @@ export async function respuestaMiDia(
     prisma.notification.count({ where: { storeId: session.storeId, userId: session.userId, readAt: null } }),
     manager ? prisma.attendanceCorrectionRequest.count({ where: { storeId: session.storeId, status: "PENDING" } }) : Promise.resolve(0),
     prisma.kudo.findMany({
-      where: {
-        storeId: session.storeId,
-        toUserId: session.userId,
-        // `retailMonthBoundsFor` devuelve FECHAS, no cadenas: envolverlas en una
-        // plantilla daba una fecha inválida, y eso no lo atrapa el tipado.
-        createdAt: { gte: mesRetail.start, lte: mesRetail.end }
-      },
+      where: kudosDelMes,
       select: { emoji: true, message: true, createdAt: true, fromUser: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-      // Tope bajo a propósito: solo hace falta contar y enseñar el último.
-      take: 50
+      take: 1
+    }),
+    prisma.kudo.count({ where: kudosDelMes }),
+    prisma.pending.count({ where: abiertos }),
+    prisma.announcement.count({
+      where: { storeId: session.storeId, reads: { none: { userId: session.userId } } }
     })
   ]);
 
@@ -212,6 +224,7 @@ export async function respuestaMiDia(
     },
     attendance,
     performance: {
+      captured: kpi ? hasIndividualCapture(kpi) : false,
       sales,
       goal,
       progress: progressPercent(sales, goal),
@@ -224,10 +237,12 @@ export async function respuestaMiDia(
      * ve la tarjeta, y gerencia la ve diciendo que aún no hay captura --que no
      * es lo mismo que una tienda con cero vendido--.
      */
+    ...(manager ? { metaTienda: filasDeTienda.reduce((sum, row) => sum + Number(row.dailyGoal), 0) } : {}),
     tienda: resumirTienda(
       filasDeTienda.map((fila) => ({
         userId: fila.userId,
         nombre: fila.user.name,
+        capturada: hasIndividualCapture(fila),
         venta: Number(fila.dailySales),
         meta: Number(fila.dailyGoal),
         tickets: fila.transactions,
@@ -271,9 +286,9 @@ export async function respuestaMiDia(
       createdAt: correction.createdAt.toISOString()
     })),
     counts: {
-      unreadAnnouncements: announcements.filter((announcement) => announcement.reads.length === 0).length,
+      unreadAnnouncements,
       unreadNotifications,
-      openPendings: pendings.length,
+      openPendings,
       pendingCorrections
     },
     /*
@@ -283,7 +298,7 @@ export async function respuestaMiDia(
      * completo sigue en `/kudos`.
      */
     kudos: {
-      recibidosMes: kudos.length,
+      recibidosMes,
       ultimo: kudos[0]
         ? {
             emoji: kudos[0].emoji,

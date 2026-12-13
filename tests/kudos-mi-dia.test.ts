@@ -55,5 +55,8 @@ test("solo se pide lo ULTIMO, no el historial entero", () => {
   // convertiría en otra cosa y empujaría abajo lo que hay que hacer hoy.
   const fuente = readFileSync("lib/my-day-data.ts", "utf8");
   assert.match(fuente, /toUserId: session\.userId/, "solo los RECIBIDOS");
-  assert.match(fuente, /take: 50/, "con tope, para contar sin traerlo todo");
+  assert.match(fuente, /prisma\.kudo\.findMany[\s\S]*?take: 1\b/);
+  assert.match(fuente, /prisma\.kudo\.count\(\{ where: kudosDelMes/);
+  assert.match(fuente, /prisma\.pending\.count\(\{ where: abiertos/);
+  assert.match(fuente, /prisma\.announcement\.count[\s\S]*?reads: \{ none: \{ userId: session\.userId/);
 });

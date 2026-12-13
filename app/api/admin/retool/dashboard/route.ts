@@ -161,7 +161,7 @@ export async function GET(request: Request) {
     }),
     prisma.kpi.findMany({
       where: { storeId, date: { gte: contextStart, lte: contextEnd }, user: PERSON_WHERE },
-      select: { date: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true }
+      select: { date: true, salesCapturedAt: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true }
     }),
     prisma.user.findMany({
       where: { storeId, ...ADVISOR_WHERE },
@@ -360,7 +360,7 @@ export async function GET(request: Request) {
 
   const capturedDates = new Set(periodRows.flatMap((row) => {
     const key = dateKey(row.date);
-    return Number(row.dailySales) !== 0 || row.transactions > 0 || row.pieces > 0 || (row.traffic ?? 0) > 0 ? [key] : [];
+    return tieneCaptura(row) ? [key] : [];
   }));
   const trend = buildSalesTrend(periodRows.flatMap((row) => {
     const key = dateKey(row.date);
