@@ -23,6 +23,18 @@ export const ACCION_FEEDBACK = "feedback.equipo";
  */
 export const VENTANA_FEEDBACK_MS = 3 * 24 * 3_600_000;
 
+/**
+ * El buzón de la app, abierto a toda la tienda. Las fechas son de Monterrey.
+ * `ORIGEN_APP` va en `AuditLog.entityId`; en las de WhatsApp ahí va su pedido.
+ */
+export const PERIODO_APP = { desde: "2026-12-15T00:00:00-06:00", hasta: "2026-12-23T00:00:00-06:00" };
+export const ORIGEN_APP = "app";
+export const LARGO_OPINION = 2000;
+
+export function opinionAbierta(ahora: Date = new Date()): boolean {
+  return ahora >= new Date(PERIODO_APP.desde) && ahora < new Date(PERIODO_APP.hasta);
+}
+
 export function primerNombre(nombre: string | null | undefined): string {
   const limpio = (nombre ?? "").trim().split(/\s+/)[0] ?? "";
   if (!limpio) return "";
@@ -44,6 +56,17 @@ export function textoPedido(nombre: string | null | undefined): string {
     "Por eso queremos escucharte. Contéstanos aquí mismo, con toda confianza:\n1. ¿Qué te sirve más de los avisos y de la app?\n2. ¿Qué te estorba o te sobra?\n3. ¿Qué mejorarías o qué te gustaría que hiciera?",
     "Durante los próximos 3 días empieza cada comentario con *Mi opinión* y luego escribe o dicta tu idea. Para consultar tu horario u otra cosa, pregunta como siempre.",
     "Gracias por tu apoyo. 🙌"
+  ].join("\n\n");
+}
+
+/** `nota` es un renglón personal, por si a alguien hay que aclararle algo. */
+export function textoRecordatorio(nombre: string | null | undefined, nota?: string): string {
+  return [
+    saludo(nombre),
+    ...(nota ? [nota] : []),
+    "Te recordamos que queremos saber qué piensas de la app y de los avisos. Con una o dos líneas basta: qué te sirve, qué te sobra y qué cambiarías.",
+    "Puedes decirlo de dos formas:\n• En la app, en la tarjeta *¿Qué piensas de Clarvex?* de tu inicio.\n• Aquí mismo, empezando tu mensaje con *Mi opinión*.",
+    "Lo recibe el equipo de Clarvex Technology. Si preguntas otra cosa, el bot te contesta como siempre. ¡Gracias! 🙌"
   ].join("\n\n");
 }
 

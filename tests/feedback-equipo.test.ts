@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VENTANA_FEEDBACK_MS, opinionExplicita, pedidoVigente, primerNombre, textoGracias, textoPedido } from "@/lib/feedback-equipo";
+import { VENTANA_FEEDBACK_MS, opinionAbierta, opinionExplicita, pedidoVigente, primerNombre, textoGracias, textoPedido, textoRecordatorio } from "@/lib/feedback-equipo";
 
 test("saluda con el primer nombre, sin gritar", () => {
   assert.equal(primerNombre("JAZMIN CASTRO ZUÑIGA"), "Jazmin");
@@ -39,4 +39,20 @@ test("solo una respuesta expresa va a la encuesta, sin secuestrar la conversaci�
   for (const texto of ["¿Cuál es mi horario?", "código forms", "quiero consultar mi opinión", "Mi opinión: "]) {
     assert.equal(opinionExplicita(texto), null);
   }
+});
+
+test("el recordatorio dice las dos formas de opinar y la nota es opcional", () => {
+  const texto = textoRecordatorio("JAZMIN CASTRO");
+  assert.match(texto, /^Hola, Jazmin 👋/);
+  assert.match(texto, /¿Qué piensas de Clarvex\?/);
+  assert.match(texto, /\*Mi opinión\*/);
+  assert.ok(!texto.includes("Nota"));
+  assert.match(textoRecordatorio("JAZMIN", "Nota."), /👋\n\nNota\.\n\nTe recordamos/);
+});
+
+test("el buzón de la app abre del 15 al 22 de diciembre, hora de Monterrey", () => {
+  assert.equal(opinionAbierta(new Date("2026-12-14T23:59:59-06:00")), false);
+  assert.equal(opinionAbierta(new Date("2026-12-15T00:00:00-06:00")), true);
+  assert.equal(opinionAbierta(new Date("2026-12-22T23:59:59-06:00")), true);
+  assert.equal(opinionAbierta(new Date("2026-12-23T00:00:00-06:00")), false);
 });
