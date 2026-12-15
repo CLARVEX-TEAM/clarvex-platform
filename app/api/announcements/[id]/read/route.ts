@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isApiError, parseJson } from "@/lib/api";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
+import { apagarAvisoDelComunicado } from "@/lib/comunicado-lectura";
 import { prisma } from "@/lib/prisma";
 import { dispatchPushToUsers } from "@/lib/push";
 
@@ -16,8 +17,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const announcement = await prisma.announcement.findFirst({ where: { id, storeId: session.storeId } });
   if (!announcement) return NextResponse.json({ error: "Comunicado no encontrado." }, { status: 404 });
   if (parsed.data.read) {
-    await prisma.announcementRead.upsert({ where: { announcementId_userId: { announcementId: id, userId: session.userId } }, update: { readAt: new Date() }, create: { announcementId: id, userId: session.userId } });
-    if (session.role === "ASESOR") {
+    const nueva = await prisma.$transaction(async (tx) => {
+      // Repetirlo no mueve la hora en que lo leyó ni vuelve a avisar a gerencia.
+      const { count } = await tx.announcementRead.createMany({ data: [{ announcementId: id, userId: session.userId }], skipDuplicates: true });
+      await apagarAvisoDelComunicado(tx, { storeId: session.storeId, userId: session.userId }, announcement);
+      return count > 0;
+    });
+    if (nueva && session.role === "ASESOR") {
       const managers = await prisma.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] } }, select: { id: true } });
       const managerIds = managers.map((m) => m.id);
       if (managerIds.length > 0) {

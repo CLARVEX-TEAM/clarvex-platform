@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { todayInMonterrey } from "@/lib/mexico-timezone";
 import { enviarAvisoPorWhatsApp } from "@/lib/whatsapp-aviso";
 import { recordatorioSegunEstado } from "@/lib/bot-pendientes-texto";
+import { recordatorioDeComunicados } from "@/lib/comunicado-lectura";
+import { filterUsersWithoutAlert, recordRetailAlerts, RETAIL_ALERT_TYPES } from "@/lib/retail-alert-log";
 import { textoAvance } from "@/lib/cursos-matriz";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +16,9 @@ export const maxDuration = 60;
  * Recordatorios privados por WhatsApp (workflow n8n «KIMI …»).
  *
  * Query param: ?type=announcement|task|course
- * - announcement: comunicados sin leer → avisa 3pm/6pm solo si trabajó hoy (si
- *   descansó, recorre el plazo al siguiente día laboral). Avisos 3 y 4 al bot
- *   de las 8:00.
+ * - announcement: comunicados sin leer → UN mensaje al día por persona, con
+ *   todos juntos, solo si trabaja hoy. Corre 3pm y 6pm: la segunda es para quien
+ *   no lo recibió en la primera.
  * - task: pendientes que vencen hoy (cortas) → 3pm y 6pm, solo si trabajó hoy.
  * - course: pendientes largos/cursos → Lun-Mié-Vie 10am; carga del dueDate en
  *   fin de semana; si el empleado descansa ese día no se le molesta.
@@ -115,17 +117,17 @@ async function recordarComunicados(): Promise<number> {
   });
   const leidoSet = new Set(leidos.map((l) => `${l.announcementId}:${l.userId}`));
 
+  const faltanA = (userId: string) => anuncios.filter((a) => !leidoSet.has(`${a.id}:${userId}`)).map((a) => a.title);
+  const registro = { storeId: STORE_ID, periodKey: hoy.toISOString().slice(0, 10), alertType: RETAIL_ALERT_TYPES.COMUNICADOS_SIN_LEER };
+  const porAvisar = await filterUsersWithoutAlert(prisma, { ...registro, userIds: userIds.filter((id) => faltanA(id).length > 0) });
+
   let enviados = 0;
-  for (const anuncio of anuncios) {
-    // Quien hoy descansa no recibe nada: sigue sin leer, así que el aviso le
-    // llega el día que regrese (el recordatorio corre 2 veces al día).
-    const sinLeer = userIds.filter((uid) => !leidoSet.has(`${anuncio.id}:${uid}`));
-    if (sinLeer.length === 0) continue;
-    const empleados = await empleadosQueTrabajan(hoy, sinLeer);
-    enviados += await avisar(empleados, (e) => {
-      const nombre = e.name.split(" ")[0];
-      return `📢 ${nombre}, no has leído el comunicado «${anuncio.title}». Confírmalo en la app cuando puedas.`;
-    });
+  // Quien hoy descansa no recibe nada: sigue sin leer y le llega al regresar.
+  for (const e of await empleadosQueTrabajan(hoy, porAvisar)) {
+    // Se anota solo si salió: si WhatsApp falló, la corrida de las 6 lo repite.
+    if (!await enviarAvisoPorWhatsApp({ phone: e.phone, text: recordatorioDeComunicados(e.name, faltanA(e.userId)) })) continue;
+    await recordRetailAlerts(prisma, { ...registro, userIds: [e.userId] });
+    enviados += 1;
   }
   return enviados;
 }

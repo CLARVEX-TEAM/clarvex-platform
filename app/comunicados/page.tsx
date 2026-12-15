@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import NextImage from "next/image";
 import { Check, ChevronDown, ChevronRight, ImagePlus, Megaphone, MessageCircle, Sparkles, Trash2, X } from "lucide-react";
-import { fetchAppData, type AppData } from "@/lib/app-data";
+import { fetchAppData, invalidateAppData, type AppData } from "@/lib/app-data";
 import { useSession } from "@/lib/use-session";
 import { ANNOUNCEMENT_REACTIONS } from "@/lib/reactions";
 import type { Announcement, AnnouncementReaction, User } from "@/lib/types";
@@ -122,26 +122,29 @@ export default function ComunicadosPage() {
     void load();
   }, [load]);
 
-  async function toggleRead(id: string) {
+  // ⚠️ Solo marca, nunca desmarca: un segundo toque borraba la lectura sin
+  // avisar y el recordatorio volvía a llegar.
+  async function confirmarLectura(id: string) {
     if (!session) return;
     const current = announcements.find((item) => item.id === id);
-    if (!current) return;
-    const previous = announcements;
-    const read = !current.readBy.includes(session.id);
+    if (!current || current.readBy.includes(session.id)) return;
 
     setAnnouncements((current) =>
       current.map((item) =>
         item.id === id
-          ? { ...item, readBy: item.readBy.includes(session.id) ? item.readBy.filter((reader) => reader !== session.id) : [...item.readBy, session.id] }
+          ? { ...item, readBy: [...item.readBy, session.id] }
           : item
       )
     );
 
     try {
-      const response = await fetch(`/api/announcements/${id}/read`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read }) });
+      const response = await fetch(`/api/announcements/${id}/read`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read: true }) });
       if (!response.ok) throw new Error("No se pudo actualizar la lectura.");
+      invalidateAppData("announcements");
+      window.dispatchEvent(new Event("notifications-updated"));
     } catch {
-      setAnnouncements(previous);
+      setAnnouncements((lista) => lista.map((item) => item.id === id ? { ...item, readBy: item.readBy.filter((reader) => reader !== session.id) } : item));
+      toast("No se guardó tu lectura. Inténtalo de nuevo.", "error");
     }
   }
 
@@ -455,7 +458,8 @@ export default function ComunicadosPage() {
                     <div className="mt-2 grid gap-0 divide-y divide-white/[0.07] border-t border-white/[0.07]">
                       {session ? (
                         <button
-                          onClick={() => void toggleRead(item.id)}
+                          disabled={!unread}
+                          onClick={() => void confirmarLectura(item.id)}
                           className="flex min-h-11 items-center justify-between py-2"
                         >
                           <span className="font-semibold">Mi lectura</span>
@@ -501,7 +505,8 @@ export default function ComunicadosPage() {
                     {session ? (
                       <button
                         type="button"
-                        onClick={() => void toggleRead(item.id)}
+                        disabled={!unread}
+                        onClick={() => void confirmarLectura(item.id)}
                         className={`tappable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition active:scale-[0.99] ${item.readBy.includes(session.id) ? "bg-panel text-muted" : "bg-ink text-card"}`}
                       >
                         {item.readBy.includes(session.id) ? <Check size={17} /> : null}
