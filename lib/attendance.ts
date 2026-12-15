@@ -8,15 +8,16 @@
  *              esperada de la tienda (10:30 por defecto).
  *
  *   ≤ esperada + 14 min   → A TIEMPO   (llegar temprano también cuenta aquí)
- *   +15 a +29 min         → RETARDO    (no mueve el banco de horas)
- *   ≥ esperada + 30 min   → PERMISO DE ENTRADA TARDE (descuenta del banco)
+ *   ≥ esperada + 15 min   → RETARDO    (no mueve el banco de horas)
  *
  * La regla es RELATIVA al horario de cada quien: quien entra a las 13:00 tiene
- * su retardo de 13:15 a 13:29, y desde las 13:30 se considera entrada tarde
- * con permiso. No es una hora fija.
+ * su retardo desde las 13:15. No es una hora fija.
  *
- * Excepción: si el colaborador tenía un permiso de ENTRAR_TARDE aprobado para
- * ese día, no cuenta ni como retardo ni como falta.
+ * ⚠️ EL PERMISO NUNCA SE SUPONE (15-dic-2026). Antes, llegar 30 minutos tarde se
+ * guardaba solo como «entrada tarde con permiso» y le quitaba horas del banco a
+ * alguien que nunca lo pidió, sin contarle el retardo. Ahora toda llegada tarde
+ * es retardo, y solo es permiso si alguien lo confirma: gerencia al capturar, o
+ * una solicitud de ENTRAR_TARDE aprobada. Ver `conPermisoDeEntrada`.
  *
  * Ojo: esto alimenta reportes de nómina. Un minuto mal clasificado le cuesta
  * dinero a una persona, así que la lógica vive aquí sola y con tests.
@@ -34,7 +35,10 @@ export type AttendanceStatus =
 
 /** Minutos de gracia antes de que cuente como retardo. */
 export const TOLERANCE_MINUTES = 14;
-/** A partir de aquí la llegada se trata como permiso y usa el banco de horas. */
+/**
+ * Corte del CONTEO: pasado este tiempo es jornada acordada y usa el banco de
+ * horas. En un día normal ya no decide nada: ahí el permiso se confirma.
+ */
 export const CUTOFF_MINUTES = 30;
 /** Entrada esperada de la tienda cuando el horario del día no trae hora. */
 export const DEFAULT_EXPECTED_ENTRY = "10:30";
@@ -72,7 +76,6 @@ export type ArrivalInput = {
   /** Tenía permiso aprobado para entrar tarde ese día. */
   excused?: boolean;
   toleranceMinutes?: number;
-  cutoffMinutes?: number;
 };
 
 export type ArrivalResult = {
@@ -83,7 +86,6 @@ export type ArrivalResult = {
 
 export function classifyArrival(input: ArrivalInput): ArrivalResult {
   const tolerance = input.toleranceMinutes ?? TOLERANCE_MINUTES;
-  const cutoff = input.cutoffMinutes ?? CUTOFF_MINUTES;
 
   // El permiso gana sobre todo lo demás, incluso si no marcó entrada.
   if (input.excused) return { status: "EXCUSED", minutesLate: 0 };
@@ -100,10 +102,27 @@ export function classifyArrival(input: ArrivalInput): ArrivalResult {
   const minutesLate = arrived - expected;
 
   if (minutesLate <= tolerance) return { status: "ON_TIME", minutesLate };
-  if (minutesLate < cutoff) return { status: "LATE", minutesLate };
-  // Desde el corte ya no es retardo: es un permiso de entrada tarde y los
-  // minutos completos se descuentan del banco de horas.
-  return { status: "EXCUSED", minutesLate };
+  // Por tarde que llegue sigue siendo retardo: el permiso lo confirma alguien.
+  return { status: "LATE", minutesLate };
+}
+
+/**
+ * Convierte un retardo en entrada tarde CON PERMISO, si alguien lo confirmó.
+ *
+ * Solo toca los retardos: confirmar un permiso a quien llegó a tiempo, faltó o
+ * descansaba no cambia su día. Conserva los minutos, que son los que se
+ * descuentan del banco de horas.
+ *
+ * `respuesta` es lo que contestó gerencia al capturar. Sin respuesta --la foto
+ * del marcaje, el pase de lista-- vale lo que ya estuviera confirmado: así,
+ * registrar la salida no le borra el permiso a nadie.
+ */
+export function conPermisoDeEntrada(
+  result: ArrivalResult,
+  permiso: { respuesta: boolean | null; yaConfirmado: boolean }
+): ArrivalResult {
+  if (result.status !== "LATE") return result;
+  return permiso.respuesta ?? permiso.yaConfirmado ? { ...result, status: "EXCUSED" } : result;
 }
 
 /** Estos estatus significan que la persona no tenía que presentarse. */

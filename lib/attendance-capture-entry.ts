@@ -25,6 +25,8 @@ export type AttendanceCaptureEntry = {
   leftAt?: string | null;
   entryText?: string | null;
   note?: string | null;
+  /** Llegó tarde: ¿tenía permiso? Sin contestar NO se supone que sí. */
+  latePermission?: boolean | null;
 };
 
 export type NormalizedAttendanceEntry = {
@@ -35,6 +37,7 @@ export type NormalizedAttendanceEntry = {
   leftAt: string | null;
   entryText: string | null;
   note: string | null;
+  latePermission: boolean | null;
 };
 
 export type NormalizeAttendanceOutcome =
@@ -91,7 +94,8 @@ export function normalizeAttendanceEntry(entry: AttendanceCaptureEntry): Normali
       leftAt: times.leftAt,
       entryText,
       // La nota es texto libre de gerencia: se respeta tal cual la escribieron.
-      note: normalizeNote(entry.note)
+      note: normalizeNote(entry.note),
+      latePermission: entry.latePermission ?? null
     }
   };
 }

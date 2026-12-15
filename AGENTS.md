@@ -18,6 +18,19 @@ completo está en `docs/dos-agentes.md`. Lo mínimo:
   que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
   el 27 nov 2026 con las rutas de Retool.
 
+## El permiso de entrada tarde NO se supone — 15 de diciembre de 2026
+
+Desde 15 minutos tarde es RETARDO, sin tope. Antes, a partir de 30 se guardaba
+solo como EXCUSED («con permiso») y descontaba del banco de horas a quien nunca
+lo pidió. Lo decidió Adrián por un caso real de 33 minutos.
+
+- EXCUSED solo sale si alguien lo confirma: gerencia contesta en Retool
+  (`latePermission` en `/api/admin/capture/attendance`) o hay una solicitud
+  ENTRAR_TARDE aprobada. `conPermisoDeEntrada` en `lib/attendance.ts`.
+- ⚠️ Sin respuesta se conserva el permiso ya confirmado: registrar la salida por
+  foto reescribe la fila entera y, si no, lo borraría.
+- El CONTEO no cambió: pasados 30 minutos sigue siendo jornada acordada.
+
 ## Role play de venta en Capacitación — 4 de diciembre de 2026
 
 Gerencia observa a alguien del equipo con un cliente --real o actuado-- y marca

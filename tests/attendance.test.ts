@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyArrival, classifyDay, countsAsLate, earnsSundayPremium, toMinutes } from "../lib/attendance";
+import { classifyArrival, classifyDay, conPermisoDeEntrada, countsAsLate, earnsSundayPremium, toMinutes } from "../lib/attendance";
 import { dayBalanceMinutes } from "../lib/hours-balance";
 
 // Horario estándar de la tienda.
@@ -13,10 +13,29 @@ test("frontera del retardo: 10:44 aún es a tiempo, 10:45 ya es retardo", () => 
   assert.equal(classifyArrival({ expected: E, arrived: "10:45" }).minutesLate, 15);
 });
 
-test("frontera del permiso: 10:59 es retardo, desde las 11:00 usa banco de horas", () => {
-  assert.equal(classifyArrival({ expected: E, arrived: "10:59" }).status, "LATE");
-  assert.equal(classifyArrival({ expected: E, arrived: "11:00" }).status, "EXCUSED");
-  assert.equal(classifyArrival({ expected: E, arrived: "11:30" }).status, "EXCUSED");
+test("llegar 30 minutos tarde o más sigue siendo retardo: el permiso no se supone", () => {
+  // Caso real: 11-dic-2026, entrada 9:30 y llegada 10:03. Salió como permiso y
+  // le quitó 33 minutos del banco sin que nadie lo hubiera pedido.
+  assert.deepEqual(classifyArrival({ expected: "09:30", arrived: "10:03" }), { status: "LATE", minutesLate: 33 });
+  assert.equal(dayBalanceMinutes({ status: "LATE", expectedEntry: "09:30", expectedExit: "22:00", arrivedAt: "10:03", leftAt: "22:00" }), 0);
+  assert.equal(classifyArrival({ expected: E, arrived: "13:00" }).status, "LATE");
+});
+
+test("solo es permiso cuando alguien lo confirma", () => {
+  const tarde = classifyArrival({ expected: E, arrived: "11:30" });
+  const sin = { respuesta: null, yaConfirmado: false };
+  assert.equal(conPermisoDeEntrada(tarde, sin).status, "LATE");
+  assert.deepEqual(conPermisoDeEntrada(tarde, { respuesta: true, yaConfirmado: false }), { status: "EXCUSED", minutesLate: 60 });
+  // Sin contestar se conserva lo confirmado; contestar que no lo quita.
+  assert.equal(conPermisoDeEntrada(tarde, { respuesta: null, yaConfirmado: true }).status, "EXCUSED");
+  assert.equal(conPermisoDeEntrada(tarde, { respuesta: false, yaConfirmado: true }).status, "LATE");
+  // Y no cambia el día de quien no llegó tarde, faltó o estaba en conteo.
+  for (const status of ["ON_TIME", "ABSENT", "REST", "INVENTORY"] as const) {
+    assert.equal(conPermisoDeEntrada({ status, minutesLate: 0 }, { respuesta: true, yaConfirmado: true }).status, status);
+  }
+});
+
+test("la entrada tarde con permiso descuenta del banco de horas", () => {
   assert.equal(dayBalanceMinutes({ status: "EXCUSED", expectedEntry: E, expectedExit: "21:00", arrivedAt: "11:00", leftAt: "21:00" }), -30);
   assert.equal(dayBalanceMinutes({ status: "EXCUSED", expectedEntry: E, expectedExit: "21:00", arrivedAt: "12:00", leftAt: "21:00" }), -90);
 });
@@ -25,7 +44,7 @@ test("la regla es RELATIVA al horario de cada quien, no a las 11:00 fijas", () =
   // Quien entra a las 13:00 corre su propia ventana.
   assert.equal(classifyArrival({ expected: "13:00", arrived: "13:14" }).status, "ON_TIME");
   assert.equal(classifyArrival({ expected: "13:00", arrived: "13:15" }).status, "LATE");
-  assert.equal(classifyArrival({ expected: "13:00", arrived: "13:30" }).status, "EXCUSED");
+  assert.equal(classifyArrival({ expected: "13:00", arrived: "13:30" }).status, "LATE");
   // Y a las 11:00 llegaría dos horas ANTES: eso no es retardo.
   assert.equal(classifyArrival({ expected: "13:00", arrived: "11:00" }).status, "ON_TIME");
 });
@@ -86,7 +105,7 @@ test("el texto escrito en la celda manda sobre el horario", () => {
 test("con horario de trabajo, la llegada se juzga normal", () => {
   assert.equal(classifyDay({ scheduled: "WORKING", expected: E, arrived: "10:37" }).status, "ON_TIME");
   assert.equal(classifyDay({ scheduled: "WORKING", expected: E, arrived: "10:45" }).status, "LATE");
-  assert.equal(classifyDay({ scheduled: "WORKING", expected: E, arrived: "11:00" }).status, "EXCUSED");
+  assert.equal(classifyDay({ scheduled: "WORKING", expected: E, arrived: "11:00" }).status, "LATE");
 });
 
 test("en CONTEO la llegada tarde es retardo, no una deuda de horas", () => {
