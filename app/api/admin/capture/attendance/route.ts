@@ -25,7 +25,8 @@ const bodySchema = z.object({
         lunchStart: z.string().max(5).nullish(),
         leftAt: z.string().max(5).nullish(),
         entryText: z.string().max(40).nullish(),
-        note: z.string().max(300).nullish()
+        note: z.string().max(300).nullish(),
+        latePermission: z.boolean().nullish()
       })
     )
     .min(1, "No se recibió ninguna fila.")

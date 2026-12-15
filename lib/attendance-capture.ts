@@ -1,4 +1,4 @@
-import { classifyDay, type ScheduledStatus } from "@/lib/attendance";
+import { classifyDay, conPermisoDeEntrada, type ScheduledStatus } from "@/lib/attendance";
 import {
   normalizeAttendanceEntry,
   type AttendanceCaptureEntry,
@@ -76,18 +76,34 @@ export async function captureAttendance(
   const dates = Array.from(new Map(matched.map((item) => [item.date.toISOString(), item.date])).values());
   const userIds = Array.from(new Set(matched.map((item) => item.userId)));
 
-  const [schedules, existing] = await Promise.all([
+  const [schedules, existing, approvedRequests] = await Promise.all([
     prisma.schedule.findMany({
       where: { storeId, userId: { in: userIds }, date: { in: dates } },
       select: { userId: true, date: true, status: true, startTime: true, endTime: true }
     }),
     prisma.attendance.findMany({
       where: { storeId, userId: { in: userIds }, date: { in: dates } },
-      select: { userId: true, date: true }
+      select: { userId: true, date: true, status: true }
+    }),
+    // ShiftRequest guarda la fecha como texto "YYYY-MM-DD".
+    prisma.shiftRequest.findMany({
+      where: {
+        storeId,
+        requesterId: { in: userIds },
+        date: { in: dates.map((date) => date.toISOString().slice(0, 10)) },
+        type: "ENTRAR_TARDE",
+        status: "APROBADO"
+      },
+      select: { requesterId: true, date: true }
     })
   ]);
   const scheduleByKey = new Map(schedules.map((row) => [`${row.userId}:${row.date.toISOString()}`, row]));
   const existingKeys = new Set(existing.map((row) => `${row.userId}:${row.date.toISOString()}`));
+
+  const permissionKeys = new Set([
+    ...existing.filter((row) => row.status === "EXCUSED").map((row) => `${row.userId}:${row.date.toISOString()}`),
+    ...approvedRequests.map((row) => `${row.requesterId}:${row.date}T00:00:00.000Z`)
+  ]);
 
   let recordsCreated = 0;
   let recordsUpdated = 0;
@@ -102,14 +118,15 @@ export async function captureAttendance(
     if (!schedule) withoutSchedule.push(`${item.employeeNumber} (${item.date.toISOString().slice(0, 10)})`);
 
     const expectedAt = expectedEntry(schedule?.startTime ?? null);
-    const result = classifyDay({
+    const arrival = classifyDay({
       scheduled: (schedule?.status ?? null) as ScheduledStatus | null,
       expected: expectedAt,
       arrived: item.arrivedAt,
-      entryText: item.entryText,
-      // Los permisos aprobados los concilia el flujo de solicitudes; una captura
-      // manual no decide por su cuenta que una ausencia está justificada.
-      excused: false
+      entryText: item.entryText
+    });
+    const result = conPermisoDeEntrada(arrival, {
+      respuesta: item.latePermission,
+      yaConfirmado: permissionKeys.has(key)
     });
 
     const expectedLeaveAt = schedule?.endTime && toMinutes(schedule.endTime) !== null ? schedule.endTime : DEFAULT_EXIT;
