@@ -114,6 +114,9 @@ export default function LoginPage() {
       goToDashboard(result.user);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible iniciar sesión.");
+      // Con los dígitos puestos, el siguiente toque reenviaba el PIN equivocado y
+      // gastaba otro intento de los que bloquean la cuenta.
+      setPin("");
       setStep("pin");
     } finally {
       setBusy(false);

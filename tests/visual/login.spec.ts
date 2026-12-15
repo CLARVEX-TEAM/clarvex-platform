@@ -67,3 +67,42 @@ for (const native of [false, true]) {
     await expect(page.getByLabel("Número de empleado")).toHaveValue("00128");
   });
 }
+
+for (const native of [false, true]) {
+  test((native ? "APK" : "PWA") + " vacía el PIN equivocado y no lo reenvía", async ({ page }) => {
+    const enviados: string[] = [];
+    if (native) {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "userAgent", { value: navigator.userAgent + " ClarvexApp/test" });
+      });
+    }
+    await page.route("**/api/auth/employee-login", async route => {
+      const body = route.request().postDataJSON() as { pin?: string };
+      if (body.pin) {
+        enviados.push(body.pin);
+        return route.fulfill({ status: 401, json: { error: "PIN incorrecto." } });
+      }
+      return route.fulfill({ json: {
+        user: { name: "Alex", employeeNumber: "00128", avatar: "A", biometricEnabled: false },
+        requiresPinSetup: false
+      } });
+    });
+    const teclear = async (digitos: string) => {
+      for (const digito of digitos) {
+        if (native) await page.getByRole("button", { name: digito, exact: true }).click();
+        else await page.keyboard.press(digito);
+      }
+    };
+    await page.goto("/login");
+    await page.getByLabel("Número de empleado").fill("00128");
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await page.getByRole("button", { name: "Entrar con PIN" }).click();
+    await expect(page.getByRole("heading", { name: "Ingresa tu PIN" })).toBeVisible();
+    await teclear("1234");
+    await expect(page.getByText("PIN incorrecto.")).toBeVisible();
+    await teclear("567");
+    expect(enviados).toEqual(["1234"]);
+    await teclear("8");
+    await expect.poll(() => enviados).toEqual(["1234", "5678"]);
+  });
+}
