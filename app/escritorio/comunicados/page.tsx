@@ -74,22 +74,19 @@ export default function EscritorioComunicados() {
    * avisa de "comunicados sin confirmar lectura" y hasta ahora no había forma
    * de confirmarla desde aquí.
    */
-  async function toggleOwnRead(id: string) {
+  async function confirmOwnRead(id: string) {
     if (!session) return;
     const item = announcements.find((a) => a.id === id);
-    if (!item) return;
-    const read = !item.readBy.includes(session.id);
-    setAnnouncements((current) => current.map((a) => a.id === id
-      ? { ...a, readBy: read ? [...a.readBy, session.id] : a.readBy.filter((u) => u !== session.id) }
-      : a));
+    if (!item || item.readBy.includes(session.id)) return;
+    setAnnouncements((current) => current.map((a) => a.id === id ? { ...a, readBy: [...a.readBy, session.id] } : a));
     try {
       const response = await fetch(`/api/announcements/${id}/read`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read })
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read: true })
       });
       if (!response.ok) throw new Error();
     } catch {
       setAnnouncements((current) => current.map((a) => a.id === id
-        ? { ...a, readBy: read ? a.readBy.filter((u) => u !== session.id) : [...a.readBy, session.id] }
+        ? { ...a, readBy: a.readBy.filter((u) => u !== session.id) }
         : a));
       toast("No se pudo guardar tu lectura.", "error");
     }
@@ -320,7 +317,8 @@ export default function EscritorioComunicados() {
 
                         {session ? (
                           <DeskButton
-                            onClick={() => void toggleOwnRead(item.id)}
+                            disabled={item.readBy.includes(session.id)}
+                            onClick={() => void confirmOwnRead(item.id)}
                             className={`ml-auto min-h-8 px-3 text-caption ${item.readBy.includes(session.id) ? "border-ok/40 text-ok" : ""}`}
                           >
                             <Check size={14} />

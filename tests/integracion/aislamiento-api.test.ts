@@ -640,6 +640,38 @@ test("el buzón guarda la opinión una sola vez, con su tienda y su autor", asyn
   assert.deepEqual(guardadas, [{ storeId: NORTE, actorId: "test-advisor-1", entityId: "app", detail: "Me sirven los horarios" }]);
 });
 
+test("leer la notificación de un comunicado lo confirma, y confirmarlo apaga la notificación", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const Cookie = await entrar("TEST-ADV-001");
+  const userId = "test-advisor-1";
+  const crear = async (title: string) => {
+    const comunicado = await prisma.announcement.create({ data: { storeId: NORTE, authorId: "test-manager-1", title, body: "Prueba" } });
+    const aviso = await prisma.notification.create({ data: { storeId: NORTE, userId, type: "NEW_ANNOUNCEMENT", title: "Nuevo comunicado", body: title } });
+    return { comunicado, aviso };
+  };
+  const post = async (ruta: string, body?: object) => {
+    const r = await fetch(RAIZ + "/api/" + ruta, { method: "POST", headers: { Cookie, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+    assert.equal(r.status, 200, await r.text());
+  };
+  const lectura = (announcementId: string) => prisma.announcementRead.findMany({ where: { announcementId, userId }, select: { readAt: true } });
+  const [uno, dos, tres] = [await crear("Lectura uno"), await crear("Lectura dos"), await crear("Lectura tres")];
+
+  await post(`notifications/${uno.aviso.id}/read`);
+  assert.equal((await lectura(uno.comunicado.id)).length, 1);
+  assert.equal((await lectura(dos.comunicado.id)).length, 0);
+
+  await post(`announcements/${dos.comunicado.id}/read`, { read: true });
+  const primera = await lectura(dos.comunicado.id);
+  await post(`announcements/${dos.comunicado.id}/read`, { read: true });
+  assert.deepEqual(await lectura(dos.comunicado.id), primera);
+  assert.ok((await prisma.notification.findUniqueOrThrow({ where: { id: dos.aviso.id } })).readAt);
+  assert.equal((await prisma.notification.findUniqueOrThrow({ where: { id: tres.aviso.id } })).readAt, null);
+
+  await post("notifications/read-all");
+  assert.equal((await lectura(tres.comunicado.id)).length, 1);
+  assert.equal(await prisma.announcementRead.count({ where: { announcementId: tres.comunicado.id, userId: { not: userId } } }), 0);
+});
+
 test("Mi día distingue los ceros de Retool de un corte POS en cero y de una corrección", async t => {
   if (saltar) return t.skip(motivoSalto);
   const headers = { Cookie: await entrar("TEST-GER-001") };
