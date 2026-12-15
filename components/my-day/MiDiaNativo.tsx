@@ -28,6 +28,7 @@ import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/ResumenDelDia";
 import { TarjetaTienda } from "@/components/my-day/TarjetaTienda";
 import { BandaCampana } from "@/components/campana/BandaCampana";
+import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
 import type { VentaDeTienda } from "@/lib/venta-de-tienda";
 import type { Clima } from "@/lib/clima";
@@ -464,6 +465,8 @@ export default function MyDayPage() {
         <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
 
         <BuenFinBanner />
+
+        <TuOpinion />
 
         {/* Tailored Help: se pinta solo mientras la campaña esté activa. */}
         <BandaCampana />

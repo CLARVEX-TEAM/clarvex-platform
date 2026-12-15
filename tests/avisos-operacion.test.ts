@@ -43,7 +43,7 @@ test("un dispositivo ausente o rechazado no se registra como push aceptado", asy
   assert.equal(await enviar(), "push");
 });
 
-test("la encuesta no guarda consultas operativas ni audios después de la ventana", async () => {
+test("la encuesta no guarda nada después de la ventana y marca lo que quedó en duda", async () => {
   const escritos: string[] = [];
   const prisma = {
     retailAlertLog: { findFirst: async () => ({ id: "ped", createdAt: new Date(0) }), createMany: async () => ({ count: 1 }) },
@@ -53,7 +53,8 @@ test("la encuesta no guarda consultas operativas ni audios después de la ventan
     { "@/lib/prisma": { prisma }, "@/lib/feedback-equipo": feedback });
   const base = { storeId: "s", userId: "u", nombre: "Ana", esAudio: true, ahora: new Date(3600000) };
   assert.ok(await registrarFeedback({ ...base, texto: "Mi opinión, menos alertas" }));
-  assert.equal(await registrarFeedback({ ...base, texto: "¿Cuándo entro mañana?", ahora: new Date(86400000) }), null);
+  assert.equal((await registrarFeedback({ ...base, texto: "Son muchos avisos", tipo: "opinion" }))?.agradecer, true);
+  assert.equal((await registrarFeedback({ ...base, esAudio: false, texto: "está raro", tipo: "duda" }))?.agradecer, false);
   assert.equal(await registrarFeedback({ ...base, texto: "Mi opinión, más alertas", ahora: new Date(73 * 3600000) }), null);
-  assert.deepEqual(escritos, ["(nota de voz) menos alertas"]);
+  assert.deepEqual(escritos, ["(nota de voz) menos alertas", "(nota de voz) Son muchos avisos", "(por confirmar) está raro"]);
 });

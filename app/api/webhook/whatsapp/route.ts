@@ -14,8 +14,9 @@ import { registrarMarcaje } from "@/lib/marcaje-registro";
 import { crearCodigoForms, FORMS_AXO, pideCodigoForms, URL_DEL_SCRIPT } from "@/lib/forms-axo";
 import { pideVincularReloj } from "@/lib/reloj";
 import { resolveMonterreyDate } from "@/lib/cron-time";
-import { registrarFeedback } from "@/lib/feedback-equipo-db";
-import { opinionExplicita, textoGracias } from "@/lib/feedback-equipo";
+import { registrarFeedback, tieneEncuestaAbierta } from "@/lib/feedback-equipo-db";
+import { clasificarMensaje } from "@/lib/feedback-equipo-ia";
+import { destinoDelMensaje, opinionExplicita, textoGracias } from "@/lib/feedback-equipo";
 
 /**
  * Webhook de Evolution API (mensajes entrantes de WhatsApp, evento MESSAGES_UPSERT).
@@ -267,7 +268,7 @@ export async function POST(request: Request) {
     // ── Caso 3: TEXTO = conversación con límite de 10/día ─────────────────
     if (!texto) return NextResponse.json({ ok: true, ignorado: true });
 
-    // Solo la respuesta marcada como opinión sale del flujo operativo.
+    // Marcada con «Mi opinión» no hay nada que interpretar.
     if (opinionExplicita(texto)) {
       const feedback = await registrarFeedback({
         storeId: STORE_ID, userId: empleado.userId, nombre: empleado.name, texto, esAudio: msg.tieneAudio
@@ -357,6 +358,30 @@ El código va en el siguiente mensaje 👇`
     const reciente = conv[0] ?? null;
     const esDeHoy = reciente ? reciente.fecha.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10) : false;
     const interacciones = esDeHoy ? reciente!.interacciones : 0;
+    // La plática de ayer sirve de contexto («¿y lo de ayer?»), pero cuenta para
+    // el límite de hoy solo lo de hoy.
+    const historialPrevio = reciente ? (JSON.parse(reciente.historial) as string[]) : [];
+
+    // Con la encuesta abierta, ¿está opinando o preguntando? Va DESPUÉS de los
+    // códigos y los pendientes: un «sí» o un «terminé» son operación.
+    if (await tieneEncuestaAbierta(STORE_ID, empleado.userId).catch(() => false)) {
+      const tipo = await clasificarMensaje(texto, historialPrevio.at(-1) ?? null);
+      const destino = destinoDelMensaje(tipo);
+      const feedback = destino.guardar
+        ? await registrarFeedback({
+            storeId: STORE_ID, userId: empleado.userId, nombre: empleado.name, texto, esAudio: msg.tieneAudio, tipo
+          }).catch((error) => {
+            console.error("[webhook/whatsapp] feedback", error instanceof Error ? error.message : error);
+            return null;
+          })
+        : null;
+      // Si no se pudo guardar sigue al bot: nunca se agradece algo perdido.
+      if (feedback && !destino.contestaBot) {
+        if (feedback.agradecer) await enviarAvisoPorWhatsApp({ phone: telefono, text: textoGracias(empleado.name) });
+        else if (msg.id) await reaccionar({ remoteJid: msg.remoteJid, id: msg.id }, "🙌");
+        return NextResponse.json({ ok: true, accion: "feedback", agradecido: feedback.agradecer });
+      }
+    }
 
     if (interacciones >= MAX_INTERACCIONES_DIA) {
       await enviarAvisoPorWhatsApp({
@@ -366,9 +391,6 @@ El código va en el siguiente mensaje 👇`
       return NextResponse.json({ ok: true, accion: "limite" });
     }
 
-    // La plática de ayer sirve de contexto («¿y lo de ayer?»), pero cuenta para
-    // el límite de hoy solo lo de hoy.
-    const historialPrevio = reciente ? (JSON.parse(reciente.historial) as string[]) : [];
     const historialHoy = esDeHoy ? historialPrevio : [];
 
     const contexto = await contextoDelEmpleado({

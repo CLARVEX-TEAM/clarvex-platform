@@ -2,8 +2,8 @@
  * Feedback del equipo por WhatsApp: los textos y las reglas, sin base de datos.
  *
  * Gerencia manda a cada asesor un mensaje de disculpa por la semana de avisos
- * y le pide su opinión. Solo el mensaje que identifica como opinión se
- * guarda para el equipo. Ver `lib/feedback-equipo-db.ts` y `scripts/pedir-feedback-equipo.ts`.
+ * y le pide su opinión. Con el pedido abierto, cada mensaje se clasifica: la
+ * opinión se guarda y la pregunta la contesta el bot. Ver `lib/feedback-equipo-db.ts` y `scripts/pedir-feedback-equipo.ts`.
  *
  * Va aparte de la parte con Prisma para poder probarlo: `lib/prisma` lanza
  * fuera de la configuración de integración.
@@ -22,6 +22,18 @@ export const ACCION_FEEDBACK = "feedback.equipo";
  * como opinión y nadie la contestaría.
  */
 export const VENTANA_FEEDBACK_MS = 3 * 24 * 3_600_000;
+
+/**
+ * El buzón de la app, abierto a toda la tienda. Las fechas son de Monterrey.
+ * `ORIGEN_APP` va en `AuditLog.entityId`; en las de WhatsApp ahí va su pedido.
+ */
+export const PERIODO_APP = { desde: "2026-12-15T00:00:00-06:00", hasta: "2026-12-23T00:00:00-06:00" };
+export const ORIGEN_APP = "app";
+export const LARGO_OPINION = 2000;
+
+export function opinionAbierta(ahora: Date = new Date()): boolean {
+  return ahora >= new Date(PERIODO_APP.desde) && ahora < new Date(PERIODO_APP.hasta);
+}
 
 export function primerNombre(nombre: string | null | undefined): string {
   const limpio = (nombre ?? "").trim().split(/\s+/)[0] ?? "";
@@ -42,14 +54,25 @@ export function textoPedido(nombre: string | null | undefined): string {
     "Aprovecha la herramienta: ahí puedes ver tu horario, tus pendientes y tu avance cuando quieras, sin tener que preguntar.",
     "Detrás de Clarvex Team está *Clarvex Technology*, la empresa que la creó y la sigue mejorando. Somos *Adrián Luna, Israel González, Ángel Martínez y Hannia Valencia*, y lo que nos digas llega directo a nosotros.",
     "Por eso queremos escucharte. Contéstanos aquí mismo, con toda confianza:\n1. ¿Qué te sirve más de los avisos y de la app?\n2. ¿Qué te estorba o te sobra?\n3. ¿Qué mejorarías o qué te gustaría que hiciera?",
-    "Durante los próximos 3 días empieza cada comentario con *Mi opinión* y luego escribe o dicta tu idea. Para consultar tu horario u otra cosa, pregunta como siempre.",
+    "Escríbelo o mándalo en audio. Si lo que necesitas es consultar tu horario u otra cosa, pregunta como siempre.",
     "Gracias por tu apoyo. 🙌"
+  ].join("\n\n");
+}
+
+/** `nota` es un renglón personal, por si a alguien hay que aclararle algo. */
+export function textoRecordatorio(nombre: string | null | undefined, nota?: string): string {
+  return [
+    saludo(nombre),
+    ...(nota ? [nota] : []),
+    "Te recordamos que queremos saber qué piensas de la app y de los avisos. Con una o dos líneas basta: qué te sirve, qué te sobra y qué cambiarías.",
+    "Puedes decirlo de dos formas:\n• En la app, en la tarjeta *¿Qué piensas de Clarvex?* de tu inicio.\n• Aquí mismo, por escrito o en audio.",
+    "Lo recibe el equipo de Clarvex Technology. Si preguntas otra cosa, el bot te contesta como siempre. ¡Gracias! 🙌"
   ].join("\n\n");
 }
 
 export function textoGracias(nombre: string | null | undefined): string {
   const primero = primerNombre(nombre);
-  return `¡Gracias${primero ? `, ${primero}` : ""}! 🙌 Tu comentario ya le llegó al equipo de Clarvex Technology. Lo vamos a revisar con calma y te contaremos qué cambiamos gracias a lo que nos dijiste. Para agregar algo, vuelve a empezar con *Mi opinión*.`;
+  return `¡Gracias${primero ? `, ${primero}` : ""}! 🙌 Tu comentario ya le llegó al equipo de Clarvex Technology. Lo vamos a revisar con calma y te contaremos qué cambiamos gracias a lo que nos dijiste. Si estos días se te ocurre algo más, escríbelo aquí.`;
 }
 
 /** ¿Un pedido hecho en `pedidoEn` sigue abierto en `ahora`? */
@@ -58,7 +81,24 @@ export function pedidoVigente(pedidoEn: Date, ahora: Date): boolean {
   return transcurrido >= 0 && transcurrido <= VENTANA_FEEDBACK_MS;
 }
 
-/** La intención se confirma por mensaje, también al dictar. */
+export type TipoDeMensaje = "opinion" | "consulta" | "ambas" | "duda";
+
+/** Lo que contestó la IA. Cualquier cosa rara es «duda». */
+export function leerTipoDeMensaje(respuesta: string): TipoDeMensaje {
+  const tipo = /"tipo"\s*:\s*"(opinion|consulta|ambas)"/.exec(respuesta)?.[1];
+  return (tipo as TipoDeMensaje | undefined) ?? "duda";
+}
+
+/**
+ * ⚠️ Ante la duda se hacen las DOS cosas. El 14 de diciembre de 2026 alguien
+ * preguntó cómo iba en el mes y recibió un «gracias por tu opinión»; al revés,
+ * una opinión mandada al bot se pierde sin que nadie se entere.
+ */
+export function destinoDelMensaje(tipo: TipoDeMensaje): { guardar: boolean; contestaBot: boolean } {
+  return { guardar: tipo !== "consulta", contestaBot: tipo !== "opinion" };
+}
+
+/** Quien lo marca con «Mi opinión» no necesita que se interprete. */
 export function opinionExplicita(texto: string): string | null {
   const match = /^(?:mi\s+opini[oó]n\b[\s:,.¡!–-]*|(?:opini[oó]n|feedback)\s*:\s*)([\s\S]*)$/iu.exec(texto.trim());
   return match?.[1].trim() || null;

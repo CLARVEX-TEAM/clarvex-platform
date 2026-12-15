@@ -1,6 +1,7 @@
 "use client";
 
 import { BandaCampana } from "@/components/campana/BandaCampana";
+import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -311,6 +312,7 @@ export default function ManagerDashboard() {
         </motion.div>
 
         <div className="mt-3">
+          <TuOpinion className="mb-4" />
           <BandaCampana className="mb-4" />
           <QuickActions variant="manager" delay={0.32} />
           <UniformToday />
