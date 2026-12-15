@@ -18,6 +18,15 @@ completo está en `docs/dos-agentes.md`. Lo mínimo:
   que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
   el 27 nov 2026 con las rutas de Retool.
 
+## La jornada larga programada suma al banco — 15 de diciembre de 2026
+
+El saldo se medía solo contra el horario del día: quien tenía 9:30–22:00 y lo
+cumplía quedaba en 0, con dos horas trabajadas de más. Ahora lo que el turno
+pase de 10½ h se acredita (`longShiftCredit` en `lib/hours-balance.ts`).
+
+- Solo suma, desde UNA hora de más y con entrada y salida. Un turno corto
+  programado no resta, y el 24 de diciembre (9:00–20:00) no suma su media hora.
+
 ## El permiso de entrada tarde NO se supone — 15 de diciembre de 2026
 
 Desde 15 minutos tarde es RETARDO, sin tope. Antes, a partir de 30 se guardaba

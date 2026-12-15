@@ -17,7 +17,9 @@ test("llegar 30 minutos tarde o más sigue siendo retardo: el permiso no se supo
   // Caso real: 11-dic-2026, entrada 9:30 y llegada 10:03. Salió como permiso y
   // le quitó 33 minutos del banco sin que nadie lo hubiera pedido.
   assert.deepEqual(classifyArrival({ expected: "09:30", arrived: "10:03" }), { status: "LATE", minutesLate: 33 });
-  assert.equal(dayBalanceMinutes({ status: "LATE", expectedEntry: "09:30", expectedExit: "22:00", arrivedAt: "10:03", leftAt: "22:00" }), 0);
+  // El retardo no descuenta: conserva enteras las dos horas extra de esa jornada larga.
+  assert.equal(dayBalanceMinutes({ status: "LATE", expectedEntry: "09:30", expectedExit: "22:00", arrivedAt: "10:03", leftAt: "22:00" }), 120);
+  assert.equal(dayBalanceMinutes({ status: "LATE", expectedEntry: E, expectedExit: "21:00", arrivedAt: "11:03", leftAt: "21:00" }), 0);
   assert.equal(classifyArrival({ expected: E, arrived: "13:00" }).status, "LATE");
 });
 

@@ -243,6 +243,9 @@ export function hoursMovements(record: AttendanceRecord): HoursMovement[] {
     if (part.part === "rest") {
       return { minutes: part.minutes, text: `Trabajó en su descanso (${record.arrivedAt}–${record.leftAt})` };
     }
+    if (part.part === "shift") {
+      return { minutes: part.minutes, text: `Jornada larga (${record.expectedAt}–${record.expectedLeaveAt})` };
+    }
     if (part.part === "entry") {
       return {
         minutes: part.minutes,

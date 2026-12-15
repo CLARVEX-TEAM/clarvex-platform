@@ -154,6 +154,32 @@ test("un día sin movimiento no genera desglose", () => {
   assert.deepEqual(dayBalanceParts({ ...day(null, null), status: "VACATION" }), []);
 });
 
+const larga = (arrivedAt: string | null, leftAt: string | null, status: AttendanceStatus = "ON_TIME") =>
+  ({ status, arrivedAt, leftAt, expectedEntry: "09:30", expectedExit: "22:00" });
+
+test("cumplir una jornada larga programada SUMA las horas de más", () => {
+  assert.equal(dayBalanceMinutes(larga("09:30", "22:00")), 120);
+  assert.deepEqual(dayBalanceParts(larga("09:30", "22:00")), [{ part: "shift", minutes: 120 }]);
+  // El retardo se reporta aparte y no le quita las horas extra.
+  assert.equal(dayBalanceMinutes(larga("10:03", "22:00", "LATE")), 120);
+  // Irse a las 20:00 es haber hecho la jornada normal.
+  assert.equal(dayBalanceMinutes(larga("09:30", "20:00")), 0);
+});
+
+test("la jornada larga no se acredita sin las dos marcas ni en días sin jornada", () => {
+  assert.equal(dayBalanceMinutes(larga("09:30", null)), 0);
+  assert.equal(dayBalanceMinutes(larga(null, null, "ABSENT")), 0);
+  assert.equal(dayBalanceMinutes(larga(null, null, "VACATION")), 0);
+});
+
+test("los turnos programados normales, cortos o con media hora de más no mueven el banco", () => {
+  for (const [entrada, salida] of [["09:30", "20:00"], ["11:30", "22:00"], ["12:00", "21:00"], ["10:00", "18:00"], ["09:00", "20:00"]]) {
+    const turno = { status: "ON_TIME" as const, arrivedAt: entrada, leftAt: salida, expectedEntry: entrada, expectedExit: salida };
+    assert.equal(dayBalanceMinutes(turno), 0, `${entrada}–${salida}`);
+    assert.deepEqual(dayBalanceParts(turno), []);
+  }
+});
+
 test("el acumulado suma los días", () => {
   const total = totalBalanceMinutes([
     day("08:00", "21:00"),  // +2:30
