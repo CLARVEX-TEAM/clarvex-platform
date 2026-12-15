@@ -15,7 +15,7 @@ const DIAS: { desde: string; hasta: string; horario: Horario }[] = [
   { desde: "2026-12-11", hasta: "2026-12-23", horario: { abre: hora(9, 30), cierra: hora(22) } },
   { desde: "2026-12-24", hasta: "2026-12-24", horario: { abre: hora(9), cierra: hora(20) } },
   { desde: "2026-12-25", hasta: "2026-12-25", horario: { abre: hora(12), cierra: hora(21) } },
-  { desde: "2026-12-31", hasta: "2026-12-31", horario: { ...NORMAL, cierra: hora(18) } },
+  { desde: "2026-12-31", hasta: "2026-12-31", horario: { abre: hora(10), cierra: hora(18) } },
   { desde: "2027-01-01", hasta: "2027-01-01", horario: { abre: hora(12), cierra: hora(21) } }
 ];
 
