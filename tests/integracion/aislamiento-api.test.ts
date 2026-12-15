@@ -8,6 +8,7 @@ import JSZip from "jszip";
 import { dashboardDateKey } from "../../lib/dashboard-kpi";
 import { firmarLectura } from "../../lib/pos-corte";
 import { camposBitacora, guardarRegistro, type ProgresoRegistro } from "../../lib/guardar-bitacora";
+import { ACCION_FEEDBACK, opinionAbierta } from "../../lib/feedback-equipo";
 import { retailMonthBoundsFor } from "../../lib/report-deadlines";
 import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "../helpers";
@@ -615,6 +616,28 @@ test("Bitácora confirma el contenido original tras perder las tres respuestas y
   const where = { logEntryId: registro.id };
   assert.deepEqual(await prisma.comment.findMany({ where, select: { body: true } }), [{ body: "Nota inicial" }]);
   assert.deepEqual(await prisma.evidence.findMany({ where, select: { note: true } }), [{ note: "Imagen inicial" }]);
+});
+
+test("el buzón guarda la opinión una sola vez, con su tienda y su autor", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  if (!opinionAbierta()) return t.skip("el buzón está cerrado");
+  const Cookie = await entrar("TEST-ADV-001");
+  const enviar = (texto: string, cookie = Cookie) => fetch(RAIZ + "/api/feedback", {
+    method: "POST", body: JSON.stringify({ texto }),
+    headers: { ...(cookie ? { Cookie: cookie } : {}), "Content-Type": "application/json", "Idempotency-Key": "test-opinion-app-001" }
+  });
+  const leer = async (cookie: string) => (await fetch(RAIZ + "/api/feedback", { headers: { Cookie: cookie } })).json();
+  assert.equal((await enviar("Sin sesión", "")).status, 401);
+  assert.equal((await enviar("  a ")).status, 400);
+  assert.deepEqual(await leer(Cookie), { abierta: true, enviada: false });
+  assert.equal((await enviar("Me sirven los horarios")).status, 201);
+  assert.equal((await enviar("Me sirven los horarios")).status, 201);
+  assert.deepEqual(await leer(Cookie), { abierta: true, enviada: true });
+  assert.deepEqual(await leer(await entrar("TEST-GER-001")), { abierta: true, enviada: false });
+  const guardadas = await prisma.auditLog.findMany({
+    where: { action: ACCION_FEEDBACK }, select: { storeId: true, actorId: true, entityId: true, detail: true }
+  });
+  assert.deepEqual(guardadas, [{ storeId: NORTE, actorId: "test-advisor-1", entityId: "app", detail: "Me sirven los horarios" }]);
 });
 
 test("Mi día distingue los ceros de Retool de un corte POS en cero y de una corrección", async t => {
