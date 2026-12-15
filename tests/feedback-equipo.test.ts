@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VENTANA_FEEDBACK_MS, opinionAbierta, opinionExplicita, pedidoVigente, primerNombre, textoGracias, textoPedido, textoRecordatorio } from "@/lib/feedback-equipo";
+import { VENTANA_FEEDBACK_MS, destinoDelMensaje, leerTipoDeMensaje, opinionAbierta, opinionExplicita, pedidoVigente, primerNombre, textoGracias, textoPedido, textoRecordatorio } from "@/lib/feedback-equipo";
 
 test("saluda con el primer nombre, sin gritar", () => {
   assert.equal(primerNombre("JAZMIN CASTRO ZUÑIGA"), "Jazmin");
@@ -32,8 +32,23 @@ test("el pedido vale tres días y nada más", () => {
   assert.equal(pedidoVigente(pedido, new Date(pedido.getTime() - 1)), false);
 });
 
-test("solo una respuesta expresa va a la encuesta, sin secuestrar la conversación", () => {
-  assert.match(textoPedido(null), /Mi opinión/);
+test("ningún texto obliga a marcar la opinión", () => {
+  for (const texto of [textoPedido("ANA"), textoRecordatorio("ANA"), textoGracias("ANA")]) assert.doesNotMatch(texto, /Mi opinión/);
+});
+
+test("la opinión se guarda, la pregunta la contesta el bot y la duda hace las dos cosas", () => {
+  assert.deepEqual(destinoDelMensaje("opinion"), { guardar: true, contestaBot: false });
+  assert.deepEqual(destinoDelMensaje("consulta"), { guardar: false, contestaBot: true });
+  assert.deepEqual(destinoDelMensaje("ambas"), { guardar: true, contestaBot: true });
+  assert.deepEqual(destinoDelMensaje("duda"), { guardar: true, contestaBot: true });
+});
+
+test("una respuesta rara de la IA es duda, nunca una opinión", () => {
+  assert.equal(leerTipoDeMensaje('```json\n{"tipo": "consulta"}\n```'), "consulta");
+  for (const raro of ["", "opinion", '{"tipo":"otra"}', '{"tipo":null}']) assert.equal(leerTipoDeMensaje(raro), "duda");
+});
+
+test("quien escribe «Mi opinión» no depende de la IA", () => {
   assert.equal(opinionExplicita("Mi opinión: Menos avisos"), "Menos avisos");
   assert.equal(opinionExplicita("mi opinion, prefiero audio"), "prefiero audio");
   for (const texto of ["¿Cuál es mi horario?", "código forms", "quiero consultar mi opinión", "Mi opinión: "]) {
@@ -45,7 +60,7 @@ test("el recordatorio dice las dos formas de opinar y la nota es opcional", () =
   const texto = textoRecordatorio("JAZMIN CASTRO");
   assert.match(texto, /^Hola, Jazmin 👋/);
   assert.match(texto, /¿Qué piensas de Clarvex\?/);
-  assert.match(texto, /\*Mi opinión\*/);
+  assert.match(texto, /por escrito o en audio/);
   assert.ok(!texto.includes("Nota"));
   assert.match(textoRecordatorio("JAZMIN", "Nota."), /👋\n\nNota\.\n\nTe recordamos/);
 });
