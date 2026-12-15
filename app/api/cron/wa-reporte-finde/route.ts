@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { resolveMonterreyDate } from "@/lib/cron-time";
-import { tiendasParaCierreBuenFin } from "@/lib/cierre-buen-fin";
+import { tiendasParaAviso } from "@/lib/horario-especial";
 import { prisma } from "@/lib/prisma";
 import { reporteDeVenta } from "@/lib/reporte-finde";
 import { laboranHoy, telefonosDe, whatsappReemplazaPush } from "@/lib/whatsapp-canal";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   if (weekday !== 6 && weekday !== 0) return NextResponse.json({ ok: true, fueraDeDia: true });
 
   const tipo = `WA_REPORTE_FINDE_${hora}`;
-  const where = hora === "21" ? tiendasParaCierreBuenFin("plaza", fecha, ahora) : undefined;
+  const where = hora === "21" ? tiendasParaAviso("plaza", fecha, ahora) : undefined;
   const stores = await prisma.store.findMany({ where, select: { id: true, name: true } });
   const titulo = typeof where?.id === "string" ? "Reporte de cierre de venta" : `Reporte de venta de las ${Number(hora) - 12} pm`;
   const resumen = { enviados: 0, tiendas: 0 };

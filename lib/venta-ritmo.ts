@@ -28,6 +28,17 @@ export function ritmoEsperado(minutos: number): number {
   return (antes + PESOS[hora] * dentro) / 100;
 }
 
+/**
+ * La hora equivalente en un día normal. Con otro horario la curva se estira o
+ * se encoge: cerrando a las 22:00, a las 21:00 todavía no se espera el 100 %.
+ *
+ * La venta arranca media hora después de abrir, igual que en el día normal.
+ */
+export function minutosDeRitmo(minutos: number, horario: { abre: number; cierra: number }): number {
+  const arranque = horario.abre + 30;
+  return APERTURA_MIN + ((minutos - arranque) * (CIERRE_MIN - APERTURA_MIN)) / (horario.cierra - arranque);
+}
+
 /** Cuánto va la venta contra el ritmo: positivo = arriba. */
 export function contraElRitmo(venta: number, meta: number, minutos: number): number | null {
   if (meta <= 0) return null;

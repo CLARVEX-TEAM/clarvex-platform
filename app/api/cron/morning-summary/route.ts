@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { NotificationType } from "@/lib/prisma-client";
 import { resolveMonterreyDate, retailWeekRange } from "@/lib/cron-time";
+import { tiendasParaAviso } from "@/lib/horario-especial";
 import { buildMorningAdvisorMessage, buildMorningManagerSummary } from "@/lib/daily-summary";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { avisar } from "@/lib/whatsapp-canal";
@@ -19,8 +20,13 @@ export async function POST(request: Request) {
   const unauthorized = requireCron(request);
   if (unauthorized) return unauthorized;
 
-  const { dateKey, utcDate, dateLabel, weekday } = resolveMonterreyDate();
-  const stores = await prisma.store.findMany({ select: { id: true } });
+  const ahora = new Date();
+  const fecha = resolveMonterreyDate(ahora);
+  const { dateKey, utcDate, dateLabel, weekday } = fecha;
+  const stores = await prisma.store.findMany({
+    where: tiendasParaAviso("arranque", fecha, ahora),
+    select: { id: true }
+  });
 
   const summary = {
     date: dateKey,

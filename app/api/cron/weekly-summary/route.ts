@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { NotificationType } from "@/lib/prisma-client";
 import { resolveMonterreyDate, retailWeekRange } from "@/lib/cron-time";
-import { tiendasParaCierreBuenFin } from "@/lib/cierre-buen-fin";
+import { tiendasParaAviso } from "@/lib/horario-especial";
 import { buildWeeklyAdvisorMessage, buildWeeklyManagerSummary } from "@/lib/daily-summary";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { avisar } from "@/lib/whatsapp-canal";
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const rangeLabel = `${formatDay(weekStart)} - ${formatDay(weekEnd)}`;
 
   const stores = await prisma.store.findMany({
-    where: tiendasParaCierreBuenFin("semanal", fecha, ahora),
+    where: tiendasParaAviso("semanal", fecha, ahora),
     select: { id: true }
   });
 

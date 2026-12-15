@@ -7,10 +7,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Confetti } from "@/components/Confetti";
 import { ProfileAvatar } from "@/components/ui";
-import { monterreyMinutesOfDay } from "@/lib/cron-time";
+import { monterreyMinutesOfDay, resolveMonterreyDate } from "@/lib/cron-time";
+import { horarioDelDia } from "@/lib/horario-especial";
 import { money } from "@/lib/format";
 import type { DiaDeVenta } from "@/lib/kpi-dias";
-import { APERTURA_MIN, contraElRitmo, ritmoEsperado } from "@/lib/venta-ritmo";
+import { APERTURA_MIN, contraElRitmo, minutosDeRitmo, ritmoEsperado } from "@/lib/venta-ritmo";
 import styles from "./panel.module.css";
 
 type Respuesta = {
@@ -182,7 +183,9 @@ export default function VentaEnVivoPage() {
   const capturado = hoy?.capturado === true;
   const venta = capturado ? hoy.venta : 0;
   const meta = hoy?.meta ?? 0;
-  const minutos = monterreyMinutesOfDay(new Date(ahora));
+  const momento = new Date(ahora);
+  const horario = horarioDelDia(resolveMonterreyDate(momento).dateKey);
+  const minutos = minutosDeRitmo(monterreyMinutesOfDay(momento), horario);
   const ritmo = ritmoEsperado(minutos);
   const vsRitmo = capturado && minutos >= APERTURA_MIN ? contraElRitmo(venta, meta, minutos) : null;
   const subidaVisible = !error && capturado && subida && ahora - subida.en < 3 * 60_000 ? subida.monto : null;
