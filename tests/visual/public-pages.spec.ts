@@ -184,13 +184,13 @@ test.describe("tokens y efectos", () => {
       const color = (name: string) => `rgb(${root.getPropertyValue(name).trim().split(/\s+/).join(", ")})`;
       return {
         background: color("--ch-void"),
-        card: color("--ch-card"),
+        card: document.documentElement.classList.contains("dark") ? "rgb(8, 18, 40)" : "rgb(251, 250, 247)",
         ink: color("--ch-ink")
       };
     });
     await expect(page.locator("main").first()).toHaveCSS("background-color", expected.background);
     await expect(card).toHaveCSS("background-color", expected.card);
-    await expect(card.locator("span").first()).toHaveCSS("color", expected.ink);
+    await expect(card.getByRole("heading", { name: "Bienvenido" })).toHaveCSS("color", expected.ink);
   });
 
   test("los keyframes de los efectos llegan al CSS servido", async ({ page }) => {

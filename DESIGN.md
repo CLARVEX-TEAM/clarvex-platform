@@ -223,7 +223,7 @@ La composición sigue una secuencia fija: perfil y notificaciones; saludo y vent
 
 «Mi día» es la portada de la APK y de la PWA instalada; ambas consumen la misma jornada real, pero solo la PWA usa esta jerarquía rediseñada. La APK renderiza `components/my-day/MiDiaNativo.tsx` con su composición anterior. Una pestaña normal sigue abriendo Manager o Advisor como portada, y `/mi-dia` permite consultar directamente la experiencia PWA en responsive. Las acciones que requieren firma de Android no se muestran como disponibles en la PWA, y su dock flotante de cinco destinos conserva el vocabulario visual propio de la web instalada.
 
-El login de la PWA prolonga esa misma calma antes de entrar con una sola tarjeta centrada horizontal y verticalmente, de máximo 440 px y radio de 16 px, sin columna editorial ni vista previa de Mi día. Identidad, saludo, PIN, confirmación, perfil, correo y estado listo comparten superficie y vocabulario, sin convertir cada paso en una pantalla visualmente distinta. Android usa `app/login/LoginNativo.tsx` y `app/login/nativo/`, y conserva el acceso anterior sin cambios.
+La APK y la PWA comparten la bienvenida y el saludo. En claro se arma la C en tres pliegues sobre azul. En oscuro la luz recorre una órbita sobre azul nocturno. Se mantiene el teclado propio de cada plataforma y una sola columna de hasta 440 px.
 
 El dashboard de escritorio aplica el mismo principio con mayor densidad: el banner azul se sustituye por una tarjeta neutra de venta, la meta vive en un panel recesivo y seis métricas forman una banda con divisores. Una cifra domina cada contexto; el azul queda para la acción, selección y progreso. Este vocabulario se reutiliza en Equipo, Horarios, KPIs y Conteos.
 
@@ -300,7 +300,7 @@ En el dashboard, la introducción usa 30 px/675 y los títulos de sección 16 px
 
 `AppFrame` limita la columna móvil a **448 px**, con **16 px** laterales, **12 px** superiores y un despeje inferior de **80 px + `--safe-bottom`**. La cabecera comparte esa medida y respeta las áreas seguras publicadas por Android o `env()` fuera del contenedor. La píldora PWA se centra de forma independiente con `width: max-content` y `max-width: calc(100% - 24px)`; mide 274 × 58 px con cinco destinos separados 10 px y se separa del borde inferior `12 px + var(--safe-bottom)`. No vuelve a ser una barra pegada ni hereda el máximo de 448 px.
 
-El login PWA usa `rgb(var(--ch-void))` como lienzo y `card` para el formulario. `.page` centra `.center` en ambos ejes; esta columna y la tarjeta tienen un máximo de 440 px, sin columna editorial ni preview en ningún breakpoint. La tarjeta conserva 16 px de radio y padding `clamp(24px, 4vw, 36px)`; hasta 480 px usa 26/22 px. En viewports de 680 px de alto o menos la alineación pasa al inicio para mantener accesible el desplazamiento vertical. Las áreas seguras se suman al padding de la página y la composición solo se monta en la variante PWA; no sustituye los pasos nativos.
+La entrada usa los colores de la marca solo dentro de la tarjeta. La superficie clara es #FBFAF7 con acciones en #214AD9. La oscura es #081228 con acciones en #A6D9FF y texto #061731. El espacio superior e inferior incluye las barras del dispositivo. En pantallas bajas se reduce la cabecera y se permite desplazar el contenido.
 
 Las áreas seguras se suman siempre a una base: escritorio `40/22 px`, tableta `32/20 px` y móvil `24/18 px`, mediante `calc(base + var(--safe-top))` y `calc(base + var(--safe-bottom))`.
 
@@ -377,12 +377,11 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 - **Manana:** tarjeta neutra que solo aparece con turno cargado. Distingue trabajo, inventario y descanso; el uniforme se muestra únicamente si se trabaja. Nunca inferir descanso de datos ausentes.
 
 ### Login
-- **Shell centrado:** `app/login/LoginShell.tsx` y `app/login/login.module.css` componen marca, una única `formCard`, acceso privado y pie legal. La tarjeta se centra horizontal y verticalmente, mide hasta 440 px y usa 16 px de radio; no hay relato editorial, columna auxiliar ni vista previa de Mi día. Las sombras pequeñas de logo/avatar son elevación local, no un halo de fondo.
-- **Pasos:** `app/login/LoginPwa.tsx` coordina Employee, Greeting, Pin, Confirm, Profile, Email y Ready sobre la misma `formCard` y con acento funcional. La superficie no cambia de color ni de radio entre pasos.
-- **Controles:** los campos generales conservan 56 px —52 px en `EmailStep`—, las acciones 52 px y las filas de perfil 56 px. `app/login/PinStep.tsx` y `app/login/ConfirmStep.tsx` usan campos nativos `type="password"`, `inputMode="numeric"` y `maxLength={4}`, de 64 px de alto y cifras de 32 px. La entrada se limita a cuatro dígitos y avanza al completar el cuarto.
-- **Contraste:** los placeholders usan `muted` con opacidad 1 y miden **4.8344900814:1 en claro** y **6.9782879812:1 en oscuro**. El copyright es metadata deliberada de 10 px con line-height 1.7. Los errores usan rojo 600 en claro y rojo 400 en oscuro con `role="alert"`. El CTA conserva `disabled` nativo y en oscuro usa opacidad **0.82**; la opacidad no sustituye al bloqueo funcional.
-- **Teclado:** la PWA no renderiza NumPad ni `PinDots`; el teclado del dispositivo cumple esa función. Los componentes `app/login/NumPad.tsx` y `app/login/PinDots.tsx` de la variante PWA fueron retirados. Android conserva los suyos bajo `app/login/nativo/` y su flujo en `app/login/LoginNativo.tsx` permanece sin cambios. Enter envía formularios, Espacio activa botones mediante su semántica nativa y el teclado físico admite dígitos y Backspace respetando Ctrl/Cmd/Alt.
-- **Validación:** empleado, saludo, PIN, correo, creación/confirmación, perfil y listo fueron probados con autenticación simulada; el recorrido funciona. Las capturas de la revisión están en `.impeccable/review/`.
+
+- **Entrada.** `components/BrandIntro.tsx` usa la C oficial. Pliegue dura 850 ms y Órbita 1050 ms. La animación se reproduce una vez por sesión, se omite con movimiento reducido y respeta la exclusión de las verificaciones públicas. En el acceso se integra en la cabecera sin tapar los controles.
+- **Pasos.** Las dos plataformas comparten `LoginShell`, número de empleado y saludo. La cabecera se mantiene al pasar al saludo y se compacta para el PIN. Antes de autenticar solo se muestra el nombre. La huella se ofrece cuando está registrada.
+- **Controles.** Campo de 56 px y acciones de 54 px en la bienvenida. Los errores usan texto con `role="alert"` y se conserva el pie legal. La acción de volver limpia los dígitos.
+- **Teclado.** La PWA conserva campos de contraseña de cuatro dígitos y el teclado del dispositivo. Android usa `nativo/PinStep.tsx` con puntos y teclado numérico para introducir y confirmar el PIN. Se mantienen los flujos de correo, perfil y recuperación de cada plataforma.
 
 ### Dashboard de escritorio
 - **Venta neutra:** la tarjeta principal usa `card`, borde `line`, 16 px y la sombra de Grupo operativo; no vuelve al banner azul. Venta y meta se reparten en dos columnas, con padding fluido de 20 a 32 px, y la cifra puede crecer sin una segunda métrica rival.

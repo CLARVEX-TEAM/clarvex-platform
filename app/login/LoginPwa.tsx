@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { Moon, Sparkles, Sun } from "lucide-react";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import {
   authenticateBiometric,
@@ -31,13 +30,6 @@ import { portadaDe } from "@/lib/portada";
 
 type Step = "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email";
 
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return { text: "Buenos días", Icon: Sparkles };
-  if (h < 18) return { text: "Buenas tardes", Icon: Sun };
-  return { text: "Buenas noches", Icon: Moon };
-}
-
 export default function LoginPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,7 +51,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (step !== "pin" && step !== "confirm") return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (busy || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key >= "0" && event.key <= "9") {
         event.preventDefault();
         if (step === "pin") handlePinKey(event.key);
@@ -89,6 +81,7 @@ export default function LoginPage() {
 
   async function nextFromEmployee(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || !employeeNumber) return;
     setBusy(true);
     setError("");
     try {
@@ -121,6 +114,9 @@ export default function LoginPage() {
       goToDashboard(result.user);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible iniciar sesión.");
+      // Con los dígitos puestos, el siguiente toque reenviaba el PIN equivocado y
+      // gastaba otro intento de los que bloquean la cuenta.
+      setPin("");
       setStep("pin");
     } finally {
       setBusy(false);
@@ -269,15 +265,22 @@ export default function LoginPage() {
     }
   }
 
+  function backFromPin() {
+    setError("");
+    setPin("");
+    setConfirmPin("");
+    setStep(requiresPinSetup ? "employee" : "greeting");
+  }
+
   const destination = portadaDe(user ?? { role: "ASESOR" }, esAplicacionInstalada());
-  const greeting = getGreeting();
 
   return (
-    <LoginShell employee={step === "employee"}>
+    <LoginShell step={step}>
         <AnimatePresence mode="wait" initial={false}>
 
           {step === "employee" && (
             <EmployeeStep
+              key="employee"
               employeeNumber={employeeNumber}
               setEmployeeNumber={(v) => { setEmployeeNumber(v); setError(""); }}
               onSubmit={nextFromEmployee}
@@ -288,18 +291,21 @@ export default function LoginPage() {
 
           {step === "greeting" && lookup ? (
             <GreetingStep
+              key="greeting"
               user={lookup}
-              greeting={greeting}
               busy={busy}
               error={error}
               onBiometricLogin={() => void handleBiometricLogin()}
               onPinLogin={() => setStep("pin")}
-              onBack={() => { setStep("employee"); }}
+              onBack={() => { setError(""); setStep("employee"); }}
             />
           ) : null}
 
           {step === "pin" ? (
             <PinStep
+              key="pin"
+              busy={busy}
+              onBack={backFromPin}
               pin={pin}
               requiresPinSetup={requiresPinSetup}
               error={error}
