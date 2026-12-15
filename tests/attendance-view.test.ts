@@ -201,4 +201,6 @@ test("hoursMovements explica el movimiento del banco en palabras", () => {
   // Descanso trabajado
   const descanso = hoursMovements({ ...base, status: "REST", arrivedAt: "08:00", leftAt: "10:30" });
   assert.match(descanso[0].text, /Trabajó en su descanso/);
+  const larga = hoursMovements({ ...base, status: "ON_TIME", arrivedAt: "09:30", leftAt: "22:00", expectedAt: "09:30", expectedLeaveAt: "22:00" });
+  assert.deepEqual(larga, [{ minutes: 120, text: "Jornada larga (09:30–22:00)" }]);
 });

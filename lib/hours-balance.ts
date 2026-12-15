@@ -92,6 +92,36 @@ function entryCredit(expectedEntry: number, arrived: number, status: AttendanceS
   return 0;
 }
 
+/** Desde cuánto por encima de la jornada normal cuenta el turno como jornada larga. */
+const LONG_SHIFT_EXTRA_MINUTES = 60;
+
+/**
+ * Horas extra que YA venían en el horario.
+ *
+ * El resto del saldo se mide contra el horario del día, así que a quien se le
+ * programa de 9:30 a 22:00 (apertura y cierre, 12½ h) y lo cumple no se le
+ * sumaba nada: trabajaba dos horas de más y el banco decía 0.
+ *
+ * ⚠️ Solo SUMA. Un turno corto programado (12:00–21:00 de temporada, 10:00–18:00
+ * del 31 de diciembre) no le quita horas a nadie: lo decidió la tienda.
+ * ⚠️ Menos de una hora no cuenta: el 24 de diciembre es de 9:00 a 20:00 y esa
+ * media hora no se acredita. Decidido por gerencia el 15 de diciembre de 2026.
+ *
+ * Exige las dos marcas. Irse antes o entrar tarde con permiso se resta aparte,
+ * contra el mismo horario largo, así que la cuenta cierra sola.
+ */
+function longShiftCredit(
+  expectedEntry: number,
+  expectedExit: number,
+  arrived: number | null,
+  left: number | null
+): number {
+  if (arrived === null || left === null) return 0;
+  const normal = toMinutes(DEFAULT_EXIT)! - toMinutes(DEFAULT_ENTRY)!;
+  const extra = expectedExit - expectedEntry - normal;
+  return extra >= LONG_SHIFT_EXTRA_MINUTES ? extra : 0;
+}
+
 /** Días en los que no se esperaba a la persona: no generan saldo.
  *  El CONTEO (INVENTORY) NO está aquí: es día laborable y sí mueve el banco de
  *  horas (entró tarde → descuenta; entró temprano / se quedó → suma). */
@@ -134,6 +164,7 @@ export function dayBalanceMinutes(input: DayBalanceInput): number {
   let balance = 0;
   if (arrived !== null) balance += entryCredit(expectedEntry, arrived, input.status); // antes = suma; tarde = resta solo con permiso
   if (left !== null) balance += beyondTolerance(left - expectedExit);   // se queda = suma, se va = resta
+  balance += longShiftCredit(expectedEntry, expectedExit, arrived, left); // jornada larga programada
   return balance;
 }
 
@@ -142,7 +173,7 @@ export function totalBalanceMinutes(days: DayBalanceInput[]): number {
   return days.reduce((total, day) => total + dayBalanceMinutes(day), 0);
 }
 
-export type BalancePart = { part: "entry" | "exit" | "rest"; minutes: number };
+export type BalancePart = { part: "entry" | "exit" | "rest" | "shift"; minutes: number };
 
 /**
  * El saldo del día, desglosado por MOTIVO (entrada, salida, descanso trabajado).
@@ -172,6 +203,8 @@ export function dayBalanceParts(input: DayBalanceInput): BalancePart[] {
     const minutes = beyondTolerance(left - expectedExit);
     if (minutes !== 0) parts.push({ part: "exit", minutes });
   }
+  const extra = longShiftCredit(expectedEntry, expectedExit, arrived, left);
+  if (extra !== 0) parts.push({ part: "shift", minutes: extra });
   return parts;
 }
 
