@@ -5,11 +5,15 @@ import { motion } from "framer-motion";
 import styles from "./login.module.css";
 
 export function PinStep({
+  busy,
+  onBack,
   pin,
   requiresPinSetup,
   error,
   onChange
 }: {
+  busy: boolean;
+  onBack: () => void;
   pin: string;
   requiresPinSetup: boolean;
   error: string;
@@ -24,9 +28,9 @@ export function PinStep({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="text-center"
     >
-      <h2 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">Tu PIN personal</h2>
+      <h1 className={styles.title}>{requiresPinSetup ? "Crea tu PIN" : "Ingresa tu PIN"}</h1>
       <p className="mx-auto mt-3 max-w-[30ch] text-sm leading-6 text-muted">
-        {requiresPinSetup ? "Crea un PIN de 4 dígitos para proteger tu cuenta." : "Escribe los 4 dígitos para entrar a tu espacio de trabajo."}
+        {requiresPinSetup ? "Crea un PIN de 4 dígitos para proteger tu cuenta." : "Usa tus cuatro dígitos."}
       </p>
 
       <label htmlFor="login-pin" className="sr-only">PIN personal de 4 dígitos</label>
@@ -39,6 +43,7 @@ export function PinStep({
         pattern="[0-9]*"
         autoComplete={requiresPinSetup ? "new-password" : "current-password"}
         enterKeyHint="done"
+        readOnly={busy}
         autoFocus
         maxLength={4}
         value={pin}
@@ -53,11 +58,12 @@ export function PinStep({
 
       {!requiresPinSetup ? (
         <p className="mt-5 text-xs text-muted">
-          <Link href="/recuperar" className="font-semibold text-volt underline-offset-4 hover:underline focus-visible:underline">
+          <Link href="/recuperar" className={styles.recovery}>
             ¿Olvidaste tu PIN?
           </Link>
         </p>
       ) : null}
+      <button type="button" className={styles.back} onClick={onBack} disabled={busy}>← Volver</button>
     </motion.div>
   );
 }

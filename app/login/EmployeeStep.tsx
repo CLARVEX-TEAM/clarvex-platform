@@ -1,15 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui";
+import { ArrowRight, UserRound } from "lucide-react";
+import { RippleButton } from "@/components/animate-ui/RippleButton";
+import styles from "./login.module.css";
 
 export function EmployeeStep({
-  employeeNumber,
-  setEmployeeNumber,
-  onSubmit,
-  error,
-  busy
+  employeeNumber, setEmployeeNumber, onSubmit, error, busy
 }: {
   employeeNumber: string;
   setEmployeeNumber: (v: string) => void;
@@ -19,46 +16,42 @@ export function EmployeeStep({
 }) {
   return (
     <motion.div
-      key="employee"
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -14 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="text-center"
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
     >
-      <span className="block text-2xl font-semibold tracking-[-0.035em] text-ink">Bienvenido</span>
-      <p className="mt-2 text-sm leading-6 text-muted">Ingresa tu número de empleado para continuar a tu espacio de trabajo.</p>
+      <h1 className={styles.title}>Bienvenido</h1>
+      <p className={styles.description}>Ingresa tu número de empleado para continuar.</p>
 
-      <form className="mt-7 space-y-4 text-left" onSubmit={onSubmit} aria-busy={busy}>
-        <label htmlFor="employee-number" className="block text-xs font-semibold text-ink">Número de empleado</label>
-        <input
-          id="employee-number"
-          type="tel"
-          value={employeeNumber}
-          onChange={(e) => setEmployeeNumber(e.target.value.replace(/\D/g, ""))}
-          inputMode="numeric"
-          autoComplete="username"
-          autoFocus
-          placeholder="ej. 81893"
-          className="min-h-14 w-full rounded-[14px] border border-line bg-panel px-4 text-lg font-semibold tracking-[0.08em] text-ink outline-none transition placeholder:font-normal placeholder:tracking-normal placeholder:text-muted focus:border-volt focus:ring-4 focus:ring-volt/10"
-        />
-        <p className="text-xs leading-5 text-muted">Es el mismo número que usas para registrar tu asistencia.</p>
-        {error ? <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p> : null}
-        <Button
-          className="min-h-13 w-full rounded-[14px] text-base"
+      <form className="mt-6 text-left" onSubmit={onSubmit} aria-busy={busy}>
+        <label htmlFor="employee-number" className="block text-sm font-semibold">Número de empleado</label>
+        <div className={styles.field}>
+          <UserRound size={17} aria-hidden="true" />
+          <input
+            id="employee-number"
+            type="tel"
+            value={employeeNumber}
+            onChange={(e) => setEmployeeNumber(e.target.value.replace(/\D/g, ""))}
+            inputMode="numeric"
+            autoComplete="username"
+            enterKeyHint="go"
+            readOnly={busy}
+            placeholder="Ej. 81893"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "employee-error" : undefined}
+          />
+        </div>
+        {error && <p id="employee-error" role="alert" className={styles.error}>{error}</p>}
+        <RippleButton
+          className={`${styles.primary} mt-4`}
           type="submit"
-          variant="primary"
-          loading={busy}
+          tapScale={0.98}
           disabled={busy || !employeeNumber}
         >
-          Continuar
-        </Button>
+          {busy ? "Consultando…" : "Continuar"} {!busy && <ArrowRight size={18} aria-hidden="true" />}
+        </RippleButton>
       </form>
-
-      <div className="mt-6 flex items-center justify-center gap-2 border-t border-line pt-5 text-xs text-muted">
-        <ShieldCheck size={15} className="text-volt" />
-        <span>Tu acceso es privado y está protegido.</span>
-      </div>
     </motion.div>
   );
 }

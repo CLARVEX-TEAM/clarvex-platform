@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { Moon, Sparkles, Sun } from "lucide-react";
 import { ParticleBackground } from "@/components/ParticleBackground";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import {
@@ -20,10 +19,10 @@ import type { User } from "@/lib/types";
 import { useTheme } from "@/components/ThemeProvider";
 import { markDesktopFreshLogin, saveProfileWithAvatar } from "@/lib/desktop-profiles";
 
-import { EmployeeStep } from "./nativo/EmployeeStep";
-import { GreetingStep } from "./nativo/GreetingStep";
+import { EmployeeStep } from "./EmployeeStep";
+import { GreetingStep } from "./GreetingStep";
 import { PinStep } from "./nativo/PinStep";
-import { ConfirmStep } from "./nativo/ConfirmStep";
+import { LoginShell } from "./LoginShell";
 import { ProfileStep } from "./nativo/ProfileStep";
 import { ReadyStep } from "./nativo/ReadyStep";
 import { EmailStep } from "./nativo/EmailStep";
@@ -31,13 +30,6 @@ import { enContenedorNativo } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 type Step = "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email";
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return { text: "Buenos días", Icon: Sparkles };
-  if (h < 18) return { text: "Buenas tardes", Icon: Sun };
-  return { text: "Buenas noches", Icon: Moon };
-}
 
 const cardLight = "border border-white/70 bg-white/90 shadow-[0_20px_60px_rgba(37,99,235,0.13)] backdrop-blur-xl";
 const cardDark = "border border-white/8 bg-slate-900/90 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl";
@@ -75,7 +67,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (step !== "pin" && step !== "confirm") return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (busy || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key >= "0" && event.key <= "9") {
         event.preventDefault();
         if (step === "pin") handlePinKey(event.key);
@@ -105,6 +97,7 @@ export default function LoginPage() {
 
   async function nextFromEmployee(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || !employeeNumber) return;
     setBusy(true);
     setError("");
     try {
@@ -287,8 +280,72 @@ export default function LoginPage() {
     }
   }
 
+  function backFromPin() {
+    setError("");
+    setPin("");
+    setConfirmPin("");
+    setStep(requiresPinSetup ? "employee" : "greeting");
+  }
+
   const destination = user?.role === "ASESOR" ? "/advisor" : "/manager";
-  const greeting = getGreeting();
+  if (step === "employee" || step === "greeting" || step === "pin" || step === "confirm") {
+    return (
+      <LoginShell step={step}>
+        <AnimatePresence mode="wait" initial={false}>
+          {step === "employee" && (
+            <EmployeeStep
+              key="employee"
+              employeeNumber={employeeNumber}
+              setEmployeeNumber={(v) => { setEmployeeNumber(v); setError(""); }}
+              onSubmit={nextFromEmployee}
+              error={error}
+              busy={busy}
+            />
+          )}
+
+          {step === "greeting" && lookup ? (
+            <GreetingStep
+              key="greeting"
+              user={lookup}
+              busy={busy}
+              error={error}
+              onBiometricLogin={() => void handleBiometricLogin()}
+              onPinLogin={() => setStep("pin")}
+              onBack={() => { setError(""); setStep("employee"); }}
+            />
+          ) : null}
+
+          {step === "pin" ? (
+            <PinStep
+              key="pin"
+              busy={busy}
+              onBack={backFromPin}
+              pin={pin}
+              requiresPinSetup={requiresPinSetup}
+              error={error}
+              physicalKeyboard={physicalKeyboard}
+              onKey={handlePinKey}
+            />
+          ) : null}
+
+          {step === "confirm" && (
+            <PinStep
+              key="confirm"
+              confirming
+              pin={confirmPin}
+              requiresPinSetup
+              error={confirmPin.length === 4 && confirmPin !== pin ? "Los PIN no coinciden." : error}
+              physicalKeyboard={physicalKeyboard}
+              onKey={handleConfirmKey}
+              busy={busy}
+              onBack={() => { setConfirmPin(""); setPin(""); setError(""); setStep("pin"); }}
+            />
+          )}
+        </AnimatePresence>
+      </LoginShell>
+    );
+  }
+
   const card = isDark ? cardDark : cardLight;
 
   return (
@@ -304,55 +361,6 @@ export default function LoginPage() {
 
       <div className="relative z-10">
         <AnimatePresence mode="wait" initial={false}>
-
-          {step === "employee" && (
-            <EmployeeStep
-              employeeNumber={employeeNumber}
-              setEmployeeNumber={(v) => { setEmployeeNumber(v); setError(""); }}
-              onSubmit={nextFromEmployee}
-              error={error}
-              busy={busy}
-              isDark={isDark}
-              card={card}
-            />
-          )}
-
-          {step === "greeting" && lookup ? (
-            <GreetingStep
-              user={lookup}
-              greeting={greeting}
-              isDark={isDark}
-              busy={busy}
-              error={error}
-              onBiometricLogin={() => void handleBiometricLogin()}
-              onPinLogin={() => setStep("pin")}
-              onBack={() => { setStep("employee"); }}
-            />
-          ) : null}
-
-          {step === "pin" ? (
-            <PinStep
-              pin={pin}
-              requiresPinSetup={requiresPinSetup}
-              error={error}
-              isDark={isDark}
-              card={card}
-              physicalKeyboard={physicalKeyboard}
-              onKey={handlePinKey}
-            />
-          ) : null}
-
-          {step === "confirm" ? (
-            <ConfirmStep
-              confirmPin={confirmPin}
-              pin={pin}
-              error={error}
-              isDark={isDark}
-              card={card}
-              physicalKeyboard={physicalKeyboard}
-              onKey={handleConfirmKey}
-            />
-          ) : null}
 
           {step === "profile" ? (
             <ProfileStep

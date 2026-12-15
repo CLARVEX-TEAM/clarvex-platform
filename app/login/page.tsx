@@ -5,7 +5,7 @@ import LoginNativo from "./LoginNativo";
 import LoginPwa from "./LoginPwa";
 import { enContenedorNativo } from "@/lib/puente-nativo";
 
-/** El acceso de Android conserva su diseño anterior; la PWA usa el rediseño. */
+/** Android y PWA comparten la entrada y conservan sus propios teclados y flujos. */
 export default function LoginPage() {
   const [nativa, setNativa] = useState<boolean | null>(null);
 

@@ -2,32 +2,31 @@
 
 import { Delete } from "lucide-react";
 import { RippleButton } from "@/components/animate-ui/RippleButton";
+import styles from "../login.module.css";
 
-export function NumPad({ onKey }: { onKey: (k: string) => void }) {
+export function NumPad({ onKey, busy }: { onKey: (k: string) => void; busy: boolean }) {
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
   return (
-    <div className="grid grid-cols-3 gap-3 px-6">
-      {keys.map((k, i) => {
-        if (k === "") return <div key={`empty-${i}`} />;
-        return (
-          <RippleButton
-            key={k}
-            type="button"
-            tapScale={0.85}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              onKey(k);
-            }}
-            className={`h-17 select-none rounded-2xl text-xl font-bold transition-colors ${
-              k === "del"
-                ? "flex items-center justify-center text-slate-400 dark:text-slate-500"
-                : "bg-white/80 text-slate-900 shadow-xs backdrop-blur-xs dark:bg-slate-800/80 dark:text-white"
-            }`}
-          >
-            {k === "del" ? <Delete size={22} /> : k}
-          </RippleButton>
-        );
-      })}
+    <div className={styles.keypad}>
+      {keys.map((k) => k === "" ? <div key="empty" /> : (
+        <RippleButton
+          key={k}
+          type="button"
+          disabled={busy}
+          aria-label={k === "del" ? "Borrar último dígito" : undefined}
+          tapScale={0.96}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            if (!busy) onKey(k);
+          }}
+          onClick={(event) => {
+            // Activaciones del teclado o lector de pantalla sin pointerdown.
+            if (!busy && event.detail === 0) onKey(k);
+          }}
+        >
+          {k === "del" ? <Delete size={22} /> : k}
+        </RippleButton>
+      ))}
     </div>
   );
 }

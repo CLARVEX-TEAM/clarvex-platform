@@ -1,178 +1,215 @@
 .page {
   min-height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  padding: calc(32px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
   background: rgb(var(--ch-void));
   color: rgb(var(--ch-ink));
+  --paper: #fbfaf7;
+  --action: #214ad9;
+  --on-action: white;
+  --hint: #56647b;
+  --edge: #d5dce7;
+  --field: white;
+}
+
+:global(.dark) .page {
+  --paper: #081228;
+  --action: #a6d9ff;
+  --on-action: #061731;
+  --hint: #acbddd;
+  --edge: #364c70;
+  --field: #12203c;
 }
 
 .center {
   width: min(100%, 440px);
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
   margin: auto;
+  background: var(--paper);
+}
+
+.center:not([data-welcome]) {
+  padding-top: calc(clamp(20px, 6svh, 56px) + var(--safe-top));
 }
 
 .brandMark {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 28px;
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  background: rgb(var(--ch-volt));
-  color: #fff;
-  box-shadow: 0 8px 24px rgb(0 102 255 / 0.18);
-}
-
-.brandName {
-  font-size: 12px;
+  gap: 10px;
+  font-size: 18px;
   font-weight: 750;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
+  letter-spacing: -.05em;
 }
 
-.brandName span {
-  color: rgb(var(--ch-muted));
-  font-weight: 650;
-}
+.team { font-weight: 450; color: var(--hint); }
 
 .formCard {
   width: 100%;
-  padding: clamp(24px, 4vw, 36px);
-  border: 1px solid rgb(var(--ch-line));
-  border-radius: 16px;
-  background: rgb(var(--ch-card));
-  box-shadow: 0 16px 48px rgb(15 23 42 / 0.08);
+  padding: clamp(22px, 4svh, 36px) clamp(22px, 8vw, 36px) 0;
+  position: relative;
+  background: var(--paper);
 }
 
-.secure {
+.center[data-welcome] .formCard {
+  margin-top: -24px;
+  border-radius: 25px 25px 0 0;
+}
+
+:global(.dark) .center[data-welcome] .formCard { text-align: center; }
+.title {
+  font-size: clamp(28px, 8vw, 33px);
+  font-weight: 660;
+  line-height: 1.16;
+  letter-spacing: -.052em;
+  overflow-wrap: anywhere;
+}
+.description { font-size: 15px; line-height: 1.5; margin-top: 10px; color: var(--hint); }
+.error { margin-top: 12px; font-size: 14px; font-weight: 550; color: #b42325; }
+:global(.dark) .error { color: #ff9595; }
+
+.field { position: relative; margin-top: 8px; }
+.field svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 15px;
+  color: var(--hint);
+  pointer-events: none;
+}
+.page .formCard .field input,
+.page .formCard input.pinField {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 12px 0 43px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--field);
+  color: inherit;
+  caret-color: var(--action);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+}
+.page .formCard input.pinField {
+  min-height: 64px;
+  margin-top: 24px;
+  padding-left: 24px;
+  font-size: 32px;
+  font-weight: 650;
+  letter-spacing: .4em;
+  text-align: center;
+}
+.page .formCard .field input::placeholder,
+.page .formCard .pinField::placeholder,
+.page .formCard :global(#login-email)::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+.page .formCard .field input::placeholder { font-weight: 400; letter-spacing: normal; font-size: 16px; }
+.page .formCard .field input:focus,
+.page .formCard input.pinField:focus {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+}
+.page .formCard input[aria-invalid="true"] { border-color: #ef4444; }
+.page .formCard button.primary,
+.page .formCard button.secondary {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin-top: 18px;
-  color: rgb(var(--ch-muted));
-  font-size: 12px;
-  line-height: 1.5;
+  gap: 9px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--on-action);
+  background: var(--action);
+  box-shadow: none;
+}
+.page .formCard button.secondary { background: var(--field); border-color: var(--edge); color: inherit; }
+.page .formCard button:disabled { opacity: .76; }
+.page .formCard button:not(:disabled):hover { filter: brightness(.95); }
+.page .formCard button:focus-visible,
+.page .center a:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
 }
 
-.secure svg {
-  flex-shrink: 0;
-  color: rgb(var(--ch-volt));
+.back, .secure, .recovery {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: var(--hint);
+  font-size: 14px;
+  font-weight: 530;
+  min-height: 44px;
+  margin: 10px auto 0;
+}
+.secure { font-weight: 450; font-size: 13px; }
+.recovery { color: var(--action); font-weight: 600; margin-top: 4px; }
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: clamp(12px, 3svh, 26px);
+}
+.keypad button {
+  height: clamp(48px, 8.5svh, 68px);
+  border-radius: 16px;
+  background: var(--field);
+  font-size: 24px;
+  font-weight: 580;
+  box-shadow: 0 1px 5px #0a193314;
+  touch-action: manipulation;
+  user-select: none;
+}
+.keypad button:last-child {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
 }
 
 .footer {
-  margin-top: 22px;
-  color: rgb(var(--ch-muted));
-  font-size: 10px;
-  line-height: 1.7;
+  margin-top: auto;
+  padding: 14px 14px calc(16px + var(--safe-bottom));
+  color: var(--hint);
+  font-size: 11px;
   text-align: center;
 }
+.footer div { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.footer a { padding: 7px 3px; font-size: 12px; text-underline-offset: 3px; }
+.footer a:hover, .recovery:hover { text-decoration: underline; }
+.footer p { margin-top: 2px; }
 
-.footer div {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.footer a {
-  text-underline-offset: 3px;
-}
-
-.footer a:hover {
-  text-decoration: underline;
-}
-
-.footer p {
-  margin-top: 3px;
-}
-
-.page .formCard input.pinField {
-  width: 100%;
-  min-height: 64px;
-  margin-top: 28px;
-  padding: 0 12px 0 24px;
-  border: 1px solid rgb(var(--ch-line));
-  border-radius: 14px;
-  outline: none;
-  background: rgb(var(--ch-panel));
-  color: rgb(var(--ch-ink));
-  caret-color: rgb(var(--ch-volt));
-  font-size: 32px;
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: 0.48em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-}
-
-.page .formCard input.pinField::placeholder,
-.page .formCard :global(#employee-number)::placeholder,
-.page .formCard :global(#login-email)::placeholder {
-  color: rgb(var(--ch-muted));
-  opacity: 1;
-}
-
-:global(.dark) .formCard :global(.app-btn):disabled {
-  opacity: 0.82;
-}
-
-.pinField:focus {
-  border-color: rgb(var(--ch-volt));
-  background: rgb(var(--ch-card));
-  box-shadow: 0 0 0 4px rgb(var(--ch-volt) / 0.12);
-}
-
-.pinField[aria-invalid="true"] {
-  border-color: #ef4444;
-}
-
-@media (max-width: 480px) {
-  .page {
-    padding: calc(24px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
-  }
-
-  .brandMark {
-    margin-bottom: 24px;
-  }
-
-  .logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-  }
-
-  .formCard {
-    padding: 26px 22px;
-    box-shadow: 0 12px 36px rgb(15 23 42 / 0.06);
-  }
-
-  .pinField {
-    letter-spacing: 0.4em;
+@media (min-width: 520px) {
+  .page { padding: 24px; }
+  .center {
+    min-height: min(760px, 100dvh - 48px);
+    border-radius: 26px;
+    overflow: clip;
+    box-shadow: 0 16px 48px #0a17271a, 0 0 0 1px #7788a533;
   }
 }
-
 @media (max-height: 680px) {
-  .page {
-    align-items: flex-start;
-  }
+  .formCard { padding-top: 18px; }
+  .center:not([data-welcome]) { padding-top: calc(14px + var(--safe-top)); }
+  .keypad { margin-top: 8px; gap: 7px; }
+  .footer { padding-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .formCard input, .page .formCard button { transition: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pinField {
-    transition: none;
-  }
+@media (max-height: 520px) {
+  .center[data-welcome] .formCard { padding-top: 15px; }
+  .center[data-welcome] .description { margin-top: 6px; }
+  .center[data-welcome] form { margin-top: 14px; }
 }

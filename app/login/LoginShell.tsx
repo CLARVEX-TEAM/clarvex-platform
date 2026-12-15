@@ -2,27 +2,36 @@
 
 import { MotionConfig } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
+import { BrandIntro } from "@/components/BrandIntro";
 import { ClarvexIcon } from "@/components/ClarvexIcon";
 import styles from "./login.module.css";
 
-export function LoginShell({ children, employee }: { children: React.ReactNode; employee: boolean }) {
+export function LoginShell({ children, step }: {
+  children: React.ReactNode;
+  step: "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email";
+}) {
+  const welcome = step === "employee" || step === "greeting";
   return (
     <MotionConfig reducedMotion="user">
       <main className={styles.page}>
-        <div className={styles.center}>
-          <div className={styles.brandMark} aria-label="Clarvex Team">
-            <span className={styles.logo}><ClarvexIcon size={30} /></span>
-            <span className={styles.brandName}>CLARVEX <span>TEAM</span></span>
-          </div>
+        <div className={styles.center} data-welcome={welcome || undefined}>
+          {welcome ? <BrandIntro /> : (
+            <div className={styles.brandMark}>
+              <span aria-hidden="true"><ClarvexIcon size={38} /></span>
+              <span>CLARVEX <span className={styles.team}>Team</span></span>
+            </div>
+          )}
 
-          <section className={styles.formCard} data-testid={employee ? "employee-card" : undefined}>
+          <section className={styles.formCard} data-testid={step === "employee" ? "employee-card" : undefined}>
             {children}
           </section>
 
-          <div className={styles.secure}>
-            <ShieldCheck size={15} />
-            <span>Acceso privado para tu equipo</span>
-          </div>
+          {step === "employee" && (
+            <div className={styles.secure}>
+              <ShieldCheck size={15} aria-hidden="true" />
+              Acceso privado
+            </div>
+          )}
 
           <footer className={styles.footer}>
             <div>
