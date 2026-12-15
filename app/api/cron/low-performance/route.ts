@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { requireCron } from "@/lib/cron-auth";
 import { NotificationType } from "@/lib/prisma-client";
 import { resolveMonterreyDate } from "@/lib/cron-time";
-import { tiendasParaCierreBuenFin } from "@/lib/cierre-buen-fin";
+import { tiendasParaAviso } from "@/lib/horario-especial";
 import { buildLowPerformanceManagerSummary } from "@/lib/daily-summary";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { avisar } from "@/lib/whatsapp-canal";
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const { dateKey, utcDate } = fecha;
   const thresholdPct = Math.round(THRESHOLD * 100);
   const stores = await prisma.store.findMany({
-    where: tiendasParaCierreBuenFin("desempeno", fecha, ahora),
+    where: tiendasParaAviso("desempeno", fecha, ahora),
     select: { id: true }
   });
 
