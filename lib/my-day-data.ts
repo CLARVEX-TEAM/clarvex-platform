@@ -1,6 +1,6 @@
 import { hasIndividualCapture } from "@/lib/sales-capture";
 import { NextResponse } from "next/server";
-import { cambiosDeHorario } from "@/lib/cambios-turno";
+import { cambiosPorDia } from "@/lib/cambios-turno";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
 import { progressPercent, shiftSummary } from "@/lib/my-day";
 import { prisma } from "@/lib/prisma";
@@ -173,11 +173,11 @@ export async function respuestaMiDia(
   if (!user || !store) return NextResponse.json({ error: "No se encontró tu jornada." }, { status: 404 });
 
   const inicioSemana = new Date(day.getTime() - day.getUTCDay() * 86_400_000);
-  const cambiosHorario = cambiosDeHorario(await prisma.cambioTurno.findMany({
+  const cambiosTurno = cambiosPorDia(await prisma.cambioTurno.findMany({
     where: { storeId: session.storeId, userId: session.userId,
       date: { gte: day, lt: new Date(inicioSemana.getTime() + 14 * 86_400_000) } },
     orderBy: { id: "asc" }
-  }), "ultimoPorDia");
+  }));
   const uniforms: UniformDay[] = mergeWithDefaults(uniformRows.map((row) => ({
     weekday: row.weekday,
     womanTop: row.womanTop,
@@ -211,7 +211,7 @@ export async function respuestaMiDia(
      * descansar: decir «descansas» sobre un horario que nadie ha capturado
      * mandaría a alguien a su casa un día que le tocaba entrar.
      */
-    cambiosHorario,
+    cambiosTurno,
     manana: {
       diaSemana: new Date(day.getTime() + 86_400_000).getUTCDay(),
       turno: turnoManana
