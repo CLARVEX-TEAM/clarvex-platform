@@ -2,7 +2,8 @@
 # Todo lo que sí tiene parche se fija en los overrides de pnpm-workspace.yaml:
 # esta lista es el residual, no un atajo para no actualizar.
 #
-# Ahora mismo está VACÍA a propósito: no queda ninguna sin parche.
+# El 15 de diciembre de 2026 se retiró GHSA-vfj7-8cjw-p6xm (braces): el aviso se
+# retiró el 23 de octubre y ya no cuenta.
 #
 # El 3 de agosto de 2026 se retiró la entrada de GHSA-mh99-v99m-4gvg (ReDoS en
 # brace-expansion). Se ignoraba porque las líneas 1.x y 2.x no tenían versión
@@ -16,23 +17,18 @@
 # nadie lo haya decidido.
 
 [[IgnoredVulns]]
-id = "GHSA-vfj7-8cjw-p6xm"
-ignoreUntil = 2026-12-15
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-15
 reason = """
-braces <=3.0.3: desbordamiento de pila por patrones de llaves muy anidados. Los
-recorridos recursivos del AST no llevan tope de profundidad, asi que un patron
-bajo el limite de caracteres tumba el proceso con un RangeError sin atrapar.
+glob <14.0.6: la opcion `ignore` deja pasar archivos si la ruta raiz lleva
+llaves. Gravedad media.
 
-NO HAY VERSION PARCHEADA. El aviso es del 18 de septiembre de 2026 y marca la
-3.0.3 como last_affected: no existe 3.0.4 a la que subir, y la linea 4.x del
-paquete no se ha publicado.
+El parche existe solo en la linea 14 y no se puede subir: la 7.2.3 la pide
+archiver-utils, que hace `require('glob').sync(...)` sobre la API vieja, y
+archiver-utils entra por exceljs 4.4.0, que es la ultima version publicada.
 
-Entra SOLO por eslint-config-next, en devDependencies. Nunca viaja al servidor:
-`next build` no lo incluye en el bundle y PM2 corre la version construida, no
-las herramientas de desarrollo. Los patrones que procesa son los de nuestra
-propia configuracion de ESLint, no entrada de nadie. La superficie real es cero.
+El unico camino es el escritor por streaming de exceljs, que no se usa: los
+libros se escriben enteros. Ninguna ruta ni patron viene de un usuario.
 
-Revisar el 15 de diciembre de 2026 por si publican parche. Si para entonces
-sigue sin arreglo y la superficie sigue siendo nula, se renueva la fecha CON una
-nota nueva; no se deja sin fecha.
+Revisar el 15 de marzo de 2027 por si exceljs cambia de archiver.
 """
