@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { AppFrame, AppHeader, Button, Card, ProgressBar } from "@/components/ui";
 import { ClimaIntro } from "@/components/my-day/ClimaIntro";
+import { CambiosHorario } from "@/components/my-day/CambiosHorario";
 import { Manana, type MananaDatos } from "@/components/my-day/Manana";
 import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/ResumenDelDia";
@@ -32,6 +33,7 @@ import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
 import type { VentaDeTienda } from "@/lib/venta-de-tienda";
 import type { Clima } from "@/lib/clima";
+import type { CambioDelDia } from "@/lib/cambios-turno";
 import { getSession } from "@/lib/auth";
 import { compressImage } from "@/lib/image-compress";
 import { money } from "@/lib/format";
@@ -66,7 +68,7 @@ type MyDay = {
   shift: { status: string; start: string | null; end: string | null; zone: string | null; summary: string } | null;
   uniform: { top: string; bottom: string; note: string | null } | null;
   /** Lo de mañana: ver `components/my-day/Manana.tsx`. */
-  cambiosHorario?: string[];
+  cambiosTurno?: CambioDelDia[];
   manana?: MananaDatos | null;
   attendance: {
     status: "ON_TIME" | "LATE" | "ABSENT" | "EXCUSED" | "REST" | "VACATION" | "PAID_DAY" | "INVENTORY";
@@ -655,12 +657,7 @@ export default function MyDayPage() {
           cabecera de `Manana`.
         */}
         <Manana datos={data.manana} />
-        {!!data.cambiosHorario?.length && (
-          <section className="mt-4 rounded-2xl bg-card p-5" aria-label="Cambios en tu horario">
-            <h2 className="font-semibold">Qué cambió en tu horario</h2>
-            <ul className="mt-2 space-y-2 text-sm">{data.cambiosHorario.map(dia => <li key={dia}>{dia}</li>)}</ul>
-          </section>
-        )}
+        <CambiosHorario cambios={data.cambiosTurno} hoy={data.date} />
       </AppFrame>
     </>
   );

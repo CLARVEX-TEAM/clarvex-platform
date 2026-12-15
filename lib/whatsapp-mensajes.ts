@@ -248,11 +248,13 @@ export function entradaSalida(d: DiaHorario): { entrada: string; salida: string 
   return { entrada: d.inicio || "—", salida: d.fin || "—" };
 }
 
+export const SIN_HORA = "Hora por confirmar";
+
 /** «10:30 – 21:00», «Conteo · 08:00 – 16:00», «Descanso»… */
 export function textoTurno(d: DiaHorario): string {
   const es = entradaSalida(d);
   if (!es) return etiquetaTurno(d);
-  const horas = d.inicio && d.fin ? `${es.entrada} – ${es.salida}` : "Hora por confirmar";
+  const horas = d.inicio && d.fin ? `${es.entrada} – ${es.salida}` : SIN_HORA;
   return d.status === "INVENTORY" ? `Conteo · ${horas}` : horas;
 }
 
