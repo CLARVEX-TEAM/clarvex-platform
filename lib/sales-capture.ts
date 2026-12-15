@@ -19,8 +19,15 @@ export function hasSalesCapture(row: SalesRow) {
   return hasIndividualCapture(row) || (row.traffic ?? 0) > 0;
 }
 
-/** Se evalúa antes de que la normalización convierta vacíos en ceros. */
+/** La ausencia de las tres cifras conserva una venta previa, incluso al editar la meta. */
 export function includesSalesInput(row: { dailySales?: unknown; transactions?: unknown; pieces?: unknown }) {
   return [row.dailySales, row.transactions, row.pieces]
     .some(value => value != null && String(value).trim() !== "");
+}
+
+/** Retool convierte los tres campos vacíos en ceros. Solo un corte validado
+ * o la corrección de una captura previa les da significado de venta. */
+export function shouldCaptureSales(row: Pick<SalesRow, "dailySales" | "transactions" | "pieces">,
+  context: { hasInput: boolean; fromPos: boolean; previouslyCaptured: boolean }) {
+  return context.hasInput && (context.fromPos || context.previouslyCaptured || hasIndividualCapture(row));
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hasIndividualCapture, includesSalesInput, shouldCaptureSales } from "../lib/sales-capture";
 import {
   computeAchievement,
   computeAvgTicket,
@@ -8,6 +9,20 @@ import {
   normalizeTrafficEntry,
   computeConversion
 } from "../lib/kpi-capture-entry";
+
+test("los ceros de Retool solo confirman un corte o corrigen una captura previa", () => {
+  const row = { dailyGoal: 300, dailySales: 0, transactions: 0, pieces: 0 };
+  const manual = { hasInput: includesSalesInput(row), fromPos: false, previouslyCaptured: false };
+  assert.equal(shouldCaptureSales(row, manual), false);
+  assert.equal(shouldCaptureSales(row, { ...manual, fromPos: true }), true);
+  assert.equal(shouldCaptureSales(row, { ...manual, previouslyCaptured: true }), true);
+  assert.equal(shouldCaptureSales(row, { ...manual, previouslyCaptured: true, hasInput: includesSalesInput({}) }), false);
+  for (const values of [{ dailySales: -50 }, { transactions: 1 }, { pieces: 1 }]) {
+    assert.equal(shouldCaptureSales({ ...row, ...values }, manual), true);
+  }
+  assert.equal(hasIndividualCapture({ ...row, traffic: 10 }), false);
+  assert.equal(hasIndividualCapture({ ...row, salesCapturedAt: new Date() }), true);
+});
 
 const base = {
   employeeNumber: "95739",

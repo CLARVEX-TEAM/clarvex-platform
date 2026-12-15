@@ -6,6 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
 import { dashboardDateKey } from "../../lib/dashboard-kpi";
+import { firmarLectura } from "../../lib/pos-corte";
+import { camposBitacora, guardarRegistro, type ProgresoRegistro } from "../../lib/guardar-bitacora";
 import { retailMonthBoundsFor } from "../../lib/report-deadlines";
 import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "../helpers";
@@ -563,13 +565,69 @@ test("Bitácora con respuestas perdidas crea solo un registro, comentario y foto
   assert.equal(await prisma.evidence.count({ where: { logEntryId: logEntry.id } }), 1);
 });
 
-test("Mi día conserva la meta sin corte y reconoce un cero confirmado", async t => {
+test("Bitácora confirma el contenido original tras perder las tres respuestas y editar el borrador", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const cookie = await entrar("TEST-GER-001");
+  const enviar = globalThis.fetch;
+  const perdidas = new Set<string>();
+  const estados: number[] = [];
+  t.mock.method(globalThis, "fetch", async (ruta: string, init: RequestInit) => {
+    const headers = new Headers(init.headers);
+    headers.set("Cookie", cookie);
+    const respuesta = await enviar(RAIZ + ruta, { ...init, headers });
+    estados.push(respuesta.status);
+    if (respuesta.ok && !perdidas.has(ruta)) {
+      perdidas.add(ruta);
+      await respuesta.text();
+      throw new Error("Se perdió la respuesta después de guardar");
+    }
+    return respuesta;
+  });
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+  const borrador = {
+    category: "Cierre", description: "Cierre con red intermitente", comment: "Nota inicial",
+    evidence: new File([png], "inicial.png", { type: "image/png" }), evidenceNote: "Imagen inicial"
+  };
+  let progreso: ProgresoRegistro | null = null;
+  const guardar = () => guardarRegistro(borrador, progreso, paso => { progreso = paso; });
+  const campos = () => camposBitacora(progreso, false);
+  await assert.rejects(guardar(), /registro/);
+  assert.deepEqual(campos(), {
+    registroBloqueado: true, comentarioBloqueado: false, fotoBloqueada: false, reintentar: true
+  });
+  borrador.description = "Texto corregido";
+  borrador.category = "Apertura";
+  await assert.rejects(guardar(), /comentario/);
+  assert.equal(campos().comentarioBloqueado, true);
+  assert.equal(campos().fotoBloqueada, false);
+  borrador.comment = "Otro comentario";
+  await assert.rejects(guardar(), /foto/);
+  assert.equal(campos().fotoBloqueada, true);
+  borrador.evidence = new File(["otra"], "otra.png", { type: "image/png" });
+  borrador.evidenceNote = "Nota corregida";
+  const registro = await guardar();
+  assert.deepEqual(estados, [201, 201, 201, 201, 201, 201]);
+  assert.equal(registro.description, "Cierre con red intermitente");
+  assert.equal(registro.category, "Cierre");
+  assert.equal(await prisma.storeLog.count({
+    where: { storeId: NORTE, description: { in: [registro.description, borrador.description] } }
+  }), 1);
+  const where = { logEntryId: registro.id };
+  assert.deepEqual(await prisma.comment.findMany({ where, select: { body: true } }), [{ body: "Nota inicial" }]);
+  assert.deepEqual(await prisma.evidence.findMany({ where, select: { note: true } }), [{ note: "Imagen inicial" }]);
+});
+
+test("Mi día distingue los ceros de Retool de un corte POS en cero y de una corrección", async t => {
   if (saltar) return t.skip(motivoSalto);
   const headers = { Cookie: await entrar("TEST-GER-001") };
   const advisor = { Cookie: await entrar("TEST-ADV-001") };
-  const row = { employeeNumber: "TEST-ADV-001", date: dashboardDateKey(), dailyGoal: 123.45 };
-  const save = async (entry: typeof row & { dailySales?: number; transactions?: number; pieces?: number }) => {
-    const result = await captura("kpis", { storeId: NORTE, entries: [entry] });
+  const row = { employeeNumber: "TEST-ADV-001", date: dashboardDateKey(), dailyGoal: 300 };
+  const zeros = { ...row, dailySales: 0, transactions: 0, pieces: 0 };
+  const stored = () => prisma.kpi.findUniqueOrThrow({
+    where: { userId_date: { userId: "test-advisor-1", date: new Date(row.date) } }
+  });
+  const save = async (entry: typeof row & { dailySales?: number; transactions?: number; pieces?: number }, corte?: object) => {
+    const result = await captura("kpis", { storeId: NORTE, entries: [entry], corte });
     assert.equal(result.status, 200, await result.text());
   };
   const read = async (who = headers) => {
@@ -577,14 +635,22 @@ test("Mi día conserva la meta sin corte y reconoce un cero confirmado", async t
     assert.equal(result.status, 200);
     return result.json();
   };
-  await save(row);
+  await save(zeros);
+  assert.equal((await stored()).salesCapturedAt, null);
+  await save({ ...zeros, dailyGoal: 350 });
+  assert.equal((await stored()).salesCapturedAt, null);
   const pending = await read();
-  assert.equal(pending.metaTienda, 123.45);
+  assert.equal(pending.metaTienda, 350);
   assert.equal(pending.tienda, null);
   const personal = await read(advisor);
   assert.equal(personal.performance.captured, false);
   assert.equal(personal.metaTienda, undefined);
-  await save({ ...row, dailySales: 0 });
+  const token = firmarLectura({
+    storeId: NORTE, date: row.date, revision: 0, conIva: 0, sinIva: 0,
+    ventas: [{ employeeNumber: row.employeeNumber, dailySales: 0 }], externas: []
+  }, CAPTURE_SECRET);
+  await save(zeros, { token, actor: "test-ci", asignaciones: [] });
+  assert.ok((await stored()).salesCapturedAt);
   assert.equal((await read()).tienda.venta, 0);
   assert.equal((await read(advisor)).performance.captured, true);
   await save({ ...row, dailySales: 30, transactions: 1, pieces: 1 });
@@ -592,6 +658,13 @@ test("Mi día conserva la meta sin corte y reconoce un cero confirmado", async t
   const changed = await read();
   assert.equal(changed.tienda.venta, 30);
   assert.equal(changed.tienda.meta, 200);
+  // Una venta histórica sin sello también admite una corrección a cero.
+  await prisma.kpi.update({ where: { id: (await stored()).id }, data: { salesCapturedAt: null } });
+  await save(zeros);
+  const corrected = await stored();
+  assert.ok(corrected.salesCapturedAt);
+  assert.deepEqual([Number(corrected.dailySales), corrected.transactions, corrected.pieces], [0, 0, 0]);
+  assert.equal((await read(advisor)).performance.captured, true);
 });
 
 test("dos primeros guardados simultáneos de fechas distintas no mezclan las cuotas", async t => {

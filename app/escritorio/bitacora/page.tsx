@@ -1,6 +1,6 @@
 "use client";
 
-import { guardarRegistro, type ProgresoRegistro } from "@/lib/guardar-bitacora";
+import { camposBitacora, guardarRegistro, type ProgresoRegistro } from "@/lib/guardar-bitacora";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,6 +26,7 @@ export default function EscritorioBitacora() {
   const [evidenceNote, setEvidenceNote] = useState("");
   const [progreso, setProgreso] = useState<ProgresoRegistro | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const { registroBloqueado, comentarioBloqueado, fotoBloqueada, reintentar } = camposBitacora(progreso, submitting);
   const [saved, setSaved] = useState(false);
   const preview = useMemo(() => evidence ? URL.createObjectURL(evidence) : null, [evidence]);
 
@@ -79,7 +80,7 @@ export default function EscritorioBitacora() {
               <form className="grid gap-3" onSubmit={createLog}>
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Categoría</span>
-                  <select disabled={submitting || Boolean(progreso?.registro)} value={category} onChange={(e) => setCategory(e.target.value)} className={deskInput}>
+                  <select disabled={registroBloqueado} value={category} onChange={(e) => setCategory(e.target.value)} className={deskInput}>
                     <option>Apertura</option>
                     <option>Cliente</option>
                     <option>Inventario</option>
@@ -91,7 +92,7 @@ export default function EscritorioBitacora() {
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Descripción</span>
                   <textarea
-                    disabled={submitting || Boolean(progreso?.registro)} value={description}
+                    disabled={registroBloqueado} value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
                     required
@@ -103,7 +104,7 @@ export default function EscritorioBitacora() {
                 <label className="grid gap-1">
                   <span className="text-caption font-medium text-muted">Comentario (opcional)</span>
                   <textarea
-                    disabled={submitting || progreso?.comentarioGuardado} value={comment}
+                    disabled={comentarioBloqueado} value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     maxLength={1000}
                     rows={2}
@@ -116,7 +117,7 @@ export default function EscritorioBitacora() {
                     <Image src={preview} alt="Vista previa de la evidencia" fill sizes="360px" className="object-cover" unoptimized />
                     <button
                       type="button"
-                      disabled={submitting} onClick={() => setEvidence(null)}
+                      disabled={fotoBloqueada} onClick={() => setEvidence(null)}
                       className="absolute right-2 top-2 grid size-8 place-items-center rounded-lg bg-black/55 text-white"
                       aria-label="Quitar evidencia"
                     >
@@ -126,13 +127,13 @@ export default function EscritorioBitacora() {
                 ) : null}
 
                 <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-panel text-ui font-medium text-muted transition-colors hover:border-accent/40 hover:text-accent">
-                  <ImagePlus size={16} /> {evidence ? "Cambiar evidencia" : "Agregar evidencia (opcional)"}
-                  <input type="file" disabled={submitting} accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setEvidence(e.target.files?.[0] ?? null)} />
+                  <ImagePlus size={16} /> {fotoBloqueada && evidence ? "Evidencia pendiente de confirmación" : evidence ? "Cambiar evidencia" : "Agregar evidencia (opcional)"}
+                  <input type="file" disabled={fotoBloqueada} accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setEvidence(e.target.files?.[0] ?? null)} />
                 </label>
 
                 {evidence ? (
                   <input
-                    disabled={submitting} value={evidenceNote}
+                    disabled={fotoBloqueada} value={evidenceNote}
                     onChange={(e) => setEvidenceNote(e.target.value)}
                     maxLength={500}
                     placeholder="Nota de la evidencia (opcional)"
@@ -142,7 +143,7 @@ export default function EscritorioBitacora() {
                 ) : null}
 
                 <DeskPrimaryButton type="submit" disabled={submitting} className="w-full">
-                  {submitting ? "Guardando…" : saved ? "¡Guardado!" : progreso?.registro ? "Completar registro" : "Guardar registro"}
+                  {submitting ? "Guardando…" : saved ? "¡Guardado!" : reintentar ? "Reintentar envío" : progreso?.registro ? "Completar registro" : "Guardar registro"}
                 </DeskPrimaryButton>
               </form>
             </DeskPanel>

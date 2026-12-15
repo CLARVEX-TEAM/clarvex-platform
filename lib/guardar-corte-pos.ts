@@ -22,7 +22,7 @@ export async function guardarCortePos(storeId: string, corte: z.infer<typeof cor
     if ([...ventas.keys(), ...entries.map(e => e.employeeNumber)].some(n => !nombres.has(n)))
       throw new ConflictoPos("La plantilla cambió. Revisa las personas asignadas.");
 
-    const resultado = await captureKpis(storeId, entries, traffic, tx);
+    const resultado = await captureKpis(storeId, entries, traffic, { db: tx, fromPos: true });
     if (!resultado.ok) throw new ConflictoPos(resultado.errors.join(" "));
     if (resultado.result.errors.length || resultado.result.employeesNotFound.length)
       throw new ConflictoPos("Hubo filas sin guardar. Revisa la captura.");

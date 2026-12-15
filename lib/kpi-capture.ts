@@ -1,4 +1,4 @@
-import { includesSalesInput } from "./sales-capture";
+import { hasIndividualCapture, includesSalesInput, shouldCaptureSales } from "./sales-capture";
 import { sinMetaPorId } from "@/lib/meta-personal";
 import { buildUserByEmployeeNumber } from "@/lib/employee-match";
 import {
@@ -55,14 +55,15 @@ export async function captureKpis(
   storeId: string,
   entries: KpiCaptureEntry[],
   traffic: TrafficCaptureEntry[] = [],
-  db: Prisma.TransactionClient = prisma
-): Promise<{ ok: false; errors: string[] } | { ok: true; result: KpiCaptureResult }> {
-  const normalized: (NormalizedKpiEntry & { capture: boolean })[] = [];
+  { db = prisma, fromPos = false }: { db?: Prisma.TransactionClient; fromPos?: boolean } = {}
+): Promise<{ ok: false; errors: string[] } | { ok: true; result: KpiCaptureResult; capturedDates: Set<string> }> {
+  const capturedDates = new Set<string>();
+  const normalized: (NormalizedKpiEntry & { hasInput: boolean })[] = [];
   const errors: string[] = [];
   for (const entry of entries) {
     const outcome = normalizeKpiEntry(entry);
     if (outcome.ok) {
-      normalized.push({ ...outcome.value, capture: includesSalesInput(entry) });
+      normalized.push({ ...outcome.value, hasInput: includesSalesInput(entry) });
     }
     else errors.push(outcome.error);
   }
@@ -102,6 +103,7 @@ export async function captureKpis(
   if (matched.length === 0 && normalizedTraffic.length === 0) {
     return {
       ok: true,
+      capturedDates,
       result: {
         recordsCreated: 0,
         recordsUpdated: 0,
@@ -117,9 +119,9 @@ export async function captureKpis(
   const dates = Array.from(new Map(matched.map((item) => [item.date.toISOString(), item.date])).values());
   const existing = await db.kpi.findMany({
     where: { storeId, userId: { in: Array.from(new Set(matched.map((i) => i.userId))) }, date: { in: dates } },
-    select: { userId: true, date: true }
+    select: { userId: true, date: true, salesCapturedAt: true, dailySales: true, transactions: true, pieces: true }
   });
-  const existingKeys = new Set(existing.map((row) => `${row.userId}:${row.date.toISOString()}`));
+  const captures = new Map(existing.map(row => [`${row.userId}:${row.date.toISOString()}`, hasIndividualCapture(row)]));
 
   /**
    * ⚠️ Las dos formas de capturar el margen NO se mezclan en una misma semana.
@@ -160,6 +162,10 @@ export async function captureKpis(
 
   for (const item of matched) {
     const week = reconstructRdvWeek(item.date);
+    const key = `${item.userId}:${item.date.toISOString()}`;
+    const capture = shouldCaptureSales(item, {
+      hasInput: item.hasInput, fromPos, previouslyCaptured: captures.get(key) ?? false
+    });
     // Derivados de la PROPIA fila. Se guardan calculados, no capturados, para
     // que no puedan contradecir a sus sumandos.
     const data = {
@@ -168,7 +174,7 @@ export async function captureKpis(
       weekStart: week.weekStart,
       weekEnd: week.weekEnd,
       dailyGoal: item.dailyGoal,
-      salesCapturedAt: item.capture ? new Date() : undefined,
+      salesCapturedAt: capture ? new Date() : undefined,
       dailySales: item.dailySales,
       transactions: item.transactions,
       pieces: item.pieces,
@@ -184,7 +190,7 @@ export async function captureKpis(
       await db.kpi.upsert({
         where: { userId_date: { userId: item.userId, date: item.date } },
         // Cambiar solo la meta no confirma un corte ni borra ventas existentes.
-        update: item.capture ? data : {
+        update: capture ? data : {
           ...data, dailySales: undefined, transactions: undefined, pieces: undefined,
           upt: undefined, avgTicket: undefined
         },
@@ -200,8 +206,10 @@ export async function captureKpis(
           monthlyGoal: 0
         }
       });
-      if (existingKeys.has(`${item.userId}:${item.date.toISOString()}`)) recordsUpdated += 1;
+      if (captures.has(key)) recordsUpdated += 1;
       else recordsCreated += 1;
+      captures.set(key, capture || Boolean(captures.get(key)));
+      if (capture) capturedDates.add(item.date.toISOString().slice(0, 10));
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error desconocido";
       writeErrors.push(`Empleado ${item.employeeNumber}, fecha ${item.date.toISOString().slice(0, 10)}: ${message}`);
@@ -216,6 +224,7 @@ export async function captureKpis(
 
   return {
     ok: true,
+    capturedDates,
     result: {
       recordsCreated,
       recordsUpdated,

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
-import { includesSalesInput } from "@/lib/sales-capture";
 import { captureKpis } from "@/lib/kpi-capture";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { avisarVentaEnVivo } from "@/lib/venta-en-vivo";
@@ -105,7 +104,7 @@ export async function POST(request: Request) {
   // su notificación silenciosa. Sin esperar: la captura ya quedó y una
   // notificación no puede hacerla esperar ni fallar.
   const hoy = resolveMonterreyDate();
-  if (parsed.data.entries.some((e) => e.date === hoy.dateKey && includesSalesInput(e)) && outcome.result.recordsCreated + outcome.result.recordsUpdated > 0) {
+  if (outcome.capturedDates.has(hoy.dateKey)) {
     void avisarVentaEnVivo(parsed.data.storeId, hoy.utcDate);
   }
 
