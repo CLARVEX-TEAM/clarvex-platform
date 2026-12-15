@@ -3,7 +3,10 @@ import { noteLoginBounce } from "@/lib/session-loop";
 import type { DashboardDailyKpi } from "@/lib/dashboard-kpi";
 import type { Announcement, CommissionRule, DayPlan, Evidence, Kpi, LogEntry, Pending, ScheduleShift, User } from "@/lib/types";
 
+export type AppDataScope = "dashboard" | "team" | "users" | "plans" | "pendings" | "logs" | "announcements";
+type Options = { includeInactive?: boolean; scope?: AppDataScope; fresh?: boolean; before?: string };
 export type AppData = {
+  nextPendingCursor?: string | null;
   users: User[];
   kpis: Kpi[];
   dashboardDaily: DashboardDailyKpi;
@@ -35,6 +38,8 @@ const CACHE_MS = 30_000;
 
 type CacheEntry = { data: AppData; at: number };
 const cache = new Map<string, CacheEntry>();
+let sessionGeneration = 0;
+const versions = new Map<string, number>();
 
 /**
  * Además de la memoria, la última respuesta se guarda en el dispositivo.
@@ -56,7 +61,7 @@ function readStored(key: string): CacheEntry | null {
     const raw = window.localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CacheEntry;
-    return parsed && parsed.data ? parsed : null;
+    return parsed && parsed.data && Number.isFinite(parsed.at) ? parsed : null;
   } catch {
     // Sin localStorage (modo privado), lleno, o JSON corrupto: se sigue sin
     // copia. Nunca puede tumbar la carga.
@@ -77,7 +82,7 @@ function writeStored(key: string, entry: CacheEntry) {
  * Última respuesta conocida, venga de memoria o del dispositivo. Sin límite de
  * antigüedad: quien la pide prefiere datos viejos a una pantalla vacía.
  */
-export function lastKnownAppData(options?: { includeInactive?: boolean }): AppData | null {
+export function lastKnownAppData(options?: Options): AppData | null {
   const key = cacheKey(options);
   return cache.get(key)?.data ?? readStored(key)?.data ?? null;
 }
@@ -85,7 +90,21 @@ export function lastKnownAppData(options?: { includeInactive?: boolean }): AppDa
 // La clave separa las variantes: `includeInactive` devuelve TAMBIÉN a la gente
 // dada de baja. Compartir entrada colaría bajas en las pantallas que solo deben
 // ver gente activa, o al revés.
-const cacheKey = (options?: { includeInactive?: boolean }) => (options?.includeInactive ? "all" : "active");
+function cacheKey(options?: Options) {
+  const people = options?.includeInactive ? "all" : "active";
+  return options?.scope ? `${people}:${options.scope}` : people;
+}
+
+// Tras una escritura, ni la copia de memoria ni la del dispositivo son vigentes.
+export function invalidateAppData(scope: AppDataScope) {
+  for (const key of new Set([
+    "active", "all", cacheKey({ scope }), cacheKey({ scope, includeInactive: true }), cacheKey({ scope: "dashboard" })
+  ])) {
+    versions.set(key, (versions.get(key) ?? 0) + 1);
+    cache.delete(key);
+    try { window.localStorage.removeItem(STORAGE_PREFIX + key); } catch { /* modo privado */ }
+  }
+}
 
 /**
  * Vacía la caché. Obligatorio al cerrar sesión: el celular kiosko y las cuentas
@@ -93,6 +112,7 @@ const cacheKey = (options?: { includeInactive?: boolean }) => (options?.includeI
  * los datos de la anterior.
  */
 export function clearAppDataCache() {
+  sessionGeneration += 1;
   cache.clear();
   try {
     // También la copia del dispositivo: si sobrevive al cierre de sesión, la
@@ -118,16 +138,34 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
 
 // Reintenta con timeout: en iOS (PWA) Safari a veces aborta la petición al cambiar
 // de pantalla, lo que dejaba la vista pegada en el esqueleto. Aquí se recupera sola.
-export async function fetchAppData(options?: { includeInactive?: boolean }): Promise<AppData> {
+export async function writeAppData(scope: AppDataScope, url: string, init: RequestInit) {
+  const response = await fetch(url, init);
+  if (response.ok) invalidateAppData(scope);
+  return response;
+}
+
+export async function fetchAppData(options?: Options): Promise<AppData> {
+  return (await fetchAppDataSnapshot(options)).data;
+}
+
+export async function fetchAppDataSnapshot(options?: Options): Promise<CacheEntry & { stale: boolean }> {
   const key = cacheKey(options);
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+  const generation = sessionGeneration;
+  const version = versions.get(key);
+  const page = Boolean(options?.before);
+  if (!options?.fresh && !page && hit && Date.now() - hit.at < CACHE_MS) return { ...hit, stale: false };
 
-  const url = options?.includeInactive ? "/api/app-data?includeInactive=1" : "/api/app-data";
+  const params = new URLSearchParams();
+  if (options?.includeInactive) params.set("includeInactive", "1");
+  if (options?.scope) params.set("scope", options.scope);
+  if (options?.before) params.set("before", options.before);
+  const url = "/api/app-data" + (params.size ? "?" + params : "");
   let lastError: unknown;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetchWithTimeout(url, 12000);
+      if (generation !== sessionGeneration || version !== versions.get(key)) throw new Error("La vista cambió.");
       if (response.status === 401) {
         // Sesión caducada o inválida: al login. No es un error de "conexión" ni
         // algo que reintentar — mostrarlo así hacía parecer una caída del servidor
@@ -144,16 +182,21 @@ export async function fetchAppData(options?: { includeInactive?: boolean }): Pro
       }
       if (response.status === 402) {
         // Suscripción de la tienda vencida: pantalla de suspensión.
+        clearAppDataCache();
         window.location.href = "/suspendida";
         throw new Error("Suscripción vencida.");
       }
       if (!response.ok) throw new Error("No se pudieron cargar los datos del panel.");
       const data = await response.json() as AppData;
+      if (generation !== sessionGeneration || version !== versions.get(key)) throw new Error("La vista cambió.");
       const entry = { data, at: Date.now() };
-      cache.set(key, entry);
-      writeStored(key, entry);
-      return data;
+      if (!page) {
+        cache.set(key, entry);
+        writeStored(key, entry);
+      }
+      return { ...entry, stale: false };
     } catch (error) {
+      if (generation !== sessionGeneration || version !== versions.get(key)) throw error;
       lastError = error;
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
     }
@@ -162,11 +205,8 @@ export async function fetchAppData(options?: { includeInactive?: boolean }): Pro
   // conocida en vez de lanzar. Mostrar los datos de la última conexión es más
   // útil que una pantalla de error, y el aviso de "sin conexión" ya le dice a
   // quien mira que eso no está al día.
-  const fallback = readStored(key);
-  if (fallback) {
-    cache.set(key, fallback);
-    return fallback.data;
-  }
+  const fallback = !page && !options?.fresh && (cache.get(key) ?? readStored(key));
+  if (fallback) return { ...fallback, stale: true };
 
   throw lastError instanceof Error ? lastError : new Error("No se pudieron cargar los datos del panel.");
 }

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { enforceUploadRateLimit, isApiError, parseJson } from "@/lib/api";
@@ -82,91 +84,102 @@ export async function POST(request: Request) {
   if (!resource) return NextResponse.json({ error: "Recurso no encontrado o sin permiso." }, { status: 404 });
   if (note.length > 500) return NextResponse.json({ error: "La nota no puede superar 500 caracteres." }, { status: 400 });
 
-  const uploaded: Array<{ url: string; file: { name: string; type: string } }> = [];
+  const clave = claveDeLaPeticion(request);
+  const cuerpo = clave ? {
+    route: "/api/evidences/upload", userId: session.userId, target, note,
+    files: validated.map(({ name, type, bytes }) => ({ name, type, hash: createHash("sha256").update(bytes).digest("hex") }))
+  } : null;
   try {
-    for (const { name, type, bytes, extension } of validated) {
-      const key = storeKey(session.storeId, "evidences", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${extension}`);
-      const url = await uploadToR2(key, bytes, type);
-      uploaded.push({ url, file: { name, type } });
-    }
-  } catch (error) {
-    await Promise.allSettled(uploaded.map(({ url }) => deleteFromR2(url)));
-    return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo subir la imagen." }, { status: 500 });
-  }
+    const response = await conIdempotencia({
+      clave, userId: session.userId, storeId: session.storeId, route: "/api/evidences/upload", cuerpo
+    }, async () => {
+      let committed = false;
+      const uploaded: Array<{ url: string; file: { name: string; type: string } }> = [];
+      try {
+        for (const { name, type, bytes, extension } of validated) {
+          const key = storeKey(session.storeId, "evidences", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${extension}`);
+          const url = await uploadToR2(key, bytes, type);
+          uploaded.push({ url, file: { name, type } });
+        }
 
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const created = await Promise.all(
-        uploaded.map(({ url, file }) =>
-          tx.evidence.create({
-            data: {
+        // Una vez confirmada la transacción no se borra la foto por un fallo al firmar.
+        const signedUrls = await Promise.all(uploaded.map(evidence => signR2Url(evidence.url)));
+        const result = await prisma.$transaction(async (tx) => {
+          const created = await Promise.all(
+            uploaded.map(({ url, file }) =>
+              tx.evidence.create({
+                data: {
+                  storeId: session.storeId,
+                  uploadedById: session.userId,
+                  ...targetWhere(target),
+                  url,
+                  fileName: file.name.slice(0, 255),
+                  mimeType: file.type,
+                  note: note || null
+                },
+                include: { uploadedBy: { select: { name: true, photoUrl: true } } }
+              })
+            )
+          );
+          const recipients = new Set<string>();
+          if (resource.recipientId !== session.userId) recipients.add(resource.recipientId);
+          if (resource.kind === "task" || resource.kind === "pending") {
+            const managers = await tx.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] }, id: { not: session.userId } }, select: { id: true } });
+            managers.forEach((m) => recipients.add(m.id));
+          }
+          const recipientList = Array.from(recipients);
+          await createNotifications(tx, recipientList.map((userId) => ({
+            storeId: session.storeId,
+            userId,
+            type: "EVIDENCE_ADDED" as const,
+            title: "Nueva evidencia",
+            body: resource.title
+          })));
+          return { created, recipientList };
+        });
+
+        committed = true;
+        const evidenceUrl = resource.kind === "announcement" ? "/comunicados" : resource.kind === "task" ? "/plan" : resource.kind === "logEntry" ? "/bitacora" : "/pendientes";
+        dispatchPushToUsers(result.recipientList, { title: "📎 Nueva evidencia", body: `${session.name} subió evidencia en "${resource.title}"`, tag: "evidencia", url: evidenceUrl }).catch(() => undefined);
+
+
+        // Aviso a n8n → canal de Telegram. Fire-and-forget: si n8n está caído, la
+        // evidencia YA quedó guardada. No se rompe una subida por una notificación.
+        if (isPhotoWebhookEnabled(session.storeId)) {
+          void (async () => {
+            const store = await prisma.store.findUnique({ where: { id: session.storeId }, select: { name: true } });
+            // 6 h: le da margen a n8n para reintentar si estaba caído al momento.
+            const urls = await Promise.all(result.created.map((evidence) => signR2Url(evidence.url, 6 * 60 * 60)));
+            await Promise.all(result.created.map((evidence, index) => sendPhotoWebhook({
+              type: "evidence",
               storeId: session.storeId,
-              uploadedById: session.userId,
-              ...targetWhere(target),
-              url,
-              fileName: file.name.slice(0, 255),
-              mimeType: file.type,
-              note: note || null
-            },
-            include: { uploadedBy: { select: { name: true, photoUrl: true } } }
-          })
-        )
-      );
-      const recipients = new Set<string>();
-      if (resource.recipientId !== session.userId) recipients.add(resource.recipientId);
-      if (resource.kind === "task" || resource.kind === "pending") {
-        const managers = await tx.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] }, id: { not: session.userId } }, select: { id: true } });
-        managers.forEach((m) => recipients.add(m.id));
+              storeName: store?.name ?? "Tienda",
+              caption: evidenceCaption({
+                storeName: store?.name ?? "Tienda",
+                uploaderName: session.name,
+                employeeNumber: session.employeeNumber,
+                resourceKind: resource.kind,
+                resourceTitle: resource.title,
+                note: evidence.note,
+                createdAt: evidence.createdAt
+              }),
+              imageUrl: urls[index] ?? evidence.url,
+              fileName: evidence.fileName,
+              createdAt: evidence.createdAt.toISOString()
+            })));
+          })().catch(() => undefined);
+        }
+
+        return { status: 201, body: {
+          evidences: result.created.map((evidence, index) => ({ ...serializeEvidence(evidence), url: signedUrls[index] ?? evidence.url }))
+        } };
+      } catch (error) {
+        if (!committed) await Promise.allSettled(uploaded.map(({ url }) => deleteFromR2(url)));
+        throw error;
       }
-      const recipientList = Array.from(recipients);
-      await createNotifications(tx, recipientList.map((userId) => ({
-        storeId: session.storeId,
-        userId,
-        type: "EVIDENCE_ADDED" as const,
-        title: "Nueva evidencia",
-        body: resource.title
-      })));
-      return { created, recipientList };
     });
-
-    const evidenceUrl = resource.kind === "announcement" ? "/comunicados" : resource.kind === "task" ? "/plan" : resource.kind === "logEntry" ? "/bitacora" : "/pendientes";
-    dispatchPushToUsers(result.recipientList, { title: "📎 Nueva evidencia", body: `${session.name} subió evidencia en "${resource.title}"`, tag: "evidencia", url: evidenceUrl }).catch(() => undefined);
-
-    // Se devuelve firmada para que la UI la pinte al instante sin recargar.
-    const signedUrls = await Promise.all(result.created.map((evidence) => signR2Url(evidence.url)));
-
-    // Aviso a n8n → canal de Telegram. Fire-and-forget: si n8n está caído, la
-    // evidencia YA quedó guardada. No se rompe una subida por una notificación.
-    if (isPhotoWebhookEnabled(session.storeId)) {
-      void (async () => {
-        const store = await prisma.store.findUnique({ where: { id: session.storeId }, select: { name: true } });
-        // 6 h: le da margen a n8n para reintentar si estaba caído al momento.
-        const urls = await Promise.all(result.created.map((evidence) => signR2Url(evidence.url, 6 * 60 * 60)));
-        await Promise.all(result.created.map((evidence, index) => sendPhotoWebhook({
-          type: "evidence",
-          storeId: session.storeId,
-          storeName: store?.name ?? "Tienda",
-          caption: evidenceCaption({
-            storeName: store?.name ?? "Tienda",
-            uploaderName: session.name,
-            employeeNumber: session.employeeNumber,
-            resourceKind: resource.kind,
-            resourceTitle: resource.title,
-            note: evidence.note,
-            createdAt: evidence.createdAt
-          }),
-          imageUrl: urls[index] ?? evidence.url,
-          fileName: evidence.fileName,
-          createdAt: evidence.createdAt.toISOString()
-        })));
-      })().catch(() => undefined);
-    }
-
-    return NextResponse.json({
-      evidences: result.created.map((evidence, index) => ({ ...serializeEvidence(evidence), url: signedUrls[index] ?? evidence.url }))
-    }, { status: 201 });
-  } catch (error) {
-    await Promise.allSettled(uploaded.map(({ url }) => deleteFromR2(url)));
+    return NextResponse.json(response.body, { status: response.status });
+  } catch {
     return NextResponse.json({ error: "No se pudo guardar la evidencia." }, { status: 500 });
   }
 }

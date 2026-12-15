@@ -4,6 +4,7 @@ import type { Kpi } from "@/lib/types";
 type Numeric = number | string | { toString(): string };
 
 export type KpiRow = {
+  salesCapturedAt?: Date | null;
   userId: string;
   date: Date;
   dailySales: Numeric;
@@ -40,6 +41,7 @@ function nullableNumber(value: Numeric | null) {
 export function toKpiPayload(row: KpiRow): Kpi {
   return {
     userId: row.userId,
+    ...(row.salesCapturedAt ? { captured: true } : {}),
     date: row.date.toISOString().slice(0, 10),
     dailySales: Number(row.dailySales),
     monthlySales: Number(row.monthlySales),

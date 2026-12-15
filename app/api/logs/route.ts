@@ -1,3 +1,4 @@
+import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isApiError, parseJson } from "@/lib/api";
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
   if (isApiError(session)) return session;
   const parsed = await parseJson(request, z.object({ category: z.string().trim().min(3).max(80), description: z.string().trim().min(3).max(2000) }));
   if ("response" in parsed) return parsed.response;
-  const entry = await prisma.storeLog.create({ data: { storeId: session.storeId, authorId: session.userId, ...parsed.data } });
-  return NextResponse.json({ logEntry: { id: entry.id, date: entry.createdAt.toISOString(), authorId: entry.authorId, category: entry.category, description: entry.description, evidenceUrl: entry.evidenceUrl } }, { status: 201 });
+  const result = await conIdempotencia({
+    clave: claveDeLaPeticion(request), storeId: session.storeId, userId: session.userId,
+    route: "/api/logs", cuerpo: { route: "/api/logs", userId: session.userId, ...parsed.data }
+  }, async () => {
+    const entry = await prisma.storeLog.create({ data: { storeId: session.storeId, authorId: session.userId, ...parsed.data } });
+    return { status: 201, body: { logEntry: { id: entry.id, date: entry.createdAt.toISOString(), authorId: entry.authorId, category: entry.category, description: entry.description, evidenceUrl: entry.evidenceUrl } } };
+  });
+  return NextResponse.json(result.body, { status: result.status });
 }

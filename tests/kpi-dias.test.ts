@@ -18,6 +18,13 @@ const fila = (fecha: string, userId: string, venta: number, extra: Partial<FilaK
   ...extra
 });
 
+test("el sello permite confirmar una venta cero aun sin tickets ni piezas", () => {
+  const [dia] = ventaPorDia([fila("2026-11-08", "a", 0, { salesCapturedAt: new Date(), transactions: 0, pieces: 0, traffic: null })],
+    { inicio: "2026-11-08", fin: "2026-11-08", hoy: "2026-11-09", soloUserId: null });
+  assert.equal(dia.capturado, true);
+  assert.equal(dia.personas[0].capturado, true);
+});
+
 const FILAS = [
   fila("2026-11-08", "alonso", 6200.5),
   fila("2026-11-08", "waira", 3100.25),

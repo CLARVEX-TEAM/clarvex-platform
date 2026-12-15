@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, CloudUpload, TriangleAlert, WifiOff } from "lucide-react";
-import { EVENTO_CAMBIO, EVENTO_ENTREGA, drenar, olvidarFallidas, resumen } from "@/lib/cola-envio";
+import { EVENTO_CAMBIO, EVENTO_ENTREGA, drenar, resolverFallida, resumen } from "@/lib/cola-envio";
 import { siguienteConexion, type SenalDeConexion } from "@/lib/conexion";
 
 /**
@@ -26,10 +26,25 @@ import { siguienteConexion, type SenalDeConexion } from "@/lib/conexion";
 export function OfflineBanner() {
   const [offline, setOffline] = useState(false);
   const [justReconnected, setJustReconnected] = useState(false);
-  const [cola, setCola] = useState({ pendientes: 0, fallidas: 0 });
+  const [cola, setCola] = useState<Awaited<ReturnType<typeof resumen>>>({ pendientes: 0, fallidas: 0, aviso: "", errores: [] });
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+
+  async function resolver(id: string, etiqueta: string, accion: "descartar" | "reintentar") {
+    if (ocupado || (accion === "descartar" && !window.confirm(`¿Descartar solo «${etiqueta}»? Se quitará del dispositivo sin enviarla.`))) return;
+    setOcupado(true);
+    setError("");
+    try {
+      if (!await resolverFallida(id, accion)) setError("No se pudo actualizar el envío. Inténtalo de nuevo.");
+    } catch {
+      setError("No se pudo actualizar el envío. Inténtalo de nuevo.");
+    } finally {
+      setOcupado(false);
+    }
+  }
 
   const releerCola = useCallback(() => {
-    void resumen().then(({ pendientes, fallidas }) => setCola({ pendientes, fallidas }));
+    void resumen().then(setCola);
   }, []);
 
   /*
@@ -126,14 +141,23 @@ export function OfflineBanner() {
       ) : cola.fallidas > 0 ? (
         <motion.div key="fallidas" {...movimiento} data-transient className={`${franja} bg-ember`} style={alto}>
           <TriangleAlert size={15} />
-          {cola.fallidas} captura{cola.fallidas === 1 ? "" : "s"} no se pudo guardar. Vuelve a hacerla.
-          <button
-            type="button"
-            onClick={() => void olvidarFallidas()}
-            className="ml-1 rounded-full bg-white/25 px-2 py-0.5 text-[12px] font-bold"
-          >
-            Ya está
-          </button>
+          <details className="max-h-[65dvh] w-full max-w-xl overflow-y-auto">
+            <summary className="cursor-pointer py-1">Mis envíos · {cola.fallidas} con error{pendientes}</summary>
+            {error && <p role="alert">{error}</p>}
+            <ul className="divide-y divide-white/40 text-left">
+              {cola.errores.map(item => (
+                <li key={item.id} className="py-3">
+                  <p className="break-words">{item.etiqueta} · {new Date(item.creada).toLocaleString("es-MX")}</p>
+                  <p className="font-normal">{item.ultimoError || "Sin confirmación"}</p>
+                  <div className="mt-1 flex flex-wrap gap-4 underline">
+                    <button type="button" className="py-2" disabled={ocupado} onClick={() => void resolver(item.id, item.etiqueta, "reintentar")}>Reintentar</button>
+                    <a href={item.corregir} className="py-2">Corregir</a>
+                    <button type="button" className="py-2" disabled={ocupado} onClick={() => void resolver(item.id, item.etiqueta, "descartar")}>Descartar</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
         </motion.div>
       ) : cola.pendientes > 0 ? (
         <motion.div key="cola" {...movimiento} data-transient className={`${franja} bg-sky-600`} style={alto}>

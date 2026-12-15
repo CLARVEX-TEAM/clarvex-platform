@@ -89,6 +89,7 @@ export type User = {
 };
 
 export type Kpi = {
+  captured?: boolean;
   userId: string;
   date?: string;
   dailySales: number;

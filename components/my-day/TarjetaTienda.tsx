@@ -17,7 +17,7 @@ import type { VentaDeTienda } from "@/lib/venta-de-tienda";
  * ⚠️ **No se pinta si el servidor no la manda**, y no la manda a un asesor. La
  * visibilidad de verdad está en la consulta; esto solo es la pantalla.
  */
-export function TarjetaTienda({ datos, esGerencia }: { datos: VentaDeTienda | null; esGerencia: boolean }) {
+export function TarjetaTienda({ datos, esGerencia, meta = 0 }: { meta?: number; datos: VentaDeTienda | null; esGerencia: boolean }) {
   /*
    * ⚠️ Sin captura NO se pinta «$0.00».
    *
@@ -39,8 +39,9 @@ export function TarjetaTienda({ datos, esGerencia }: { datos: VentaDeTienda | nu
       <section className="mt-4 rounded-[26px] border border-line bg-card px-5 py-5">
         <Encabezado />
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Todavía no hay KPIs capturados hoy. En cuanto entre la primera captura aparece aquí.
+          Esperando la primera captura de ventas de hoy.
         </p>
+        {meta > 0 && <p className="mt-2 text-sm font-semibold tabular-nums">Meta de tienda {money(meta)}</p>}
       </section>
     );
   }

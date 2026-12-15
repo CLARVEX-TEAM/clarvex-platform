@@ -5,6 +5,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
+import { dashboardDateKey } from "../../lib/dashboard-kpi";
+import { firmarLectura } from "../../lib/pos-corte";
+import { camposBitacora, guardarRegistro, type ProgresoRegistro } from "../../lib/guardar-bitacora";
+import { retailMonthBoundsFor } from "../../lib/report-deadlines";
 import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "../helpers";
 
@@ -123,7 +127,12 @@ function galleta(cabeceras: Headers): string | null {
   return casa ? `clarvex.session=${casa[1]}` : null;
 }
 
+// Una sesión de navegador por empleado. Las pruebas específicas de login
+// hacen sus propias solicitudes y comprueban la respuesta directamente.
+const sesiones = new Map<string, string>();
 async function entrar(numeroEmpleado: string): Promise<string> {
+  const anterior = sesiones.get(numeroEmpleado);
+  if (anterior) return anterior;
   const respuesta = await fetch(`${RAIZ}/api/auth/employee-login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -133,6 +142,7 @@ async function entrar(numeroEmpleado: string): Promise<string> {
   assert.equal(respuesta.status, 200, `login de ${numeroEmpleado}: ${respuesta.status} ${cuerpo}`);
   const cookie = galleta(respuesta.headers);
   assert.ok(cookie, `el login de ${numeroEmpleado} no devolvió sesión`);
+  sesiones.set(numeroEmpleado, cookie);
   return cookie;
 }
 
@@ -187,13 +197,14 @@ test.before(async () => {
   const binarioNext = path.join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
   registroServidor = path.join(os.tmpdir(), `clarvex-aislamiento-${process.pid}.log`);
   descriptorRegistro = fs.openSync(registroServidor, "w");
-  servidor = spawn(process.execPath, [binarioNext, "dev", "-p", PUERTO], {
+  servidor = spawn(process.execPath, [binarioNext, "dev", "-H", "127.0.0.1", "-p", PUERTO], {
     // Ver `apagarServidor`: sin tuberías y como líder de grupo en POSIX.
     detached: process.platform !== "win32",
     stdio: ["ignore", descriptorRegistro, descriptorRegistro],
     env: {
       ...process.env,
       NODE_ENV: "development",
+      MOCK_EXTERNAL_SERVICES: "true",
       ALLOW_INTEGRATION_TEST_DATABASE: undefined,
       PORT: PUERTO,
       ADMIN_CAPTURE_SECRET: CAPTURE_SECRET,
@@ -337,13 +348,25 @@ test("KPIs por HTTP: una captura no escribe al asesor de la otra tienda y conser
 
 test("Cuota Justa por HTTP guarda y lee únicamente la tienda solicitada por el backend autorizado", async (t) => {
   if (saltar) return t.skip(motivoSalto);
-  const response = await captura("weekly-performance", {
+  const request = {
     storeId: NORTE, reportWeekStart: "2026-08-02", quotaWeekStart: "2026-08-02", scope: "quota",
-    actor: "test-ci", minimums: { "2026-08-02": 100.25 }, upliftPercent: 0, whatsappBudget: 0
+    actor: "test-ci", upliftPercent: 0, whatsappBudget: 0
+  };
+  // La captura anterior ya fijó una meta de 300 el lunes 3. No omitirla.
+  const partial = await captura("weekly-performance", { ...request, minimums: { "2026-08-02": 100.25 } });
+  assert.equal(partial.status, 409);
+  const response = await captura("weekly-performance", {
+    ...request, minimums: { "2026-08-02": 100.25, "2026-08-03": 300 }
   });
   assert.equal(response.status, 200, await response.text());
   const own = await prisma.kpi.findFirst({ where: { userId: "test-advisor-1", date: new Date("2026-08-02T00:00:00Z") } });
   assert.equal(own?.dailyGoal.toString(), "100.25");
+  const stale = await captura("weekly-performance", {
+    storeId: NORTE, reportWeekStart: "2026-08-02", quotaWeekStart: "2026-08-09", scope: "quota",
+    actor: "test-ci", minimums: { "2026-08-09": 200 }
+  });
+  assert.equal(stale.status, 409);
+  assert.equal((await prisma.kpi.findUniqueOrThrow({ where: { id: own!.id } })).dailyGoal.toString(), "100.25");
   assert.equal(await prisma.weeklyPerformanceClose.count({ where: { storeId: SUR } }), 0);
   assert.equal(await prisma.kpi.count({ where: { storeId: SUR, date: new Date("2026-08-02T00:00:00Z") } }), 0);
   for (const [storeId, propio, ajeno] of [[NORTE, "test-advisor-1", "test-advisor-3"], [SUR, "test-advisor-3", "test-advisor-1"]]) {
@@ -471,4 +494,209 @@ test("⚠️ la app entra con token por cabecera, sin una sola cookie", async (t
   });
   assert.equal(basura.status, 401);
   await basura.text();
+});
+
+test("Mi día cuenta todo y Pendientes pagina solo los cerrados sin traer otros historiales", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const headers = { Cookie: await entrar("TEST-ADV-001") };
+  const userId = "test-advisor-1";
+  const date = new Date(dashboardDateKey());
+  await prisma.pending.createMany({ data: Array.from({ length: 36 }, (_, i) => ({
+    storeId: NORTE, ownerId: i === 35 ? "test-manager-1" : userId, title: "Tarea " + i,
+    description: "Prueba", category: "OPERACION" as const, priority: "ALTA" as const,
+    dueDate: date, status: i < 8 ? "PENDIENTE" as const : "COMPLETADO" as const
+  })) });
+  for (let i = 0; i < 6; i++) {
+    await prisma.announcement.create({ data: {
+      authorId: "test-manager-1", storeId: NORTE, title: "Aviso " + i, body: "Texto",
+      createdAt: new Date(date.getTime() + i * 1000), ...(i ? { reads: { create: { userId } } } : {})
+    } });
+  }
+  const { end } = retailMonthBoundsFor(date);
+  await prisma.kudo.createMany({ data: Array.from({ length: 53 }, (_, i) => ({
+    fromUserId: "test-manager-1", toUserId: userId, emoji: "👏", storeId: NORTE,
+    createdAt: new Date(end.getTime() + (i === 52 ? 30 : 29) * 3600000)
+  })) });
+  const myDay = await fetch(RAIZ + "/api/mi-dia", { headers });
+  assert.equal(myDay.status, 200);
+  const data = await myDay.json();
+  assert.equal(data.counts.openPendings, 8);
+  assert.equal(data.pendings.length, 5);
+  assert.equal(data.counts.unreadAnnouncements, 1);
+  assert.equal(data.kudos.recibidosMes, 52);
+  const first = await (await fetch(RAIZ + "/api/app-data?scope=pendings", { headers })).json();
+  assert.equal(first.pendings.length, 33);
+  for (const k of ["kpis", "logEntries", "schedules", "plans", "evidences", "announcements"]) assert.deepEqual(first[k], []);
+  const next = await (await fetch(RAIZ + "/api/app-data?scope=pendings&before=" + first.nextPendingCursor, { headers })).json();
+  assert.equal(next.pendings.length, 2);
+  assert.equal(next.nextPendingCursor, null);
+  const all = [...first.pendings, ...next.pendings];
+  assert.equal(new Set(all.map(p => p.id)).size, 35);
+  assert.ok(all.every(p => p.ownerId === userId));
+});
+
+test("Bitácora con respuestas perdidas crea solo un registro, comentario y foto", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const Cookie = await entrar("TEST-GER-001");
+  const post = (route: string, body: object) => fetch(RAIZ + "/api/" + route, {
+    method: "POST",
+    headers: { Cookie, "Idempotency-Key": "test-bitacora-001-" + route.replace("/", "-"),
+      ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }) },
+    body: body instanceof FormData ? body : JSON.stringify(body)
+  });
+  const entry = { category: "Cierre", description: "Prueba de guardado único" };
+  const log = await post("logs", entry);
+  assert.equal(log.status, 201);
+  const { logEntry } = await log.json();
+  assert.equal((await (await post("logs", entry)).json()).logEntry.id, logEntry.id);
+  assert.equal((await post("logs", { ...entry, description: "Otro registro" })).status, 409);
+  for (let i = 0; i < 2; i++) {
+    const comment = await post("comments", { logEntryId: logEntry.id, body: "Comentario único" });
+    assert.equal(comment.status, 201);
+    const form = new FormData();
+    form.set("logEntryId", logEntry.id);
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+    form.set("files", new Blob([png], { type: "image/png" }), "prueba.png");
+    const photo = await post("evidences/upload", form);
+    assert.equal(photo.status, 201, await photo.text());
+  }
+  assert.equal(await prisma.storeLog.count({ where: { storeId: NORTE, description: entry.description } }), 1);
+  assert.equal(await prisma.comment.count({ where: { logEntryId: logEntry.id } }), 1);
+  assert.equal(await prisma.evidence.count({ where: { logEntryId: logEntry.id } }), 1);
+});
+
+test("Bitácora confirma el contenido original tras perder las tres respuestas y editar el borrador", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const cookie = await entrar("TEST-GER-001");
+  const enviar = globalThis.fetch;
+  const perdidas = new Set<string>();
+  const estados: number[] = [];
+  t.mock.method(globalThis, "fetch", async (ruta: string, init: RequestInit) => {
+    const headers = new Headers(init.headers);
+    headers.set("Cookie", cookie);
+    const respuesta = await enviar(RAIZ + ruta, { ...init, headers });
+    estados.push(respuesta.status);
+    if (respuesta.ok && !perdidas.has(ruta)) {
+      perdidas.add(ruta);
+      await respuesta.text();
+      throw new Error("Se perdió la respuesta después de guardar");
+    }
+    return respuesta;
+  });
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+  const borrador = {
+    category: "Cierre", description: "Cierre con red intermitente", comment: "Nota inicial",
+    evidence: new File([png], "inicial.png", { type: "image/png" }), evidenceNote: "Imagen inicial"
+  };
+  let progreso: ProgresoRegistro | null = null;
+  const guardar = () => guardarRegistro(borrador, progreso, paso => { progreso = paso; });
+  const campos = () => camposBitacora(progreso, false);
+  await assert.rejects(guardar(), /registro/);
+  assert.deepEqual(campos(), {
+    registroBloqueado: true, comentarioBloqueado: false, fotoBloqueada: false, reintentar: true
+  });
+  borrador.description = "Texto corregido";
+  borrador.category = "Apertura";
+  await assert.rejects(guardar(), /comentario/);
+  assert.equal(campos().comentarioBloqueado, true);
+  assert.equal(campos().fotoBloqueada, false);
+  borrador.comment = "Otro comentario";
+  await assert.rejects(guardar(), /foto/);
+  assert.equal(campos().fotoBloqueada, true);
+  borrador.evidence = new File(["otra"], "otra.png", { type: "image/png" });
+  borrador.evidenceNote = "Nota corregida";
+  const registro = await guardar();
+  assert.deepEqual(estados, [201, 201, 201, 201, 201, 201]);
+  assert.equal(registro.description, "Cierre con red intermitente");
+  assert.equal(registro.category, "Cierre");
+  assert.equal(await prisma.storeLog.count({
+    where: { storeId: NORTE, description: { in: [registro.description, borrador.description] } }
+  }), 1);
+  const where = { logEntryId: registro.id };
+  assert.deepEqual(await prisma.comment.findMany({ where, select: { body: true } }), [{ body: "Nota inicial" }]);
+  assert.deepEqual(await prisma.evidence.findMany({ where, select: { note: true } }), [{ note: "Imagen inicial" }]);
+});
+
+test("Mi día distingue los ceros de Retool de un corte POS en cero y de una corrección", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const headers = { Cookie: await entrar("TEST-GER-001") };
+  const advisor = { Cookie: await entrar("TEST-ADV-001") };
+  const row = { employeeNumber: "TEST-ADV-001", date: dashboardDateKey(), dailyGoal: 300 };
+  const zeros = { ...row, dailySales: 0, transactions: 0, pieces: 0 };
+  const stored = () => prisma.kpi.findUniqueOrThrow({
+    where: { userId_date: { userId: "test-advisor-1", date: new Date(row.date) } }
+  });
+  const save = async (entry: typeof row & { dailySales?: number; transactions?: number; pieces?: number }, corte?: object) => {
+    const result = await captura("kpis", { storeId: NORTE, entries: [entry], corte });
+    assert.equal(result.status, 200, await result.text());
+  };
+  const read = async (who = headers) => {
+    const result = await fetch(RAIZ + "/api/mi-dia", { headers: who });
+    assert.equal(result.status, 200);
+    return result.json();
+  };
+  await save(zeros);
+  assert.equal((await stored()).salesCapturedAt, null);
+  await save({ ...zeros, dailyGoal: 350 });
+  assert.equal((await stored()).salesCapturedAt, null);
+  const pending = await read();
+  assert.equal(pending.metaTienda, 350);
+  assert.equal(pending.tienda, null);
+  const personal = await read(advisor);
+  assert.equal(personal.performance.captured, false);
+  assert.equal(personal.metaTienda, undefined);
+  const token = firmarLectura({
+    storeId: NORTE, date: row.date, revision: 0, conIva: 0, sinIva: 0,
+    ventas: [{ employeeNumber: row.employeeNumber, dailySales: 0 }], externas: []
+  }, CAPTURE_SECRET);
+  await save(zeros, { token, actor: "test-ci", asignaciones: [] });
+  assert.ok((await stored()).salesCapturedAt);
+  assert.equal((await read()).tienda.venta, 0);
+  assert.equal((await read(advisor)).performance.captured, true);
+  await save({ ...row, dailySales: 30, transactions: 1, pieces: 1 });
+  await save({ ...row, dailyGoal: 200 });
+  const changed = await read();
+  assert.equal(changed.tienda.venta, 30);
+  assert.equal(changed.tienda.meta, 200);
+  // Una venta histórica sin sello también admite una corrección a cero.
+  await prisma.kpi.update({ where: { id: (await stored()).id }, data: { salesCapturedAt: null } });
+  await save(zeros);
+  const corrected = await stored();
+  assert.ok(corrected.salesCapturedAt);
+  assert.deepEqual([Number(corrected.dailySales), corrected.transactions, corrected.pieces], [0, 0, 0]);
+  assert.equal((await read(advisor)).performance.captured, true);
+});
+
+test("dos primeros guardados simultáneos de fechas distintas no mezclan las cuotas", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const guardar = (start: string) => captura("weekly-performance", {
+    storeId: SUR, reportWeekStart: "2026-07-26", quotaWeekStart: start, scope: "quota", actor: "test-ci",
+    minimums: Object.fromEntries(Array.from({ length: 7 }, (_, i) =>
+      [new Date(Date.parse(start) + i * 86400000).toISOString().slice(0, 10), 100]))
+  });
+  const responses = await Promise.all([guardar("2026-08-02"), guardar("2026-08-09")]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 409]);
+  const row = await prisma.weeklyPerformanceClose.findUniqueOrThrow({
+    where: { storeId_weekStart: { storeId: SUR, weekStart: new Date("2026-07-26") } }
+  });
+  const start = (row.plan as { quotaWeekStart: string }).quotaWeekStart;
+  const goals = await prisma.kpi.findMany({
+    where: { userId: "test-advisor-3", dailyGoal: 115 }, orderBy: { date: "asc" }
+  });
+  assert.equal(goals.length, 7);
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.parse(start) + i * 86400000).toISOString().slice(0, 10));
+  assert.deepEqual(goals.map(goal => goal.date.toISOString().slice(0, 10)), days);
+  const repeat = await guardar(start);
+  assert.equal(repeat.status, 200, await repeat.text());
+  const report = await captura("weekly-performance", {
+    storeId: SUR, reportWeekStart: "2026-07-26", quotaWeekStart: start,
+    scope: "report", actor: "test-ci", minimums: {}
+  });
+  assert.equal(report.status, 200, await report.text());
+  const after = await prisma.kpi.findMany({
+    where: { userId: "test-advisor-3", date: { in: days.map(day => new Date(day)) } },
+    orderBy: { date: "asc" }
+  });
+  assert.deepEqual(after.map(row => Number(row.dailyGoal)), Array(7).fill(115));
 });

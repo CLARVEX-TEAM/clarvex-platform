@@ -1,3 +1,4 @@
+import { hasSalesCapture } from "./sales-capture";
 import type { ManagerDashboardMetric } from "@/lib/retool-manager-dashboard";
 import { buildManagerDashboardMetric } from "@/lib/retool-manager-dashboard";
 
@@ -116,6 +117,7 @@ export type StoreAgentBrief = {
 
 export type KpiPeriodRow = {
   date: Date;
+  salesCapturedAt?: Date | null;
   dailySales: { toString(): string } | number | null;
   dailyGoal: { toString(): string } | number | null;
   transactions: number;
@@ -224,38 +226,7 @@ export function ventanaEquivalente(inicio: Date, fin: Date, dias: number): Venta
   return { inicio, fin: recortado, dias: reales, equivalente: reales === dias };
 }
 
-/**
- * ⚠️ **Una fila con SOLO la meta NO es captura, y se contaba como tal.**
- *
- * Guardar Cuota Justa escribe la meta diaria de toda la semana por adelantado
- * (`lib/weekly-performance.ts`), y crea la fila con `dailySales`, `transactions`
- * y `pieces` en cero. Vista desde aquí, esa fila es indistinguible de un día ya
- * capturado, así que el agente daba el mes por completo el lunes y afirmaba
- * atraso comparando ceros contra metas reales — exactamente lo que la separación
- * entre «periodo terminado» y «captura completa» venía a impedir.
- *
- * La columna `dailySales` no es anulable, así que no hay un «sin capturar» que
- * mirar: lo que se comprueba es que haya ALGO de operación. Un día de venta cero
- * con cero tickets, cero piezas y sin tráfico se cuenta como no capturado, y eso
- * es deliberado: con captura incompleta el agente avisa del hueco en vez de
- * afirmar una caída, que es el error barato de los dos.
- *
- * ⚠️ La venta SÍ puede ser negativa (una devolución sin venta que la compense),
- * y eso es captura: por eso se compara contra cero, no «mayor que cero».
- */
-export function tieneCaptura(row: {
-  dailySales: { toString(): string } | number | null;
-  transactions: number;
-  pieces: number;
-  traffic?: number | null;
-}): boolean {
-  return (
-    number(row.dailySales) !== 0 ||
-    row.transactions > 0 ||
-    row.pieces > 0 ||
-    (row.traffic ?? 0) > 0
-  );
-}
+export { hasSalesCapture as tieneCaptura } from "./sales-capture";
 
 function aggregateRows(
   rows: KpiPeriodRow[],
@@ -282,7 +253,7 @@ function aggregateRows(
     const time = row.date.getTime();
     if (time < start.getTime() || time > end.getTime()) continue;
     rowCount += 1;
-    if (tieneCaptura(row)) fechasConCaptura.add(dateKey(row.date));
+    if (hasSalesCapture(row)) fechasConCaptura.add(dateKey(row.date));
     sales += number(row.dailySales);
     goal += number(row.dailyGoal);
     transactions += row.transactions;

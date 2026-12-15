@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   // su notificación silenciosa. Sin esperar: la captura ya quedó y una
   // notificación no puede hacerla esperar ni fallar.
   const hoy = resolveMonterreyDate();
-  if (parsed.data.entries.some((e) => e.date === hoy.dateKey) && outcome.result.recordsCreated + outcome.result.recordsUpdated > 0) {
+  if (outcome.capturedDates.has(hoy.dateKey)) {
     void avisarVentaEnVivo(parsed.data.storeId, hoy.utcDate);
   }
 

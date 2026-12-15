@@ -504,6 +504,8 @@ model CambioTurno {
 }
 
 model Kpi {
+  /// Una captura explícita puede confirmar $0. Las metas anticipadas no tienen sello.
+  salesCapturedAt      DateTime?
   id                   String    @id @default(cuid())
   userId               String
   storeId              String

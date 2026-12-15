@@ -55,7 +55,7 @@ export default function TeamDatesPage() {
   }, [router]);
 
   useEffect(() => {
-    fetchAppData({ includeInactive: true })
+    fetchAppData({ includeInactive: true, scope: "team" })
       .then((data) => setRows(data.users.map((u) => ({
         id: u.id, name: u.name, photoUrl: u.photoUrl, birthDate: u.birthDate ?? "", hireDate: u.hireDate ?? "",
         hoursOwed: String(u.hoursOwed ?? 0),

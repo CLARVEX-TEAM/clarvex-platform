@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       user: { checklistOnly: false }
     },
     select: {
-      date: true, userId: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true,
+      date: true, userId: true, salesCapturedAt: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true,
       user: { select: { name: true, role: true, photoUrl: true } }
     }
   });
@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
       name: f.user.name,
       role: f.user.role,
       photoUrl: f.user.photoUrl,
+      salesCapturedAt: f.salesCapturedAt,
       dailySales: Number(f.dailySales),
       dailyGoal: Number(f.dailyGoal),
       transactions: f.transactions,

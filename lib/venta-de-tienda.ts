@@ -17,6 +17,7 @@
 /** Una fila de `Kpi` del día, ya con el nombre de su persona. */
 export type FilaKpi = {
   userId: string;
+  capturada?: boolean;
   nombre: string;
   venta: number;
   meta: number;
@@ -56,7 +57,7 @@ export type VentaDeTienda = {
   meta: number;
   tickets: number;
   piezas: number;
-  /** Cuántas personas tienen fila hoy. Nunca cero: sin filas esto es `null`. */
+  /** Cuántas personas tienen una captura o evidencia de operación. */
   capturadas: number;
   personas: PersonaDeTienda[];
 };
@@ -80,7 +81,8 @@ export function resumirTienda(
   miUserId: string,
   enTurno: Set<string> | null = null
 ): VentaDeTienda | null {
-  if (filas.length === 0) return null;
+  const capturadas = filas.filter(f => f.capturada || f.venta !== 0 || f.tickets > 0 || f.piezas > 0).length;
+  if (!capturadas) return null;
 
   /*
    * ⚠️ La venta puede ser NEGATIVA y se conserva tal cual. Una devolución de
@@ -132,5 +134,5 @@ export function resumirTienda(
      */
     .sort((a, b) => b.venta - a.venta || a.nombre.localeCompare(b.nombre, "es"));
 
-  return { venta, meta, tickets, piezas, capturadas: filas.length, personas };
+  return { venta, meta, tickets, piezas, capturadas, personas };
 }

@@ -4,15 +4,10 @@ import { isRealPerson } from "@/lib/store-people";
 import { buildDailySeries, buildSalesTrend } from "@/lib/trend";
 import { isOpenPending } from "@/lib/types";
 import { isRestingToday, restLabel, scheduleStatusByUser } from "@/lib/working-today";
-
-type CaptureRow = { dailySales: number; transactions: number; pieces: number };
+import { hasIndividualCapture as hasSalesCapture } from "./sales-capture";
 
 // Coincide con el umbral visual del medidor de alcance del escritorio.
 export const DESKTOP_FOLLOW_UP_THRESHOLD = 80;
-
-function hasSalesCapture(row: CaptureRow) {
-  return row.dailySales !== 0 || row.transactions > 0 || row.pieces > 0;
-}
 
 export function buildDesktopSummary(data: AppData) {
   const store = data.dashboardDaily;

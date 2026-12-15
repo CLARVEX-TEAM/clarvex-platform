@@ -1,3 +1,4 @@
+import { hasIndividualCapture } from "./sales-capture";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { PERSON_WHERE } from "@/lib/store-people";
@@ -51,7 +52,7 @@ async function semanaDe(storeId: string, inicio: Date) {
   const [kpis, horarios] = await Promise.all([
     prisma.kpi.findMany({
       where: { storeId, date: { gte: inicio, lte: fin } },
-      select: { userId: true, date: true, dailyGoal: true, dailySales: true, transactions: true, pieces: true }
+      select: { userId: true, date: true, salesCapturedAt: true, dailyGoal: true, dailySales: true, transactions: true, pieces: true }
     }),
     prisma.schedule.findMany({ where: { storeId, date: { gte: inicio, lte: fin } }, select: { userId: true, date: true, status: true } })
   ]);
@@ -60,7 +61,7 @@ async function semanaDe(storeId: string, inicio: Date) {
   // Un día está capturado cuando ALGUIEN de la tienda tiene operación: la meta
   // sola no cuenta, porque Cuota Justa la escribe por adelantado con venta en cero.
   const capturados = new Set(
-    kpis.filter((k) => k.transactions > 0 || k.pieces > 0 || Number(k.dailySales) !== 0).map((k) => claveDia(k.date))
+    kpis.filter(hasIndividualCapture).map((k) => claveDia(k.date))
   );
   return { kpi, horario, capturados };
 }
@@ -191,7 +192,7 @@ export async function enviarSemanal(opciones: {
   nombreArchivo: string;
   push: { title: string; body: string; tag: string; url: string };
   telefonos: Map<string, string>;
-}): Promise<"tarjeta" | "texto" | "push"> {
+}): Promise<"tarjeta" | "texto" | "push" | "sinEntrega"> {
   const telefono = opciones.telefonos.get(opciones.userId);
   if (telefono) {
     let png: Buffer | null = null;
@@ -212,8 +213,8 @@ export async function enviarSemanal(opciones: {
     }
     if (await enviarAvisoPorWhatsApp({ phone: telefono, text: opciones.textoSinTarjeta })) return "texto";
   }
-  await dispatchPushToUsers([opciones.userId], opciones.push);
-  return "push";
+  const aceptados = await dispatchPushToUsers([opciones.userId], opciones.push);
+  return aceptados > 0 ? "push" : "sinEntrega";
 }
 
 export { telefonosDe, whatsappReemplazaPush, esperar, PAUSA_MS };

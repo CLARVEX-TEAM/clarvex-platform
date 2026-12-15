@@ -1,3 +1,5 @@
+import { splitBudget } from "@/lib/fair-quota";
+import { validateWeeklyExport } from "@/lib/weekly-performance-documents";
 import fs from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
@@ -26,7 +28,7 @@ export async function buildWeeklyPerformanceWorkbook(
 ) {
   const people = state.quota.days[0]?.allocations ?? [];
   const peopleById = new Map(people.map((person) => [person.userId, person]));
-  if (people.length > 10) throw new Error("El formato original admite un máximo de 10 colaboradores.");
+  const overflow = validateWeeklyExport(state, document);
   const zip = await JSZip.loadAsync(await fs.readFile(TEMPLATE_PATH));
   const sheets = await mapSheets(zip);
 
@@ -34,12 +36,13 @@ export async function buildWeeklyPerformanceWorkbook(
   let cj = expandSharedFormulas(await readPart(zip, cjPath));
   cj = writeCell(cj, "J2", state.store.name);
   cj = writeCell(cj, "T2", state.quotaWeek.weekNumber);
+  const budgets = splitBudget(state.plan.whatsappBudget, state.quota.days.length);
   state.quota.days.forEach((day, index) => {
     const left = DAY_COLUMNS[index];
     const date = new Date(`${day.date}T00:00:00.000Z`);
     cj = writeCell(cj, `${left}6`, date);
     cj = writeCell(cj, `${left}8`, day.minimum);
-    const dailyWhatsapp = round2(state.plan.whatsappBudget / 7);
+    const dailyWhatsapp = budgets[index];
     cj = writeCell(cj, `${left}27`, dailyWhatsapp);
   });
 
@@ -58,6 +61,8 @@ export async function buildWeeklyPerformanceWorkbook(
     state.quota.days.forEach((day, dayIndex) => {
       const allocation = day.allocations.find((item) => item.userId === person.userId);
       cj = writeCell(cj, `${DAY_COLUMNS[dayIndex]}${quotaRow}`, (allocation?.percentage ?? 0) / 100);
+      // Mismos centavos que el reporte, sin volver a redondear porcentajes.
+      cj = writeCell(cj, `${columnLetter(5 + dayIndex * 2)}${whatsappRow}`, allocation?.whatsappGoal ?? 0);
     });
   }
   cj = clearFormulaCaches(cj);
@@ -95,8 +100,11 @@ export async function buildWeeklyPerformanceWorkbook(
   if (schedulesPath) zip.file(schedulesPath, clearAllFormulaCells(await readPart(zip, schedulesPath)));
   const workbook = selectDocumentSheets(await readPart(zip, "xl/workbook.xml"), document, opciones.soloDocumento === true);
   zip.file("xl/workbook.xml", forceFullRecalculation(workbook));
-  zip.file(cjPath, selectWorksheet(cj, document !== "rds"));
-  zip.file(rdsPath, selectWorksheet(rds, document === "rds"));
+  // Una hoja oculta también se puede abrir. Si no cabe, se deja vacía
+  // en lugar de incrustar solo las primeras diez personas.
+  const emptySheet = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>';
+  zip.file(cjPath, overflow.quota ? emptySheet : selectWorksheet(cj, document !== "rds"));
+  zip.file(rdsPath, overflow.rds ? emptySheet : selectWorksheet(rds, document === "rds"));
   await removeStaleCalculationParts(zip);
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
@@ -303,4 +311,3 @@ function columnIndex(letters: string) {
   for (const char of letters) value = value * 26 + char.charCodeAt(0) - 64;
   return value;
 }
-function round2(value: number) { return Math.round((value + Number.EPSILON) * 100) / 100; }

@@ -140,13 +140,14 @@ export async function GET(request: Request) {
     const rows = await prisma.kpi.findMany({
       where: { storeId, date: { gte: desde, lte: hasta }, user: { checklistOnly: false } },
       select: {
-        date: true, userId: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true,
+        date: true, userId: true, salesCapturedAt: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, traffic: true,
         user: { select: { name: true, role: true, photoUrl: true } }
       }
     });
     const dias = ventaPorDia(rows.map((row) => ({
       date: row.date,
       userId: row.userId,
+      salesCapturedAt: row.salesCapturedAt,
       name: row.user.name,
       role: row.user.role,
       photoUrl: row.user.photoUrl,

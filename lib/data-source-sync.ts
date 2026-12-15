@@ -1,3 +1,4 @@
+import { hasIndividualCapture } from "@/lib/sales-capture";
 import { sinMetaPorId } from "@/lib/meta-personal";
 import type { DataSource } from "@/lib/prisma-client";
 import { encodeSyncLogMessage, getNextSyncAt, serializeDataSource, type AttendanceSyncMetrics, type DiscountSyncMetrics, type KpiSyncMetrics, type ScheduleSyncMetrics } from "@/lib/data-source";
@@ -281,6 +282,7 @@ async function importKpis(workbook: Parameters<typeof parseKpiWorkbook>[0], stor
             weekNumber: record.weekNumber,
             weekStart: record.weekStart,
             weekEnd: record.weekEnd,
+            salesCapturedAt: hasIndividualCapture(record) ? new Date() : undefined,
             dailySales: record.dailySales,
             monthlySales: record.monthlySales,
             dailyGoal: record.dailyGoal,
@@ -304,6 +306,7 @@ async function importKpis(workbook: Parameters<typeof parseKpiWorkbook>[0], stor
             weekNumber: record.weekNumber,
             weekStart: record.weekStart,
             weekEnd: record.weekEnd,
+            salesCapturedAt: hasIndividualCapture(record) ? new Date() : undefined,
             dailySales: record.dailySales,
             monthlySales: record.monthlySales,
             dailyGoal: record.dailyGoal,

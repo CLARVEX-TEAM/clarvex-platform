@@ -44,7 +44,7 @@ export default function KudosPage() {
 
   async function loadAll(currentUserId: string) {
     try {
-      const data = await fetchAppData();
+      const data = await fetchAppData({ scope: "users" });
       setTeam(data.users.filter((u) => u.id !== currentUserId).map((u) => ({ id: u.id, name: u.name, photoUrl: u.photoUrl })));
       await refreshFeed();
     } catch {

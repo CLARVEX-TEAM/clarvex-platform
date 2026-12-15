@@ -114,7 +114,7 @@ export default function EscritorioChat() {
   useEffect(() => {
     void (async () => {
       try {
-        const [currentUser, , appData] = await Promise.all([getSession(), loadRooms(), fetchAppData()]);
+        const [currentUser, , appData] = await Promise.all([getSession(), loadRooms(), fetchAppData({ scope: "users" })]);
         setUser(currentUser);
         setTeam(appData.users.map((u) => ({ id: u.id, name: u.name, photoUrl: u.photoUrl ?? null })));
       } finally {

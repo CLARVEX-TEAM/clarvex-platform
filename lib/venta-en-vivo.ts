@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { hasIndividualCapture } from "@/lib/sales-capture";
 import { dispatchPushToUsers } from "@/lib/push";
 import { laboranHoy } from "@/lib/whatsapp-canal";
 import { ETIQUETA, textoVentaEnVivo, type DatosVenta } from "@/lib/venta-en-vivo-texto";
@@ -33,7 +34,7 @@ export async function avisarVentaEnVivo(storeId: string, hoy: Date): Promise<num
   try {
     const filas = await prisma.kpi.findMany({
       where: { storeId, date: hoy, user: { active: true, checklistOnly: false, isDemo: false } },
-      select: { userId: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, user: { select: { role: true } } }
+      select: { userId: true, dailySales: true, dailyGoal: true, transactions: true, pieces: true, salesCapturedAt: true }
     });
     if (filas.length === 0) return 0;
 
@@ -54,8 +55,7 @@ export async function avisarVentaEnVivo(storeId: string, hoy: Date): Promise<num
     await Promise.allSettled(
       ids.filter((id) => laboran.has(id)).map(async (id) => {
         const fila = filas.find((f) => f.userId === id);
-        const capturo = fila && (Number(fila.dailySales) !== 0 || fila.transactions > 0 || fila.pieces > 0);
-        const propia = fila && (capturo || Number(fila.dailyGoal) > 0) ? { venta: Number(fila.dailySales), meta: Number(fila.dailyGoal) } : null;
+        const propia = fila && hasIndividualCapture(fila) ? { venta: Number(fila.dailySales), meta: Number(fila.dailyGoal) } : null;
         const texto = textoVentaEnVivo({ propia, tienda: esGerencia.has(id) ? tienda : null, hora });
         if (!texto) return;
         await dispatchPushToUsers([id], { ...texto, tag: ETIQUETA, url: "/kpis", silencioso: true });

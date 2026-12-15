@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { ACCION_FEEDBACK, ALERTA_GRACIAS, ALERTA_PEDIDO, VENTANA_FEEDBACK_MS, pedidoVigente } from "@/lib/feedback-equipo";
+import { ACCION_FEEDBACK, ALERTA_GRACIAS, ALERTA_PEDIDO, VENTANA_FEEDBACK_MS, opinionExplicita, pedidoVigente } from "@/lib/feedback-equipo";
 
 /**
  * Si esta persona tiene un pedido de feedback abierto, guarda su mensaje como
@@ -15,6 +15,8 @@ export async function registrarFeedback(opciones: {
   esAudio: boolean;
   ahora?: Date;
 }): Promise<{ agradecer: boolean } | null> {
+  const opinion = opinionExplicita(opciones.texto);
+  if (!opinion) return null;
   const ahora = opciones.ahora ?? new Date();
   const pedido = await prisma.retailAlertLog.findFirst({
     where: {
@@ -36,7 +38,7 @@ export async function registrarFeedback(opciones: {
       action: ACCION_FEEDBACK,
       entity: "FeedbackEquipo",
       entityId: pedido.id,
-      detail: opciones.esAudio ? `(nota de voz) ${opciones.texto}` : opciones.texto
+      detail: opciones.esAudio ? `(nota de voz) ${opinion}` : opinion
     }
   });
 

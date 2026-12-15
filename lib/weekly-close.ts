@@ -1,3 +1,4 @@
+import { calculateFairQuota, splitBudget, type FairQuotaRole } from "./fair-quota";
 import type { KpiReportItem } from "./kpi-report";
 
 // Cierre de semana formato "RESUMEN DE DESEMPEÑO SEMANAL (ASESORES)".
@@ -104,21 +105,13 @@ export function buildWeeklyCloseColumns(
     });
   }
   const withSales = ordered.filter((member) => member.sales > 0).length;
-  const metaShare = whatsappBudget !== null && whatsappBudget > 0 && withSales > 0 ? round2(whatsappBudget / withSales) : null;
-  return ordered.map((member) => buildWeeklyCloseColumn(member, store, member.sales > 0 ? metaShare : null));
+  const shares = splitBudget(whatsappBudget ?? 0, withSales);
+  let index = 0;
+  return ordered.map(member => buildWeeklyCloseColumn(member, store,
+    member.sales > 0 && (whatsappBudget ?? 0) > 0 ? shares[index++] : null));
 }
 
-// % fijos de la lógica de HORARIOS: gerente y subgerente reciben una fracción
-// fija del PPTO diario cuando laboran; el resto se divide en partes iguales
-// entre los asesores presentes ese día.
-export const WA_MANAGER_SHARE = 0.1;
-export const WA_ASSISTANT_SHARE = 0.15;
-
-/**
- * Reparte el PPTO semanal de WhatsApp según los días laborados (hoja HORARIOS):
- * PPTO÷7 por día; cada día solo participan quienes laboran — gerente 10% fijo,
- * subgerente 15% fijo y el remanente en partes iguales entre asesores presentes.
- */
+// Los días sin cobertura conservan su saldo. La semana retail tiene siete días.
 export function distributeWhatsappBudget(
   budget: number,
   presenceByDay: Map<string, Set<string>>,
@@ -126,27 +119,16 @@ export function distributeWhatsappBudget(
 ): Map<string, number> {
   const totals = new Map<string, number>();
   if (budget <= 0) return totals;
-  const daily = budget / 7;
-  const add = (userId: string, amount: number) => totals.set(userId, (totals.get(userId) ?? 0) + amount);
-  for (const present of Array.from(presenceByDay.values())) {
-    const users = Array.from(present);
-    if (users.length === 0) continue;
-    const fixed = users.map((userId) => ({
-      userId,
-      share: roles.get(userId) === "GERENTE" ? WA_MANAGER_SHARE : roles.get(userId) === "SUBGERENTE" ? WA_ASSISTANT_SHARE : 0
-    }));
-    const fixedSum = fixed.reduce((total, item) => total + item.share, 0);
-    const advisors = users.filter((userId) => (roles.get(userId) ?? "ASESOR") === "ASESOR");
-    const remainder = Math.max(0, 1 - fixedSum);
-    for (const item of fixed) if (item.share > 0) add(item.userId, daily * item.share);
-    if (advisors.length > 0) {
-      for (const userId of advisors) add(userId, (daily * remainder) / advisors.length);
-    } else if (fixedSum > 0) {
-      // Solo gerencia presente: el remanente se reparte proporcional a su % fijo
-      for (const item of fixed) if (item.share > 0) add(item.userId, daily * remainder * (item.share / fixedSum));
-    }
-  }
-  for (const entry of Array.from(totals.entries())) totals.set(entry[0], round2(entry[1]));
+  const dates = Array.from(presenceByDay.keys()).sort();
+  while (dates.length < 7) dates.push(`empty-${dates.length}`);
+  const people = Array.from(roles, ([userId, role]) => ({
+    userId, name: userId, role: role as FairQuotaRole
+  }));
+  const presence = Object.fromEntries(dates.map(date => [
+    date, Array.from(presenceByDay.get(date) ?? []).filter(id => roles.has(id))
+  ]));
+  const quota = calculateFairQuota({ dates, people, presence, minimums: {}, whatsappBudget: budget });
+  for (const id of Object.values(presence).flat()) totals.set(id, quota.personTotals[id].whatsappGoal);
   return totals;
 }
 

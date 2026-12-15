@@ -66,7 +66,7 @@ export function ShiftSwaps({ myId }: { myId: string }) {
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    fetchAppData()
+    fetchAppData({ scope: "users" })
       .then((data) => setTeam(data.users.map((user) => ({ id: user.id, name: user.name, photoUrl: user.photoUrl ?? null }))))
       .catch(() => undefined);
   }, []);

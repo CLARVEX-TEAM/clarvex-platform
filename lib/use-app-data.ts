@@ -1,7 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fetchAppData, lastKnownAppData, type AppData } from "@/lib/app-data";
+import { fetchAppDataSnapshot, lastKnownAppData, type AppData } from "@/lib/app-data";
+
+/** Conserva la hora de la descarga original, aunque se abra sin conexión. */
+export function useOperationalData(scope: "plans" | "pendings" | "logs") {
+  const [data, setData] = useState<AppData | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [downloaded, setDownloaded] = useState<Date | null>(null);
+  const load = useCallback(async (fresh = false) => {
+    setLoadError(false);
+    try {
+      const snapshot = await fetchAppDataSnapshot({ scope, fresh });
+      setData(snapshot.data);
+      setDownloaded(new Date(snapshot.at));
+      setLoadError(snapshot.stale);
+      return true;
+    } catch {
+      setLoadError(true);
+      return false;
+    }
+  }, [scope]);
+  useEffect(() => { void load(); }, [load]);
+  const staleLabel = loadError && downloaded
+    ? "Última descarga " + downloaded.toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })
+    : null;
+  return { data, setData, loadError, load, staleLabel };
+}
 
 /**
  * Hook compartido por los dashboards de manager y advisor.
@@ -28,7 +53,7 @@ export function useAppData() {
    * el primer pintado coincide con el del servidor y la copia entra un cuadro
    * más tarde, que es lo que costaba el fallo.
    */
-  const [copiaGuardada] = useState<AppData | null>(() => lastKnownAppData());
+  const [copiaGuardada] = useState<AppData | null>(() => lastKnownAppData({ scope: "dashboard" }));
   const [hidratado, setHidratado] = useState(false);
   const [data, setData] = useState<AppData | null>(null);
 
@@ -38,8 +63,8 @@ export function useAppData() {
 
   const load = useCallback(
     () =>
-      fetchAppData()
-        .then((d) => { setData(d); setLastUpdated(new Date()); setLoadFailed(false); })
+      fetchAppDataSnapshot({ scope: "dashboard" })
+        .then(({ data, at, stale }) => { setData(data); setLastUpdated(new Date(at)); setLoadFailed(stale); })
         .catch(() => setLoadFailed(true)),
     []
   );

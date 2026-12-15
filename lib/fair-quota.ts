@@ -38,14 +38,15 @@ const ASSISTANT_SHARE = 15;
 /** Motor único de Cuota Justa, independiente de Prisma y de la interfaz. */
 export function calculateFairQuota(input: FairQuotaInput): FairQuotaResult {
   const upliftPercent = finiteBetween(input.upliftPercent ?? 15, 0, 100, "incremento");
-  const whatsappBudget = nonNegative(input.whatsappBudget ?? 0, "presupuesto de Pasillo Infinito");
+  const whatsappBudget = roundMoney(nonNegative(input.whatsappBudget ?? 0, "presupuesto de Pasillo Infinito"));
   const warnings: string[] = [];
   const personTotals: FairQuotaResult["personTotals"] = Object.fromEntries(
     input.people.map((person) => [person.userId, { goal: 0, whatsappGoal: 0 }])
   );
-  const dailyWhatsapp = input.dates.length > 0 ? whatsappBudget / input.dates.length : 0;
+  const dailyWhatsapp = splitBudget(whatsappBudget, input.dates.length);
+  const carry = new Map<string, number>();
 
-  const days = input.dates.map((date) => {
+  const days = input.dates.map((date, index) => {
     const minimum = nonNegative(input.minimums[date] ?? 0, `mínimo de ${date}`);
     const storeGoal = roundMoney(minimum * (1 + upliftPercent / 100));
     const present = new Set(input.presence[date] ?? []);
@@ -59,7 +60,7 @@ export function calculateFairQuota(input: FairQuotaInput): FairQuotaResult {
     if (present.size === 0) warnings.push(`El ${date} no tiene personas laborando.`);
 
     const goals = allocateMoney(storeGoal, input.people, percentages);
-    const whatsappGoals = allocateMoney(roundMoney(dailyWhatsapp), input.people, percentages);
+    const whatsappGoals = allocateMoney(dailyWhatsapp[index], input.people, percentages, carry);
     const allocations = input.people.map((person) => {
       const allocation = {
         ...person,
@@ -75,6 +76,9 @@ export function calculateFairQuota(input: FairQuotaInput): FairQuotaResult {
     return { date, minimum, storeGoal, percentageTotal, allocations };
   });
 
+  const assigned = sum(Object.values(personTotals).map(item => item.whatsappGoal));
+  const unassigned = roundMoney(whatsappBudget - assigned);
+  if (unassigned > 0) warnings.push(`Pasillo Infinito: ${unassigned.toFixed(2)} sin asignar por días sin personal.`);
   return {
     upliftPercent,
     whatsappBudget,
@@ -190,22 +194,33 @@ function normalizePercentages(values: Record<string, number>, recipients: string
   if (recipients.length === 0) return;
   for (const id of recipients) values[id] = roundPercent(values[id] ?? 0);
   const residue = roundPercent(100 - sum(recipients.map((id) => values[id] ?? 0)));
-  const last = recipients[recipients.length - 1];
+  const last = recipients.reduce((a, b) => values[b] >= values[a] ? b : a);
   values[last] = roundPercent((values[last] ?? 0) + residue);
 }
 
-function allocateMoney(total: number, people: FairQuotaPerson[], percentages: Record<string, number>) {
-  const result = Object.fromEntries(people.map((person) => [person.userId, 0]));
-  const recipients = people.filter((person) => (percentages[person.userId] ?? 0) > 0);
-  let assigned = 0;
-  recipients.forEach((person, index) => {
-    const value = index === recipients.length - 1
-      ? roundMoney(total - assigned)
-      : roundMoney(total * (percentages[person.userId] / 100));
-    result[person.userId] = value;
-    assigned = roundMoney(assigned + value);
+/** Las primeras partidas reciben los centavos que no se dividen enteros. */
+export function splitBudget(total: number, parts: number) {
+  const cents = Math.round(total * 100);
+  return Array.from({ length: parts }, (_, i) =>
+    (Math.floor(cents / parts) + (i < cents % parts ? 1 : 0)) / 100);
+}
+
+// Reparto por restos mayores. El residuo acumulado evita favorecer a la misma
+// persona los siete días. Nunca se asigna un centavo negativo ni a un ausente.
+function allocateMoney(total: number, people: FairQuotaPerson[], percentages: Record<string, number>, carry = new Map<string, number>()) {
+  const cents = Math.round(total * 100);
+  const recipients = people.filter(p => percentages[p.userId] > 0).map(({ userId }) => {
+    const exact = cents * percentages[userId] / 100;
+    const base = Math.floor(exact);
+    return { userId, base, remainder: exact - base + (carry.get(userId) ?? 0) };
   });
-  return result;
+  const extra = cents - sum(recipients.map(p => p.base));
+  recipients.sort((a, b) => b.remainder - a.remainder || a.userId.localeCompare(b.userId));
+  return Object.fromEntries(recipients.map(({ userId, base, remainder }, index) => {
+    const bonus = index < extra ? 1 : 0;
+    carry.set(userId, remainder - bonus);
+    return [userId, (base + bonus) / 100];
+  }));
 }
 
 function nonNegative(value: number, label: string) {

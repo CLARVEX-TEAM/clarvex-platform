@@ -1,3 +1,4 @@
+import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { isApiError, parseJson } from "@/lib/api";
@@ -46,24 +47,30 @@ export async function POST(request: Request) {
   if (!resource) return NextResponse.json({ error: "Recurso no encontrado o sin permiso." }, { status: 404 });
   const notifyTitle = resource.kind === "announcement" ? "Nuevo comentario en comunicado" : "Nuevo comentario en pendiente";
   const shouldNotify = (resource.kind === "pending" || resource.kind === "announcement") && resource.recipientId !== session.userId;
-  const comment = await prisma.$transaction(async (tx) => {
-    const created = await tx.comment.create({
-      data: { storeId: session.storeId, authorId: session.userId, ...targetWhere(target), body: parsed.data.body },
-      include: { author: { select: { name: true, photoUrl: true } } }
+  const result = await conIdempotencia({
+    clave: claveDeLaPeticion(request), storeId: session.storeId, userId: session.userId,
+    route: "/api/comments", cuerpo: { route: "/api/comments", userId: session.userId, ...parsed.data }
+  }, async () => {
+    const comment = await prisma.$transaction(async (tx) => {
+      const created = await tx.comment.create({
+        data: { storeId: session.storeId, authorId: session.userId, ...targetWhere(target), body: parsed.data.body },
+        include: { author: { select: { name: true, photoUrl: true } } }
+      });
+      if (shouldNotify) {
+        await createNotifications(tx, [{
+          storeId: session.storeId,
+          userId: resource.recipientId,
+          type: "COMMENT_ADDED",
+          title: notifyTitle,
+          body: resource.title
+        }]);
+      }
+      return created;
     });
     if (shouldNotify) {
-      await createNotifications(tx, [{
-        storeId: session.storeId,
-        userId: resource.recipientId,
-        type: "COMMENT_ADDED",
-        title: notifyTitle,
-        body: resource.title
-      }]);
+      dispatchPushToUsers([resource.recipientId], { title: notifyTitle, body: resource.title, tag: "comentario", url: resource.kind === "announcement" ? "/comunicados" : "/pendientes" }).catch(() => undefined);
     }
-    return created;
+    return { status: 201, body: { comment: serializeComment(comment) } };
   });
-  if (shouldNotify) {
-    dispatchPushToUsers([resource.recipientId], { title: notifyTitle, body: resource.title, tag: "comentario", url: resource.kind === "announcement" ? "/comunicados" : "/pendientes" }).catch(() => undefined);
-  }
-  return NextResponse.json({ comment: serializeComment(comment) }, { status: 201 });
+  return NextResponse.json(result.body, { status: result.status });
 }
