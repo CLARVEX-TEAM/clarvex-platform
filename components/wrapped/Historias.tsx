@@ -94,9 +94,9 @@ function pantallas(w: Wrapped): Pantalla[] {
   });
   if (w.comision) salida.push({
     id: "comision", tono: "naranja", escena: <EscenaMonedas meses={w.comision.meses} mejor={w.comision.mejor} />, texto: <>
-      <Titulo>Ganaste en comisiones</Titulo>
+      <Titulo>En total ganaste de comisión</Titulo>
       <Cifra valor={w.comision.total} formato={pesos} larga />
-      <p className={styles.texto}>{lista(w.comision.meses.map((m) => m.mes))}.{w.comision.meses.length > 1 ? <> Tu mejor mes: <strong>{MESES[w.comision.mejor.mes]}</strong>, con <strong>{pesos(w.comision.mejor.monto)}</strong>.</> : null}</p>
+      <p className={styles.texto}>{w.comision.meses[0].mes === w.meses[0]?.mes ? "Desde que tienes ventas en Clarvex: " : ""}{w.comision.meses.length > 1 ? `de ${MESES[w.comision.meses[0].mes]} a ${MESES[w.comision.meses[w.comision.meses.length - 1].mes]}` : MESES[w.comision.meses[0].mes]}.{w.comision.meses.length > 1 ? <> Tu mejor mes: <strong>{MESES[w.comision.mejor.mes]}</strong>, con <strong>{pesos(w.comision.mejor.monto)}</strong>.</> : null}</p>
       <p className={`${styles.texto} ${styles.nota}`}>Estimado de Clarvex con los meses ya cerrados. Lo que vale es tu recibo de nómina. Solo tú lo ves.</p>
     </>
   });
@@ -119,7 +119,7 @@ function pantallas(w: Wrapped): Pantalla[] {
       <Titulo>{`Gracias por tu ${w.anio}, ${w.nombre}`}</Titulo>
       <dl className={styles.resumen}>
         <div><dt>Vendiste</dt><dd>{pesos(w.venta.total)}</dd></div>
-        {w.comision ? <div><dt>Ganaste en comisiones</dt><dd>{pesos(w.comision.total)}</dd></div> : null}
+        {w.comision ? <div><dt>Comisión total</dt><dd>{pesos(w.comision.total)}</dd></div> : null}
         {w.mejorMes ? <div><dt>Tu mejor mes de venta</dt><dd>{MESES[w.mejorMes.mes]}</dd></div> : null}
         {w.asistencia ? <div><dt>Puntualidad</dt><dd>{w.asistencia.puntualidad} %</dd></div> : null}
         {w.lugar ? <div><dt>Lugar en el equipo</dt><dd>{w.lugar.puesto}.º de {w.lugar.de}</dd></div> : null}
