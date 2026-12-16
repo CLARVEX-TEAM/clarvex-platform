@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
 import { captureAttendance } from "@/lib/attendance-capture";
 import { prisma } from "@/lib/prisma";
+import { RETARDO_LIMIT } from "@/lib/quincena";
+import { puedeRegresarse, retardosAntesDe } from "@/lib/retardos-del-mes";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,12 +28,37 @@ const bodySchema = z.object({
         leftAt: z.string().max(5).nullish(),
         entryText: z.string().max(40).nullish(),
         note: z.string().max(300).nullish(),
-        latePermission: z.boolean().nullish()
+        latePermission: z.boolean().nullish(),
+        sentHome: z.boolean().nullish()
       })
     )
     .min(1, "No se recibió ninguna fila.")
     .max(200)
 });
+
+/**
+ * A quién se le puede poner falta por 3 retardos ese día: `yaJunto` si ya los
+ * tenía de antes, `siLlegaTarde` si con un retardo ese día los completa.
+ */
+export async function GET(request: Request) {
+  const unauthorized = requireAdminCapture(request);
+  if (unauthorized) return unauthorized;
+
+  const params = new URL(request.url).searchParams;
+  const storeId = params.get("storeId") ?? "";
+  const date = params.get("date") ?? "";
+  const day = new Date(`${date}T00:00:00.000Z`);
+  if (!storeId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(day.getTime())) {
+    return NextResponse.json({ error: "Faltan la tienda o la fecha." }, { status: 400 });
+  }
+  const retardos = Object.fromEntries(
+    Array.from(await retardosAntesDe(storeId, day), ([userId, r]) => [
+      userId,
+      { previos: r.previos, yaJunto: puedeRegresarse(r, false), siLlegaTarde: puedeRegresarse(r, true) }
+    ])
+  );
+  return NextResponse.json({ ok: true, limite: RETARDO_LIMIT, retardos });
+}
 
 export async function POST(request: Request) {
   const unauthorized = requireAdminCapture(request);

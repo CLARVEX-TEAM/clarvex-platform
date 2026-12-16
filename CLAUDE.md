@@ -68,6 +68,20 @@ pase de 10½ h se acredita (`longShiftCredit` en `lib/hours-balance.ts`).
 - Solo suma, desde UNA hora de más y con entrada y salida. Un turno corto
   programado no resta, y el 24 de diciembre (9:00–20:00) no suma su media hora.
 
+## La falta por 3 retardos la registra gerencia — 16 de diciembre de 2026
+
+Con 3 retardos en el mes RETAIL se regresa a la persona y ese día es falta. Antes
+la app solo avisaba; ahora se captura en Clarvex One → Asistencia → «Sin marca» →
+«FALTA X 3 RETARDOS» (`sentHome` en `/api/admin/capture/attendance`). Vale el
+mismo día del tercero o uno posterior.
+
+- Nunca sale sola, y el servidor rechaza el lote si no los tiene. Los mismos
+  retardos no cuestan dos días: después hace falta uno nuevo (`puedeRegresarse`).
+- Se guarda `ABSENT` con `entryText = "FALTA X 3 RETARDOS"`, y la hora si llegó.
+  Cuenta como falta, no como retardo, y no mueve el banco de horas.
+- ⚠️ Sin respuesta se conserva, igual que el permiso: la foto de la salida
+  reescribe la fila entera.
+
 ## El permiso de entrada tarde NO se supone — 15 de diciembre de 2026
 
 Desde 15 minutos tarde es RETARDO, sin tope. Antes, a partir de 30 se guardaba
