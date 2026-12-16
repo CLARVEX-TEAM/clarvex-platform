@@ -29,7 +29,10 @@ test("el acceso usa la cabecera del tema aun sin animaciones", async ({ page }) 
   const art = page.locator("main [data-welcome] > div:first-child");
   await expect(art).toHaveCSS("pointer-events", "none");
   const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-  await expect(art.locator("svg:visible")).toHaveAttribute("viewBox", dark ? "-120 -120 240 240" : "0 0 512 512");
+  const logo = art.locator("svg:visible");
+  await expect(logo).toHaveCount(1);
+  await expect(logo.locator("pattern circle")).toHaveCount(dark ? 4 : 0);
+  await expect(logo.locator("clipPath")).toHaveCount(dark ? 0 : 3);
   expect(await art.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -105,4 +108,48 @@ for (const native of [false, true]) {
     await teclear("8");
     await expect.poll(() => enviados).toEqual(["1234", "5678"]);
   });
+}
+
+for (const native of [false, true]) {
+  for (const reduced of [false, true]) {
+    test(`${native ? "APK" : "PWA"} confirma el PIN ${reduced ? "sin animar" : "con Firma"} antes del correo`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+      await page.addInitScript((isNative) => {
+        if (isNative) {
+          Object.defineProperty(navigator, "userAgent", { value: navigator.userAgent + " ClarvexApp/test" });
+        }
+        // Registramos la transición aunque el navegador de CI tarde más que los 650 ms.
+        new MutationObserver(() => {
+          const status = document.querySelector("main [role=status]");
+          if (status?.textContent?.includes("Acceso confirmado")) {
+            document.documentElement.dataset.success = status.textContent;
+          }
+        }).observe(document, { childList: true, subtree: true });
+      }, native);
+      let attempts = 0;
+      await page.route("**/api/auth/employee-login", async route => {
+        const { action } = route.request().postDataJSON();
+        if (action === "login" && ++attempts === 1) {
+          return route.fulfill({ status: 401, json: { error: "PIN incorrecto." } });
+        }
+        return route.fulfill({ json: {
+          user: { name: action === "login" ? "Alex Rivera" : "Alex", employeeNumber: "00129", role: "ASESOR" },
+          needsEmail: true, requiresPinSetup: false
+        } });
+      });
+      await page.goto("/login");
+      await page.getByLabel("Número de empleado").fill("00129");
+      await page.getByRole("button", { name: "Continuar" }).click();
+      await page.getByRole("button", { name: "Entrar con PIN" }).click();
+      await expect(page.getByRole("heading", { name: "Ingresa tu PIN" })).toBeVisible();
+      const html = page.locator("html");
+      for (const digit of "1234") await page.keyboard.press(digit);
+      await expect(page.getByText("PIN incorrecto.")).toBeVisible();
+      expect(await html.getAttribute("data-success")).toBeNull();
+      for (const digit of "5678") await page.keyboard.press(digit);
+      await expect(page.getByText("Tu correo", { exact: true })).toBeVisible();
+      expect(await html.getAttribute("data-success")).toBe(reduced ? null : "Hola, AlexAcceso confirmado");
+      expect(attempts).toBe(2);
+    });
+  }
 }

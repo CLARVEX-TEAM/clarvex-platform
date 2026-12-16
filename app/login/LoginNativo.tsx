@@ -22,6 +22,7 @@ import { markDesktopFreshLogin, saveProfileWithAvatar } from "@/lib/desktop-prof
 import { EmployeeStep } from "./EmployeeStep";
 import { GreetingStep } from "./GreetingStep";
 import { PinStep } from "./nativo/PinStep";
+import { PinSuccess } from "./PinSuccess";
 import { LoginShell } from "./LoginShell";
 import { ProfileStep } from "./nativo/ProfileStep";
 import { ReadyStep } from "./nativo/ReadyStep";
@@ -29,7 +30,7 @@ import { EmailStep } from "./nativo/EmailStep";
 import { enContenedorNativo } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
-type Step = "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email";
+type Step = "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email" | "success";
 
 const cardLight = "border border-white/70 bg-white/90 shadow-[0_20px_60px_rgba(37,99,235,0.13)] backdrop-blur-xl";
 const cardDark = "border border-white/8 bg-slate-900/90 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl";
@@ -46,6 +47,7 @@ export default function LoginPage() {
   // `user`: el usuario completo, ya autenticado. No se mezclan a propósito.
   const [lookup, setLookup] = useState<PreAuthUser | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [needsEmail, setNeedsEmail] = useState(false);
   const [requiresPinSetup, setRequiresPinSetup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -122,12 +124,15 @@ export default function LoginPage() {
       // Sin correo real no puede recuperar su PIN solo. Se le pide AQUÍ, con la
       // sesión ya creada: en /recuperar no hay sesión y aceptar el correo que
       // teclee cualquiera seria regalar la cuenta a quien sepa el número.
-      if (result.needsEmail) {
-        setUser(result.user);
-        setStep("email");
+      setPin("");
+      setUser(result.user);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (result.needsEmail) setStep("email");
+        else goToDashboard(result.user);
         return;
       }
-      goToDashboard(result.user);
+      setNeedsEmail(Boolean(result.needsEmail));
+      setStep("success");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible iniciar sesión.");
       // Con los dígitos puestos, el siguiente toque reenviaba el PIN equivocado y
@@ -288,6 +293,16 @@ export default function LoginPage() {
     setPin("");
     setConfirmPin("");
     setStep(requiresPinSetup ? "employee" : "greeting");
+  }
+
+  if (step === "success") {
+    if (!user) return null;
+    return (
+      <PinSuccess
+        name={user.name}
+        onDone={() => needsEmail ? setStep("email") : goToDashboard(user)}
+      />
+    );
   }
 
   const destination = user?.role === "ASESOR" ? "/advisor" : "/manager";

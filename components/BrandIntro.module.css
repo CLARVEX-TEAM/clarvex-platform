@@ -59,7 +59,7 @@
   position: relative;
 }
 
-.fold, .orbit {
+.fold, .points {
   position: absolute;
   height: 100%;
   max-width: 95%;
@@ -67,7 +67,7 @@
 }
 
 .fold { height: 88%; }
-.orbit { display: none; }
+.points { display: none; }
 .word {
   position: relative;
   font-size: 12px;
@@ -79,7 +79,7 @@
 .word span { font-weight: 450; }
 
 :global(.dark) .header, :global(.dark) .splash {
-  --duration: 1050ms;
+  --duration: 700ms;
   background: #081228;
 }
 
@@ -92,9 +92,16 @@
 :global(.dark) .fold { display: none; }
 :global(.dark) .art {
   max-height: 288px;
-  background: radial-gradient(ellipse closest-side, #1e4388, #0e2651 56%, transparent);
+  background: radial-gradient(ellipse closest-side, #16468599, transparent);
 }
-:global(.dark) .orbit { display: block; }
+:global(.dark) .art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #6295ec99 1px, transparent 1.3px) center / 12px 12px;
+  mask-image: radial-gradient(ellipse, transparent 25%, #000 56%, transparent 76%);
+}
+:global(.dark) .points { display: block; }
 :global(.dark) .word { margin: 4px 0 0; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -103,8 +110,15 @@
   [data-playing] .piece { animation: assemble 570ms 40ms var(--ease) both; }
   [data-playing] .piece:nth-of-type(2) { --from: translate(-24%, 15%) rotate(-24deg); animation-delay: 140ms; }
   [data-playing] .piece:nth-of-type(3) { --from: translate(23%, 19%) rotate(20deg); animation-delay: 230ms; }
-  [data-playing] .ring { animation: orbit var(--duration) var(--ease) both; }
-  [data-playing] .emblem { animation: assemble 760ms 110ms var(--ease) both; --from: scale(.55); }
+  [data-playing] .dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lightUp 470ms var(--ease) both;
+  }
+  [data-playing] .dot:nth-child(2) { animation-delay: 65ms; }
+  [data-playing] .dot:nth-child(3) { animation-delay: 130ms; }
+  [data-playing] .dot:nth-child(4) { animation-delay: 190ms; }
+  :global(.dark) [data-playing] .word { animation-delay: 330ms; }
   [data-playing] .word { animation: label 370ms 480ms var(--ease) both; }
   .piece { transform-origin: center; }
 }
@@ -123,9 +137,9 @@
 @keyframes assemble {
   from { opacity: 0; transform: var(--from, translateY(-24%)); }
 }
-@keyframes orbit {
-  from { opacity: 0; transform: rotate(-215deg) scale(.78); }
-  25% { opacity: 1; }
+@keyframes lightUp {
+  from { opacity: 0; transform: scale(.15); }
+  70% { opacity: 1; transform: scale(1.1); }
 }
 @keyframes label {
   from { opacity: 0; transform: translateY(6px); }
