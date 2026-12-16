@@ -544,7 +544,8 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16
+        # Espejo oficial de AWS: una caida de Docker Hub dejo sin correr esta prueba.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: clarvex
           POSTGRES_PASSWORD: contrasena-de-ci-sin-valor
