@@ -1,0 +1,96 @@
+/* Cada pantalla cambia de fondo dentro de la familia de la marca. El naranja no
+   aparece: está reservado a la letra de hoy. */
+.historia {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--tinta);
+  transition: background-color 500ms cubic-bezier(0.22, 1, 0.36, 1), color 300ms;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.historia[data-tono="noche"] { --fondo: #1b1035; --tinta: #fff; --suave: #c9b6ff; }
+.historia[data-tono="violeta"] { --fondo: #5f35b8; --tinta: #fff; --suave: #e2d7ff; }
+.historia[data-tono="lila"] { --fondo: #c9b6ff; --tinta: #1b1035; --suave: #46307a; }
+
+.cabecera {
+  --pt-safe-base: 16px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 24px 12px;
+}
+.letra { opacity: 0.24; transition: opacity 400ms; }
+.letra[data-encendida] { opacity: 1; }
+.cerrar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; color: inherit; }
+
+.cuerpo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 24px;
+  pointer-events: none;
+  animation: entrar 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.titulo { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.cifra {
+  margin-block: 12px 16px;
+  font-size: clamp(3.25rem, 19vw, 6.5rem);
+  line-height: 0.95;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.cifra[data-larga] { font-size: clamp(2.75rem, 14.5vw, 5rem); }
+.texto { max-width: 34ch; color: var(--suave); font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
+.texto + .texto { margin-top: 12px; }
+.texto strong { color: var(--tinta); font-weight: 650; }
+
+.meses { display: flex; height: 30dvh; align-items: flex-end; gap: 6px; margin-top: 32px; }
+.mes { display: flex; height: 100%; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; color: var(--suave); }
+.barra { width: 100%; max-width: 44px; border-radius: 8px; background: currentcolor; opacity: 0.4; transform-origin: bottom; animation: crecer 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mes[data-mejor] { color: var(--tinta); }
+.mes[data-mejor] .barra { opacity: 1; }
+
+.resumen { margin-top: 28px; border-top: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
+.resumen div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-block: 14px; border-bottom: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
+.resumen dt { color: var(--suave); }
+.resumen dd { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Media pantalla a cada lado, por debajo de la cabecera y del pie. */
+.lado { position: absolute; inset-block: 0; z-index: 0; width: 34%; }
+.atras { left: 0; }
+.adelante { right: 0; width: 66%; }
+.pie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 12px 24px calc(20px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+.boton { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; border-radius: 16px; padding-inline: 22px; font-weight: 650; }
+.principal { margin-left: auto; background: var(--tinta); color: var(--fondo); }
+.boton:focus-visible, .cerrar:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.boton:active { transform: scale(0.97); }
+
+@keyframes entrar { from { opacity: 0; transform: translateY(22px); } }
+@keyframes crecer { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .historia, .letra { transition: none; }
+  .cuerpo, .barra { animation: none; }
+}

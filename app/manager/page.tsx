@@ -1,5 +1,6 @@
 "use client";
 
+import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
@@ -313,6 +314,7 @@ export default function ManagerDashboard() {
 
         <div className="mt-3">
           <TuOpinion className="mb-4" />
+          <EntradaWrapped className="mb-4" />
           <BandaCampana className="mb-4" />
           <QuickActions variant="manager" delay={0.32} />
           <UniformToday />

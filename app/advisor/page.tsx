@@ -1,5 +1,6 @@
 "use client";
 
+import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { useCallback, useEffect, useState } from "react";
@@ -395,6 +396,7 @@ export default function AdvisorDashboard() {
 
         <div className="mt-3">
           <TuOpinion className="mb-4" />
+          <EntradaWrapped className="mb-4" />
           <BandaCampana className="mb-4" />
           <QuickActions variant="advisor" delay={0.24} />
           <UniformToday />

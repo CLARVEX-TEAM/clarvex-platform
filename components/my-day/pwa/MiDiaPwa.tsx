@@ -29,6 +29,7 @@ import { ResumenDelDia } from "@/components/my-day/pwa/ResumenDelDiaPwa";
 import { ClimaIntro } from "@/components/my-day/ClimaIntro";
 import { CambiosHorario } from "@/components/my-day/CambiosHorario";
 import { TarjetaTienda } from "@/components/my-day/pwa/TarjetaTiendaPwa";
+import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
@@ -479,6 +480,7 @@ export default function MyDayPage() {
         <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
         <BuenFinBanner />
         <TuOpinion />
+        <EntradaWrapped />
         <BandaCampana />
 
         <section id="mi-dia-jornada" className="mt-6 scroll-mt-24">
