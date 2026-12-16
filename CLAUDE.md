@@ -81,6 +81,8 @@ en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
   es el de KPIs: avance contra la propia meta.
 - Las escenas salen de las letras de la marca (`components/wrapped/Escenas.tsx`).
   Solo aquí el naranja va en grande.
+- Las comisiones salen del mismo cálculo que KPIs → Comisión, solo de meses
+  cerrados (`lib/wrapped-comision.ts`), y dicen que son un estimado.
 
 ## La falta por 3 retardos la registra gerencia — 16 de diciembre de 2026
 

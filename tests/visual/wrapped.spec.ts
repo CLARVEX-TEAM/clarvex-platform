@@ -9,10 +9,11 @@ const completo = {
   comparacion: null,
   meses: [[5, 168200], [6, 190400], [7, 214800], [8, 176300], [9, 161900], [10, 248700], [11, 124230.4]].map(([mes, venta]) => ({ mes, venta })),
   mejorMes: { mes: 10, venta: 248700 }, mejorDia: { fecha: "2026-11-14", venta: 31450 },
-  asistencia: { jornadas: 121, puntuales: 117, puntualidad: 96, racha: 43, desde: "2026-07-14" }, lugar: { puesto: 2, de: 3 }
+  asistencia: { jornadas: 121, puntuales: 117, puntualidad: 96, racha: 43, desde: "2026-07-14" }, lugar: { puesto: 2, de: 3 },
+  comision: { total: 22843.6, meses: [[5, 2573], [6, 3637], [7, 4919], [8, 3367], [9, 2477], [10, 5870.6]].map(([mes, monto]) => ({ mes, monto })), mejor: { mes: 10, monto: 5870.6 } }
 };
 
-for (const [caso, wrapped, total] of [["completo", completo, 7], ["con huecos", { ...completo, mejorMes: null, asistencia: null, lugar: null }, 4]] as const) {
+for (const [caso, wrapped, total] of [["completo", completo, 8], ["con huecos", { ...completo, mejorMes: null, asistencia: null, lugar: null, comision: null }, 4]] as const) {
   test(`el Wrapped ${caso} se recorre de principio a fin`, async ({ page, context, baseURL }, info) => {
     test.setTimeout(60_000);
     const token = await new SignJWT({ userId: "u", storeId: "s", role: "ASESOR", name: "Alex", employeeNumber: "1", sessionVersion: 0 })

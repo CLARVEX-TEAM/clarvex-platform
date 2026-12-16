@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { anioDelWrapped, construirWrapped, mesRetail, wrappedVisible, type FilaVenta } from "../lib/wrapped";
+import { anioDelWrapped, construirWrapped, mesRetail, resumirComisiones, wrappedVisible, type FilaVenta } from "../lib/wrapped";
 
 const dia = (f: string) => new Date(`${f}T00:00:00.000Z`);
 const HOY = dia("2026-12-16");
@@ -67,6 +67,14 @@ test("la racha la rompe el retardo y la falta, no el descanso", () => {
   const asistencia = estados.map((status, i) => ({ date: dia(`2026-07-${String(i + 1).padStart(2, "0")}`), status, minutesLate: status === "LATE" ? 20 : 0 }));
   assert.deepEqual(armar({ propias, asistencia })!.asistencia, { jornadas: 10, puntuales: 9, puntualidad: 90, racha: 4, desde: "2026-07-01" });
   assert.equal(armar({ propias, asistencia: asistencia.slice(0, 5) })!.asistencia, null);
+});
+
+test("las comisiones suman los meses pagados, y sin ninguno no hay pantalla", () => {
+  assert.equal(resumirComisiones([]), null);
+  assert.equal(resumirComisiones([{ mes: 5, monto: 0 }]), null);
+  assert.deepEqual(resumirComisiones([{ mes: 7, monto: 200.1 }, { mes: 5, monto: 100.2 }, { mes: 6, monto: 0 }]), {
+    total: 300.3, meses: [{ mes: 5, monto: 100.2 }, { mes: 7, monto: 200.1 }], mejor: { mes: 7, monto: 200.1 }
+  });
 });
 
 test("cerrado al equipo hasta abrirlo a propósito", () => {

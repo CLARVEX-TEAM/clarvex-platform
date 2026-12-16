@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, X } from "lucide-react";
 import { LETRAS, POSICIONES, VISTA_PALABRA } from "@/lib/marca";
 import { MESES, type Wrapped } from "@/lib/wrapped-textos";
-import { EscenaCierre, EscenaJornadas, EscenaLugar, EscenaMeses, EscenaPiezas, EscenaPortada, EscenaVenta } from "./Escenas";
+import { EscenaCierre, EscenaJornadas, EscenaLugar, EscenaMeses, EscenaMonedas, EscenaPiezas, EscenaPortada, EscenaVenta } from "./Escenas";
 import styles from "./Wrapped.module.css";
 
-type Tono = "noche" | "violeta" | "lila";
+type Tono = "noche" | "violeta" | "lila" | "naranja";
 type Pantalla = { id: string; tono: Tono; escena: React.ReactNode; texto: React.ReactNode };
 
 /** Sostener más que esto es pausar, no tocar. */
@@ -17,9 +17,10 @@ const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-MX")}`;
 const numero = (n: number) => Math.round(n).toLocaleString("es-MX");
 const cuantos = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
 const fecha = (iso: string) => `${Number(iso.slice(8))} de ${MESES[Number(iso.slice(5, 7)) - 1]}`;
+const corrida = (meses: number[]) => meses.length > 2 && meses[meses.length - 1] - meses[0] === meses.length - 1;
 const lista = (meses: number[]) => meses.length === 1
   ? `En ${MESES[meses[0]]}`
-  : meses.length > 2 && meses[meses.length - 1] - meses[0] === meses.length - 1
+  : corrida(meses)
   ? `De ${MESES[meses[0]]} a ${MESES[meses[meses.length - 1]]}`
   : `En ${meses.slice(0, -1).map((m) => MESES[m]).join(", ")} y ${MESES[meses[meses.length - 1]]}`;
 
@@ -56,6 +57,8 @@ function Cifra({ valor, formato = numero, larga }: { valor: number; formato?: (n
   );
 }
 
+const Palabra = () => LETRAS.map((l, n) => <path key={n} d={l.d} transform={`translate(${POSICIONES[n]} 0)`} fillRule="evenodd" fill="currentColor" />);
+
 /** Solo las pantallas que tienen dato detrás. */
 function pantallas(w: Wrapped): Pantalla[] {
   const salida: Pantalla[] = [{
@@ -87,6 +90,14 @@ function pantallas(w: Wrapped): Pantalla[] {
       <Cifra valor={w.mejorMes.venta} formato={pesos} larga />
     </>
   });
+  if (w.comision) salida.push({
+    id: "comision", tono: "naranja", escena: <EscenaMonedas meses={w.comision.meses} mejor={w.comision.mejor} />, texto: <>
+      <Titulo>Ganaste en comisiones</Titulo>
+      <Cifra valor={w.comision.total} formato={pesos} larga />
+      <p className={styles.texto}>{lista(w.comision.meses.map((m) => m.mes))}.{w.comision.meses.length > 1 ? <> Tu mejor mes: <strong>{MESES[w.comision.mejor.mes]}</strong>, con <strong>{pesos(w.comision.mejor.monto)}</strong>.</> : null}</p>
+      <p className={`${styles.texto} ${styles.nota}`}>Estimado de Clarvex con los meses ya cerrados. Lo que vale es tu recibo de nómina. Solo tú lo ves.</p>
+    </>
+  });
   if (w.asistencia) salida.push({
     id: "asistencia", tono: "violeta", escena: <EscenaJornadas jornadas={w.asistencia.jornadas} puntuales={w.asistencia.puntuales} />, texto: <>
       <Titulo>Llegaste a tiempo el</Titulo>
@@ -106,6 +117,7 @@ function pantallas(w: Wrapped): Pantalla[] {
       <Titulo>{`Gracias por tu ${w.anio}, ${w.nombre}`}</Titulo>
       <dl className={styles.resumen}>
         <div><dt>Venta</dt><dd>{pesos(w.venta.total)}</dd></div>
+        {w.comision ? <div><dt>Comisiones</dt><dd>{pesos(w.comision.total)}</dd></div> : null}
         {w.mejorMes ? <div><dt>Mejor mes</dt><dd>{MESES[w.mejorMes.mes]}</dd></div> : null}
         {w.asistencia ? <div><dt>Puntualidad</dt><dd>{w.asistencia.puntualidad} %</dd></div> : null}
         {w.lugar ? <div><dt>Lugar en el equipo</dt><dd>{w.lugar.puesto}.º de {w.lugar.de}</dd></div> : null}
@@ -153,9 +165,6 @@ export function Historias({ wrapped, onCerrar }: { wrapped: Wrapped; onCerrar: (
     if (e.detail === 0 || performance.now() - desde.current < TOQUE_MS) accion();
   };
 
-  // La palabra «clarvex» es la barra de avance: la letra en curso se va llenando
-  // y, cuando termina de llenarse, pasa la pantalla.
-  const letra = (n: number) => Math.round((n * LETRAS.length) / todas.length);
   const actual = todas[i];
   const corre = i > 0 && !ultima;
   return (
@@ -169,21 +178,16 @@ export function Historias({ wrapped, onCerrar }: { wrapped: Wrapped; onCerrar: (
       {ultima ? null : <button type="button" className={`${styles.lado} ${styles.adelante}`} aria-label="Siguiente" {...sostener} onClick={tocar(avanzar)} />}
 
       <header className={`${styles.cabecera} pt-safe`} data-tono={actual.tono}>
+        {/* La palabra «clarvex» es la barra de avance: cuando el tramo de esta
+            pantalla termina de llenarse, pasa a la siguiente. */}
         <svg viewBox={VISTA_PALABRA} height={26} role="img" aria-label={`Pantalla ${i + 1} de ${todas.length}`}>
-          {LETRAS.map((l, n) => {
-            const enCurso = n >= letra(i) && n < letra(i + 1);
-            return (
-              <g key={n} transform={`translate(${POSICIONES[n]} 0)`} fillRule="evenodd" fill="currentColor">
-                <path d={l.d} opacity={0.28} />
-                {n < letra(i + 1) ? <path
-                  key={i}
-                  d={l.d}
-                  className={enCurso && corre ? styles.llenando : undefined}
-                  onAnimationEnd={n === letra(i + 1) - 1 && corre ? avanzar : undefined}
-                /> : null}
-              </g>
-            );
-          })}
+          <g opacity={0.28}><Palabra /></g>
+          <g
+            key={i}
+            className={corre ? `${styles.llena} ${styles.llenando}` : styles.llena}
+            style={{ "--de": `${100 - (i / todas.length) * 100}%`, "--a": `${100 - ((i + 1) / todas.length) * 100}%` } as React.CSSProperties}
+            onAnimationEnd={corre ? avanzar : undefined}
+          ><Palabra /></g>
         </svg>
         <span className="flex">
           {corre ? <button type="button" className={`${styles.icono} ${styles.pausa}`} onClick={() => setPausada((p) => !p)} aria-label={pausada ? "Reanudar" : "Pausar"}>{pausada ? <Play size={22} /> : <Pause size={22} />}</button> : null}

@@ -10,9 +10,9 @@ export function EntradaWrapped({ className = "mt-4" }: { className?: string }) {
   const [anio, setAnio] = useState<number | null>(null);
   useEffect(() => {
     let vigente = true;
-    fetch("/api/wrapped", { cache: "no-store" })
+    fetch("/api/wrapped?tarjeta=1", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { wrapped: { anio: number } | null } | null) => { if (vigente && d?.wrapped) setAnio(d.wrapped.anio); })
+      .then((d: { anio?: number | null } | null) => { if (vigente && d?.anio) setAnio(d.anio); })
       .catch(() => undefined);
     return () => { vigente = false; };
   }, []);

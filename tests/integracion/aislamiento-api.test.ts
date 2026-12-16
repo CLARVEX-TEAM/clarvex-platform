@@ -811,11 +811,21 @@ test("publicar horarios: guardar no avisa, publicar sí, una sola vez y solo lo 
 test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", async t => {
   if (saltar) return t.skip(motivoSalto);
   const anio = anioDelWrapped(new Date());
+  const semanaDe = (dia: Date) => {
+    const weekStart = new Date(dia.getTime() - dia.getUTCDay() * 86400000);
+    return { weekNumber: 9 + Math.floor((dia.getUTCDate() - 1) / 7), weekStart, weekEnd: new Date(weekStart.getTime() + 6 * 86400000) };
+  };
+  // 27,777.75 contra un mínimo de 20,000 es 138.9 %: nivel más alto, 2 %.
+  await prisma.commissionRule.createMany({ data: [
+    { storeId: NORTE, role: "ASESOR", minAchievement: 0, maxAchievement: 99.99, commissionPercent: 1 },
+    { storeId: NORTE, role: "ASESOR", minAchievement: 100, commissionPercent: 2 }
+  ] });
   // Marzo entero queda dentro del año retail, y ninguna otra prueba escribe ahí.
   const sembrar = (userId: string, storeId: string, venta: number) => prisma.kpi.createMany({
     data: Array.from({ length: 25 }, (_, i) => ({
       userId, storeId, date: new Date(Date.UTC(anio, 2, i + 2)), dailySales: venta, monthlySales: 0, dailyGoal: 1000, monthlyGoal: 0,
-      avgTicket: 0, upt: 0, pieces: 2, transactions: 1, ranking: 0
+      avgTicket: 0, upt: 0, pieces: 2, transactions: 1, ranking: 0, commissionMinimum: 20000,
+      ...semanaDe(new Date(Date.UTC(anio, 2, i + 2)))
     }))
   });
   await sembrar("test-advisor-1", NORTE, 1111.11);
@@ -833,6 +843,8 @@ test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", a
   assert.equal(wrapped.meses.find(m => m.mes === 2)?.venta, 27777.75);
   assert.deepEqual(wrapped.lugar, { puesto: 2, de: 2 });
   assert.equal(wrapped.comparacion, null);
+  assert.equal(wrapped.comision?.meses.find(m => m.mes === 2)?.monto, 555.56);
+  assert.ok(!texto.includes("3888.89"), "se filtró la comisión de un compañero");
   for (const ajeno of [...HUELLAS_AJENAS, "test-advisor-2", "7777.77", "194444.25", "9999.99"]) {
     assert.ok(!texto.includes(ajeno), `se filtró ${ajeno}`);
   }
