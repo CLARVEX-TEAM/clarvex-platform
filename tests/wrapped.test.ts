@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { anioDelWrapped, construirWrapped, mesRetail, resumirComisiones, wrappedVisible, type FilaVenta } from "../lib/wrapped";
+import { anioDelWrapped, comisionesVisibles, construirWrapped, mesRetail, resumirComisiones, wrappedVisible, type FilaVenta } from "../lib/wrapped";
 
 const dia = (f: string) => new Date(`${f}T00:00:00.000Z`);
 const HOY = dia("2026-12-16");
@@ -85,4 +85,18 @@ test("cerrado al equipo hasta abrirlo a propósito", () => {
   process.env.WRAPPED_ABIERTO = "1";
   assert.equal(wrappedVisible({}), true);
   if (antes === undefined) delete process.env.WRAPPED_ABIERTO; else process.env.WRAPPED_ABIERTO = antes;
+});
+
+test("las comisiones se abren por número de empleado, completo, o para todos", () => {
+  const antes = process.env.WRAPPED_COMISIONES;
+  const ve = (valor: string | undefined, employeeNumber: string) => {
+    if (valor === undefined) delete process.env.WRAPPED_COMISIONES; else process.env.WRAPPED_COMISIONES = valor;
+    return comisionesVisibles({ employeeNumber });
+  };
+  assert.equal(ve(undefined, "500"), false);
+  assert.equal(ve("", ""), false);
+  assert.equal(ve("500, 600", "600"), true);
+  assert.equal(ve("500,600", "50"), false);
+  assert.equal(ve("1", "700"), true);
+  ve(antes, "");
 });

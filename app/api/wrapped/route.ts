@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ADVISOR_WHERE } from "@/lib/store-people";
 import { firstName } from "@/lib/weekly-close";
 import { comisionesDelAnio } from "@/lib/wrapped-comision";
-import { anioDelWrapped, construirWrapped, ventanaDeConsulta, wrappedVisible } from "@/lib/wrapped";
+import { anioDelWrapped, comisionesVisibles, construirWrapped, ventanaDeConsulta, wrappedVisible } from "@/lib/wrapped";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       select: { date: true, status: true, minutesLate: true }
     }),
     // Si falla, se pierde una pantalla y no el Wrapped entero.
-    comisionesDelAnio(session, anio, hoy).catch((error: unknown) => {
+    !comisionesVisibles(session) ? null : comisionesDelAnio(session, anio, hoy).catch((error: unknown) => {
       console.error("[wrapped] comisiones", error);
       return null;
     })

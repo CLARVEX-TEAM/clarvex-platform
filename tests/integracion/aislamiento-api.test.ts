@@ -211,6 +211,7 @@ test.before(async () => {
       PORT: PUERTO,
       ADMIN_CAPTURE_SECRET: CAPTURE_SECRET,
       WRAPPED_ABIERTO: "1",
+      WRAPPED_COMISIONES: "TEST-ADV-001",
       NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(process.cwd(), "tests/google-fonts-fixture.cjs"),
       DATABASE_URL: process.env.TEST_DATABASE_URL
     }
@@ -817,6 +818,7 @@ test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", a
   };
   // 27,777.75 contra un mínimo de 20,000 es 138.9 %: nivel más alto, 2 %.
   await prisma.commissionRule.createMany({ data: [
+    { storeId: SUR, role: "ASESOR", minAchievement: 0, commissionPercent: 1 },
     { storeId: NORTE, role: "ASESOR", minAchievement: 0, maxAchievement: 99.99, commissionPercent: 1 },
     { storeId: NORTE, role: "ASESOR", minAchievement: 100, commissionPercent: 2 }
   ] });
@@ -848,6 +850,8 @@ test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", a
   for (const ajeno of [...HUELLAS_AJENAS, "test-advisor-2", "7777.77", "194444.25", "9999.99"]) {
     assert.ok(!texto.includes(ajeno), `se filtró ${ajeno}`);
   }
-  assert.equal((await pedir("TEST-ADV-003")).wrapped.lugar, null, "la tienda vecina no compite");
+  const vecino = (await pedir("TEST-ADV-003")).wrapped;
+  assert.equal(vecino.lugar, null, "la tienda vecina no compite");
+  assert.equal(vecino.comision, null, "sin permiso no hay comisiones");
   assert.equal((await fetch(`${RAIZ}/api/wrapped`)).status, 401);
 });

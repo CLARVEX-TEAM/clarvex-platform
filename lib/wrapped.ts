@@ -193,3 +193,14 @@ export function construirWrapped(opciones: {
 export function wrappedVisible(sesion: { platformAdmin?: boolean }): boolean {
   return process.env.WRAPPED_ABIERTO === "1" || sesion.platformAdmin === true;
 }
+
+/**
+ * Las comisiones van con su propio interruptor, `WRAPPED_COMISIONES`: `1` para
+ * todos, o los números de empleado que ya pueden verlas, separados por coma.
+ * Sin ella, nadie.
+ */
+export function comisionesVisibles(sesion: { employeeNumber: string }): boolean {
+  const valor = process.env.WRAPPED_COMISIONES?.trim();
+  if (!valor) return false;
+  return valor === "1" || valor.split(",").some((n) => n.trim() === sesion.employeeNumber);
+}
