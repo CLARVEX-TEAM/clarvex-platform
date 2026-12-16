@@ -79,6 +79,8 @@ en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
   comparan los meses retail completos que existan en los DOS años.
 - Del equipo sale el lugar y entre cuántos, nunca nombres ni importes. El orden
   es el de KPIs: avance contra la propia meta.
+- Las escenas salen de las letras de la marca (`components/wrapped/Escenas.tsx`).
+  Solo aquí el naranja va en grande.
 
 ## La falta por 3 retardos la registra gerencia — 16 de diciembre de 2026
 

@@ -40,7 +40,7 @@ export type Wrapped = {
   meses: Array<{ mes: number; venta: number }>;
   mejorMes: { mes: number; venta: number } | null;
   mejorDia: { fecha: string; venta: number } | null;
-  asistencia: { jornadas: number; puntualidad: number; racha: number; desde: string } | null;
+  asistencia: { jornadas: number; puntuales: number; puntualidad: number; racha: number; desde: string } | null;
   lugar: { puesto: number; de: number } | null;
 };
 
@@ -103,7 +103,7 @@ function asistenciaDe(filas: FilaAsistencia[], anio: number, hoy: Date): Wrapped
   }
   if (jornadas < JORNADAS_MINIMAS) return null;
   // Hacia abajo: con un retardo, 99.6 % no puede enseñarse como 100 %.
-  return { jornadas, puntualidad: Math.floor((puntuales * 100) / jornadas), racha: mejor, desde: clave(dias[0].date) };
+  return { jornadas, puntuales, puntualidad: Math.floor((puntuales * 100) / jornadas), racha: mejor, desde: clave(dias[0].date) };
 }
 
 export function construirWrapped(opciones: {

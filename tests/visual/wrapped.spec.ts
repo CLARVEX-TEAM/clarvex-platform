@@ -9,11 +9,12 @@ const completo = {
   comparacion: null,
   meses: [[5, 168200], [6, 190400], [7, 214800], [8, 176300], [9, 161900], [10, 248700], [11, 124230.4]].map(([mes, venta]) => ({ mes, venta })),
   mejorMes: { mes: 10, venta: 248700 }, mejorDia: { fecha: "2026-11-14", venta: 31450 },
-  asistencia: { jornadas: 121, puntualidad: 96, racha: 43, desde: "2026-07-14" }, lugar: { puesto: 2, de: 3 }
+  asistencia: { jornadas: 121, puntuales: 117, puntualidad: 96, racha: 43, desde: "2026-07-14" }, lugar: { puesto: 2, de: 3 }
 };
 
 for (const [caso, wrapped, total] of [["completo", completo, 7], ["con huecos", { ...completo, mejorMes: null, asistencia: null, lugar: null }, 4]] as const) {
   test(`el Wrapped ${caso} se recorre de principio a fin`, async ({ page, context, baseURL }, info) => {
+    test.setTimeout(60_000);
     const token = await new SignJWT({ userId: "u", storeId: "s", role: "ASESOR", name: "Alex", employeeNumber: "1", sessionVersion: 0 })
       .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1h")
       .sign(new TextEncoder().encode(process.env.AUTH_SECRET ?? "playwright-secret-de-32-caracteres-min"));
@@ -31,15 +32,20 @@ for (const [caso, wrapped, total] of [["completo", completo, 7], ["con huecos", 
       await expect(page.getByRole("img", { name: `Pantalla ${n} de ${total}` })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
       if (process.env.WRAPPED_CAPTURAS) {
-        await page.waitForTimeout(1300);
+        await page.waitForTimeout(2600);
         await page.screenshot({ path: `${process.env.WRAPPED_CAPTURAS}/${info.project.name}-${total}-${n}.png` });
       }
-      // La primera se pasa tocando la pantalla; las demás, con el botón.
-      if (n === 1) await page.touchscreen.tap(330, 300);
-      else if (n < total) await page.getByRole("button", { name: "Siguiente" }).click();
+      if (n === 1) await page.getByRole("button", { name: "Empezar" }).click();
+      else if (n < total) await page.touchscreen.tap(330, 300);
     }
     await expect(page.getByRole("button", { name: "Terminar" })).toBeVisible();
-    await page.getByRole("button", { name: "Anterior" }).click();
+    await page.touchscreen.tap(40, 300);
     await expect(page.getByRole("img", { name: `Pantalla ${total - 1} de ${total}` })).toBeVisible();
+    // Pausada no avanza; al reanudar, pasa sola a la siguiente.
+    await page.getByRole("button", { name: "Pausar" }).click();
+    await page.waitForTimeout(8500);
+    await expect(page.getByRole("img", { name: `Pantalla ${total - 1} de ${total}` })).toBeVisible();
+    await page.getByRole("button", { name: "Reanudar" }).click();
+    await expect(page.getByRole("button", { name: "Terminar" })).toBeVisible({ timeout: 12_000 });
   });
 }

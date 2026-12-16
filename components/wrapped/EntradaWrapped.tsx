@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { MarcaClarvex } from "@/components/MarcaClarvex";
+import { EcoTarjeta } from "./Escenas";
 
 /** La puerta al Wrapped. No se pinta mientras esté cerrado o no haya nada que contar. */
 export function EntradaWrapped({ className = "mt-4" }: { className?: string }) {
@@ -18,13 +18,13 @@ export function EntradaWrapped({ className = "mt-4" }: { className?: string }) {
   }, []);
   if (anio === null) return null;
   return (
-    <Link href="/wrapped" className={`tappable flex min-h-24 items-center gap-4 rounded-2xl bg-[#1b1035] p-5 text-white ${className}`}>
-      <span className="min-w-0 flex-1">
+    <Link href="/wrapped" className={`tappable relative flex min-h-32 items-center gap-4 overflow-hidden rounded-2xl bg-[#1b1035] p-5 text-white ${className}`}>
+      <EcoTarjeta className="absolute -right-10 -top-6 size-48" />
+      <span className="relative min-w-0 max-w-[62%] flex-1">
         <MarcaClarvex alto={18} />
         <span className="mt-3 block text-lead font-semibold tracking-tight">Tu {anio} en la tienda</span>
         <span className="block text-ui text-[#c9b6ff]">Ventas, mejor mes y asistencia</span>
       </span>
-      <ChevronRight size={22} className="shrink-0" />
     </Link>
   );
 }

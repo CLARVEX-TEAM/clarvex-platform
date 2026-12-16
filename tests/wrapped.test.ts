@@ -65,7 +65,7 @@ test("la racha la rompe el retardo y la falta, no el descanso", () => {
   const propias = tramo("a", "2026-07-01", 25, 900);
   const estados = ["ON_TIME", "ON_TIME", "REST", "ON_TIME", "LATE", "ON_TIME", "ON_TIME", "ABSENT", "ON_TIME", "VACATION", "EXCUSED", "ON_TIME", "ON_TIME"] as const;
   const asistencia = estados.map((status, i) => ({ date: dia(`2026-07-${String(i + 1).padStart(2, "0")}`), status, minutesLate: status === "LATE" ? 20 : 0 }));
-  assert.deepEqual(armar({ propias, asistencia })!.asistencia, { jornadas: 10, puntualidad: 90, racha: 4, desde: "2026-07-01" });
+  assert.deepEqual(armar({ propias, asistencia })!.asistencia, { jornadas: 10, puntuales: 9, puntualidad: 90, racha: 4, desde: "2026-07-01" });
   assert.equal(armar({ propias, asistencia: asistencia.slice(0, 5) })!.asistencia, null);
 });
 
