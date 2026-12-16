@@ -112,7 +112,7 @@ export function QuickKpiGrid({ cards, delay = 0.16 }: QuickKpiGridProps) {
             ) : card.progress !== undefined ? (
               <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
                 <motion.div
-                  className="h-full rounded-full bg-[#2563EB]"
+                  className="h-full rounded-full bg-[#794AE0]"
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.min(100, Math.max(0, card.progress))}%` }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}

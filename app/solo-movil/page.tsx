@@ -18,7 +18,7 @@ const DIRECCION = "https://team.clarvex.tech/login";
 const CLARVEX_ONE = "https://clarvex.retool.com/rr/app/captura-clarvex";
 
 export default async function SoloMovilPage() {
-  const qr = await QRCode.toString(DIRECCION, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0B1531", light: "#00000000" } });
+  const qr = await QRCode.toString(DIRECCION, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#18112F", light: "#00000000" } });
   return (
     <main className="mx-auto grid min-h-screen max-w-lg place-items-center px-4 py-10">
       <div className="w-full rounded-[28px] border border-white/10 bg-white/5 p-7 text-center backdrop-blur-sm">

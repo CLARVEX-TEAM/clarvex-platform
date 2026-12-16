@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 transition={{ type: "spring", stiffness: 460, damping: 30 }}
                 onClick={() => remove(toast.id)}
                 className={cn(
-                  "liquid-glass pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl px-3.5 py-3 text-left shadow-[0_12px_30px_rgb(15_23_42/0.16)] ring-1",
+                  "liquid-glass pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl px-3.5 py-3 text-left shadow-[0_12px_30px_rgb(24_20_40/0.16)] ring-1",
                   style.ring
                 )}
               >

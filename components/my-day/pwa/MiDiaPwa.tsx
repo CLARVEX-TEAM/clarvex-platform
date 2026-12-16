@@ -452,7 +452,7 @@ export default function MyDayPage() {
             <h2 id="mi-dia-pendientes" className="text-lg font-semibold tracking-tight text-ink">Pendientes</h2>
             <Link href="/pendientes" className="min-h-11 px-2 py-3 text-xs font-semibold text-volt">Ver todos</Link>
           </div>
-          <div className="divide-y divide-line rounded-2xl border border-line bg-card px-4 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+          <div className="divide-y divide-line rounded-2xl border border-line bg-card px-4 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
             {data.pendings.length ? data.pendings.slice(0, 3).map((pending) => (
               <Link key={pending.id} href="/pendientes" className="tappable flex min-h-16 items-center gap-3">
                 <span className="min-w-0 flex-1">
@@ -665,7 +665,7 @@ export default function MyDayPage() {
 
 function Quick({ href, icon, label, detail }: { href: string; icon: React.ReactNode; label: string; detail: string }) {
   return (
-    <Link href={href} className="tappable flex min-h-[68px] items-center gap-3 rounded-2xl border border-line bg-card px-3.5 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+    <Link href={href} className="tappable flex min-h-[68px] items-center gap-3 rounded-2xl border border-line bg-card px-3.5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-volt/10 text-volt">{icon}</span>
       <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{label}</span><span className="block truncate text-xs text-muted">{detail}</span></span>
     </Link>

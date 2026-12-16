@@ -1,3 +1,4 @@
+import { MARCA, LETRAS } from "../../lib/marca";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
@@ -16,6 +17,10 @@ test("la cabecera se anima una sola vez por sesión", async ({ page }) => {
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("data-intro-seen", "1");
   await expect(page.getByLabel("Número de empleado")).toBeEditable();
+  const order = await page.locator("[data-welcome] svg[aria-label=Clarvex] path").evaluateAll(paths =>
+    paths.map(path => path.getAnimations()[0]?.effect?.getTiming().delay)
+  );
+  expect(order).toEqual([0, 60, 120, 180, 240, 300, 360]);
   await page.reload();
   await expect(page.getByLabel("Número de empleado")).toBeEditable();
   await expect(page.locator("[data-playing]")).toHaveCount(0);
@@ -31,8 +36,10 @@ test("el acceso usa la cabecera del tema aun sin animaciones", async ({ page }) 
   const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
   const logo = art.locator("svg:visible");
   await expect(logo).toHaveCount(1);
-  await expect(logo.locator("pattern circle")).toHaveCount(dark ? 4 : 0);
-  await expect(logo.locator("clipPath")).toHaveCount(dark ? 0 : 3);
+  await expect(art).toHaveCSS("background-color", dark ? "rgb(27, 16, 53)" : "rgb(201, 182, 255)");
+  await expect(logo).toHaveCSS("color", dark ? "rgb(255, 255, 255)" : "rgb(27, 16, 53)");
+  await expect(logo.locator("path")).toHaveCount(7);
+  await expect(logo.locator('path[fill="' + MARCA.hoy + '"]')).toHaveCount(1);
   expect(await art.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -102,7 +109,7 @@ for (const native of [false, true]) {
     await page.getByRole("button", { name: "Entrar con PIN" }).click();
     await expect(page.getByRole("heading", { name: "Ingresa tu PIN" })).toBeVisible();
     await teclear("1234");
-    await expect(page.getByText("PIN incorrecto.")).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "PIN incorrecto." })).toBeVisible();
     await teclear("567");
     expect(enviados).toEqual(["1234"]);
     await teclear("8");
@@ -144,12 +151,43 @@ for (const native of [false, true]) {
       await expect(page.getByRole("heading", { name: "Ingresa tu PIN" })).toBeVisible();
       const html = page.locator("html");
       for (const digit of "1234") await page.keyboard.press(digit);
-      await expect(page.getByText("PIN incorrecto.")).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: "PIN incorrecto." })).toBeVisible();
       expect(await html.getAttribute("data-success")).toBeNull();
       for (const digit of "5678") await page.keyboard.press(digit);
       await expect(page.getByText("Tu correo", { exact: true })).toBeVisible();
+      // La hoja global de PWA reutiliza el color del enlace para el fondo del botón.
+      // Un enlace lila en oscuro no puede ser el fondo de una etiqueta blanca.
+      const save = page.getByRole("button", { name: "Guardar y entrar" });
+      await expect(save).toHaveCSS("background-color", "rgb(91, 47, 192)");
+      await expect(save).toHaveCSS("color", "rgb(255, 255, 255)");
       expect(await html.getAttribute("data-success")).toBe(reduced ? null : "Hola, AlexAcceso confirmado");
       expect(attempts).toBe(2);
     });
   }
+}
+
+for (const native of [false, true]) {
+  test((native ? "APK" : "PWA") + " enciende la letra de Monterrey y cabe con teclado a 360 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 400 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (native) {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "userAgent", { value: navigator.userAgent + " ClarvexApp/test" });
+      });
+    }
+    // A las 05:59 UTC aún es el día anterior en Monterrey.
+    await page.clock.setFixedTime(new Date("2026-12-14T05:59:00Z"));
+    await page.goto("/login");
+    const field = page.getByLabel("Número de empleado");
+    await field.fill("00129");
+    const logo = page.locator("main [data-welcome]").getByRole("img", { name: "Clarvex" });
+    for (let i = 0; i < 7; i++) {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 14 + i, 5, 59)));
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await expect(logo.locator('path[fill="' + MARCA.hoy + '"]')).toHaveAttribute("d", LETRAS[i].d);
+    }
+    await expect(field).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
 }

@@ -49,7 +49,7 @@ export function BorderBeam({
           // Arco corto y brillante sobre fondo transparente: se lee como un haz
           // que da vueltas, no como un borde de color.
           background:
-            "conic-gradient(from 0deg, transparent 0deg 286deg, rgb(37 99 235 / 0.9) 322deg, rgb(160 196 255) 340deg, rgb(37 99 235 / 0.9) 350deg, transparent 360deg)",
+            "conic-gradient(from 0deg, transparent 0deg 286deg, rgb(121 74 224 / 0.9) 322deg, rgb(195 184 250) 340deg, rgb(121 74 224 / 0.9) 350deg, transparent 360deg)",
           ["--beam-dur" as string]: `${durationSec}s`
         }}
       />

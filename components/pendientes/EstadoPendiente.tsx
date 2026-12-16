@@ -73,7 +73,7 @@ export function EstadoPendiente({
                 layoutId={`estado-${id}`}
                 aria-hidden
                 transition={sinMovimiento ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                className={`absolute inset-0 rounded-full shadow-[0_2px_6px_rgb(7_31_71/0.10)] ${hecho ? "bg-mint" : "bg-card"}`}
+                className={`absolute inset-0 rounded-full shadow-[0_2px_6px_rgb(35_23_68/0.10)] ${hecho ? "bg-mint" : "bg-card"}`}
               />
             ) : null}
             <span className={`relative flex items-center justify-center gap-1.5 ${activo ? (hecho ? "text-white" : "text-ink") : "text-muted"}`}>

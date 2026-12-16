@@ -1,5 +1,6 @@
 "use client";
 
+import { LETRA_X } from "@/lib/marca";
 import { useCallback, useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
@@ -253,10 +254,10 @@ export function ConteosListView({ desktop = false, DesktopList }: { desktop?: bo
           */}
           <svg
             aria-hidden
-            viewBox="0 0 512 512"
+            viewBox="-12 -12 126 124"
             className="pointer-events-none absolute -right-10 -top-12 size-56 opacity-[0.07]"
           >
-            <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+            <path fill="#FFFFFF" d={LETRA_X} />
           </svg>
           {/* El brillo del borde superior: la luz que el degradado solo no da. */}
           <div
@@ -276,7 +277,7 @@ export function ConteosListView({ desktop = false, DesktopList }: { desktop?: bo
             del sistema --usa `motion-safe:`--, al contrario que los otros
             componentes del registro, que hay que frenar a mano.
           */}
-          <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#8BB8FF", "#FFFFFF"]} />
+          <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />
 
           {abierto ? (
             <Link href={`${base}/${abierto.id}`} className="tappable block px-6 py-6 transition active:scale-[0.99]">
@@ -326,10 +327,10 @@ export function ConteosListView({ desktop = false, DesktopList }: { desktop?: bo
                   onClick={() => void createCount()}
                   disabled={creating}
                   background="#FFFFFF"
-                  shimmerColor="#287DFF"
+                  shimmerColor="#8B62F5"
                   shimmerDuration="2.6s"
                   borderRadius="16px"
-                  className="tappable mt-5 min-h-[52px] w-full text-[15px] font-semibold text-[#071F47] disabled:opacity-70"
+                  className="tappable mt-5 min-h-[52px] w-full text-[15px] font-semibold text-[#231744] disabled:opacity-70"
                 >
                   {creating ? "Abriendo…" : "Abrir el conteo de hoy"}
                 </ShimmerButton>

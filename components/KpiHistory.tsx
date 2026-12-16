@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type MetricId = "venta" | "alcance" | "upt" | "aur" | "conversion";
 const METRICS: Array<{ id: MetricId; label: string; get: (week: WeekHistoryPoint) => number | null; fmt: (value: number) => string; color: string }> = [
-  { id: "venta", label: "Venta", get: (week) => week.sales, fmt: (value) => money(value), color: "#2563EB" },
+  { id: "venta", label: "Venta", get: (week) => week.sales, fmt: (value) => money(value), color: "#794AE0" },
   { id: "alcance", label: "Alcance", get: (week) => week.achievement, fmt: (value) => `${Math.round(value)}%`, color: "#22C55E" },
   { id: "upt", label: "UPT", get: (week) => week.upt, fmt: (value) => value.toFixed(2), color: "#8B5CF6" },
   { id: "aur", label: "AUR", get: (week) => week.aur, fmt: (value) => money(value), color: "#F59E0B" },
@@ -71,15 +71,15 @@ export function KpiHistoryView() {
                   <stop offset="95%" stopColor={metric.color} stopOpacity={0.03} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="name" tick={{ fill: isDark ? "#8899BB" : "#64748B", fontSize: 10 }} axisLine={false} tickLine={false} />
-              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.07)"} vertical={false} />
+              <XAxis dataKey="name" tick={{ fill: isDark ? "#9993B8" : "#736F89", fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "rgba(24,20,40,0.07)"} vertical={false} />
               <Tooltip
                 content={<ChartTooltip isDark={isDark} format={(v) => metric.fmt(v)} />}
                 cursor={lineCursor(isDark)}
                 allowEscapeViewBox={{ x: false, y: true }}
                 offset={12}
               />
-              <Area type="monotone" dataKey="valor" stroke={metric.color} strokeWidth={2.5} fill="url(#kpiHistory)" dot={{ r: 3.5, fill: metric.color, stroke: isDark ? "#1a2540" : "#FFFFFF", strokeWidth: 1.5 }} animationDuration={700} animationEasing="ease-out" />
+              <Area type="monotone" dataKey="valor" stroke={metric.color} strokeWidth={2.5} fill="url(#kpiHistory)" dot={{ r: 3.5, fill: metric.color, stroke: isDark ? "#27213e" : "#FFFFFF", strokeWidth: 1.5 }} animationDuration={700} animationEasing="ease-out" />
             </AreaChart>
           </ResponsiveContainer>
         </div>

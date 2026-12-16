@@ -132,7 +132,7 @@ export default function RegionalDashboard() {
       <header className="sticky top-0 z-30 border-b border-white/8 bg-black/80 backdrop-blur-md py-3.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between w-full">
           <div className="flex items-center gap-3">
-            <ProfileAvatar name={user.name} photoUrl={user.photoUrl} size="md" className="ring-2 ring-[#2563EB]/30" />
+            <ProfileAvatar name={user.name} photoUrl={user.photoUrl} size="md" className="ring-2 ring-[#794AE0]/30" />
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-ink">{user.name}</h1>
               <p className="text-[10px] font-bold text-volt uppercase tracking-wider">Director Regional</p>
@@ -213,13 +213,13 @@ export default function RegionalDashboard() {
               <div className="h-64 lg:h-80 w-full text-xs">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <XAxis dataKey="name" stroke="#64748b" tickLine={false} />
-                    <YAxis stroke="#64748b" tickLine={false} axisLine={false} />
+                    <XAxis dataKey="name" stroke="#736f89" tickLine={false} />
+                    <YAxis stroke="#736f89" tickLine={false} axisLine={false} />
                     <Tooltip
                       contentStyle={{ backgroundColor: "#0A0A0A", borderColor: "rgba(255,255,255,0.08)", borderRadius: "16px" }}
                       labelStyle={{ fontWeight: "bold", color: "#fff" }}
                     />
-                    <Bar dataKey="Ventas" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Ventas" fill="#794AE0" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Meta" fill="rgba(255,255,255,0.15)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

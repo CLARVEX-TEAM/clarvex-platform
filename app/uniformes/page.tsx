@@ -1,5 +1,6 @@
 "use client";
 
+import { LETRA_X } from "@/lib/marca";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shirt } from "lucide-react";
@@ -132,12 +133,12 @@ export default function UniformesPage() {
               <section className="papel-hero papel-elev-alta relative mb-3 overflow-hidden rounded-[26px]">
                 <svg
                   aria-hidden
-                  viewBox="0 0 512 512"
+                  viewBox="-12 -12 126 124"
                   className="pointer-events-none absolute -right-10 -top-12 size-56 opacity-[0.07]"
                 >
-                  <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+                  <path fill="#FFFFFF" d={LETRA_X} />
                 </svg>
-                <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#8BB8FF", "#FFFFFF"]} />
+                <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />
                 <div className="relative px-6 pb-6 pt-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.09em] opacity-80">
                     Hoy · {WEEKDAY_LABEL[today]}

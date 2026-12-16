@@ -5,7 +5,7 @@ import { cargarRecursos } from "./whatsapp-tarjeta";
 import { swatchFor, WEEKDAY_LABEL, type UniformDay } from "./uniforms";
 
 const tinta = "#202440";
-const acento = "#4141A1";
+const acento = "#5B2FC0";
 
 function Silueta({ pantalon, color }: { pantalon?: boolean; color: string }) {
   const relleno = /salvia|olivo/i.test(color) ? "#789474" : swatchFor(color);

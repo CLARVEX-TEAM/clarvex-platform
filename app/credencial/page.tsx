@@ -1,5 +1,7 @@
 "use client";
 
+import { MarcaClarvex } from "@/components/MarcaClarvex";
+import { LETRA_X } from "@/lib/marca";
 import { useEffect, useState } from "react";
 import { BadgeCheck, RefreshCw } from "lucide-react";
 import { AppFrame, AppHeader, Card, ProfileAvatar } from "@/components/ui";
@@ -117,14 +119,14 @@ export default function CredencialPage() {
               <section className="papel-hero papel-elev-alta relative overflow-hidden rounded-[26px]">
                 <svg
                   aria-hidden
-                  viewBox="0 0 512 512"
+                  viewBox="0 0 102 100"
                   className="pointer-events-none absolute -right-14 -top-16 size-64 opacity-[0.08]"
                 >
-                  <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+                  <path fill="#FFFFFF" d={LETRA_X} />
                 </svg>
                 <div className="relative flex items-center gap-2 border-b border-white/15 px-5 py-3">
                   <BadgeCheck size={16} className="text-white" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">Clarvex Team</span>
+                  <MarcaClarvex alto={14} />
                 </div>
 
                 <div className="relative flex flex-col items-center gap-4 px-6 py-7 text-center">
@@ -161,7 +163,7 @@ export default function CredencialPage() {
               <Card className="overflow-hidden p-0">
                 <div className="flex items-center gap-2 border-b border-black/5 px-5 py-3 dark:border-white/10">
                   <BadgeCheck size={16} className="text-volt" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Clarvex Team</span>
+                  <MarcaClarvex alto={14} className="text-ink" />
                 </div>
 
                 <div className="flex flex-col items-center gap-4 px-6 py-7 text-center">

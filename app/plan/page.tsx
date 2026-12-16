@@ -277,7 +277,7 @@ export default function PlanPage() {
               {selectedDay === day ? (
                 <motion.span
                   layoutId="plan-day-active"
-                  className="absolute inset-0 rounded-full bg-volt shadow-[0_6px_16px_rgba(37,99,235,0.28)]"
+                  className="absolute inset-0 rounded-full bg-volt shadow-[0_6px_16px_rgba(121,74,224,0.28)]"
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 />
               ) : null}
@@ -302,9 +302,9 @@ export default function PlanPage() {
             </div>
             <ProgressRing value={dayProgress} size={72} />
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-[#2a3a5c] in-data-[surface=papel]:bg-volt/10 dark:in-data-[surface=papel]:bg-volt/10">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-100 dark:bg-[#3c3459] in-data-[surface=papel]:bg-volt/10 dark:in-data-[surface=papel]:bg-volt/10">
             <motion.div
-              className="h-full rounded-full bg-linear-to-r from-blue-600 to-cyan-400"
+              className="h-full rounded-full bg-linear-to-r from-violet-600 to-violet-400"
               initial={{ width: 0 }}
               animate={{ width: `${dayProgress}%` }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}

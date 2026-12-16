@@ -12,8 +12,8 @@ export function PinDots({ filled }: { filled: number }) {
           transition={{ duration: 0.18 }}
           className={`size-4 rounded-full transition-colors duration-150 ${
             i < filled
-              ? "bg-[#214ad9] dark:bg-[#a6d9ff]"
-              : "bg-[#d4ddef] dark:bg-slate-700"
+              ? "bg-[var(--link)]"
+              : "border-2 border-[var(--edge)]"
           }`}
         />
       ))}

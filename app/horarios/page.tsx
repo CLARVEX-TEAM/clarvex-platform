@@ -1,5 +1,6 @@
 "use client";
 
+import { LETRA_X } from "@/lib/marca";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { useSession } from "@/lib/use-session";
@@ -230,10 +231,10 @@ function HorariosCompactos() {
         <section className="papel-hero papel-elev-alta relative overflow-hidden rounded-[26px] px-4 pb-5 pt-5">
           <svg
             aria-hidden
-            viewBox="0 0 512 512"
+            viewBox="-12 -12 126 124"
             className="pointer-events-none absolute -right-12 -top-14 size-56 opacity-[0.07]"
           >
-            <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+            <path fill="#FFFFFF" d={LETRA_X} />
           </svg>
 
           <div className="relative flex items-start justify-between gap-3">

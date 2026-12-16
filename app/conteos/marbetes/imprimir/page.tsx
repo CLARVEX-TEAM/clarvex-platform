@@ -54,7 +54,7 @@ export default function ImprimirMarbetesPage() {
           <option value="chico">Chico (~2 cm, piso)</option>
           <option value="mediano">Mediano (~3 cm, bodega)</option>
         </select>
-        <button type="button" onClick={() => window.print()} className="ml-auto flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white">
+        <button type="button" onClick={() => window.print()} className="ml-auto flex items-center gap-2 rounded-full bg-violet-600 px-5 py-2 text-sm font-semibold text-white">
           <Printer size={15} /> Imprimir
         </button>
         <p className="w-full text-xs text-slate-500">

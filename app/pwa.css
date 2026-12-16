@@ -13,15 +13,15 @@
   --ch-line: 229 231 235;
 
   /* Texto: negro suave */
-  --ch-ink: 17 24 39;
+  --ch-ink: 25 22 38;
   --ch-muted: 107 114 128;
 
   /* Acento: azul vibrante Revolut */
-  --ch-volt: 0 102 255;
+  --ch-volt: 128 70 243;
 
   /* Variables legacy */
   --bg: #f7f8fa;
-  --primary: #0066ff;
+  --primary: #8046f3;
   --glass-border: #e5e7eb;
   --surface: #ffffff;
   --glass: #ffffff;
@@ -29,7 +29,7 @@
   /* Acentos suaves */
   --pwa-accent-soft: #e6f0ff;
   --pwa-sale-bg: #e6f0ff;
-  --pwa-sale-line: #b3d1ff;
+  --pwa-sale-line: #cfc7fb;
 
   /* Espaciado generoso */
   --pwa-section-space: 24px;
@@ -54,15 +54,15 @@
     --ch-line: 42 42 48;
     --ch-ink: 250 250 252;
     --ch-muted: 156 163 175;
-    --ch-volt: 51 133 255;
+    --ch-volt: 144 107 245;
     --bg: #0a0a0c;
-    --primary: #3385ff;
+    --primary: #906bf5;
     --glass-border: #2a2a30;
     --surface: #18181b;
     --glass: #18181b;
-    --pwa-accent-soft: #1e3a5f;
-    --pwa-sale-bg: #1e3a5f;
-    --pwa-sale-line: #3b82f6;
+    --pwa-accent-soft: #3b315c;
+    --pwa-sale-bg: #3b315c;
+    --pwa-sale-line: #8c6bed;
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
     --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.25), 0 10px 24px rgba(0, 0, 0, 0.2);
     --shadow-nav: 0 -1px 3px rgba(0, 0, 0, 0.2);
@@ -70,7 +70,7 @@
   }
 
   & body { background-image: none; }
-  & ::selection { background: #c8d8ff; color: #182740; }
+  & ::selection { background: #d8d2fc; color: #28223E; }
 
   & :is(.meteors, .dot-pattern) { display: none; }
 
@@ -178,18 +178,18 @@
     color: #fff;
     background: rgb(var(--ch-volt));
     border-color: rgb(var(--ch-volt));
-    box-shadow: 0 2px 8px rgba(0, 102, 255, 0.25);
+    box-shadow: 0 2px 8px rgba(128, 70, 243, 0.25);
   }
 
   & .app-btn-primary:hover {
-    background: #0052cc;
-    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.35);
+    background: #6638c2;
+    box-shadow: 0 4px 12px rgba(128, 70, 243, 0.35);
     transform: translateY(-1px);
   }
 
   & .app-btn-primary:active {
     transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(0, 102, 255, 0.2);
+    box-shadow: 0 2px 4px rgba(128, 70, 243, 0.2);
   }
 
   & .text-white:is(.bg-volt, [class~="dark:bg-volt"]) {
@@ -223,7 +223,7 @@
 
   & :where(input, textarea, select):focus {
     border-color: rgb(var(--ch-volt));
-    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(128, 70, 243, 0.1);
   }
 
   & :where(input, textarea)::placeholder {
@@ -234,7 +234,7 @@
   & :where(input, textarea, select):focus-visible {
     outline: none;
     border-color: rgb(var(--ch-volt));
-    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(128, 70, 243, 0.1);
   }
 
   & :where(a, button):focus-visible {
@@ -262,7 +262,7 @@
     border: 1px solid rgb(var(--ch-line) / 0.85);
     border-radius: 999px;
     background: rgb(var(--ch-card) / 0.92);
-    box-shadow: 0 12px 36px rgb(15 23 42 / 0.14);
+    box-shadow: 0 12px 36px rgb(24 20 40 / 0.14);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
@@ -437,21 +437,15 @@
   & .papel-hero {
     border-radius: 20px;
     color: #fff;
-    background: linear-gradient(125deg, #1b325c, #315d9e);
+    background: linear-gradient(125deg, #352a59, #604f99);
   }
   & :is(.papel-elev, .papel-elev-alta) { box-shadow: none; }
   & .papel-elev { border-color: rgb(var(--ch-line)); }
 
-  & .pwa-recovery-logo {
-    border-radius: 16px;
-    background: rgb(var(--ch-volt)) !important;
-    box-shadow: none;
-  }
-
   & .pwa-recovery-card {
     border-radius: 16px;
     background: rgb(var(--ch-card));
-    box-shadow: 0 4px 16px rgb(15 23 42 / 0.05);
+    box-shadow: 0 4px 16px rgb(24 20 40 / 0.05);
   }
 
   @media (min-width: 600px) {

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ParticleBackground } from "@/components/ParticleBackground";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import {
   authenticateBiometric,
@@ -16,7 +15,6 @@ import {
   type PreAuthUser,
 } from "@/lib/auth";
 import type { User } from "@/lib/types";
-import { useTheme } from "@/components/ThemeProvider";
 import { markDesktopFreshLogin, saveProfileWithAvatar } from "@/lib/desktop-profiles";
 
 import { EmployeeStep } from "./EmployeeStep";
@@ -31,9 +29,6 @@ import { enContenedorNativo } from "@/lib/puente-nativo";
 import { portadaDe } from "@/lib/portada";
 
 type Step = "employee" | "greeting" | "pin" | "confirm" | "profile" | "ready" | "email" | "success";
-
-const cardLight = "border border-white/70 bg-white/90 shadow-[0_20px_60px_rgba(37,99,235,0.13)] backdrop-blur-xl";
-const cardDark = "border border-white/8 bg-slate-900/90 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -52,7 +47,6 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [biometricStatus, setBiometricStatus] = useState<"idle" | "active" | "done">("idle");
-  const { isDark } = useTheme();
   // En escritorio (pantalla grande con mouse) no mostramos el teclado en
   // pantalla: el PIN se escribe con el teclado físico de la computadora.
   const [physicalKeyboard, setPhysicalKeyboard] = useState(false);
@@ -364,72 +358,43 @@ export default function LoginPage() {
     );
   }
 
-  const card = isDark ? cardDark : cardLight;
-
   return (
-    <main
-      className="relative min-h-screen overflow-hidden"
-      style={
-        isDark
-          ? { background: "#0f1729" }
-          : { background: "linear-gradient(155deg, #eff6ff 0%, #dbeafe 42%, #bfdbfe 74%, #93c5fd 100%)" }
-      }
-    >
-      <ParticleBackground dark={isDark} />
+    <LoginShell step={step}>
+      <AnimatePresence mode="wait" initial={false}>
+        {step === "profile" ? (
+          <ProfileStep
+            user={user}
+            photoPreview={photoPreview}
+            biometricStatus={biometricStatus}
+            error={error}
+            busy={busy}
+            fileInputRef={fileInputRef}
+            onPhotoChange={(e) => void handlePhotoChange(e)}
+            onBiometricSetup={() => void handleBiometricSetup()}
+            onContinue={() => setStep("ready")}
+          />
+        ) : null}
 
-      <div className="relative z-10">
-        <AnimatePresence mode="wait" initial={false}>
+        {step === "ready" ? (
+          <ReadyStep
+            error={error}
+            onEnter={async () => {
+              if (user) await saveProfileWithAvatar(user);
+              markDesktopFreshLogin();
+              router.replace(destination);
+              router.refresh();
+            }}
+          />
+        ) : null}
 
-          {step === "profile" ? (
-            <ProfileStep
-              user={user}
-              photoPreview={photoPreview}
-              biometricStatus={biometricStatus}
-              error={error}
-              busy={busy}
-              isDark={isDark}
-              card={card}
-              fileInputRef={fileInputRef}
-              onPhotoChange={(e) => void handlePhotoChange(e)}
-              onBiometricSetup={() => void handleBiometricSetup()}
-              onContinue={() => setStep("ready")}
-            />
-          ) : null}
-
-          {step === "ready" ? (
-            <ReadyStep
-              error={error}
-              isDark={isDark}
-              card={card}
-              onEnter={async () => {
-                if (user) await saveProfileWithAvatar(user);
-                markDesktopFreshLogin();
-                router.replace(destination);
-                router.refresh();
-              }}
-            />
-          ) : null}
-
-          {step === "email" ? (
-            <EmailStep
-              name={user?.name.split(" ")[0] ?? ""}
-              isDark={isDark}
-              card={card}
-              onSave={saveEmailAndContinue}
-              onSkip={() => goToDashboard(user ?? { role: "ASESOR" })}
-            />
-          ) : null}
-        </AnimatePresence>
-
-        <footer className="space-y-1 pb-6 pt-2 text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-          <div>
-            <a href="/privacidad" className="underline-offset-2 hover:underline">Aviso de privacidad</a>
-            <span className="mx-2 opacity-50">·</span>
-            <a href="/terminos" className="underline-offset-2 hover:underline">Términos de uso</a>
-          </div>
-          <p className="opacity-70">© {new Date().getFullYear()} CLARVEX · Jesús Adrián Hernández Luna. Todos los derechos reservados.</p>
-        </footer>
-      </div>
-    </main>
+        {step === "email" ? (
+          <EmailStep
+            name={user?.name.split(" ")[0] ?? ""}
+            onSave={saveEmailAndContinue}
+            onSkip={() => goToDashboard(user ?? { role: "ASESOR" })}
+          />
+        ) : null}
+      </AnimatePresence>
+    </LoginShell>
   );
 }

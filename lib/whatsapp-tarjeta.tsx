@@ -1,3 +1,4 @@
+import { ANCHO_PALABRA, LETRAS, MARCA, POSICIONES, VISTA_PALABRA, diaDeMarca } from "@/lib/marca";
 import React from "react";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,7 +20,7 @@ import { pesos, porcentaje } from "@/lib/whatsapp-formato";
 
 /**
  * Las tarjetas en imagen de las metas y del cierre de semana: claras,
- * con el encabezado de pliegues del inicio de sesión y la marca de Clarvex One.
+ * con el encabezado de pliegues y la marca de Clarvex.
  *
  * ⚠️ **Las cifras las dibuja el código, nunca un modelo de imagen.** Un modelo
  * escribe «$9,15S» con toda la confianza del mundo, y esto es dinero.
@@ -40,8 +41,8 @@ export const C = {
   blanco: "#FFFFFF",
   lavanda: "#E8E3FF",
   lavandaTinta: "#5B4BC4",
-  cielo: "#DCEBFF",
-  cieloTinta: "#2F6FD6",
+  cielo: "#EDE6FF",
+  cieloTinta: "#5B2FC0",
   menta: "#D7F2E4",
   mentaTinta: "#1F7A4D",
   durazno: "#FFE5D6",
@@ -73,7 +74,7 @@ export function cargarRecursos(): Promise<Recursos> {
       fuente("Geist-Medium.ttf"),
       fuente("Geist-SemiBold.ttf"),
       fuente("Geist-Bold.ttf"),
-      readFile(path.join(raiz, "public/branding/clarvex-one-tinta.png")),
+      readFile(path.join(raiz, "public/branding/clarvex.png")),
       readFile(path.join(raiz, "lib/assets/tailored-help-logo.png"))
     ]);
     return {
@@ -96,28 +97,22 @@ async function aPng(nodo: React.ReactElement, alto = ALTO): Promise<Buffer> {
   return Buffer.from(await respuesta.arrayBuffer());
 }
 
-const HEXAGONO = "M108 171 L256 86 L403 171 L210 283 L210 226 L303 173 L256 146 L161 201 L161 312 L256 368 L304 340 L304 283 L403 341 L256 426 L108 342 Z";
-
-/** La marca de Clarvex One, la misma que el menú de Retool. `clara`: sobre fondo oscuro. */
-function MarcaOne(props: { alto: number; clara?: boolean }) {
-  const a = props.alto;
+/** La palabra «clarvex» con la letra de hoy encendida. `clara`: sobre fondo oscuro. */
+function Marca(props: { alto: number; clara?: boolean }) {
+  const hoy = diaDeMarca();
   return (
-    <div style={{ display: "flex", alignItems: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: a, height: a, borderRadius: a, background: props.clara ? "#FFFFFF" : "#1C1C1E" }}>
-        <svg width={a * 0.46} height={a * 0.52} viewBox="96 76 320 360">
-          <path d={HEXAGONO} fill={props.clara ? "#1C1C1E" : "#FFFFFF"} />
-        </svg>
-      </div>
-      <span style={{ fontSize: a * 0.66, fontWeight: 500, letterSpacing: -a * 0.022, marginLeft: a * 0.25, color: props.clara ? "#FFFFFF" : "#1C1C1E" }}>Clarvex</span>
-      <span style={{ fontSize: a * 0.66, letterSpacing: -a * 0.022, marginLeft: a * 0.15, color: props.clara ? "#DFE9FF" : "#6F6F6B" }}>One</span>
-    </div>
+    <svg width={(props.alto * ANCHO_PALABRA) / 104} height={props.alto} viewBox={VISTA_PALABRA}>
+      {LETRAS.map((l, i) => (
+        <path key={i} d={l.d} transform={`translate(${POSICIONES[i]} 0)`} fillRule="evenodd" fill={i === hoy ? MARCA.hoy : props.clara ? MARCA.blanco : MARCA.tinta} />
+      ))}
+    </svg>
   );
 }
 
 const PAPEL = "#FBFAF7";
 const ALTO_ENCABEZADO = 372;
 
-/** Los pliegues azules del inicio de sesión, con la hoja clara encima. Va primero y FUERA del margen. */
+/** Los pliegues de color, con la hoja clara encima. Va primero y FUERA del margen. */
 function Pliegues() {
   return (
     <div
@@ -129,7 +124,7 @@ function Pliegues() {
         width: ANCHO,
         height: ALTO_ENCABEZADO,
         backgroundImage:
-          "linear-gradient(150deg, #8FEBFF 0%, #8FEBFF 14%, #719CFF 14.2%, #719CFF 34%, #1844D8 34.2%, #1844D8 60%, #4F7CF3 60.2%, #4F7CF3 78%, #16289C 78.2%, #16289C 100%)"
+          "linear-gradient(150deg, #C9B6FF 0%, #C9B6FF 14%, #9B7BEE 14.2%, #9B7BEE 34%, #5B2FC0 34.2%, #5B2FC0 60%, #7B50DC 60.2%, #7B50DC 78%, #2A1856 78.2%, #2A1856 100%)"
       }}
     >
       <div style={{ display: "flex", position: "absolute", bottom: 0, left: 0, width: ANCHO, height: 46, borderTopLeftRadius: 46, borderTopRightRadius: 46, background: PAPEL }} />
@@ -141,8 +136,8 @@ function Pliegues() {
 function Encabezado(props: { derecha: string }) {
   return (
     <div style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between" }}>
-      <div style={{ display: "flex", padding: "8px 26px 8px 8px", borderRadius: 999, background: "#1C1C1E" }}>
-        <MarcaOne alto={52} clara />
+      <div style={{ display: "flex", padding: "17px 26px", borderRadius: 999, background: MARCA.tinta }}>
+        <Marca alto={34} clara />
       </div>
       <span style={{ fontSize: 26, fontWeight: 600, color: "#FFFFFF" }}>{props.derecha}</span>
     </div>
@@ -260,7 +255,7 @@ export async function tarjetaMetas(opciones: {
               <Pastilla texto="Descanso" fondo="#F1F0EB" tinta={C.tenue} />
             ) : (
               <div style={{ display: "flex", alignItems: "center", flexGrow: 1, justifyContent: "space-between" }}>
-                <Barra fraccion={d.meta / mayor} color="#B9D4FF" />
+                <Barra fraccion={d.meta / mayor} color="#CDBBFF" />
                 <span style={{ fontSize: 34, fontWeight: 600 }}>{pesos(d.meta)}</span>
               </div>
             )}
@@ -365,10 +360,10 @@ export async function tarjetaCierre(opciones: {
 
 // ── Horarios de la semana ───────────────────────────────────────────────────
 
-/** Pastel por tipo de día: Laborando en cielo, Conteo en lavanda, Vacaciones y Pago día en durazno. */
+/** Pastel por tipo de día: Laborando en violeta, Conteo en menta, Vacaciones y Pago día en durazno. */
 function tonoTurno(status: string): { fondo: string; tinta: string } {
   if (status === "WORKING") return { fondo: C.cielo, tinta: C.cieloTinta };
-  if (status === "INVENTORY") return { fondo: C.lavanda, tinta: C.lavandaTinta };
+  if (status === "INVENTORY") return { fondo: C.menta, tinta: C.mentaTinta };
   if (status === "VACATION" || status === "PAID_DAY") return { fondo: C.durazno, tinta: C.duraznoTinta };
   return { fondo: "#F1F0EB", tinta: C.tenue };
 }
@@ -444,7 +439,7 @@ export async function tarjetaHorarios(opciones: {
           );
         })}
         {opciones.dias.some((d) => d.status === "INVENTORY") ? (
-          <span style={{ fontSize: 22, color: C.lavandaTinta, marginTop: 14 }}>Los días en lavanda son de Conteo.</span>
+          <span style={{ fontSize: 22, color: C.mentaTinta, marginTop: 14 }}>Los días en verde son de Conteo.</span>
         ) : null}
       </Tarjeta>
     </Marco>
@@ -454,11 +449,11 @@ export async function tarjetaHorarios(opciones: {
 // ── Horarios del equipo (al grupo) ──────────────────────────────────────────
 
 const TURNOS = {
-  abre: { fondo: "#CFEFFB", tinta: "#0B4561", nombre: "Abre" },
-  medio: { fondo: "#DFE6FB", tinta: "#23387C", nombre: "Intermedio" },
-  cierra: { fondo: "#1B46DD", tinta: "#FFFFFF", nombre: "Cierra" },
-  todo: { fondo: "#12195C", tinta: "#8FEBFF", nombre: "Todo el día" },
-  conteo: { fondo: "#E8E3FF", tinta: "#473A9E", nombre: "Conteo" },
+  abre: { fondo: "#E2D8FF", tinta: "#33206B", nombre: "Abre" },
+  medio: { fondo: "#FFEFC2", tinta: "#6B4A00", nombre: "Intermedio" },
+  cierra: { fondo: "#5B2FC0", tinta: "#FFFFFF", nombre: "Cierra" },
+  todo: { fondo: "#1B1035", tinta: "#FFB199", nombre: "Todo el día" },
+  conteo: { fondo: "#D7F2E4", tinta: "#17603C", nombre: "Conteo" },
   libre: { fondo: "#EFEDE6", tinta: "#625E51", nombre: "" }
 } as const;
 export type Turno = keyof typeof TURNOS;
@@ -491,6 +486,8 @@ export async function tarjetaEquipo(opciones: {
   const turnos = personas.map((p) => p.dias.map((d, i) => turnoDe(d, personas.map((x) => x.dias[i]))));
   const usados = (Object.keys(TURNOS) as Turno[]).filter((t) => t !== "libre" && turnos.some((f) => f.includes(t)));
   const actualizado = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Monterrey", day: "numeric", month: "long" }).format(opciones.ahora ?? new Date());
+  // El día de hoy va en naranja, como la letra encendida de la marca.
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Monterrey" }).format(opciones.ahora ?? new Date());
   const hora = (texto: string) => {
     const [h, sufijo] = horasAmPm(texto).split(" ");
     return (
@@ -501,7 +498,7 @@ export async function tarjetaEquipo(opciones: {
     );
   };
   return aPng(
-    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", position: "relative", background: PAPEL, fontFamily: "Geist", color: "#111A31", padding: "48px 26px 40px" }}>
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", position: "relative", background: PAPEL, fontFamily: "Geist", color: MARCA.tinta, padding: "48px 26px 40px" }}>
       <Pliegues />
       <div style={{ display: "flex", flexDirection: "column", padding: "0 24px", height: 322 }}>
         <Encabezado derecha={`Actualizado el ${actualizado}`} />
@@ -511,7 +508,7 @@ export async function tarjetaEquipo(opciones: {
         {personas[0]?.dias.map((d) => (
           <div key={d.fecha.toISOString()} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: CELDA }}>
             <span style={{ fontSize: 26, fontWeight: 500 }}>{DIAS[d.fecha.getUTCDay()].slice(0, 3)}</span>
-            <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1.2, lineHeight: 1.1 }}>{d.fecha.getUTCDate()}</span>
+            <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1.2, lineHeight: 1.1, color: d.fecha.toISOString().slice(0, 10) === hoy ? MARCA.hoy : MARCA.tinta }}>{d.fecha.getUTCDate()}</span>
           </div>
         ))}
       </div>
@@ -685,7 +682,7 @@ export async function tarjetaCampana(opciones: {
 
       <div style={{ display: "flex", marginTop: "auto", alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontSize: 22, color: C.suave }}>{`Desde que arrancó: ${pesos(opciones.totalCampana)} para Christel House México`}</span>
-        <MarcaOne alto={40} />
+        <Marca alto={28} />
       </div>
     </div>
   );

@@ -228,7 +228,7 @@ export function WhatsNewModal() {
                 type="button"
                 autoFocus
                 onClick={captureAccess ? openCapture : dismiss}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-volt px-5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 active:scale-[0.99]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-volt px-5 text-sm font-semibold text-white transition hover:bg-[#6935CD] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 active:scale-[0.99]"
               >
                 {captureAccess ? "Conocer la nueva captura" : "Entrar a Clarvex"}
                 {captureAccess ? <ArrowUpRight size={17} /> : null}

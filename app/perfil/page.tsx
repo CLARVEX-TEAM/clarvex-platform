@@ -1,5 +1,6 @@
 "use client";
 
+import { LETRA_X } from "@/lib/marca";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -212,13 +213,13 @@ export default function ProfilePage() {
               quedaría sin fondo. Ver `app/papel.css`.
             */}
             <section className="solo-papel papel-hero papel-elev-alta relative mb-3 overflow-hidden rounded-[26px]">
-              <svg aria-hidden viewBox="0 0 512 512" className="pointer-events-none absolute -right-10 -top-12 size-52 opacity-[0.07]">
-                <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+              <svg aria-hidden viewBox="-12 -12 126 124" className="pointer-events-none absolute -right-10 -top-12 size-52 opacity-[0.07]">
+                <path fill="#FFFFFF" d={LETRA_X} />
               </svg>
               <div className="relative flex items-center gap-4 px-5 pb-5 pt-5">
                 <div className="relative shrink-0">
                   <ProfileAvatar name={user.name} photoUrl={previewUrl ?? user.photoUrl} size="lg" className="size-20 rounded-full ring-2 ring-white/40" />
-                  <button type="button" onClick={() => inputRef.current?.click()} aria-label="Cambiar foto de perfil" className="tappable absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-white text-[#0B3D91] shadow-md transition active:scale-95"><Camera size={15} /></button>
+                  <button type="button" onClick={() => inputRef.current?.click()} aria-label="Cambiar foto de perfil" className="tappable absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-white text-[#492C8A] shadow-md transition active:scale-95"><Camera size={15} /></button>
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[19px] font-semibold leading-tight tracking-[-0.01em]">{user.name}</h2>
@@ -242,8 +243,8 @@ export default function ProfilePage() {
             <div className="fuera-de-papel">
               <section className="mb-3 flex flex-col items-center px-4 py-5 text-center">
                 <div className="relative">
-                  <ProfileAvatar name={user.name} photoUrl={previewUrl ?? user.photoUrl} size="lg" className="size-28 rounded-full ring-4 ring-white dark:ring-[#2a3a5c]" />
-                  <button type="button" onClick={() => inputRef.current?.click()} aria-label="Cambiar foto de perfil" className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full bg-volt text-white ring-4 ring-white dark:ring-[#2a3a5c] transition active:scale-95"><Camera size={16} /></button>
+                  <ProfileAvatar name={user.name} photoUrl={previewUrl ?? user.photoUrl} size="lg" className="size-28 rounded-full ring-4 ring-white dark:ring-[#3c3459]" />
+                  <button type="button" onClick={() => inputRef.current?.click()} aria-label="Cambiar foto de perfil" className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full bg-volt text-white ring-4 ring-white dark:ring-[#3c3459] transition active:scale-95"><Camera size={16} /></button>
                 </div>
                 <h2 className="mt-3 text-xl font-semibold text-ink">{user.name}</h2>
                 <Badge>{roleLabels[user.role]}</Badge>

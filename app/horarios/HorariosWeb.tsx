@@ -175,7 +175,7 @@ export function HorariosWeb() {
                 <Card key={day.key} className={`p-3 ${current ? "ring-2 ring-volt/30" : ""}`}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className={`grid size-10 place-items-center rounded-2xl text-sm font-semibold ${current ? "bg-volt text-white" : "bg-blue-50 text-volt"}`}>{day.date.getUTCDate()}</span>
+                      <span className={`grid size-10 place-items-center rounded-2xl text-sm font-semibold ${current ? "bg-volt text-white" : "bg-violet-50 text-volt"}`}>{day.date.getUTCDate()}</span>
                       <div><h3 className="font-semibold text-ink">{day.name}</h3><p className="text-[11px] text-muted">{formatLongDate(day.date)}{current ? " · Hoy" : ""}</p></div>
                     </div>
                     <CalendarDays size={18} className={current ? "text-volt" : "text-muted"} />

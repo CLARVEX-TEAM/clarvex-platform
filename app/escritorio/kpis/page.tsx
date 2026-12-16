@@ -263,8 +263,8 @@ export default function EscritorioKpis() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-blue-500/5 border border-blue-500/10 p-3.5 space-y-1.5">
-                  <span className="font-bold text-blue-400">Recomendaciones Estratégicas:</span>
+                <div className="rounded-xl bg-violet-500/5 border border-violet-500/10 p-3.5 space-y-1.5">
+                  <span className="font-bold text-violet-400">Recomendaciones Estratégicas:</span>
                   <ul className="list-decimal list-inside space-y-1">
                     {iaReport.strategicRecommendations.map((r: string, idx: number) => <li key={idx}>{r}</li>)}
                   </ul>
@@ -521,7 +521,7 @@ function MetricItem({ metric, value, raw, detail, target, sparkData, trafficLigh
               <Line
                 type="monotone"
                 dataKey="v"
-                stroke={isDark ? "#709DF6" : "#1E5AE2"}
+                stroke={isDark ? "#A28DEF" : "#7141D7"}
                 strokeWidth={1.5}
                 dot={false}
                 isAnimationActive={false}
@@ -539,7 +539,7 @@ function VentasView({ activeKpi, team, progress, periodLabel }: { activeKpi: Kpi
 
   // Mismos colores validados que el dashboard: la serie de meta se hunde en
   // luminosidad para separarse de la venta (ΔE 24 en oscuro, 28.7 en claro).
-  const salesColor = isDark ? "#709DF6" : "#1E5AE2";
+  const salesColor = isDark ? "#A28DEF" : "#7141D7";
   const goalColor = isDark ? "#60636A" : "#A1A5AC";
   const axisColor = isDark ? "#92969E" : "#636872";
   const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(21,25,32,0.07)";
@@ -655,8 +655,8 @@ function RankingView({ ranking, periodLabel, isAdvisor, currentUserId }: { ranki
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 12, right: 12, left: 8, bottom: 0 }}>
-              <XAxis dataKey="name" tickFormatter={shortName} interval={0} tick={{ fill: isDark ? "#8899BB" : "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.06)"} vertical={false} />
+              <XAxis dataKey="name" tickFormatter={shortName} interval={0} tick={{ fill: isDark ? "#9993B8" : "#736F89", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(24,20,40,0.06)"} vertical={false} />
               {/* El `cursor` es OBLIGATORIO aquí. Sin él, recharts pinta por
                   omisión una franja gris muy clara del alto de toda la barra,
                   que sobre el lienzo oscuro se ve como un recuadro blanco que
@@ -665,13 +665,13 @@ function RankingView({ ranking, periodLabel, isAdvisor, currentUserId }: { ranki
                 content={<ChartTooltip isDark={isDark} format={(v) => (isAdvisor ? `${v}%` : metric.fmt(v))} />}
                 cursor={barCursor(isDark)}
               />
-              <Bar dataKey="valor" fill={isDark ? "#709DF6" : "#1E5AE2"} radius={[10, 10, 4, 4]} maxBarSize={72} animationDuration={800}>
+              <Bar dataKey="valor" fill={isDark ? "#A28DEF" : "#7141D7"} radius={[10, 10, 4, 4]} maxBarSize={72} animationDuration={800}>
                 <LabelList
                   dataKey="valor"
                   position="top"
                   offset={8}
                   fontSize={11}
-                  fill={isDark ? "#C7D2FE" : "#334155"}
+                  fill={isDark ? "#D4CDFB" : "#403D53"}
                   formatter={(v) => (isAdvisor ? `${Number(v)}%` : metric.fmt(Number(v)))}
                 />
               </Bar>

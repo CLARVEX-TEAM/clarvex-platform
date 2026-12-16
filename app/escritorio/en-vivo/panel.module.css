@@ -1,9 +1,9 @@
 .panel {
   --fondo: #f4f3ef;
-  --tinta: #152743;
-  --suave: #506079;
+  --tinta: #282141;
+  --suave: #5F5B77;
   --linea: #dce3eb;
-  --azul: #2755c4;
+  --azul: #6642bb;
   --bien: #14634f;
   --bien-fondo: #dcefe7;
   --cerca: #795005;
@@ -24,7 +24,7 @@
 }
 
 .panel ::selection {
-  background: #c9dcff;
+  background: #dbd6fc;
   color: var(--tinta);
 }
 
@@ -138,7 +138,7 @@
 .venta {
   grid-area: venta;
   overflow: hidden;
-  border-color: #d1dff6;
+  border-color: #dedaf4;
   background: #e7effd;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .total {
-  color: #102b65;
+  color: #332160;
   margin-top: 0.25rem;
   font-size: clamp(2.5rem, 6.6vw, 8rem);
   font-weight: 720;
@@ -186,14 +186,14 @@
 .panel [data-tono="bajo"] { --estado-tinta: var(--bajo); --estado-fondo: var(--bajo-fondo); }
 
 .alcance {
-  --fondo-meta: #d8e5fc;
-  --tinta-meta: #173974;
+  --fondo-meta: #e4e1fa;
+  --tinta-meta: #3F2E6F;
   display: grid;
   align-content: space-between;
   gap: 1.25rem;
   min-width: 0;
   padding: 1.25rem 1.5rem;
-  border-inline-start: 1px solid #c8d8ee;
+  border-inline-start: 1px solid #d6d3ec;
   background: var(--fondo-meta);
   color: var(--tinta-meta);
 }
@@ -240,7 +240,7 @@
   position: relative;
   height: 0.625rem;
   border-radius: 0.375rem;
-  background: #c8d8f4;
+  background: #d7d3f2;
 }
 
 .pista span {
@@ -256,7 +256,7 @@
   bottom: -0.1875rem;
   width: 0.1875rem;
   border-radius: 0.125rem;
-  background: #172c57;
+  background: #302453;
   transform: translateX(-50%);
 }
 
@@ -275,7 +275,7 @@
 .indicadores {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 0.75rem 1.5rem;
-  border-top: 1px solid #c7d7ef;
+  border-top: 1px solid #d6d2ed;
   background: #f7faff;
 }
 
@@ -324,7 +324,7 @@
   height: 1.875rem;
   border-radius: 0.5rem;
   background: #e8effd;
-  color: #214fba;
+  color: #5f3cb1;
   box-shadow: none;
   outline: none;
   --tw-ring-shadow: 0 0 transparent;
@@ -389,7 +389,7 @@
 
 .grafica li[aria-current] { background: #edf3ff; }
 .ventaDia { color: var(--suave); font-size: clamp(0.625rem, 1vw, 0.875rem); font-weight: 600; text-align: center; }
-.grafica [aria-current] .ventaDia { color: #214fba; }
+.grafica [aria-current] .ventaDia { color: #5f3cb1; }
 
 .barras {
   position: relative;
@@ -415,7 +415,7 @@
   text-transform: capitalize;
 }
 
-.grafica [aria-current] .dia { border-radius: 0.25rem; background: #e8efff; color: #214fba; font-weight: 680; }
+.grafica [aria-current] .dia { border-radius: 0.25rem; background: #e8efff; color: #5f3cb1; font-weight: 680; }
 
 .aviso {
   display: grid;
@@ -426,7 +426,7 @@
   color: var(--suave);
 }
 
-.aviso a { color: #214fba; text-decoration: underline; }
+.aviso a { color: #5f3cb1; text-decoration: underline; }
 
 @media (min-width: 100rem) and (min-height: 56rem) {
   .layout { padding: 1.75rem 2.5rem; }
@@ -468,7 +468,7 @@
   .identidad p, .reloj p { font-size: 0.75rem; }
   .frente { grid-template-columns: 1fr; }
   .resumen, .alcance, .indicadores, .equipo, .semana { padding-inline: 0.75rem; }
-  .alcance { border-inline-start: 0; border-top: 1px solid #c8d8ee; gap: 0.75rem; }
+  .alcance { border-inline-start: 0; border-top: 1px solid #d6d3ec; gap: 0.75rem; }
   .indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .metas dd, .indicadores dd, .totalSemana strong { font-size: 1.125rem; }
   .tabla { font-size: 0.875rem; }

@@ -1,3 +1,4 @@
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,8 +75,9 @@ export default function ProductoPage() {
       {/* ── Encabezado ────────────────────────────────────────────────────── */}
       <header className="bg-void">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <span className="text-[17px] font-black tracking-tight text-ink">
-            CLARVEX <span className="font-medium text-ink/55">Team</span>
+          <span className="flex items-center gap-2 text-ink">
+            <MarcaClarvex alto={19} />
+            <span className="text-[20px] font-medium leading-none tracking-tight text-ink/55">Team</span>
           </span>
           <Link
             href="/login"

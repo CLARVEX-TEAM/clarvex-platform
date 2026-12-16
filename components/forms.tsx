@@ -471,7 +471,7 @@ export function AppButton({
       disabled={loading || success || props.disabled}
       className={cn(
         "tappable relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-2xl px-5 text-sm font-semibold tracking-[-0.01em] focus:outline-hidden focus:ring-4 disabled:cursor-not-allowed disabled:opacity-55",
-        variant === "primary" && !success && "bg-volt text-white shadow-[0_2px_6px_rgb(20_21_26/0.10)] hover:bg-[#1D4ED8] focus:ring-volt/30",
+        variant === "primary" && !success && "bg-volt text-white shadow-[0_2px_6px_rgb(20_21_26/0.10)] hover:bg-[#6935CD] focus:ring-volt/30",
         variant === "primary" && success && "bg-mint text-white focus:ring-mint/30",
         // Secundario = contorno azul, no un borde gris de 2 px: asi se lee como
         // una accion y no como el marco de un campo.

@@ -21,9 +21,9 @@
  *    leer: el título vive en la banda como texto, no dentro de la imagen.
  */
 
-const BRAND = "#2563EB";
-const BRAND_DEEP = "#1D4ED8";
-const BRAND_LIGHT = "#4F7EF7";
+const BRAND = "#794AE0";
+const BRAND_DEEP = "#6935CD";
+const BRAND_LIGHT = "#8D6BED";
 const INK = "#151920";
 const MUTED = "#5B6270";
 const LINE = "#E3E6EB";

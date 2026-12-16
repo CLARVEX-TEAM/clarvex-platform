@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
-import { BrandPoints } from "@/components/BrandIntro";
+import { ClarvexIcon } from "@/components/ClarvexIcon";
 import styles from "./PinSuccess.module.css";
 
 export function PinSuccess({ name, onDone }: { name: string; onDone: () => void }) {
@@ -17,7 +17,8 @@ export function PinSuccess({ name, onDone }: { name: string; onDone: () => void 
   return (
     <main className={styles.screen}>
       <div className={styles.art} aria-hidden="true">
-        <BrandPoints />
+        <ClarvexIcon size={128} />
+        <ClarvexIcon size={128} />
         <div className={styles.badge}>
           <svg viewBox="0 0 24 24" width="66%" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path pathLength="1" d="m5 12 4.5 4.5L19 7" />

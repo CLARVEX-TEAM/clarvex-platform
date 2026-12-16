@@ -10,7 +10,7 @@
 
    Paleta elegida en OKLCH (perceptualmente uniforme) y convertida a tripletas
    RGB porque el patrón `rgb(var(--x) / <alpha-value>)` de Tailwind las exige.
-   Hue 263 = el azul de marca (#2563EB ≈ oklch 0.546 0.219 263). Los neutros se
+   Hue 263 = el azul de marca (#794AE0 ≈ oklch 0.546 0.219 263). Los neutros se
    tintan hacia ESE azul con croma 0.008–0.014: no se percibe como "azulado",
    pero cose la superficie con la marca.
 
@@ -43,8 +43,8 @@ body:has([data-surface="desk"]) .desk-adopt {
   --desk-line-strong: 204 207 213;
   --desk-ink-2: 61 67 76;          /*  9.59:1 — texto secundario */
 
-  --desk-accent: 30 90 226;        /* oklch(0.520 0.215 263) — 5.55:1 */
-  --desk-accent-hover: 12 70 201;
+  --desk-accent: 113 65 215;        /* oklch(0.520 0.215 263) — 5.55:1 */
+  --desk-accent-hover: 96 44 191;
   --desk-accent-quiet: 234 240 253; /* lavado de fondo del acento */
   --desk-on-accent: 249 250 251;   /* etiqueta SOBRE el acento — 5.55:1 */
 
@@ -78,12 +78,12 @@ body:has([data-surface="desk"]) .desk-adopt {
   --desk-line-strong: 65 69 77;
   --desk-ink-2: 189 192 199;       /* 10.68:1 */
 
-  --desk-accent: 112 157 246;      /* oklch(0.702 0.140 263) — 7.23:1
-                                      OJO: el #2563EB de marca da 2.8:1 sobre
+  --desk-accent: 162 141 239;      /* oklch(0.702 0.140 263) — 7.23:1
+                                      OJO: el #794AE0 de marca da 2.8:1 sobre
                                       este lienzo y NO pasa. Por eso el acento
                                       se aclara en oscuro en vez de reusarse. */
-  --desk-accent-hover: 146 182 249;
-  --desk-accent-quiet: 27 41 69;
+  --desk-accent-hover: 183 170 243;
+  --desk-accent-quiet: 42 36 67;
   --desk-on-accent: 11 13 17;      /* etiqueta SOBRE el acento — 7.23:1.
                                       Nunca usar ink aquí: da 2.40:1 y falla. */
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Fingerprint, Lock } from "lucide-react";
 import { biometriaNativa, enContenedorNativo, type PluginBiometria } from "@/lib/puente-nativo";
@@ -284,7 +285,7 @@ export function CandadoHuella() {
       </span>
 
       <div className="text-center">
-        <p className="text-lg font-semibold text-ink">Clarvex Team</p>
+        <MarcaClarvex alto={24} className="mx-auto mb-3 text-ink" />
         <p className="mt-1 text-sm text-muted">
           {estado === "pidiendo" ? "Esperando tu huella…" : "Confirma que eres tú para continuar"}
         </p>

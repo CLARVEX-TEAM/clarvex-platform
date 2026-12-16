@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -48,12 +49,12 @@ export function DeskRail({
             className="relative size-10 shrink-0 overflow-hidden rounded-xl"
             aria-label="Clarvex Team, ir al dashboard"
           >
-            {/* El logo de marca real. El PNG ya trae su propio azul de marca,
+            {/* El logo de marca real. El PNG ya trae su propio naranja de marca,
                 así que no lleva contenedor de color detrás. */}
             <Image src="/icon-512.png" alt="" fill sizes="40px" priority className="object-cover" />
           </Link>
-          <span className="desk-rail-label min-w-0 flex-1 truncate text-ui font-semibold">
-            Clarvex
+          <span className="desk-rail-label min-w-0 flex-1 overflow-hidden">
+            <MarcaClarvex alto={17} />
           </span>
           <button
             type="button"

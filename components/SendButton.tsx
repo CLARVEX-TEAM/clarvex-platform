@@ -54,7 +54,7 @@ export function SendButton({
         "overflow-visible",
         // Azul plano: es la accion principal de su pantalla. Sin degradado
         // ni resplandor -- ver la cabecera de este archivo.
-        !success && "bg-volt text-white shadow-[0_2px_6px_rgb(20_21_26/0.10)] hover:bg-[#1D4ED8] focus:ring-volt/30",
+        !success && "bg-volt text-white shadow-[0_2px_6px_rgb(20_21_26/0.10)] hover:bg-[#6935CD] focus:ring-volt/30",
         success && "bg-mint text-white focus:ring-mint/30",
         className
       )}

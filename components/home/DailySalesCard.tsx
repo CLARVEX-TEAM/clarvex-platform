@@ -59,7 +59,7 @@ export function DailySalesCard({ sales, goal, label = "Ventas de hoy", delay = 0
 
       <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-line">
         <motion.div
-          className="h-full rounded-full bg-[#2563EB]"
+          className="h-full rounded-full bg-[#794AE0]"
           initial={{ width: 0 }}
           animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: delay + 0.2 }}

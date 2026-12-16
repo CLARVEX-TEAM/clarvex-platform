@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <title>Acceso Siete · Borrador de Clarvex One</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, p, h3 { margin: 0; font: 15px/1.45 system-ui, sans-serif; }
+    h3 { font-weight: 700; }
+    header { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 4%; color: #c9b6ff; font-size: 12px; }
+    header > svg { width: 130px; }
+    ._retool-LoginForm { max-width: calc(100vw - 32px); width: 460px; }
+    .retool-widget { padding: 4px 8px; }
+    button, input { width: 100%; font: inherit; background: transparent; border: none; padding: 0 12px; }
+    button p { font-weight: 600; }
+    ._retool-text2, ._retool-text1 { text-align: center; }
+    ._retool-text2 a { display: block; padding: 8px 0; }
+    /* ESTILOS */
+  </style>
+</head>
+<body class="presentation-canvas">
+  <header class="_brandingBackgroundColor"><!-- ORGANIZACION --><span>Borrador local</span></header>
+  <main>
+    <div class="retool-grid-content">
+      <div class="_retool-container-Container">
+        <section class="_retool-LoginForm" aria-label="Clarvex One">
+          <div class="retool-grid-content">
+            <div class="retool-widget _retool-FormTitle"><h3>Inicia sesión</h3></div>
+            <div class="retool-widget _retool-ButtonWidget2 _retool-LoginWithGoogleButton"><button disabled><p>Continuar con Google</p></button></div>
+            <div class="retool-widget _retool-container-text1 _retool-text1"><p>O</p></div>
+            <div class="retool-widget _retool-TextInputWidget2 _retool-EmailInput"><span><div><input disabled placeholder="Correo electrónico"></div></span></div>
+            <div class="retool-widget _retool-PasswordInputWidget _retool-PasswordInput"><span><div><input disabled placeholder="Contraseña"></div></span></div>
+            <div class="retool-widget _retool-ButtonWidget2 _retool-formButton1"><button disabled><p>Iniciar sesión</p></button></div>
+            <div class="retool-widget _retool-container-text2 _retool-text2"><a aria-disabled="true">Recuperar contraseña o entrar con enlace</a></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    function actualizar() {
+      const dia = /* DIA */;
+      document.querySelector("h3").className = "siete-" + dia;
+    }
+    actualizar();
+    document.addEventListener("visibilitychange", actualizar);
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { BrandIntro } from "@/components/BrandIntro";
 import { ClarvexIcon } from "@/components/ClarvexIcon";
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import styles from "./login.module.css";
 
 export function LoginShell({ children, step }: {
@@ -18,7 +19,7 @@ export function LoginShell({ children, step }: {
           {welcome ? <BrandIntro /> : (
             <div className={styles.brandMark}>
               <span aria-hidden="true"><ClarvexIcon size={38} /></span>
-              <span>CLARVEX <span className={styles.team}>Team</span></span>
+              <MarcaClarvex alto={19} />
             </div>
           )}
 

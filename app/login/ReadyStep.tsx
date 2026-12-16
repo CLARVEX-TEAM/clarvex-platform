@@ -14,7 +14,7 @@ export function ReadyStep({ error, onEnter }: { error: string; onEnter: () => vo
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="py-4 text-center"
     >
-      <div className="mx-auto grid size-16 place-items-center rounded-[20px] bg-green-500/12 text-green-600 dark:text-green-400">
+      <div className="mx-auto grid size-16 place-items-center rounded-[20px] bg-volt/10 text-volt">
         <BadgeCheck size={29} />
       </div>
       <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em] text-ink">Todo listo</h2>

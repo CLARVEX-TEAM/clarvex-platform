@@ -56,7 +56,7 @@ function alfiler(x: number, y: number) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO_MAPA}" height="${ALTO_MAPA}">` +
       // Halo blanco para que se vea sobre un mapa claro y sobre uno con parque.
       `<circle cx="${x}" cy="${y}" r="11" fill="#FFFFFF" fill-opacity="0.95"/>` +
-      `<circle cx="${x}" cy="${y}" r="7" fill="#1458BD"/>` +
+      `<circle cx="${x}" cy="${y}" r="7" fill="#6443B5"/>` +
       `</svg>`
   );
 }

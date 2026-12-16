@@ -1,50 +1,47 @@
 .screen {
   --ease: cubic-bezier(.2, .8, .25, 1);
+  --base: #fbfaf7;
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #081228;
-  color: #f6faff;
+  background: var(--base);
+  color: #1b1035;
   padding: var(--safe-top) 20px var(--safe-bottom);
   text-align: center;
 }
 
+:global(.dark) .screen { --base: #1b1035; color: white; }
+
 .art {
   position: relative;
-  width: min(55vw, 40svh, 244px);
+  width: min(36vw, 32svh, 144px);
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, #16468599, transparent);
-  isolation: isolate;
 }
 
-.art::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -24%;
-  background: radial-gradient(circle, #6295ec99 1px, transparent 1.3px) center / 12px 12px;
-  mask-image: radial-gradient(ellipse, transparent 33%, #000 50%, transparent 70%);
-}
+/* Dos mitades de la misma X, con un píxel de solape para evitar la costura. */
+.art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art > svg:first-child { clip-path: inset(0 50% 0 0); --from: -20%; }
+.art > svg:nth-child(2) { clip-path: inset(0 0 0 calc(50% - 1px)); --from: 20%; }
 
 .badge {
   position: absolute;
-  bottom: 10%;
-  right: 10%;
-  width: 24%;
+  bottom: -6%;
+  right: -6%;
+  width: 34%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #73ebce;
-  color: #062435;
-  box-shadow: 0 0 0 5px #081228;
+  background: #c9b6ff;
+  color: #1b1035;
+  box-shadow: 0 0 0 2px #1b1035, 0 0 0 5px var(--base);
 }
 
 .message {
-  margin-top: clamp(16px, 5vw, 28px);
+  margin-top: clamp(24px, 7vw, 34px);
   overflow-wrap: anywhere;
   max-width: 100%;
 }
@@ -54,17 +51,12 @@
   font-weight: 650;
   letter-spacing: -.045em;
 }
-.message p { margin-top: 8px; color: #acbddd; }
+.message p { margin-top: 8px; color: #5b2fc0; }
+
+:global(.dark) .message p { color: #c9b6ff; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .art circle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pop 310ms var(--ease) both;
-  }
-  .art circle:nth-child(2) { animation-delay: 48ms; }
-  .art circle:nth-child(3) { animation-delay: 96ms; }
-  .art circle:nth-child(4) { animation-delay: 144ms; }
+  .art > svg { animation: join 320ms var(--ease) both; }
   .badge { animation: pop 205ms 250ms var(--ease) both; }
   .badge path {
     stroke-dasharray: 1;
@@ -73,6 +65,7 @@
   .message { animation: rise 245ms 280ms var(--ease) both; }
 }
 
+@keyframes join { from { opacity: 0; transform: translateX(var(--from)) scale(.86); } }
 @keyframes pop {
   from { opacity: 0; transform: scale(.55); }
   80% { opacity: 1; transform: scale(1.05); }
