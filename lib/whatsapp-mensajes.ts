@@ -288,6 +288,28 @@ export function horariosDeLaSemana(opciones: {
   ].join("\n");
 }
 
+/** «11:30 – 22:00» → «11:30 am – 10:00 pm»: en los avisos nadie tiene que convertir las 20:00. */
+export function horasAmPm(texto: string): string {
+  return texto.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]m)/g, (_, h: string, m: string) => {
+    const hora = Number(h);
+    return `${hora % 12 || 12}:${m} ${hora < 12 ? "am" : "pm"}`;
+  });
+}
+
+/** Lo que acompaña a la tabla en el grupo. `cambios` en null: la semana se comparte completa, sin lista. */
+export function horariosDelEquipo(opciones: { inicio: Date; fin: Date; cambios: string[] | null }): string {
+  const cambios = opciones.cambios ?? [];
+  const MAXIMO = 8;
+  return [
+    `${cambios.length ? "🔄 *Se actualizaron los horarios" : "🗓️ *Horarios de la semana"} · ${rangoSemana(opciones.inicio, opciones.fin)}*`,
+    "",
+    cambios.length ? "Hola, equipo @todos. Hubo cambios y esta es la tabla correcta:" : "Hola, equipo @todos. Estos son los horarios de la semana.",
+    ...(cambios.length ? ["", ...cambios.slice(0, MAXIMO), ...(cambios.length > MAXIMO ? [`Y ${cambios.length - MAXIMO} más, en la tabla.`] : [])] : []),
+    "",
+    "Revisen su horario. Si algo no les cuadra, avísenle a gerencia."
+  ].join("\n");
+}
+
 // ── Tailored Help ───────────────────────────────────────────────────────────
 
 /** La línea de la campaña en el cierre de una persona. La meta es de la tienda. */

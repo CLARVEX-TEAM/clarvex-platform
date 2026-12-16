@@ -755,3 +755,53 @@ test("dos primeros guardados simultáneos de fechas distintas no mezclan las cuo
   });
   assert.deepEqual(after.map(row => Number(row.dailyGoal)), Array(7).fill(115));
 });
+
+test("publicar horarios: guardar no avisa, publicar sí, una sola vez y solo lo que se revisó", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const dia = new Date(`${dashboardDateKey()}T00:00:00Z`);
+  const domingo = new Date(dia.getTime() - dia.getUTCDay() * 86400000).toISOString().slice(0, 10);
+  const guardar = (startTime: string) => captura("schedules", { storeId: NORTE, entries: [
+    { employeeNumber: "TEST-ADV-001", date: domingo, status: "WORKING", startTime, endTime: "21:00" }
+  ] });
+  const estado = async (storeId = NORTE) => {
+    const r = await fetch(`${RAIZ}/api/admin/capture/schedules/publicar?storeId=${storeId}&semana=${domingo}`,
+      { headers: { Authorization: `Bearer ${CAPTURE_SECRET}` } });
+    const json = await r.json();
+    assert.equal(r.status, 200, JSON.stringify(json));
+    return json as { version: string; pendientes: Array<{ nombre: string; nueva: boolean; cambios: string[] }> };
+  };
+  const publicar = (version: string, semana = domingo) =>
+    captura("schedules/publicar", { storeId: NORTE, semana, version, alGrupo: true });
+  const publicados = () => prisma.retailAlertLog.count({ where: { storeId: NORTE, alertType: "HORARIOS_PUBLICADOS" } });
+
+  assert.equal((await guardar("10:30")).status, 200);
+  const primero = await estado();
+  assert.equal(primero.pendientes.length, 1);
+  assert.equal(primero.pendientes[0].nueva, true);
+  assert.equal(await publicados(), 0, "guardar no publica");
+  assert.deepEqual((await estado(SUR)).pendientes, [], "la tienda vecina no tiene nada pendiente");
+
+  // Doble toque: solo uno publica.
+  const dobles = await Promise.all([publicar(primero.version), publicar(primero.version)]);
+  assert.deepEqual(dobles.map(r => r.status), [200, 200]);
+  const cuentas = await Promise.all(dobles.map(async r => (await r.json()).personas as number));
+  assert.equal(cuentas.reduce((a, b) => a + b, 0), 1);
+  assert.equal(await publicados(), 1);
+  assert.deepEqual((await estado()).pendientes, []);
+
+  assert.equal((await guardar("11:30")).status, 200);
+  const segundo = await estado();
+  assert.match(segundo.pendientes[0].cambios.join(), /10:30 am – 9:00 pm → 11:30 am – 9:00 pm/);
+  assert.equal((await publicar(primero.version)).status, 409, "no se publica algo distinto de lo revisado");
+  assert.equal((await publicar(segundo.version)).status, 200);
+
+  // Cambiarlo y regresarlo antes de publicar no deja nada por avisar.
+  await guardar("09:30");
+  await guardar("11:30");
+  assert.deepEqual((await estado()).pendientes, []);
+  assert.equal((await publicar(segundo.version, "2026-08-02")).status, 422);
+  assert.equal((await publicar(segundo.version, "2026-08-03")).status, 400);
+  const sinSecreto = await fetch(`${RAIZ}/api/admin/capture/schedules/publicar?storeId=${NORTE}&semana=${domingo}`,
+    { headers: { Cookie: await entrar("TEST-GER-001") } });
+  assert.equal(sinSecreto.status, 401);
+});

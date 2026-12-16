@@ -17,6 +17,8 @@ export type MediaWhatsApp = {
   /** Por omisión JPEG: el reenvío de evidencias. Las tarjetas van en PNG. */
   mimetype?: string;
   fileName?: string;
+  /** Solo en grupos: notifica como mención a todos los participantes. */
+  mencionarTodos?: boolean;
 };
 
 /**
@@ -47,7 +49,8 @@ export async function enviarMediaPorWhatsApp(aviso: MediaWhatsApp): Promise<bool
         mimetype: aviso.mimetype ?? "image/jpeg",
         media: aviso.mediaUrl.replace(/^data:[^,]*;base64,/, ""),
         caption: aviso.caption ?? "",
-        fileName: aviso.fileName ?? "evidencia.jpg"
+        fileName: aviso.fileName ?? "evidencia.jpg",
+        ...(aviso.mencionarTodos ? { mentionsEveryOne: true } : {})
       }),
       signal: ac.signal
     });
