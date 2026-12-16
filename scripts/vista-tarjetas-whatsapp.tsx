@@ -38,3 +38,18 @@ import { tarjetaCampana } from "@/lib/whatsapp-tarjeta";
     ranking: [[nombres[0], 52], [nombres[1], 38], [nombres[2], 26], [nombres[3], 22], [nombres[4], 0]].map(([nombre, total]) => ({ nombre: String(nombre), total: Number(total), donativos: 0 })) }));
   console.log("campaña ok");
 })();
+import { tarjetaEquipo } from "@/lib/whatsapp-tarjeta";
+(async () => {
+  const L = (inicio: string, fin: string) => ({ status: "WORKING", inicio, fin });
+  const A = L("09:30", "20:00"), M = L("12:00", "21:00"), Z = L("11:30", "22:00"), T = L("09:30", "22:00");
+  const O = { status: "OFF", inicio: null, fin: null }, V = { ...O, status: "VACATION" }, K = { status: "INVENTORY", inicio: "08:00", fin: "16:00" };
+  const equipo: Array<[string, string, Array<{ status: string; inicio: string | null; fin: string | null }>]> = [
+    ["ANA GERENTE", "GERENTE", [T, O, Z, A, A, Z, A]],
+    ["LUIS SUBGERENTE", "SUBGERENTE", [O, T, A, Z, Z, A, Z]],
+    ["MARIA ASESORA", "ASESOR", [Z, O, A, A, K, Z, A]],
+    ["GUADALUPE ASESORA", "ASESOR", [M, M, O, M, M, M, V]]
+  ];
+  writeFileSync(`${S}/tarjeta-equipo.png`, await tarjetaEquipo({ tienda: "TH San Agustín", inicio: d(0), fin: d(6),
+    personas: equipo.map(([nombre, role, dias]) => ({ nombre, role, dias: dias.map((x, i) => ({ ...x, fecha: d(i) })) })) }));
+  console.log("equipo ok");
+})();

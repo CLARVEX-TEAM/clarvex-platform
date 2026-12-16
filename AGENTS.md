@@ -18,6 +18,22 @@ completo está en `docs/dos-agentes.md`. Lo mínimo:
   que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
   el 27 nov 2026 con las rutas de Retool.
 
+## Los horarios avisan al PUBLICAR, no al guardar — 15 de diciembre de 2026
+
+Un turno mal puesto le llegó a la persona antes que su corrección: el bot avisaba
+solo a los 15 minutos de guardar. Ahora `wa-horarios-semana` reparte únicamente
+lo que gerencia publicó (`lib/horarios-publicados.ts`,
+`/api/admin/capture/schedules/publicar`).
+
+- Se publica por HUELLA y por persona, en `RetailAlertLog` con
+  `HORARIOS_PUBLICADOS`. ⚠️ Si el horario cambia después de publicarlo, la huella
+  deja de coincidir y no sale nada hasta volver a publicar.
+- `version` viaja de la revisión al envío: con otro guardado en medio, 409.
+- Vale para TODAS las tiendas: la que no publique no recibe avisos de horario.
+- Publicar puede mandar la tabla al grupo con mención a todos. Es una excepción
+  pedida por Adrián a «en el grupo solo comunicados».
+- Las imágenes del bot llevan la marca de Clarvex One y las horas con am y pm.
+
 ## La jornada larga programada suma al banco — 15 de diciembre de 2026
 
 El saldo se medía solo contra el horario del día: quien tenía 9:30–22:00 y lo

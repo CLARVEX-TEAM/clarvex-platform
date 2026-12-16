@@ -4,7 +4,7 @@ import { requireCron } from "@/lib/cron-auth";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { prisma } from "@/lib/prisma";
 import { reconstructRdvWeek } from "@/lib/rdv-week";
-import { horariosDeLaSemana as textoHorarios } from "@/lib/whatsapp-mensajes";
+import { horasAmPm, horariosDeLaSemana as textoHorarios } from "@/lib/whatsapp-mensajes";
 import { tarjetaHorarios } from "@/lib/whatsapp-tarjeta";
 import { laboranHoy } from "@/lib/whatsapp-canal";
 import {
@@ -23,22 +23,18 @@ import { enHorarioDeAvisos } from "@/lib/horario-avisos";
  * «Ya están tus horarios», a cada quien por WhatsApp con su tarjeta, cuando
  * gerencia sube los horarios de esta semana o de la siguiente.
  *
- * Mismo diseño que las metas: corre cada 15 minutos, espera 15 desde el último
- * cambio (subir una semana son muchos guardados) y decide por HUELLA. A quien
- * le cambian el horario después le llega «se actualizó tu horario»; a quien no
- * le cambió nada, nada.
- *
- * ⚠️ **Solo cambios RECIENTES (48 h).** Encenderlo no puede repartir los
- * horarios que se subieron hace días: esa semana ya la conocen.
+ * ⚠️ **Solo se avisa lo que gerencia PUBLICÓ** (lib/horarios-publicados.ts).
+ * Antes salía a los 15 minutos de guardar, y un turno mal puesto le llegaba a la
+ * persona antes que la corrección. Corre cada 15 minutos y decide por HUELLA: si
+ * el horario ya no es el publicado, o la persona ya lo recibió, no manda nada.
  */
 
+import { ALERTA_AVISADO, ALERTA_PUBLICADO, huellaDe, registrosDe, ultimoPorPersona } from "@/lib/horarios-publicados";
 import { enviarUniformesPendientes } from "@/lib/uniformes-aviso";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const ALERTA = "WA_HORARIOS_SEMANA";
-const ESPERA_MS = 15 * 60_000;
 // 7 días: a quien descansa se le guarda el aviso para su siguiente día laboral.
 const VENTANA_MS = 7 * 24 * 3_600_000;
 const DIA_MS = 86_400_000;
@@ -54,30 +50,30 @@ export async function POST(request: Request) {
   const semanas = [estaSemana, new Date(estaSemana.getTime() + 7 * DIA_MS)];
   const ahora = Date.now();
   const stores = await prisma.store.findMany({ select: { id: true, name: true } });
-  const resumen = { tarjeta: 0, texto: 0, push: 0, sinEntrega: 0, sinCambios: 0, enEspera: 0, semanas: [] as string[] };
+  const resumen = { tarjeta: 0, texto: 0, push: 0, sinEntrega: 0, sinCambios: 0, sinPublicar: 0, enEspera: 0, semanas: [] as string[] };
 
   for (const store of stores) {
     await enviarUniformesPendientes(store.id);
     for (const inicio of semanas) {
-      const { personas, ultimoCambio } = await horariosDeLaSemana(store.id, inicio);
-      if (!ultimoCambio || personas.length === 0) continue;
-      const hace = ahora - ultimoCambio.getTime();
-      // Todavía guardando, o un cambio viejo: no se manda nada.
-      if (hace < ESPERA_MS || hace > VENTANA_MS) continue;
-
+      const publicado = ultimoPorPersona(await registrosDe(store.id, inicio, ALERTA_PUBLICADO));
+      if (publicado.size === 0) continue;
+      const { personas } = await horariosDeLaSemana(store.id, inicio);
       const semana = claveDia(inicio);
       resumen.semanas.push(`${store.id}:${semana}`);
       const fin = new Date(inicio.getTime() + 6 * DIA_MS);
-      const previos = await prisma.retailAlertLog.findMany({
-        where: { storeId: store.id, alertType: ALERTA, periodKey: { startsWith: `${semana}:` } },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: { id: true, userId: true, periodKey: true, createdAt: true }
-      });
+      const previos = await registrosDe(store.id, inicio, ALERTA_AVISADO);
       const telefonos = await telefonosDe(personas.map((p) => p.persona.id));
       const laboran = await laboranHoy(personas.map((p) => p.persona.id), hoy);
       let enviados = 0;
 
       for (const h of personas) {
+        const suPublicacion = publicado.get(h.persona.id);
+        if (!suPublicacion) continue;
+        // Lo tocaron después de publicar, o es una publicación vieja.
+        if (huellaDe(suPublicacion) !== h.huella || ahora - suPublicacion.createdAt.getTime() > VENTANA_MS) {
+          resumen.sinPublicar += 1;
+          continue;
+        }
         // Hoy no labora: se le guarda y le llega el siguiente día que labore.
         if (!laboran.has(h.persona.id)) {
           resumen.enEspera += 1;
@@ -87,7 +83,7 @@ export async function POST(request: Request) {
         const suyos = previos.filter((p) => p.userId === h.persona.id);
         const previo = suyos[0];
         if (!previo && h.dias.every(d => d.status === "SIN_CAPTURA" || d.status === "TERMINATED")) continue;
-        if (previo?.periodKey.split(":")[1] === h.huella) {
+        if (huellaDe(previo) === h.huella) {
           resumen.sinCambios += 1;
           continue;
         }
@@ -96,7 +92,7 @@ export async function POST(request: Request) {
           where: { storeId: store.id, userId: h.persona.id, date: { gte: inicio, lte: fin }, createdAt: { gt: previo.createdAt } },
           orderBy: { id: "asc" }
         })) : [];
-        const detalle = cambios.length ? "\n\n*Qué cambió*\n" + cambios.join("\n") : "";
+        const detalle = cambios.length ? "\n\n*Qué cambió*\n" + horasAmPm(cambios.join("\n")) : "";
         // La semana retail de la tienda (domingo a sábado), numerada como en el RDV.
         const base = { nombre: h.persona.name, semana: reconstructRdvWeek(inicio).weekNumber, inicio, fin, dias: h.dias, actualizacion: suyos.length > 0 };
         if (enviados > 0) await esperar(PAUSA_MS);
@@ -117,7 +113,7 @@ export async function POST(request: Request) {
         resumen[via] += 1;
         if (via === "sinEntrega") continue;
         enviados += 1;
-        await prisma.retailAlertLog.create({ data: { storeId: store.id, userId: h.persona.id, periodKey: clave, alertType: ALERTA } });
+        await prisma.retailAlertLog.create({ data: { storeId: store.id, userId: h.persona.id, periodKey: clave, alertType: ALERTA_AVISADO } });
       }
     }
   }

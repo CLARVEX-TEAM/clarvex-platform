@@ -99,6 +99,8 @@ const captureRoutes = new Set([
   // entendió para que una persona lo revise, y quien guarda sigue siendo
   // `/api/admin/capture/schedules`, arriba.
   "/api/admin/capture/schedules/pegado",
+  // Publicar la semana: hasta entonces el bot no avisa a nadie de un cambio.
+  "/api/admin/capture/schedules/publicar",
   "/api/admin/capture/attendance",
   // Pase de lista: marca a su hora a quien tenia turno y solo se nombra la
   // excepcion. Escribe asistencia, con el mismo secreto y las mismas reglas.
