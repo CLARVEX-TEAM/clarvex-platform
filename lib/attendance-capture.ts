@@ -1,4 +1,4 @@
-import { classifyDay, conPermisoDeEntrada, type ScheduledStatus } from "@/lib/attendance";
+import { classifyDay, conPermisoDeEntrada, conRegresoPorRetardos, esRegresoPorRetardos, TEXTO_REGRESO, type ScheduledStatus } from "@/lib/attendance";
 import {
   normalizeAttendanceEntry,
   type AttendanceCaptureEntry,
@@ -8,6 +8,8 @@ import { expectedEntry } from "@/lib/attendance-sync";
 import { buildUserByEmployeeNumber } from "@/lib/employee-match";
 import { dayBalanceMinutes, DEFAULT_EXIT } from "@/lib/hours-balance";
 import { prisma } from "@/lib/prisma";
+import { RETARDO_LIMIT } from "@/lib/quincena";
+import { puedeRegresarse, retardosAntesDe, SIN_RETARDOS } from "@/lib/retardos-del-mes";
 import { toMinutes } from "@/lib/attendance";
 
 /**
@@ -83,7 +85,7 @@ export async function captureAttendance(
     }),
     prisma.attendance.findMany({
       where: { storeId, userId: { in: userIds }, date: { in: dates } },
-      select: { userId: true, date: true, status: true }
+      select: { userId: true, date: true, status: true, entryText: true }
     }),
     // ShiftRequest guarda la fecha como texto "YYYY-MM-DD".
     prisma.shiftRequest.findMany({
@@ -105,6 +107,48 @@ export async function captureAttendance(
     ...approvedRequests.map((row) => `${row.requesterId}:${row.date}T00:00:00.000Z`)
   ]);
 
+  const regresoKeys = new Set(
+    existing.filter(esRegresoPorRetardos).map((row) => `${row.userId}:${row.date.toISOString()}`)
+  );
+
+  const clasificar = (item: (typeof matched)[number]) => {
+    const schedule = scheduleByKey.get(`${item.userId}:${item.date.toISOString()}`);
+    const expectedAt = expectedEntry(schedule?.startTime ?? null);
+    return {
+      schedule,
+      expectedAt,
+      arrival: classifyDay({
+        scheduled: (schedule?.status ?? null) as ScheduledStatus | null,
+        expected: expectedAt,
+        arrived: item.arrivedAt,
+        entryText: item.entryText
+      })
+    };
+  };
+
+  /*
+   * ⚠️ La falta por 3 retardos le descuenta el día a alguien: que de verdad los
+   * tenga lo comprueba el servidor, no la pantalla. Si una sola no cumple,
+   * no se guarda nada.
+   */
+  const regresos = matched.filter((item) => item.sentHome && !regresoKeys.has(`${item.userId}:${item.date.toISOString()}`));
+  const rechazos: string[] = [];
+  for (const item of regresos) {
+    const dia = item.date.toISOString().slice(0, 10);
+    const estado = clasificar(item).arrival.status;
+    if (estado !== "LATE" && estado !== "ABSENT") {
+      rechazos.push(`${item.employeeNumber} (${dia}): ese día no le tocaba trabajar o llegó a tiempo, no puede ser falta por ${RETARDO_LIMIT} retardos.`);
+      continue;
+    }
+    const r = (await retardosAntesDe(storeId, item.date, [item.userId])).get(item.userId) ?? SIN_RETARDOS;
+    if (!puedeRegresarse(r, estado === "LATE")) {
+      rechazos.push(r.previos >= RETARDO_LIMIT
+        ? `${item.employeeNumber} (${dia}): ya se le descontó un día por esos retardos. Hace falta un retardo nuevo.`
+        : `${item.employeeNumber} (${dia}): lleva ${r.previos} ${r.previos === 1 ? "retardo" : "retardos"} en el mes antes de ese día y hacen falta ${RETARDO_LIMIT}.`);
+    }
+  }
+  if (rechazos.length > 0) return { ok: false, errors: rechazos };
+
   let recordsCreated = 0;
   let recordsUpdated = 0;
   const withoutSchedule: string[] = [];
@@ -112,19 +156,17 @@ export async function captureAttendance(
 
   for (const item of matched) {
     const key = `${item.userId}:${item.date.toISOString()}`;
-    const schedule = scheduleByKey.get(key);
+    const { schedule, expectedAt, arrival } = clasificar(item);
     // Sin horario no se puede juzgar puntualidad: se avisa y se usa la hora
     // estándar de tienda, igual que hace el importador.
     if (!schedule) withoutSchedule.push(`${item.employeeNumber} (${item.date.toISOString().slice(0, 10)})`);
 
-    const expectedAt = expectedEntry(schedule?.startTime ?? null);
-    const arrival = classifyDay({
-      scheduled: (schedule?.status ?? null) as ScheduledStatus | null,
-      expected: expectedAt,
-      arrived: item.arrivedAt,
-      entryText: item.entryText
+    const conRegreso = conRegresoPorRetardos(arrival, {
+      respuesta: item.sentHome,
+      yaRegistrado: regresoKeys.has(key)
     });
-    const result = conPermisoDeEntrada(arrival, {
+    const seRegreso = conRegreso.status === "ABSENT" && !item.entryText && (item.sentHome ?? regresoKeys.has(key));
+    const result = conPermisoDeEntrada(conRegreso, {
       respuesta: item.latePermission,
       yaConfirmado: permissionKeys.has(key)
     });
@@ -148,7 +190,7 @@ export async function captureAttendance(
       minutesLate: result.minutesLate,
       minutesBalance,
       status: result.status,
-      entryText: item.entryText,
+      entryText: seRegreso ? TEXTO_REGRESO : item.entryText,
       note: item.note,
       source: "MANUAL"
     };

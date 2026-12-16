@@ -11,6 +11,8 @@
  * estado abriría la puerta a marcar "a tiempo" una llegada tarde.
  */
 
+import { TEXTO_REGRESO } from "@/lib/attendance";
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -27,6 +29,8 @@ export type AttendanceCaptureEntry = {
   note?: string | null;
   /** Llegó tarde: ¿tenía permiso? Sin contestar NO se supone que sí. */
   latePermission?: boolean | null;
+  /** Era su tercer retardo del mes y se le regresó: el día cuenta como falta. */
+  sentHome?: boolean | null;
 };
 
 export type NormalizedAttendanceEntry = {
@@ -38,6 +42,7 @@ export type NormalizedAttendanceEntry = {
   entryText: string | null;
   note: string | null;
   latePermission: boolean | null;
+  sentHome: boolean | null;
 };
 
 export type NormalizeAttendanceOutcome =
@@ -66,7 +71,10 @@ export function normalizeAttendanceEntry(entry: AttendanceCaptureEntry): Normali
     times[field] = normalized;
   }
 
-  const entryText = normalizeText(entry.entryText);
+  // La falta por 3 retardos no se escribe como texto: se pide con `sentHome`. Si
+  // llega de una fila ya guardada --la foto de la salida--, se conserva sola.
+  const texto = normalizeText(entry.entryText);
+  const entryText = texto === TEXTO_REGRESO ? null : texto;
   if (entryText && !ENTRY_TEXTS.includes(entryText as (typeof ENTRY_TEXTS)[number])) {
     return {
       ok: false,
@@ -84,6 +92,13 @@ export function normalizeAttendanceEntry(entry: AttendanceCaptureEntry): Normali
     return { ok: false, error: `${employeeNumber} (${entry.date}): la salida no puede ser anterior o igual a la entrada.` };
   }
 
+  if (entry.sentHome && (entry.latePermission || entryText)) {
+    return {
+      ok: false,
+      error: `${employeeNumber} (${entry.date}): la falta por 3 retardos no puede llevar permiso ni otro motivo.`
+    };
+  }
+
   return {
     ok: true,
     value: {
@@ -95,7 +110,9 @@ export function normalizeAttendanceEntry(entry: AttendanceCaptureEntry): Normali
       entryText,
       // La nota es texto libre de gerencia: se respeta tal cual la escribieron.
       note: normalizeNote(entry.note),
-      latePermission: entry.latePermission ?? null
+      latePermission: entry.latePermission ?? null,
+      // Contestar el permiso o poner otro motivo también contesta esto: no se le regresó.
+      sentHome: entry.sentHome ?? (entry.latePermission == null && !entryText ? null : false)
     }
   };
 }

@@ -8,7 +8,8 @@ import type { AttendanceRecord } from "@/lib/attendance-view";
  *
  * Política de la tienda (jul-2026): el límite es de 3 RETARDOS al mes. Al 3.er
  * retardo se regresa al colaborador a casa y se le descuenta el día. Aquí solo
- * SE AVISA — la clasificación de asistencia sigue igual que hoy.
+ * SE AVISA: la falta la registra gerencia en Clarvex One, nunca sale sola.
+ * Ver `conRegresoPorRetardos` en lib/attendance.ts.
  */
 
 /** Retardos permitidos antes de que el siguiente cueste el día. */

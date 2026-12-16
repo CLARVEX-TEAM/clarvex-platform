@@ -125,6 +125,34 @@ export function conPermisoDeEntrada(
   return permiso.respuesta ?? permiso.yaConfirmado ? { ...result, status: "EXCUSED" } : result;
 }
 
+/**
+ * Marca de «juntó 3 retardos en el mes y se le regresó». Va en `entryText`; si
+ * llegó ese día, junto a la hora de llegada. Solo la escribe
+ * `captureAttendance`, que comprueba los retardos.
+ */
+export const TEXTO_REGRESO = "FALTA X 3 RETARDOS";
+
+/** El día guardado es una falta por 3 retardos, no una inasistencia. */
+export function esRegresoPorRetardos(day: { status: string; entryText?: string | null }): boolean {
+  return day.status === "ABSENT" && day.entryText === TEXTO_REGRESO;
+}
+
+/**
+ * Convierte un retardo en FALTA cuando a la persona se le regresó.
+ *
+ * Igual que el permiso: solo toca los retardos, nunca se supone, y sin
+ * respuesta vale lo ya registrado --la foto de la salida reescribe la fila y,
+ * si no, le quitaría la falta--. Que de verdad sea el tercero lo comprueba
+ * `captureAttendance`.
+ */
+export function conRegresoPorRetardos(
+  result: ArrivalResult,
+  regreso: { respuesta: boolean | null; yaRegistrado: boolean }
+): ArrivalResult {
+  if (result.status !== "LATE") return result;
+  return regreso.respuesta ?? regreso.yaRegistrado ? { ...result, status: "ABSENT" } : result;
+}
+
 /** Estos estatus significan que la persona no tenía que presentarse. */
 export function isNonWorkingStatus(status: AttendanceStatus): boolean {
   return status === "REST" || status === "VACATION" || status === "PAID_DAY" || status === "INVENTORY";

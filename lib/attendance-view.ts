@@ -1,5 +1,5 @@
 import type { AttendanceStatus } from "@/lib/attendance";
-import { countsAsAbsence, countsAsLate, earnsSundayPremium } from "@/lib/attendance";
+import { countsAsAbsence, countsAsLate, earnsSundayPremium, esRegresoPorRetardos } from "@/lib/attendance";
 import { holidayLabel, isHoliday } from "@/lib/holidays";
 import { dayBalanceParts } from "@/lib/hours-balance";
 
@@ -164,7 +164,14 @@ export function incidentsFor(records: AttendanceRecord[], schedules: ScheduleDay
   // Faltas y retardos: solo de la asistencia real.
   for (const record of records) {
     if (countsAsAbsence(record.status)) {
-      incidents.push({ userId: record.userId, date: record.date, kind: "FALTA", detail: "No se presentó" });
+      incidents.push({
+        userId: record.userId,
+        date: record.date,
+        kind: "FALTA",
+        detail: esRegresoPorRetardos(record)
+          ? `Se regresó por 3 retardos${record.arrivedAt ? `, llegó ${record.arrivedAt} (esperada ${record.expectedAt ?? "—"})` : ""}`
+          : "No se presentó"
+      });
     }
     if (countsAsLate(record)) {
       incidents.push({
