@@ -223,7 +223,7 @@ La composición sigue una secuencia fija: perfil y notificaciones; saludo y vent
 
 «Mi día» es la portada de la APK y de la PWA instalada; ambas consumen la misma jornada real, pero solo la PWA usa esta jerarquía rediseñada. La APK renderiza `components/my-day/MiDiaNativo.tsx` con su composición anterior. Una pestaña normal sigue abriendo Manager o Advisor como portada, y `/mi-dia` permite consultar directamente la experiencia PWA en responsive. Las acciones que requieren firma de Android no se muestran como disponibles en la PWA, y su dock flotante de cinco destinos conserva el vocabulario visual propio de la web instalada.
 
-La APK y la PWA comparten la bienvenida y el saludo. En claro se arma la C en tres pliegues sobre azul. En oscuro la luz recorre una órbita sobre azul nocturno. Se mantiene el teclado propio de cada plataforma y una sola columna de hasta 440 px.
+La APK y la PWA comparten la bienvenida y el saludo. En claro se arma la C en tres pliegues sobre azul. En oscuro la C se enciende por puntos en tonos de hielo y azul sobre fondo nocturno. Se mantiene el teclado propio de cada plataforma y una sola columna de hasta 440 px.
 
 El dashboard de escritorio aplica el mismo principio con mayor densidad: el banner azul se sustituye por una tarjeta neutra de venta, la meta vive en un panel recesivo y seis métricas forman una banda con divisores. Una cifra domina cada contexto; el azul queda para la acción, selección y progreso. Este vocabulario se reutiliza en Equipo, Horarios, KPIs y Conteos.
 
@@ -378,9 +378,10 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 
 ### Login
 
-- **Entrada.** `components/BrandIntro.tsx` usa la C oficial. Pliegue dura 850 ms y Órbita 1050 ms. La animación se reproduce una vez por sesión, se omite con movimiento reducido y respeta la exclusión de las verificaciones públicas. En el acceso se integra en la cabecera sin tapar los controles.
+- **Entrada.** `components/BrandIntro.tsx` usa la C oficial. Pliegue dura 850 ms y Puntos 700 ms. La animación se reproduce una vez por sesión, se omite con movimiento reducido y respeta la exclusión de las verificaciones públicas. En el acceso se integra en la cabecera sin tapar los controles.
 - **Pasos.** Las dos plataformas comparten `LoginShell`, número de empleado y saludo. La cabecera se mantiene al pasar al saludo y se compacta para el PIN. Antes de autenticar solo se muestra el nombre. La huella se ofrece cuando está registrada.
 - **Controles.** Campo de 56 px y acciones de 54 px en la bienvenida. Los errores usan texto con `role="alert"` y se conserva el pie legal. La acción de volver limpia los dígitos.
+- **Firma.** Tras validar el PIN, la C de puntos y una palomita verde acompañan al primer nombre durante 650 ms. Con movimiento reducido se pasa directamente al correo pendiente o a la portada habitual. No se muestra durante el alta, al usar huella ni al fallar el PIN.
 - **Teclado.** La PWA conserva campos de contraseña de cuatro dígitos y el teclado del dispositivo. Android usa `nativo/PinStep.tsx` con puntos y teclado numérico para introducir y confirmar el PIN. Se mantienen los flujos de correo, perfil y recuperación de cada plataforma.
 
 ### Dashboard de escritorio

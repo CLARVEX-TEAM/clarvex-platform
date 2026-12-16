@@ -26,37 +26,28 @@ function Fold() {
   );
 }
 
-function Orbit() {
+export function BrandPoints({ className }: { className?: string }) {
   const id = useId();
   return (
-    <svg className={styles.orbit} viewBox="-120 -120 240 240" aria-hidden="true">
+    <svg className={className} viewBox="0 0 512 512" aria-hidden="true">
       <defs>
-        <linearGradient id={id + "ice"} x2="1" y2="1">
-          <stop stopColor="white" />
-          <stop offset=".6" stopColor="#a6e5ff" />
-          <stop offset="1" stopColor="#5184fa" />
+        <linearGradient id={id + "light"} x1=".2" x2=".74" y1="0" y2="1">
+          <stop stopColor="#edffff" />
+          <stop offset=".42" stopColor="#87e4ff" />
+          <stop offset="1" stopColor="#5386ff" />
         </linearGradient>
-        <radialGradient id={id + "star"}>
-          <stop stopColor="white" />
-          <stop offset=".22" stopColor="#70dcff" />
-          <stop offset="1" stopColor="#0095ff" stopOpacity="0" />
-        </radialGradient>
+        {/* Una trama recortada por la C oficial. Solo se animan cuatro círculos. */}
+        <pattern id={id + "dots"} width="40" height="40" x="6" y="6" patternUnits="userSpaceOnUse">
+          <circle className={styles.dot} cx="10" cy="10" r="8.3" fill="white" />
+          <circle className={styles.dot} cx="30" cy="10" r="8.3" fill="white" />
+          <circle className={styles.dot} cx="10" cy="30" r="8.3" fill="white" />
+          <circle className={styles.dot} cx="30" cy="30" r="8.3" fill="white" />
+        </pattern>
+        <mask id={id + "matrix"}>
+          <rect width="512" height="512" fill={`url(#${id}dots)`} />
+        </mask>
       </defs>
-      <g className={styles.ring}>
-        <g fill="none">
-          <circle r="116" stroke="#9ac4ff" opacity=".15" />
-          <circle r="102" pathLength="84" strokeDasharray=".12 .88" strokeWidth="3" stroke="#88baff" opacity=".55" />
-          <circle r="100" pathLength="12" strokeDasharray=".02 .98" strokeWidth="7" stroke="#88baff" />
-          <circle r="84" stroke="#96bbff" opacity=".4" />
-          <path d="M-72 43 A84 84 0 0 1 43 -72" stroke={`url(#${id}ice)`} strokeWidth="2.2" />
-        </g>
-        <circle cx="43" cy="-72" r="13" fill={`url(#${id}star)`} />
-        <circle cx="43" cy="-72" r="3.8" fill="white" />
-        <circle cx="-43" cy="72" r="2.3" fill="#b1daff" />
-      </g>
-      <g className={styles.emblem}>
-        <path d={CLARVEX_C_PATH} transform="translate(-87 -87) scale(.34)" fillRule="evenodd" fill={`url(#${id}ice)`} />
-      </g>
+      <path d={CLARVEX_C_PATH} fillRule="evenodd" fill={`url(#${id}light)`} mask={`url(#${id}matrix)`} />
     </svg>
   );
 }
@@ -89,7 +80,7 @@ export function BrandIntro({ splash = false }: { splash?: boolean }) {
         if (event.target === event.currentTarget && !event.nativeEvent.pseudoElement) setPlay(false);
       } : undefined}
     >
-      <div className={styles.art}><Fold /><Orbit /></div>
+      <div className={styles.art}><Fold /><BrandPoints className={styles.points} /></div>
       <div className={styles.word}>CLARVEX <span>TEAM</span></div>
     </div>
   );

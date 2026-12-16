@@ -1,0 +1,81 @@
+.screen {
+  --ease: cubic-bezier(.2, .8, .25, 1);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #081228;
+  color: #f6faff;
+  padding: var(--safe-top) 20px var(--safe-bottom);
+  text-align: center;
+}
+
+.art {
+  position: relative;
+  width: min(55vw, 40svh, 244px);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #16468599, transparent);
+  isolation: isolate;
+}
+
+.art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24%;
+  background: radial-gradient(circle, #6295ec99 1px, transparent 1.3px) center / 12px 12px;
+  mask-image: radial-gradient(ellipse, transparent 33%, #000 50%, transparent 70%);
+}
+
+.badge {
+  position: absolute;
+  bottom: 10%;
+  right: 10%;
+  width: 24%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #73ebce;
+  color: #062435;
+  box-shadow: 0 0 0 5px #081228;
+}
+
+.message {
+  margin-top: clamp(16px, 5vw, 28px);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.message h1 {
+  font-size: clamp(26px, 8vw, 38px);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+.message p { margin-top: 8px; color: #acbddd; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop 310ms var(--ease) both;
+  }
+  .art circle:nth-child(2) { animation-delay: 48ms; }
+  .art circle:nth-child(3) { animation-delay: 96ms; }
+  .art circle:nth-child(4) { animation-delay: 144ms; }
+  .badge { animation: pop 205ms 250ms var(--ease) both; }
+  .badge path {
+    stroke-dasharray: 1;
+    animation: draw 165ms 340ms var(--ease) both;
+  }
+  .message { animation: rise 245ms 280ms var(--ease) both; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(.55); }
+  80% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
