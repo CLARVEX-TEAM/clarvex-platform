@@ -25,7 +25,7 @@ function canManageAnnouncements(role: string | undefined) {
 }
 
 export function ClarvexCopilot() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);

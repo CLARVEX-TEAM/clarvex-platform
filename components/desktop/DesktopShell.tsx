@@ -32,7 +32,7 @@ let unlockedSession: User | null = null;
 
 export function DesktopShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const { isDark, setTheme } = useTheme();
   const [user, setUser] = useState<User | null>(unlockedSession);
   const [checking, setChecking] = useState(unlockedSession === null);

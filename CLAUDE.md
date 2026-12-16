@@ -19,6 +19,15 @@ aquí. Acuerdo completo en `docs/dos-agentes.md`. Lo mínimo:
   (`lib/candados-api.ts`). Las rutas de captura de Retool los saltaban; ver
   `tests/kiosko-camara.test.ts`.
 
+## La descarga de la APK vive en `pages/` — 16 de diciembre de 2026
+
+⚠️ Next 16 borra `Content-Length` de toda respuesta de un `route.ts`, y
+`Actualizador.java` exige ese tamaño antes de bajar nada: la 1.10 daba «el
+tamaño de la actualización es inválido». Por eso `/api/app/apk` está en
+`pages/api/app/apk.ts`, la única ruta de ese tipo. No moverla a `app/`: lo cubre
+`tests/visual/descarga-apk.spec.ts` contra el servidor construido. Al convivir
+`pages/` y `app/`, Next tipa `usePathname()` y `useParams()` como posibles nulos.
+
 ## Marca nueva «Siete» y violeta en lugar del azul — 16 de diciembre de 2026
 
 Clarvex tiene siete letras y la semana siete días: se enciende la de hoy

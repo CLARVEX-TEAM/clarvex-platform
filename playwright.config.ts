@@ -56,6 +56,8 @@ export default defineConfig({
       // las rutas bajo prueba consulta Postgres.
       AUTH_SECRET: process.env.AUTH_SECRET ?? "playwright-secret-de-32-caracteres-min",
       DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://user:pass@127.0.0.1:5432/none",
+      // Una APK de mentira, para comprobar la descarga de actualizaciones.
+      CLARVEX_APK_DIR: "tests/visual/apk-de-prueba",
       WEBAUTHN_RP_ID: "localhost",
       WEBAUTHN_RP_NAME: "Clarvex Team",
       WEBAUTHN_ORIGIN: "http://127.0.0.1:3100"

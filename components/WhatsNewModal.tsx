@@ -37,7 +37,7 @@ function isExcludedPath(pathname: string): boolean {
 }
 
 export function WhatsNewModal() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const [captureAccess, setCaptureAccess] = useState(false);
   const reduceMotion = useReducedMotion();
