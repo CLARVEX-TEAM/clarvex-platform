@@ -180,13 +180,9 @@ test.describe("tokens y efectos", () => {
     const card = page.getByTestId("employee-card");
     await expect(card).toBeVisible();
     const expected = await page.evaluate(() => {
-      const root = getComputedStyle(document.documentElement);
-      const color = (name: string) => `rgb(${root.getPropertyValue(name).trim().split(/\s+/).join(", ")})`;
-      return {
-        background: color("--ch-void"),
-        card: document.documentElement.classList.contains("dark") ? "rgb(8, 18, 40)" : "rgb(251, 250, 247)",
-        ink: color("--ch-ink")
-      };
+      return document.documentElement.classList.contains("dark")
+        ? { background: "rgb(19, 10, 40)", card: "rgb(27, 16, 53)", ink: "rgb(255, 255, 255)" }
+        : { background: "rgb(238, 232, 255)", card: "rgb(251, 250, 247)", ink: "rgb(27, 16, 53)" };
     });
     await expect(page.locator("main").first()).toHaveCSS("background-color", expected.background);
     await expect(card).toHaveCSS("background-color", expected.card);

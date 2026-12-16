@@ -6,13 +6,9 @@ import { Button } from "@/components/ui";
 
 export function ReadyStep({
   error,
-  isDark,
-  card,
   onEnter
 }: {
   error: string;
-  isDark: boolean;
-  card: string;
   onEnter: () => void;
 }) {
   return (
@@ -22,19 +18,18 @@ export function ReadyStep({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-screen flex-col items-center justify-center px-5"
     >
-      <div className={`w-full max-w-sm rounded-3xl p-8 text-center ${card}`}>
-        <div className="mx-auto mb-5 grid size-16 place-items-center rounded-[1.35rem] border border-green-500/30 bg-green-500/15 text-green-500">
+      <div className="py-4 text-center">
+        <div className="mx-auto mb-5 grid size-16 place-items-center rounded-[1.35rem] border border-volt/30 bg-volt/10 text-volt">
           <BadgeCheck size={28} />
         </div>
-        <h2 className={`text-2xl font-semibold ${isDark ? "text-white" : "text-slate-900"}`}>
+        <h2 className="text-2xl font-semibold text-ink">
           Listo para operar
         </h2>
-        <p className={`mt-2 text-sm ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+        <p className="mt-2 text-sm text-muted">
           Tu PIN está guardado y tu sesión está activa.
         </p>
-        {error ? <p className="mt-3 text-sm font-semibold text-red-500">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm font-semibold">{error}</p> : null}
         <Button
           className="mt-6 w-full rounded-2xl"
           variant="primary"

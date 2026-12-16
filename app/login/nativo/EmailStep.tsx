@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
-import { ClarvexIcon } from "@/components/ClarvexIcon";
+import styles from "../login.module.css";
 
 /**
  * Captura del correo, justo después de entrar con el PIN.
@@ -22,14 +22,10 @@ import { ClarvexIcon } from "@/components/ClarvexIcon";
  */
 export function EmailStep({
   name,
-  isDark,
-  card,
   onSave,
   onSkip
 }: {
   name: string;
-  isDark: boolean;
-  card: string;
   onSave: (email: string) => Promise<void>;
   onSkip: () => void;
 }) {
@@ -61,27 +57,20 @@ export function EmailStep({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -48 }}
       transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-screen flex-col items-center justify-center px-5"
     >
-      <div
-        className="mb-4 flex size-[60px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.32)]"
-        style={{ background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)" }}
-      >
-        <ClarvexIcon size={34} />
-      </div>
-      <p className="mb-5 text-[10px] font-semibold tracking-[0.42em] text-blue-600">CLARVEX TEAM</p>
-
-      <form onSubmit={submit} className={`w-full max-w-sm rounded-3xl p-6 ${card}`}>
+      <form onSubmit={submit} className="w-full">
         <div className="mb-1 flex items-center gap-2">
-          <Mail className="text-blue-600" size={16} />
-          <span className="text-sm font-semibold text-blue-700">Tu correo</span>
+          <Mail className="text-volt" size={16} />
+          <span className="text-sm font-semibold text-volt">Tu correo</span>
         </div>
-        <p className={`mb-5 text-sm leading-relaxed ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+        <p className="mb-5 text-sm leading-relaxed text-muted">
           {name ? `${name}, ` : ""}déjanos tu correo. Es la única forma de recuperar tu acceso solo si algún día
           olvidas tu PIN. Sin él tendrás que pedirle a tu gerente que te lo restablezca.
         </p>
 
         <input
+          id="login-email"
+          aria-label="Correo electrónico"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -89,17 +78,15 @@ export function EmailStep({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="tucorreo@ejemplo.com"
-          className={`mb-4 w-full rounded-xl border px-4 py-3 text-base outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 ${
-            isDark ? "border-slate-700 bg-slate-950 text-slate-100" : "border-slate-300 bg-white text-slate-900"
-          }`}
+          className="mb-4 w-full rounded-xl border px-4 py-3 text-base"
         />
 
-        {error ? <p className="mb-3 text-sm font-semibold text-red-500">{error}</p> : null}
+        {error ? <p role="alert" className="mb-3 text-sm font-semibold">{error}</p> : null}
 
         <button
           type="submit"
           disabled={busy}
-          className="mb-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+          className={styles.primary}
         >
           {busy ? "Guardando…" : "Guardar y entrar"}
         </button>
@@ -107,9 +94,7 @@ export function EmailStep({
           type="button"
           onClick={onSkip}
           disabled={busy}
-          className={`w-full rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:opacity-60 ${
-            isDark ? "text-slate-400 hover:text-slate-200" : "text-slate-500 hover:text-slate-700"
-          }`}
+          className={styles.back}
         >
           Ahora no
         </button>

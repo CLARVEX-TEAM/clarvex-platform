@@ -12,8 +12,6 @@ export function ProfileStep({
   biometricStatus,
   error,
   busy,
-  isDark,
-  card,
   fileInputRef,
   onPhotoChange,
   onBiometricSetup,
@@ -24,8 +22,6 @@ export function ProfileStep({
   biometricStatus: "idle" | "active" | "done";
   error: string;
   busy: boolean;
-  isDark: boolean;
-  card: string;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onPhotoChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBiometricSetup: () => void;
@@ -38,16 +34,15 @@ export function ProfileStep({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -48 }}
       transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-screen flex-col items-center justify-center px-5 py-10"
     >
-      <div className={`w-full max-w-sm rounded-3xl p-6 ${card}`}>
+      <div className="w-full">
         <div className="mb-5 flex items-center gap-4">
           <ProfileAvatar name={user?.name ?? "CL"} photoUrl={photoPreview ?? user?.photoUrl} size="lg" />
-          <div>
-            <h2 className={`text-xl font-semibold ${isDark ? "text-white" : "text-slate-900"}`}>
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold text-ink">
               {user?.name}
             </h2>
-            <p className={`mt-1 text-sm ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            <p className="mt-1 text-sm text-muted">
               Personaliza tu perfil
             </p>
           </div>
@@ -58,10 +53,10 @@ export function ProfileStep({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={busy}
-            className="liquid-glass flex min-h-14 items-center justify-between rounded-2xl px-4 text-left"
+            className="border border-line bg-panel flex min-h-14 items-center justify-between rounded-2xl px-4 text-left"
           >
-            <span className="flex items-center gap-3 font-bold">
-              <Camera className="text-sky" size={18} />
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <Camera className="text-volt" size={18} />
               Agregar foto de perfil
             </span>
             {photoPreview ? <Badge tone="done">guardada</Badge> : <Badge tone="info">opcional</Badge>}
@@ -75,8 +70,8 @@ export function ProfileStep({
           />
 
           {biometricStatus === "done" ? (
-            <div className="liquid-glass flex min-h-14 items-center justify-between rounded-2xl px-4">
-              <span className="flex items-center gap-3 font-bold">
+            <div className="border border-line bg-panel flex min-h-14 items-center justify-between rounded-2xl px-4">
+              <span className="flex items-center gap-2 text-sm font-semibold">
                 <Fingerprint className="text-volt" size={18} />
                 Biometría activada
               </span>
@@ -87,10 +82,10 @@ export function ProfileStep({
               type="button"
               onClick={onBiometricSetup}
               disabled={busy}
-              className="liquid-glass flex min-h-14 items-center justify-between rounded-2xl px-4 text-left"
+              className="border border-line bg-panel flex min-h-14 items-center justify-between rounded-2xl px-4 text-left"
             >
-              <span className="flex items-center gap-3 font-bold">
-                <Fingerprint className="text-purple" size={18} />
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <Fingerprint className="text-volt" size={18} />
                 {biometricStatus === "active" ? "Activando..." : "Activar Face ID / Huella"}
               </span>
               <Badge tone={biometricStatus === "active" ? "info" : undefined}>
@@ -100,7 +95,7 @@ export function ProfileStep({
           )}
         </div>
 
-        {error ? <p className="mt-3 text-sm font-semibold text-red-500">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm font-semibold">{error}</p> : null}
         <Button
           className="mt-5 w-full rounded-2xl"
           variant="primary"

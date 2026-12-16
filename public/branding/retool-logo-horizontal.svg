@@ -1,19 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
-  <title id="title">Clarvex Team</title>
-  <desc id="description">Logotipo horizontal de Clarvex Team para el acceso de Retool.</desc>
-  <defs>
-    <linearGradient id="iconBlue" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#071F47" />
-      <stop offset="0.58" stop-color="#1458BD" />
-      <stop offset="1" stop-color="#287DFF" />
-    </linearGradient>
-  </defs>
-  <g transform="translate(36 36) scale(.4453125)">
-    <rect x="1" y="1" width="510" height="510" rx="88" fill="url(#iconBlue)" stroke="#8BB8FF" stroke-width="2" />
-    <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
-  </g>
-  <g fill="#2563EB" font-family="Arial, sans-serif">
-    <text x="312" y="142" font-size="112" font-weight="700" letter-spacing="7">CLARVEX</text>
-    <text x="319" y="214" font-size="46" font-weight="700" letter-spacing="20">TEAM</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
+    <title>Clarvex One</title><rect width="1200" height="300" rx="48" fill="#1B1035"/>
+    <g transform="translate(48 42) scale(.90)">
+      <g transform="translate(8 8) scale(.875)"><rect width="256" height="256" rx="58" fill="#1B1035"/><g transform="translate(35.84 35.84) scale(.72)"><circle cx="35" cy="35" r="26.5" fill="#FFFFFF"/><circle cx="97" cy="35" r="26.5" fill="#FFFFFF"/><circle cx="159" cy="35" r="26.5" fill="#FFFFFF"/><circle cx="221" cy="35" r="26.5" fill="#FFFFFF"/><circle cx="191.2" cy="97" r="26.5" fill="#FFFFFF"/><circle cx="161.5" cy="159" r="26.5" fill="#FFFFFF"/><circle cx="131.7" cy="221" r="26.5" fill="#FFFFFF"/></g></g>
+      <svg x="263" y="70" width="680" height="100" viewBox="0 -2 734 104"><path fill-rule="evenodd" transform="translate(0 0)" fill="#FFFFFF" d="M102 0 H50 A50 50 0 0 0 50 100 H102 V64 H50 A14 14 0 0 1 50 36 H102 Z"/><path fill-rule="evenodd" transform="translate(114 0)" fill="#FFFFFF" d="M0 0 H36 V46 A18 18 0 0 0 54 64 H76 V100 H50 A50 50 0 0 1 0 50 Z"/><path fill-rule="evenodd" transform="translate(198 0)" fill="#FFFFFF" d="M51.5 -1.5 A51.5 51.5 0 0 0 51.5 101.5 H103 V50 A51.5 51.5 0 0 0 51.5 -1.5 Z M51.5 33 A17 17 0 1 1 51.4 33 Z"/><path fill-rule="evenodd" transform="translate(314 0)" fill="#FFFFFF" d="M0 100 V50 A50 50 0 0 1 50 0 H88 V36 H52 A16 16 0 0 0 36 52 V100 Z"/><path fill-rule="evenodd" transform="translate(408 0)" fill="#FFFFFF" d="M0 0 H37 L52.54 58 L68.08 0 H105.08 L78.29 100 H26.79 Z"/><path fill-rule="evenodd" transform="translate(517.08 0)" fill="#FFFFFF" d="M51.5 -1.5 A51.5 51.5 0 0 1 103 50 V59 H36.5 A17 17 0 0 0 51.5 69 H99.4 A51.5 51.5 0 1 1 51.5 -1.5 Z M36 42 H67 A17 17 0 0 0 36 42 Z"/><path fill-rule="evenodd" transform="translate(631.08 0)" fill="#FFFFFF" d="M0 0 H22 A29 29 0 0 0 80 0 H102 V21 A29 29 0 0 0 102 79 V100 H80 A29 29 0 0 0 22 100 H0 V79 A29 29 0 0 0 0 21 Z"/></svg>
+      <text x="968" y="165" font-family="Arial, sans-serif" font-size="121" letter-spacing="-6" fill="#FFFFFF">One</text>
+    </g>
+  </svg>
