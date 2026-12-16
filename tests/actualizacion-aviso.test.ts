@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { RECHEQUEO_MS, hayQueMirar, siguePendiente, urlAbsolutaDeDescarga } from "../lib/actualizacion-app";
+import { RECHEQUEO_MS, hayQueMirar, pedirVersionFresca, siguePendiente, urlAbsolutaDeDescarga } from "../lib/actualizacion-app";
 
 /*
  * Por qué existen estas pruebas.
@@ -170,12 +170,28 @@ test("el componente manda la direccion ABSOLUTA, no la del manifiesto", () => {
   const fuente = readFileSync(join(__dirname, "..", "components", "ActualizacionApp.tsx"), "utf8");
   assert.match(
     fuente,
-    /urlAbsolutaDeDescarga\(nueva\.url, window\.location\.origin\)/,
+    /urlAbsolutaDeDescarga\(fresca\.url, window\.location\.origin\)/,
     "el descargador nativo hace new URL(): una ruta relativa lanza «no protocol»"
   );
   assert.doesNotMatch(
     fuente,
-    /descargarEInstalar\(\{ url: nueva\.url/,
+    /descargarEInstalar\(\{ url: (nueva|fresca)\.url/,
     "vuelve a mandar la ruta relativa al descargador nativo"
+  );
+});
+
+test("cada descarga pide un enlace nuevo y explica por qué no pudo", async () => {
+  const con = (cuerpo: unknown, status = 200) =>
+    (async () => new Response(JSON.stringify(cuerpo), { status })) as unknown as typeof fetch;
+
+  const fresca = await pedirVersionFresca(con({ hay: true, url: "/api/app/apk?t=nuevo" }));
+  assert.equal(fresca.url, "/api/app/apk?t=nuevo");
+
+  await assert.rejects(pedirVersionFresca(con({}, 401)), /sesión/);
+  await assert.rejects(pedirVersionFresca(con({}, 500)), /preparar la descarga/);
+  await assert.rejects(pedirVersionFresca(con({ hay: false })), /Ya no hay/);
+  await assert.rejects(
+    pedirVersionFresca((async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch),
+    /conexión/
   );
 });
