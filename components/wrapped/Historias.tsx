@@ -61,6 +61,7 @@ const Palabra = () => LETRAS.map((l, n) => <path key={n} d={l.d} transform={`tra
 
 /** Solo las pantallas que tienen dato detrás. */
 function pantallas(w: Wrapped): Pantalla[] {
+  const comisionDelMejor = w.comision?.meses.find((m) => m.mes === w.mejorMes?.mes);
   const salida: Pantalla[] = [{
     id: "portada", tono: "noche", escena: <EscenaPortada />, texto: <>
       <Titulo nivel="h1">{`${w.nombre}, este fue tu ${w.anio}`}</Titulo>
@@ -88,6 +89,7 @@ function pantallas(w: Wrapped): Pantalla[] {
     id: "mes", tono: "noche", escena: <EscenaMeses meses={w.meses} mejor={w.mejorMes} />, texto: <>
       <Titulo>{`Tu mejor mes fue ${MESES[w.mejorMes.mes]}`}</Titulo>
       <Cifra valor={w.mejorMes.venta} formato={pesos} larga />
+      <p className={styles.texto}>es lo que <strong>vendiste</strong> ese mes.{comisionDelMejor ? <> De comisión ganaste <strong>{pesos(comisionDelMejor.monto)}</strong>.</> : null}</p>
     </>
   });
   if (w.comision) salida.push({
@@ -116,9 +118,9 @@ function pantallas(w: Wrapped): Pantalla[] {
     id: "cierre", tono: "noche", escena: <EscenaCierre />, texto: <>
       <Titulo>{`Gracias por tu ${w.anio}, ${w.nombre}`}</Titulo>
       <dl className={styles.resumen}>
-        <div><dt>Venta</dt><dd>{pesos(w.venta.total)}</dd></div>
-        {w.comision ? <div><dt>Comisiones</dt><dd>{pesos(w.comision.total)}</dd></div> : null}
-        {w.mejorMes ? <div><dt>Mejor mes</dt><dd>{MESES[w.mejorMes.mes]}</dd></div> : null}
+        <div><dt>Vendiste</dt><dd>{pesos(w.venta.total)}</dd></div>
+        {w.comision ? <div><dt>Ganaste en comisiones</dt><dd>{pesos(w.comision.total)}</dd></div> : null}
+        {w.mejorMes ? <div><dt>Tu mejor mes de venta</dt><dd>{MESES[w.mejorMes.mes]}</dd></div> : null}
         {w.asistencia ? <div><dt>Puntualidad</dt><dd>{w.asistencia.puntualidad} %</dd></div> : null}
         {w.lugar ? <div><dt>Lugar en el equipo</dt><dd>{w.lugar.puesto}.º de {w.lugar.de}</dd></div> : null}
       </dl>
