@@ -94,3 +94,25 @@ export function siguePendiente(estado: number): boolean {
 export function urlAbsolutaDeDescarga(url: string, origen: string): string {
   return new URL(url, origen).toString();
 }
+
+/**
+ * La versión publicada con un enlace recién firmado, justo antes de descargar.
+ *
+ * ⚠️ Si no se consigue, LANZA con un mensaje para la persona: seguir con el
+ * enlace viejo acabaría en un 401 que no le dice nada.
+ */
+export async function pedirVersionFresca<T extends { hay: true; url: string }>(
+  pedir: typeof fetch = fetch
+): Promise<T> {
+  let respuesta: Response;
+  try {
+    respuesta = await pedir("/api/app/version", { cache: "no-store" });
+  } catch {
+    throw new Error("No hay conexión. Inténtalo otra vez cuando tengas señal.");
+  }
+  if (respuesta.status === 401) throw new Error("Tu sesión terminó. Entra otra vez y actualiza.");
+  if (!respuesta.ok) throw new Error("No se pudo preparar la descarga. Inténtalo otra vez.");
+  const datos = (await respuesta.json()) as T | { hay: false };
+  if (!datos.hay) throw new Error("Ya no hay una actualización disponible.");
+  return datos;
+}

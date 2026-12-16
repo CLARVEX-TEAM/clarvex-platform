@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowDownToLine, X } from "lucide-react";
 import { actualizadorNativo, appNativa, enContenedorNativo, type PluginActualizador } from "@/lib/puente-nativo";
-import { hayQueMirar, siguePendiente, urlAbsolutaDeDescarga } from "@/lib/actualizacion-app";
+import { hayQueMirar, pedirVersionFresca, siguePendiente, urlAbsolutaDeDescarga } from "@/lib/actualizacion-app";
 
 /**
  * Avisa de que hay una versión nueva de la app, y la instala.
@@ -184,14 +184,18 @@ export function ActualizacionApp() {
       }
       setEstado("descargando");
       setPorcentaje(0);
+      // ⚠️ Enlace NUEVO en cada toque. El de la tarjeta dura diez minutos y ella
+      // puede llevar horas abierta: reutilizarlo daba 401 hasta reabrir la app.
+      const fresca = await pedirVersionFresca<Publicada>();
+      setNueva(fresca);
       const oyente = await plugin.addListener("progreso", (d) => setPorcentaje(d.porcentaje));
       try {
         // ⚠️ ABSOLUTA. Quien descarga es Java --`new URL(url)`--, no el
         // WebView: una ruta relativa lanza `no protocol` y el error sale en
         // rojo en la tarjeta, con el token entero a la vista.
         await plugin.descargarEInstalar({
-          url: urlAbsolutaDeDescarga(nueva.url, window.location.origin),
-          sha256: nueva.sha256
+          url: urlAbsolutaDeDescarga(fresca.url, window.location.origin),
+          sha256: fresca.sha256
         });
       } finally {
         await oyente.remove();
