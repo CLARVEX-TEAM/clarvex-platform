@@ -1,5 +1,5 @@
 import { LETRAS } from "@/lib/marca";
-import { MESES, type Wrapped } from "@/lib/wrapped-textos";
+import { MESES, type MesDeComision, type Wrapped } from "@/lib/wrapped-textos";
 import styles from "./Wrapped.module.css";
 
 /**
@@ -76,6 +76,38 @@ export function EscenaMeses({ meses, mejor }: { meses: Wrapped["meses"]; mejor: 
         );
       })}
     </div>
+  );
+}
+
+/** Una pila de monedas por mes: más alta, más comisión. */
+export function EscenaMonedas({ meses, mejor }: { meses: MesDeComision[]; mejor: MesDeComision }) {
+  const ancho = Math.min(96, 388 / meses.length);
+  const alto = Math.min(30, ancho * 0.36);
+  const tope = Math.min(14, Math.floor(330 / alto));
+  const inicio = (400 - ancho * meses.length) / 2;
+  return (
+    <svg viewBox={`0 0 400 ${tope * alto + 34}`} preserveAspectRatio="xMidYMax meet" className={styles.monedas} role="img" aria-label={meses.map((m) => `${MESES[m.mes]} $${Math.round(m.monto).toLocaleString("es-MX")}`).join(", ")}>
+      {meses.map((m, c) => {
+        const gana = m.mes === mejor.mes;
+        const cuantas = Math.max(1, Math.round((m.monto / mejor.monto) * tope));
+        return (
+          <g key={m.mes}>
+            {Array.from({ length: cuantas }, (_, i) => {
+              // Un pelo chuecas, siempre igual, para que parezcan apiladas a mano.
+              const x = inicio + c * ancho + 4 + (((i * 2 + c * 3) % 5) - 2) * ancho * 0.018;
+              const y = tope * alto - (i + 1) * alto;
+              return (
+                <g key={i} className={styles.moneda} style={retraso(150 + i * 70 + c * 50)}>
+                  <rect x={x} y={y} width={ancho - 8} height={alto - 2.5} rx={alto / 2.6} fill={gana ? BLANCO : i % 2 ? VIOLETA : NOCHE} />
+                  <rect x={x + (ancho - 8) * 0.2} y={y + alto * 0.36} width={(ancho - 8) * 0.6} height={alto * 0.16} rx={alto * 0.08} fill={gana ? NARANJA : LILA} opacity={gana ? 1 : 0.55} />
+                </g>
+              );
+            })}
+            <text x={inicio + c * ancho + ancho / 2} y={tope * alto + 22} textAnchor="middle" fill={NOCHE} fontSize={Math.min(16, ancho * 0.42)} fontWeight={gana ? 800 : 600}>{MESES[m.mes].slice(0, 3)}</text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 

@@ -67,12 +67,12 @@ pase de 10½ h se acredita (`longShiftCredit` en `lib/hours-balance.ts`).
 - Solo suma, desde UNA hora de más y con entrada y salida. Un turno corto
   programado no resta, y el 24 de diciembre (9:00–20:00) no suma su media hora.
 
-## Clarvex Wrapped — 16 de diciembre de 2026 (sin abrir al equipo)
+## Clarvex Wrapped — 16 de diciembre de 2026 (abierto al equipo)
 
 El año de cada persona en pantallas tipo historia, en `/wrapped`. El cálculo está
 en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
 
-- ⚠️ Cerrado hasta que Adrián lo apruebe: `WRAPPED_ABIERTO=1` en el `.env`. Sin
+- Abierto con `WRAPPED_ABIERTO=1` en el `.env`, con el visto bueno de Adrián. Sin
   ella solo lo ve administración de plataforma y no sale la tarjeta de entrada.
 - Pantalla sin dato, pantalla que no se enseña. Contra el año anterior solo se
   comparan los meses retail completos que existan en los DOS años.
@@ -80,6 +80,9 @@ en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
   es el de KPIs: avance contra la propia meta.
 - Las escenas salen de las letras de la marca (`components/wrapped/Escenas.tsx`).
   Solo aquí el naranja va en grande.
+- Las comisiones salen del mismo cálculo que KPIs → Comisión, solo de meses
+  cerrados (`lib/wrapped-comision.ts`), y dicen que son un estimado.
+  Se ven según `WRAPPED_COMISIONES`: `1` o una lista de números de empleado.
 
 ## La falta por 3 retardos la registra gerencia — 16 de diciembre de 2026
 

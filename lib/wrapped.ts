@@ -42,10 +42,25 @@ export type Wrapped = {
   mejorDia: { fecha: string; venta: number } | null;
   asistencia: { jornadas: number; puntuales: number; puntualidad: number; racha: number; desde: string } | null;
   lugar: { puesto: number; de: number } | null;
+  /** Estimado de los meses ya cerrados. Se calcula en `lib/wrapped-comision.ts`. */
+  comision: { total: number; meses: MesDeComision[]; mejor: MesDeComision } | null;
 };
+
+export type MesDeComision = { mes: number; monto: number };
 
 const clave = (fecha: Date) => fecha.toISOString().slice(0, 10);
 const redondo = (n: number) => Math.round(n * 100) / 100;
+
+/** Sin un solo peso ganado no hay pantalla que enseñar. */
+export function resumirComisiones(meses: MesDeComision[]): Wrapped["comision"] {
+  const pagados = meses.filter((m) => m.monto > 0).sort((a, b) => a.mes - b.mes);
+  if (!pagados.length) return null;
+  return {
+    total: redondo(pagados.reduce((t, m) => t + m.monto, 0)),
+    meses: pagados,
+    mejor: pagados.reduce((a, b) => (b.monto > a.monto ? b : a))
+  };
+}
 
 /** Mes retail de una fecha: el que contiene el centro de sus semanas. */
 export function mesRetail(fecha: Date): { anio: number; mes: number; fin: Date } {
@@ -116,6 +131,7 @@ export function construirWrapped(opciones: {
   /** Las de los asesores de la tienda este año. Vacío si la persona no es asesora. */
   equipo: FilaVenta[];
   asistencia: FilaAsistencia[];
+  comision?: Wrapped["comision"];
 }): Wrapped | null {
   const { anio, hoy, userId } = opciones;
   // Las metas se siembran por adelantado: una fila con solo meta no es una venta.
@@ -164,7 +180,8 @@ export function construirWrapped(opciones: {
     mejorMes,
     mejorDia: mejorDia.venta > 0 ? mejorDia : null,
     asistencia: asistenciaDe(opciones.asistencia, anio, hoy),
-    lugar: puesto > 0 && tabla.length > 1 ? { puesto, de: tabla.length } : null
+    lugar: puesto > 0 && tabla.length > 1 ? { puesto, de: tabla.length } : null,
+    comision: opciones.comision ?? null
   };
 }
 
@@ -175,4 +192,15 @@ export function construirWrapped(opciones: {
  */
 export function wrappedVisible(sesion: { platformAdmin?: boolean }): boolean {
   return process.env.WRAPPED_ABIERTO === "1" || sesion.platformAdmin === true;
+}
+
+/**
+ * Las comisiones van con su propio interruptor, `WRAPPED_COMISIONES`: `1` para
+ * todos, o los números de empleado que ya pueden verlas, separados por coma.
+ * Sin ella, nadie.
+ */
+export function comisionesVisibles(sesion: { employeeNumber: string }): boolean {
+  const valor = process.env.WRAPPED_COMISIONES?.trim();
+  if (!valor) return false;
+  return valor === "1" || valor.split(",").some((n) => n.trim() === sesion.employeeNumber);
 }
