@@ -9,6 +9,7 @@ import { dashboardDateKey } from "../../lib/dashboard-kpi";
 import { firmarLectura } from "../../lib/pos-corte";
 import { camposBitacora, guardarRegistro, type ProgresoRegistro } from "../../lib/guardar-bitacora";
 import { ACCION_FEEDBACK, opinionAbierta } from "../../lib/feedback-equipo";
+import { anioDelWrapped, type Wrapped } from "../../lib/wrapped";
 import { retailMonthBoundsFor } from "../../lib/report-deadlines";
 import { PrismaClient, nuevoClientePrisma } from "../../lib/prisma-client";
 import { assertSafeDatabaseRecords, assertSafeTestEnvironment } from "../helpers";
@@ -209,6 +210,7 @@ test.before(async () => {
       ALLOW_INTEGRATION_TEST_DATABASE: undefined,
       PORT: PUERTO,
       ADMIN_CAPTURE_SECRET: CAPTURE_SECRET,
+      WRAPPED_ABIERTO: "1",
       NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(process.cwd(), "tests/google-fonts-fixture.cjs"),
       DATABASE_URL: process.env.TEST_DATABASE_URL
     }
@@ -804,4 +806,36 @@ test("publicar horarios: guardar no avisa, publicar sí, una sola vez y solo lo 
   const sinSecreto = await fetch(`${RAIZ}/api/admin/capture/schedules/publicar?storeId=${NORTE}&semana=${domingo}`,
     { headers: { Cookie: await entrar("TEST-GER-001") } });
   assert.equal(sinSecreto.status, 401);
+});
+
+test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const anio = anioDelWrapped(new Date());
+  // Marzo entero queda dentro del año retail, y ninguna otra prueba escribe ahí.
+  const sembrar = (userId: string, storeId: string, venta: number) => prisma.kpi.createMany({
+    data: Array.from({ length: 25 }, (_, i) => ({
+      userId, storeId, date: new Date(Date.UTC(anio, 2, i + 2)), dailySales: venta, monthlySales: 0, dailyGoal: 1000, monthlyGoal: 0,
+      avgTicket: 0, upt: 0, pieces: 2, transactions: 1, ranking: 0
+    }))
+  });
+  await sembrar("test-advisor-1", NORTE, 1111.11);
+  await sembrar("test-advisor-2", NORTE, 7777.77);
+  await sembrar("test-advisor-3", SUR, 9999.99);
+
+  const pedir = async (numero: string) => {
+    // El id de otra persona en la dirección no cambia de quién es la respuesta.
+    const r = await fetch(`${RAIZ}/api/wrapped?userId=test-advisor-2`, { headers: { Cookie: await entrar(numero) } });
+    const texto = await r.text();
+    assert.equal(r.status, 200, texto);
+    return { texto, wrapped: JSON.parse(texto).wrapped as Wrapped };
+  };
+  const { texto, wrapped } = await pedir("TEST-ADV-001");
+  assert.equal(wrapped.meses.find(m => m.mes === 2)?.venta, 27777.75);
+  assert.deepEqual(wrapped.lugar, { puesto: 2, de: 2 });
+  assert.equal(wrapped.comparacion, null);
+  for (const ajeno of [...HUELLAS_AJENAS, "test-advisor-2", "7777.77", "194444.25", "9999.99"]) {
+    assert.ok(!texto.includes(ajeno), `se filtró ${ajeno}`);
+  }
+  assert.equal((await pedir("TEST-ADV-003")).wrapped.lugar, null, "la tienda vecina no compite");
+  assert.equal((await fetch(`${RAIZ}/api/wrapped`)).status, 401);
 });

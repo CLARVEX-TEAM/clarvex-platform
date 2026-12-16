@@ -68,6 +68,20 @@ pase de 10½ h se acredita (`longShiftCredit` en `lib/hours-balance.ts`).
 - Solo suma, desde UNA hora de más y con entrada y salida. Un turno corto
   programado no resta, y el 24 de diciembre (9:00–20:00) no suma su media hora.
 
+## Clarvex Wrapped — 16 de diciembre de 2026 (sin abrir al equipo)
+
+El año de cada persona en pantallas tipo historia, en `/wrapped`. El cálculo está
+en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
+
+- ⚠️ Cerrado hasta que Adrián lo apruebe: `WRAPPED_ABIERTO=1` en el `.env`. Sin
+  ella solo lo ve administración de plataforma y no sale la tarjeta de entrada.
+- Pantalla sin dato, pantalla que no se enseña. Contra el año anterior solo se
+  comparan los meses retail completos que existan en los DOS años.
+- Del equipo sale el lugar y entre cuántos, nunca nombres ni importes. El orden
+  es el de KPIs: avance contra la propia meta.
+- Las escenas salen de las letras de la marca (`components/wrapped/Escenas.tsx`).
+  Solo aquí el naranja va en grande.
+
 ## La falta por 3 retardos la registra gerencia — 16 de diciembre de 2026
 
 Con 3 retardos en el mes RETAIL se regresa a la persona y ese día es falta. Antes

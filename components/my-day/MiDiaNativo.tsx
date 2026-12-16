@@ -28,6 +28,7 @@ import { Manana, type MananaDatos } from "@/components/my-day/Manana";
 import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/ResumenDelDia";
 import { TarjetaTienda } from "@/components/my-day/TarjetaTienda";
+import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
@@ -471,6 +472,7 @@ export default function MyDayPage() {
         <TuOpinion />
 
         {/* Tailored Help: se pinta solo mientras la campaña esté activa. */}
+        <EntradaWrapped />
         <BandaCampana />
 
         {/*
