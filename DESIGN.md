@@ -376,9 +376,16 @@ La profundidad es híbrida y contenida. El borde define las superficies; una som
 - **Plan:** lista abierta, filas de 56 px y estado completado con check + texto tachado, no solo verde.
 - **Manana:** tarjeta neutra que solo aparece con turno cargado. Distingue trabajo, inventario y descanso; el uniforme se muestra únicamente si se trabaja. Nunca inferir descanso de datos ausentes.
 
+### Checklist
+- **Del día a la noche**, igual en la APK, la PWA y el celular de la tienda. Una línea une los puntos en orden: la apertura sobre el fondo de la pantalla y el cierre sobre tinta #1B1035 hasta el borde de abajo. Los estilos viven en `app/checklist/checklist.module.css`.
+- **Un solo punto abierto:** el siguiente pendiente o el que se toque. El círculo de 44 px completa un pendiente; uno hecho solo se deshace abriéndolo.
+- **Documentos:** «Enviar PDF» se ofrece también con el punto cerrado, porque escaneado no significa enviado.
+- **Asistencia AXO:** franja con «Abrir Forms»; al abrirlo se despliega «Registrar como enviado».
+- **Color:** en la noche y en el tema oscuro, la acción es lila #C9B6FF con texto de tinta.
+
 ### Login
 
-- **Entrada.** La cabecera y la apertura comparten `MarcaClarvex`. Las siete letras aparecen en orden cada 60 ms. A los 620 ms empieza a encenderse la de hoy y termina a los 760 ms. La apertura se retira a los 820 ms. Se anima una vez por sesión y se omite con movimiento reducido y en verificaciones públicas. El día se obtiene en el navegador con `diaDeMarca` en hora de Monterrey, desde la c del domingo hasta la x del sábado.
+- **Entrada.** La cabecera y la apertura comparten `MarcaClarvex`. Las siete letras aparecen en orden cada 90 ms. A los 1100 ms empieza a encenderse la de hoy y termina a los 1420 ms. La palabra se queda quieta, la salida empieza a los 1720 ms y la apertura se retira a los 2100 ms; no captura toques. Se anima una vez por sesión y se omite con movimiento reducido y en verificaciones públicas. El día se obtiene en el navegador con `diaDeMarca` en hora de Monterrey, desde la c del domingo hasta la x del sábado.
 - **Color.** Papel #FBFAF7, tinta #1B1035, lila #C9B6FF y acciones violetas #5B2FC0 con texto blanco. En oscuro, los enlaces usan lila. El naranja #FF4A1C se reserva al día y al ícono. Un contorno de tinta separa el naranja del lila.
 - **Pasos.** Las dos plataformas comparten `LoginShell`, número de empleado y saludo. La cabecera se mantiene al pasar al saludo y se compacta en el ícono de la x junto a la palabra para el PIN, el perfil, el correo y la confirmación. Antes de autenticar solo se muestra el nombre. La huella se ofrece cuando está registrada.
 - **Controles.** Campo de 56 px y acciones de 54 px en la bienvenida. Los errores usan texto con `role="alert"` y se conserva el pie legal. La acción de volver limpia los dígitos.

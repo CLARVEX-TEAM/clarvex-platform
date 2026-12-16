@@ -1,0 +1,214 @@
+/*
+  Checklist «del día a la noche»: una línea une los puntos en orden; la apertura
+  va sobre el fondo de la pantalla y el cierre sobre tinta hasta abajo. Igual en
+  la APK, la PWA y el celular de la tienda.
+*/
+.siete {
+  --accion: #5b2fc0;
+  --sobre-accion: #fff;
+  --enlace: #5b2fc0;
+  --texto: rgb(var(--ch-ink));
+  --apagado: rgb(var(--ch-muted));
+  --linea: #d9cff3;
+  --nodo: #9d8bcf;
+  --fondo: rgb(var(--ch-void));
+  --activa: #eee8fd;
+  --mal: #b81240;
+  --mal-suave: #fde8ed;
+  --ok: #15703a;
+  --ok-suave: #e3f4e9;
+  --aviso: #6b4107;
+  --aviso-suave: #fcefd6;
+  display: flex;
+  flex-direction: column;
+}
+:global(.dark) .siete {
+  --accion: #c9b6ff;
+  --sobre-accion: #1b1035;
+  --enlace: #c9b6ff;
+  --linea: #40375c;
+  --nodo: #8676b5;
+  --activa: #2a2342;
+  --mal: #ff9db1;
+  --mal-suave: #3a1c27;
+  --ok: #7fdca5;
+  --ok-suave: #17301f;
+  --aviso: #f5c469;
+  --aviso-suave: #33270f;
+}
+
+/* La noche llega hasta el borde de abajo, pie incluido. */
+:global(.app-frame):has(.noche) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+}
+:global(.app-frame):has(.noche) > .siete { flex: 1; }
+:global(.app-frame):has(.noche) > .siete + p {
+  margin-inline: -16px;
+  padding-bottom: calc(7rem + var(--safe-bottom));
+  background: #1b1035;
+  color: #c9b6ff !important;
+}
+:global(.dark .app-frame):has(.noche) > .siete + p { background: #211442; }
+
+.dia { padding: 4px 4px 20px; }
+.noche {
+  --accion: #c9b6ff;
+  --sobre-accion: #1b1035;
+  --enlace: #c9b6ff;
+  --texto: #fff;
+  --apagado: #c9b6ff;
+  --linea: #4a3a7a;
+  --nodo: #9480cf;
+  --fondo: #1b1035;
+  --activa: #30215a;
+  --mal: #ff9db1;
+  --ok: #8ee6b1;
+  flex: 1;
+  margin: 0 -16px;
+  padding: 22px 20px 24px;
+  border-radius: 30px 30px 0 0;
+  background: var(--fondo);
+}
+:global(.dark) .noche { --fondo: #211442; --activa: #372664; }
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--texto);
+  font-size: 24px;
+  font-weight: 680;
+  letter-spacing: -.03em;
+}
+.titulo span { margin-left: auto; color: var(--apagado); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+
+/* Cada punto: el círculo en una columna de 44 px y la línea por detrás. */
+.punto { position: relative; display: flex; margin-inline: -8px; padding: 0 12px 0 0; border-radius: 22px; }
+.punto + .punto { margin-top: 2px; }
+.punto::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: -26px;
+  left: 21px;
+  width: 2px;
+  background: var(--linea);
+}
+.punto:last-child::before { display: none; }
+.punto[data-hecho]::before { background: var(--accion); }
+.punto[data-abierto] { margin-block: 4px; padding-block: 6px 12px; background: var(--activa); }
+.punto[data-abierto]::before { top: 30px; bottom: -30px; }
+
+.nodo { position: relative; z-index: 1; display: grid; width: 44px; height: 48px; flex-shrink: 0; place-items: center; }
+.nodo > span {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 2px solid var(--nodo);
+  border-radius: 50%;
+  background: var(--fondo);
+  color: var(--enlace);
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+.punto[data-abierto] .nodo > span { border: 7px solid var(--accion); background: #fff; }
+.punto[data-hecho] .nodo > span { border: 0; background: var(--accion); color: var(--sobre-accion); }
+
+.cuerpo { min-width: 0; flex: 1; padding-left: 6px; }
+.cabeza {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--texto);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+}
+.cabeza small { flex-shrink: 0; color: var(--apagado); font-size: 13px; font-weight: 450; }
+.punto[data-hecho] .cabeza { color: var(--apagado); font-weight: 500; }
+.punto[data-abierto] .cabeza { color: var(--texto); font-size: 18px; font-weight: 650; line-height: 22px; letter-spacing: -.02em; }
+.nota { color: var(--apagado); font-size: 13px; line-height: 18px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.primario, .secundario, .cuadro {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  padding-inline: 16px;
+  font-size: 15px;
+  font-weight: 620;
+  white-space: nowrap;
+  transition: transform 160ms ease-out;
+}
+.primario { flex: 1; background: var(--accion); color: var(--sobre-accion); }
+.secundario { flex: 1; background: var(--fondo); color: var(--enlace); }
+.cuadro { width: 50px; padding: 0; background: var(--fondo); color: var(--enlace); cursor: pointer; list-style: none; }
+.corto { align-self: center; min-height: 44px; flex: 0 0 auto; padding-inline: 14px; border-radius: 22px; background: var(--activa); font-size: 13.5px; }
+:is(.primario, .secundario, .cuadro):active { transform: scale(.97); }
+:is(.primario, .secundario):disabled { opacity: .55; }
+
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  z-index: 10;
+  width: 208px;
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 18px;
+  padding: 6px;
+  background: rgb(var(--ch-card));
+  box-shadow: 0 14px 40px rgb(27 16 53 / .28);
+}
+.opcion {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  padding-inline: 12px;
+  color: rgb(var(--ch-ink));
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.opcion:disabled { opacity: .5; }
+.cabecera {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--ch-line));
+  border-radius: 22px;
+  padding-inline: 12px;
+  background: rgb(var(--ch-card));
+  color: rgb(var(--ch-ink));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Asistencia AXO: una franja que se abre para registrar el envío. */
+.axo { margin-bottom: 16px; border-radius: 20px; padding: 4px 4px 4px 16px; background: var(--aviso-suave); color: var(--aviso); }
+.axo[data-estado="CONFIRMED"] { background: var(--ok-suave); color: var(--ok); }
+.axo[data-estado="OVERDUE"] { background: var(--mal-suave); color: var(--mal); }
+.axoCabeza { display: flex; min-height: 56px; align-items: center; gap: 8px; }
+.axoTitulo { display: flex; min-width: 0; min-height: 48px; flex: 1; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 620; line-height: 19px; text-align: left; }
+.axoTitulo small { display: block; font-size: 13px; font-weight: 450; }
+.axoEnlace { display: inline-flex; min-height: 48px; align-items: center; padding-inline: 14px; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+.siete :is(button, a, summary):focus-visible, .cabecera:focus-visible { outline: 2px solid var(--enlace, #5b2fc0); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .primario, .secundario, .cuadro, .nodo > span { transition: none; }
+}

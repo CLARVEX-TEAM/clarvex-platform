@@ -20,7 +20,7 @@ test("la cabecera se anima una sola vez por sesión", async ({ page }) => {
   const order = await page.locator("[data-welcome] svg[aria-label=Clarvex] path").evaluateAll(paths =>
     paths.map(path => path.getAnimations()[0]?.effect?.getTiming().delay)
   );
-  expect(order).toEqual([0, 60, 120, 180, 240, 300, 360]);
+  expect(order).toEqual([0, 90, 180, 270, 360, 450, 540]);
   await page.reload();
   await expect(page.getByLabel("Número de empleado")).toBeEditable();
   await expect(page.locator("[data-playing]")).toHaveCount(0);

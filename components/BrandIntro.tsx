@@ -19,7 +19,7 @@ export function BrandIntro({ splash = false }: { splash?: boolean }) {
   useEffect(() => {
     if (!play) return;
     // Respaldo si el navegador interrumpe la animación sin emitir animationend.
-    const timer = setTimeout(() => setPlay(false), 1250);
+    const timer = setTimeout(() => setPlay(false), 2600);
     return () => clearTimeout(timer);
   }, [play]);
 
