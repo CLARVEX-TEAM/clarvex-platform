@@ -332,7 +332,7 @@ export default function PendientesPage() {
             <button
               key={value}
               onClick={() => setFilter(value as Filter)}
-              className={`min-h-10 shrink-0 rounded-full px-3.5 text-[13px] font-semibold tracking-[-0.01em] transition active:scale-95 ${filter === value ? "bg-volt text-white shadow-[0_8px_18px_rgb(37_99_235/0.2)]" : "text-muted hover:text-ink"}`}
+              className={`min-h-10 shrink-0 rounded-full px-3.5 text-[13px] font-semibold tracking-[-0.01em] transition active:scale-95 ${filter === value ? "bg-volt text-white shadow-[0_8px_18px_rgb(121_74_224/0.2)]" : "text-muted hover:text-ink"}`}
             >
               {label}
             </button>
@@ -570,7 +570,7 @@ export default function PendientesPage() {
             >
               <div className={`flex items-center justify-between border-b pb-3 ${compacto ? "border-line" : "border-white/5"}`}>
                 <div className="flex items-center gap-2">
-                  <Sparkles className={compacto ? "text-volt" : "text-[#2563EB]"} size={20} />
+                  <Sparkles className={compacto ? "text-volt" : "text-[#794AE0]"} size={20} />
                   <h3 className={`text-sm font-semibold ${compacto ? "text-ink" : "text-white"}`}>Priorización & Handover IA</h3>
                 </div>
                 <button
@@ -583,7 +583,7 @@ export default function PendientesPage() {
 
               <div className={`space-y-4 text-xs leading-relaxed ${compacto ? "text-muted" : "text-slate-300"}`}>
                 <div>
-                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-[#2563EB]"}`}>⚡ Prioridades Recomendadas</h4>
+                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-[#794AE0]"}`}>⚡ Prioridades Recomendadas</h4>
                   <div className="space-y-2">
                     {optimization.prioritizedTasks.map((task: any) => {
                       const orig = data.pendings.find((p) => p.id === task.id);
@@ -612,15 +612,15 @@ export default function PendientesPage() {
                 )}
 
                 <div>
-                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-blue-400"}`}>👤 Asignación de Responsables sugerida</h4>
+                  <h4 className={`font-bold uppercase tracking-wider text-[10px] mb-1.5 ${compacto ? "text-volt" : "text-violet-400"}`}>👤 Asignación de Responsables sugerida</h4>
                   <div className="space-y-2">
                     {optimization.suggestions.map((sug: any) => {
                       const orig = data.pendings.find((p) => p.id === sug.taskId);
                       return (
-                        <div key={sug.taskId} className={`rounded-xl p-3 space-y-1 ${compacto ? "bg-volt/5 border border-volt/30" : "bg-blue-500/5 border border-blue-500/10"}`}>
+                        <div key={sug.taskId} className={`rounded-xl p-3 space-y-1 ${compacto ? "bg-volt/5 border border-volt/30" : "bg-violet-500/5 border border-violet-500/10"}`}>
                           <p className={`font-semibold ${compacto ? "text-ink" : "text-white"}`}>{orig?.title || "Tarea"}</p>
                           <p className={`leading-normal ${compacto ? "text-muted" : "text-slate-400"}`}>
-                            Asignar a: <strong className={compacto ? "text-volt" : "text-blue-400"}>{sug.recommendedOwnerName}</strong> · {sug.reason}
+                            Asignar a: <strong className={compacto ? "text-volt" : "text-violet-400"}>{sug.recommendedOwnerName}</strong> · {sug.reason}
                           </p>
                         </div>
                       );

@@ -39,7 +39,7 @@ export function ShineBorder({
   const stops =
     tone === "ember"
       ? "rgb(217 119 6 / 0.15), rgb(217 119 6), rgb(251 191 36), rgb(217 119 6 / 0.15)"
-      : "rgb(37 99 235 / 0.15), rgb(37 99 235), rgb(147 187 255), rgb(37 99 235 / 0.15)";
+      : "rgb(121 74 224 / 0.15), rgb(121 74 224), rgb(187 174 249), rgb(121 74 224 / 0.15)";
 
   return (
     <div

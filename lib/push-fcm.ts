@@ -188,7 +188,7 @@ export function construirMensaje(token: string, payload: MensajeFcm) {
           // El canal decide el sonido; ver `lib/push-canal.ts`.
           channelId: payload.silencioso ? CANAL_VENTA_ID : CANAL_AVISOS_ID,
           icon: "ic_stat_clarvex",
-          color: "#2563EB",
+          color: "#FF4A1C",
           defaultSound: !payload.silencioso,
           ...(payload.silencioso ? { notificationPriority: "PRIORITY_LOW" as const } : {})
         },

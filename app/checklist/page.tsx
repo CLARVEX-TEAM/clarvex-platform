@@ -1,5 +1,6 @@
 "use client";
 
+import { LETRA_X } from "@/lib/marca";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import NextImage from "next/image";
@@ -609,7 +610,7 @@ function NativeChecklist({
       {/*
         El bloque que manda, con el degradado del LOGOTIPO.
 
-        ⚠️ Antes llevaba un azul (`#172033`) y un verde (`#76E3B5`) escritos a
+        ⚠️ Antes llevaba un azul (`#211D31`) y un verde (`#76E3B5`) escritos a
         mano, de ninguna paleta: no se movían con el tema ni con la marca. Ahora
         sale de `.papel-hero`, así que si mañana cambia el logo cambia esto.
 
@@ -620,12 +621,12 @@ function NativeChecklist({
       <section className="papel-hero papel-elev-alta relative overflow-hidden rounded-[26px]">
         <svg
           aria-hidden
-          viewBox="0 0 512 512"
+          viewBox="-12 -12 126 124"
           className="pointer-events-none absolute -right-10 -top-12 size-56 opacity-[0.07]"
         >
-          <path fill="#FFFFFF" d="M108 171 256 86 403 171 210 283v-57l93-53-47-27-95 55v111l95 56 48-28v-57l99 58-147 85-148-84V171Z" />
+          <path fill="#FFFFFF" d={LETRA_X} />
         </svg>
-        <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#8BB8FF", "#FFFFFF"]} />
+        <ShineBorder borderWidth={2} duration={13} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />
         <div className="relative px-6 pb-5 pt-6">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
@@ -663,7 +664,7 @@ function NativeChecklist({
               role="tab"
               aria-selected={selected}
               onClick={() => onSection(section.id)}
-              className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${selected ? "bg-panel text-ink shadow-[0_5px_16px_rgb(15_23_42/0.12)]" : "text-muted"}`}
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${selected ? "bg-panel text-ink shadow-[0_5px_16px_rgb(24_20_40/0.12)]" : "text-muted"}`}
             >
               <SectionIcon size={17} />
               <span>{section.label}</span>
@@ -760,7 +761,7 @@ function AxoAttendanceCard({ papel, report, confirming, error, onConfirm }: {
   const overdue = report.status === "OVERDUE";
   const tonoIcono = papel
     ? (confirmed ? "bg-mint/10 text-mint" : overdue ? "bg-orchid/10 text-orchid" : "bg-volt/10 text-volt")
-    : (confirmed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : overdue ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" : "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300");
+    : (confirmed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : overdue ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" : "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300");
   const tonoEstado = papel
     ? (confirmed ? "bg-mint/10 text-mint" : overdue ? "bg-orchid/10 text-orchid" : "bg-ember/10 text-ember")
     : (confirmed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : overdue ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" : "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300");
@@ -816,7 +817,7 @@ function AxoAttendanceCard({ papel, report, confirming, error, onConfirm }: {
             href={report.formUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-volt px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgb(37_99_235/0.22)] transition ${papel ? "hover:bg-volt/85" : "hover:bg-[#1D4ED8]"} active:scale-95 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/40`}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-volt px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgb(121_74_224/0.22)] transition ${papel ? "hover:bg-volt/85" : "hover:bg-[#6935CD]"} active:scale-95 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/40`}
           >
             <ExternalLink size={17} /> Abrir Forms de AXO
           </a>
@@ -850,7 +851,7 @@ function ChecklistRow({ item, busy, native = false, featured = false, onToggle, 
   const galleryRef = useRef<HTMLInputElement>(null);
   if (native) {
     return (
-      <article className={`rounded-2xl bg-panel px-4 py-4 ${featured ? "shadow-[0_12px_30px_rgb(15_23_42/0.13)]" : "shadow-[0_5px_18px_rgb(15_23_42/0.07)]"}`}>
+      <article className={`rounded-2xl bg-panel px-4 py-4 ${featured ? "shadow-[0_12px_30px_rgb(24_20_40/0.13)]" : "shadow-[0_5px_18px_rgb(24_20_40/0.07)]"}`}>
         <div className="flex items-start gap-3">
           <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl ${item.completed ? "bg-mint/10 text-mint dark:bg-mint/12 dark:text-mint" : featured ? "bg-volt/10 text-volt dark:bg-volt/12 dark:text-volt" : "bg-black/4.5 text-muted dark:bg-white/6"}`}>
             {item.completed ? <CheckCircle2 size={19} /> : <Circle size={19} />}
@@ -876,7 +877,7 @@ function ChecklistRow({ item, busy, native = false, featured = false, onToggle, 
             onClick={onToggle}
             disabled={busy}
             aria-pressed={item.completed}
-            className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-55 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${!item.completed && featured ? "bg-volt text-white shadow-[0_7px_18px_rgb(37_99_235/0.23)]" : "bg-black/4.5 text-ink dark:bg-white/6"}`}
+            className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-55 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${!item.completed && featured ? "bg-volt text-white shadow-[0_7px_18px_rgb(121_74_224/0.23)]" : "bg-black/4.5 text-ink dark:bg-white/6"}`}
           >
             {busy ? <RefreshCw size={17} className="animate-spin" /> : item.completed ? <RotateCcw size={17} /> : <Check size={18} />}
             {busy ? "Guardando…" : item.completed ? "Marcar pendiente" : "Completar punto"}
@@ -885,7 +886,7 @@ function ChecklistRow({ item, busy, native = false, featured = false, onToggle, 
             <summary className="grid size-12 cursor-pointer list-none place-items-center rounded-xl bg-black/4.5 text-muted transition active:scale-95 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 dark:bg-white/6" aria-label="Opciones de evidencia">
               <Camera size={18} />
             </summary>
-            <div className="absolute bottom-14 right-0 z-10 w-52 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-[0_14px_40px_rgb(15_23_42/0.22)]">
+            <div className="absolute bottom-14 right-0 z-10 w-52 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-[0_14px_40px_rgb(24_20_40/0.22)]">
               <button type="button" onClick={() => cameraRef.current?.click()} disabled={busy} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-ink hover:bg-black/4 disabled:opacity-50 dark:hover:bg-white/5">
                 <Camera size={17} className="text-volt" /> Tomar evidencia
               </button>
@@ -967,7 +968,7 @@ function ScanRow({ item, busy, native = false, featured = false, onNativeScan, o
 
   if (native) {
     return (
-      <article className={`rounded-2xl bg-panel px-4 py-4 ${featured ? "shadow-[0_12px_30px_rgb(15_23_42/0.13)]" : "shadow-[0_5px_18px_rgb(15_23_42/0.07)]"}`}>
+      <article className={`rounded-2xl bg-panel px-4 py-4 ${featured ? "shadow-[0_12px_30px_rgb(24_20_40/0.13)]" : "shadow-[0_5px_18px_rgb(24_20_40/0.07)]"}`}>
         <div className="flex items-start gap-3">
           <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl ${done ? "bg-mint/10 text-mint" : "bg-volt/10 text-volt"}`}>
             {done ? <CheckCircle2 size={19} /> : <ScrollText size={18} />}
@@ -1001,7 +1002,7 @@ function ScanRow({ item, busy, native = false, featured = false, onNativeScan, o
           type="button"
           onClick={() => onNativeScan ? onNativeScan() : fileRef.current?.click()}
           disabled={busy}
-          className={`mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-55 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${featured ? "bg-volt text-white shadow-[0_7px_18px_rgb(37_99_235/0.23)]" : "bg-black/4.5 text-ink dark:bg-white/6"}`}
+          className={`mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-55 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/30 ${featured ? "bg-volt text-white shadow-[0_7px_18px_rgb(121_74_224/0.23)]" : "bg-black/4.5 text-ink dark:bg-white/6"}`}
         >
           {busy ? <RefreshCw size={17} className="animate-spin" /> : onNativeScan ? <ScanLine size={17} /> : <Camera size={17} />}
           {busy ? "Subiendo…" : onNativeScan ? (pages ? "Agregar más páginas" : "Escanear documento") : (pages ? "Agregar otra foto" : "Tomar foto del documento")}
@@ -1055,7 +1056,7 @@ function ScanRow({ item, busy, native = false, featured = false, onNativeScan, o
 
       {pages ? (
         <div className="mt-2 flex items-center gap-2 pl-[2.1rem]">
-          <button type="button" onClick={() => void makePdf()} disabled={pdfBusy} className="flex items-center gap-1.5 rounded-xl bg-volt px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] active:scale-95 disabled:opacity-50">
+          <button type="button" onClick={() => void makePdf()} disabled={pdfBusy} className="flex items-center gap-1.5 rounded-xl bg-volt px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#6935CD] active:scale-95 disabled:opacity-50">
             <FileText size={15} />{pdfBusy ? "Generando…" : pdf ? "Regenerar PDF" : "Generar PDF y enviar"}
           </button>
           {pdf ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -65,7 +66,7 @@ function Avatar({
       className="flex size-full items-center justify-center font-semibold text-white"
       style={{
         fontSize: size * 0.34,
-        background: "linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%)"
+        background: "linear-gradient(135deg, #a590f4 0%, #6935cd 100%)"
       }}
     >
       {initials(name)}
@@ -91,7 +92,7 @@ function PinDots({ filled, error }: { filled: number; error: boolean }) {
             error
               ? "bg-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.6)]"
               : i < filled
-                ? "bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.7)]"
+                ? "bg-violet-400 shadow-[0_0_12px_rgba(165,144,244,0.7)]"
                 : "bg-white/15"
           }`}
         />
@@ -236,10 +237,8 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
 
       {/* Marca */}
       <div className="relative z-10 flex items-center gap-2.5 px-8 py-6">
-        <span className="grid size-9 place-items-center rounded-xl bg-volt">
-          <ClarvexIcon size={20} />
-        </span>
-        <span className="text-[12px] font-semibold tracking-[0.36em] text-blue-300">CLARVEX TEAM</span>
+        <ClarvexIcon size={36} />
+        <MarcaClarvex alto={20} />
       </div>
 
       <div className="relative z-10 flex flex-1 items-center justify-center px-6 pb-16">
@@ -267,7 +266,7 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
                       onClick={() => (manage ? undefined : choose(profile))}
                       className="group flex w-[140px] flex-col items-center gap-3"
                     >
-                      <span className="relative block size-[140px] overflow-hidden rounded-3xl ring-2 ring-white/10 transition group-hover:ring-blue-400/80">
+                      <span className="relative block size-[140px] overflow-hidden rounded-3xl ring-2 ring-white/10 transition group-hover:ring-violet-400/80">
                         <Avatar name={profile.name} photoUrl={profile.photoUrl} size={140} />
                         <span className="pointer-events-none absolute inset-0 rounded-3xl bg-black/10 transition group-hover:bg-transparent" />
                       </span>
@@ -305,7 +304,7 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
                   }}
                   className="group flex w-[140px] flex-col items-center gap-3"
                 >
-                  <span className="grid size-[140px] place-items-center rounded-3xl border-2 border-dashed border-white/15 text-white/40 transition group-hover:border-blue-400/70 group-hover:text-blue-300">
+                  <span className="grid size-[140px] place-items-center rounded-3xl border-2 border-dashed border-white/15 text-white/40 transition group-hover:border-violet-400/70 group-hover:text-violet-300">
                     <Plus size={40} />
                   </span>
                   <span className="text-[15px] font-bold text-white/55">Agregar perfil</span>
@@ -335,12 +334,12 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
               className="w-full max-w-sm"
             >
               <div className="rounded-[28px] border border-white/10 bg-white/4 p-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-                <div className="mx-auto mb-4 size-[88px] overflow-hidden rounded-3xl ring-2 ring-blue-400/60 shadow-[0_0_40px_rgba(37,99,235,0.4)]">
+                <div className="mx-auto mb-4 size-[88px] overflow-hidden rounded-3xl ring-2 ring-violet-400/60 shadow-[0_0_40px_rgba(121,74,224,0.4)]">
                   <Avatar name={selected.name} photoUrl={selected.photoUrl} size={88} />
                 </div>
                 <h2 className="text-xl font-semibold">{selected.name.split(" ").slice(0, 2).join(" ")}</h2>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-white/50">
-                  <ShieldCheck size={14} className="text-blue-400" /> Ingresa tu PIN
+                  <ShieldCheck size={14} className="text-violet-400" /> Ingresa tu PIN
                 </p>
 
                 <div className="mt-6">
@@ -394,13 +393,13 @@ export function DesktopLock({ onUnlock }: { onUnlock: (user: User) => void }) {
                       setError("");
                     }}
                     placeholder="ej. 81893"
-                    className="min-h-14 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-center text-xl font-semibold tracking-[0.18em] text-white outline-hidden transition placeholder:font-normal placeholder:tracking-normal placeholder:text-white/30 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/25"
+                    className="min-h-14 w-full rounded-2xl border border-white/15 bg-white/5 px-4 text-center text-xl font-semibold tracking-[0.18em] text-white outline-hidden transition placeholder:font-normal placeholder:tracking-normal placeholder:text-white/30 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/25"
                   />
                   {error ? <p className="text-sm font-semibold text-rose-400">{error}</p> : null}
                   <button
                     type="submit"
                     disabled={busy || !employeeNumber}
-                    className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[15px] font-semibold text-white shadow-[0_10px_30px_rgba(37,99,235,0.45)] transition hover:bg-blue-500 disabled:opacity-50"
+                    className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 text-[15px] font-semibold text-white shadow-[0_10px_30px_rgba(121,74,224,0.45)] transition hover:bg-violet-500 disabled:opacity-50"
                   >
                     {busy ? <Loader2 size={18} className="animate-spin" /> : null}
                     Continuar

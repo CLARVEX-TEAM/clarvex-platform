@@ -25,7 +25,7 @@ export function GradientText({
   // Colores por los que pasa el brillo. El valor por omisión es el azul de
   // marca sobre fondo claro; sobre un lienzo oscuro hay que aclararlos o el
   // barrido abre un bache oscuro en mitad de un título claro.
-  via = ["#2563EB", "#93BBFF"]
+  via = ["#794AE0", "#BBAEF9"]
 }: {
   children: React.ReactNode;
   className?: string;

@@ -178,7 +178,7 @@ export function DocScanner({ file, onDone, onCancel, lite = false }: { file: Fil
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={work.url} alt="Documento" className="block h-full w-full object-contain" draggable={false} />
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-              <polygon points={polygon} fill="rgba(37,99,235,0.15)" stroke="#2563EB" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+              <polygon points={polygon} fill="rgba(121,74,224,0.15)" stroke="#794AE0" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
             </svg>
             {corners.map((corner, i) => (
               <button

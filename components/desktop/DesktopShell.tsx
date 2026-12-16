@@ -225,7 +225,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
                 <h1 className="truncate text-lead font-semibold leading-tight tracking-[-0.02em] text-ink">Panel de gerencia</h1>
               ) : <GradientText
                 as="h1"
-                via={isDark ? ["#709DF6", "#C7DBFF"] : ["#2563EB", "#93BBFF"]}
+                via={isDark ? ["#A28DEF", "#DAD4FC"] : ["#794AE0", "#BBAEF9"]}
                 className="block truncate text-lead font-semibold leading-tight tracking-[-0.02em]"
               >
                 {section.title}

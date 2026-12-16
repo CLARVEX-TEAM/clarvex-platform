@@ -18,6 +18,21 @@ completo está en `docs/dos-agentes.md`. Lo mínimo:
   que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
   el 27 nov 2026 con las rutas de Retool.
 
+## Marca nueva «Siete» y violeta en lugar del azul — 16 de diciembre de 2026
+
+Clarvex tiene siete letras y la semana siete días: se enciende la de hoy
+(domingo = c, lunes = l). El ícono de la app es la «x» y el de Clarvex One un 7
+de siete puntos. `lib/marca.ts` es la ÚNICA copia del dibujo; Retool lleva la
+suya en `frontend/utils/marca.ts`.
+
+- Los íconos no se editan a mano: `npx tsx scripts/generate-icons.ts`, y con la
+  ruta `res/` de clarvex-movil regenera también los de Android.
+- El azul se giró a violeta conservando la claridad de cada color, para no mover
+  contrastes. ⚠️ El naranja `#FF4A1C` es solo «hoy» y el ícono: no usarlo como
+  botón ni alerta. Siguen azules a propósito el clima, el AUR y los estados
+  (vacaciones, permiso) que ya convivían con un violeta.
+- `BrandIntro` conserva la C anterior hasta que se adapte el inicio de sesión.
+
 ## Los horarios avisan al PUBLICAR, no al guardar — 15 de diciembre de 2026
 
 Un turno mal puesto le llegó a la persona antes que su corrección: el bot avisaba

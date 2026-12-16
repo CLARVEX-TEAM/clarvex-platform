@@ -122,7 +122,7 @@ export function TipoYCursos(props: {
               if (t === "CURSO" && cursos.length === 0) props.onCursos([""]);
             }}
             className={`min-h-11 rounded-xl border text-sm font-semibold transition-colors ${
-              props.tipo === t ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" : "border-line bg-panel text-muted"
+              props.tipo === t ? "border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" : "border-line bg-panel text-muted"
             }`}
           >
             {t === "PENDIENTE" ? "Pendiente" : "Curso"}

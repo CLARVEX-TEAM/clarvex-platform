@@ -102,7 +102,7 @@ test("⚠️ el RECORTE cae donde debe: cada mosaico acaba en su sitio", async (
       return { r: data[i]!, g: data[i + 1]!, b: data[i + 2]! };
     };
 
-    // Puntos lejos del alfiler, para no leer el circulo azul.
+    // Puntos lejos del alfiler, para no leer el circulo.
     for (const [px, py] of [[4, 4], [ANCHO_MAPA - 5, 4], [4, ALTO_MAPA - 5], [ANCHO_MAPA - 5, ALTO_MAPA - 5]]) {
       const duenio = plano.mosaicos.find((m) =>
         px >= m.izquierda && px < m.izquierda + LADO_MOSAICO &&
@@ -123,7 +123,7 @@ test("⚠️ el RECORTE cae donde debe: cada mosaico acaba en su sitio", async (
 
     // Y el alfiler, que si se dibuja en el centro.
     const centroPixel = pixel(Math.floor(ANCHO_MAPA / 2), Math.floor(ALTO_MAPA / 2));
-    assert.ok(centroPixel.b > 120 && centroPixel.r < 90, "falta el alfiler en el centro");
+    assert.ok(centroPixel.b > 150 && centroPixel.r < 130 && centroPixel.g < 100, "falta el alfiler en el centro");
   } finally {
     globalThis.fetch = fetchOriginal;
   }

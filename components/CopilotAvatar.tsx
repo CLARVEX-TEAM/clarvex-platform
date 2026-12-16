@@ -45,8 +45,8 @@ export function CopilotAvatar({ size = 40, className, pulse = false }: CopilotAv
       <defs>
         {/* Mismo degradado que el logo del acceso: es la misma marca. */}
         <linearGradient id={bgId} x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3B82F6" />
-          <stop offset="100%" stopColor="#1D4ED8" />
+          <stop offset="0%" stopColor="#8C6BED" />
+          <stop offset="100%" stopColor="#6935CD" />
         </linearGradient>
         <linearGradient id={markId} x1="29" y1="36" x2="34" y2="17" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.75" />

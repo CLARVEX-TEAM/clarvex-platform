@@ -41,7 +41,7 @@ function razon(arriba: number, abajo: number): string {
 
 function Kpi({ label, value, detail, icon }: { label: string; value: number; detail: string; icon: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-card p-4 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+    <div className="rounded-2xl border border-line bg-card p-4 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
       <div className="flex items-center gap-2">
         <span aria-hidden className="grid size-8 place-items-center rounded-xl bg-volt/10 text-volt">{icon}</span>
         <p className="text-xs font-medium text-muted">{label}</p>
@@ -100,8 +100,8 @@ export function ResumenDelDia({
         {clima ? <div className="shrink-0"><ClimaChip clima={clima} /></div> : null}
       </div>
 
-      <section className="relative mt-4 overflow-hidden rounded-2xl bg-[#1458bd] p-5 text-white shadow-[0_8px_24px_rgb(20_88_189/0.20)]" aria-label="Resumen de venta">
-        <ShineBorder borderWidth={1} duration={16} shineColor={["#FFFFFF", "#8BB8FF", "#FFFFFF"]} />
+      <section className="relative mt-4 overflow-hidden rounded-2xl bg-[#6443b5] p-5 text-white shadow-[0_8px_24px_rgb(100_67_181/0.20)]" aria-label="Resumen de venta">
+        <ShineBorder borderWidth={1} duration={16} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />
         {intro}
         <div className="relative">
           {momento === null ? (

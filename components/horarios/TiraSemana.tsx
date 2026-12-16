@@ -98,7 +98,7 @@ export function TiraSemana({
                 // único elemento claro de la franja. Es lo que hace que se lea
                 // como «este es el día que estoy mirando» sin ninguna etiqueta.
                 ? activo
-                  ? "bg-white shadow-[0_8px_20px_rgb(7_31_71/0.28)]"
+                  ? "bg-white shadow-[0_8px_20px_rgb(35_23_68/0.28)]"
                   : "hover:bg-white/10"
                 : activo
                   ? "bg-volt/10"
@@ -110,7 +110,7 @@ export function TiraSemana({
             <span className={cn(
               "text-[10px] font-semibold uppercase",
               sobreDegradado
-                ? activo ? "text-[#1458BD]" : "text-white/70"
+                ? activo ? "text-[#6443B5]" : "text-white/70"
                 : activo ? "text-volt" : "text-muted"
             )}>
               {dia.name.slice(0, 1)}
@@ -120,7 +120,7 @@ export function TiraSemana({
                 "grid size-7 place-items-center rounded-full text-[15px] font-semibold tabular-nums",
                 sobreDegradado
                   ? activo
-                    ? "text-[#071F47]"
+                    ? "text-[#231744]"
                     : esHoy ? "bg-white/25 text-white" : "text-white/80"
                   : esHoy ? "bg-ink text-card" : activo ? "text-volt" : "text-ink"
               )}
@@ -133,7 +133,7 @@ export function TiraSemana({
               <span className={cn(
                 "text-[11px] font-semibold tabular-nums",
                 sobreDegradado
-                  ? activo ? "text-[#1458BD]" : "text-white/75"
+                  ? activo ? "text-[#6443B5]" : "text-white/75"
                   : trabaja ? "text-ink" : "text-muted"
               )}>
                 {dia.total === 0 ? "–" : dia.trabajan}
@@ -147,7 +147,7 @@ export function TiraSemana({
                   "mt-0.5 block w-5 rounded-full",
                   sobreDegradado
                     ? trabaja
-                      ? activo ? "h-1.5 bg-[#1458BD]" : "h-1.5 bg-white"
+                      ? activo ? "h-1.5 bg-[#6443B5]" : "h-1.5 bg-white"
                       : dia.total === 0 ? "h-px bg-white/30" : "h-1.5 bg-white/30"
                     : trabaja ? "h-1.5 bg-volt" : dia.total === 0 ? "h-px bg-line" : "h-1.5 bg-line"
                 )}

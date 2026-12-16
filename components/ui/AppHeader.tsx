@@ -68,8 +68,8 @@ export function AppHeader({
       className={cn(
         "app-header pt-safe sticky top-(--matchday-offset,0px) z-20 border-b bg-card/85 dark:bg-void/95 px-4 backdrop-blur-xl transition-all duration-300",
         scrolled
-          ? "border-line pb-1 shadow-[0_8px_24px_rgb(15_23_42/0.1)]"
-          : "border-line/80 pb-2 shadow-[0_4px_16px_rgb(15_23_42/0.04)]"
+          ? "border-line pb-1 shadow-[0_8px_24px_rgb(24_20_40/0.1)]"
+          : "border-line/80 pb-2 shadow-[0_4px_16px_rgb(24_20_40/0.04)]"
       )}
       style={{ ["--pt-safe-base" as string]: scrolled ? "0.25rem" : "0.5rem" }}
     >

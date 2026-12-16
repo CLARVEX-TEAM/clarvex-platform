@@ -53,7 +53,7 @@
       caja.addEventListener("click", () => caja.remove());
       document.body.appendChild(caja);
     }
-    const colores = { ok: ["#0f5132", "#d1e7dd"], error: ["#842029", "#f8d7da"], info: ["#0b2a5b", "#dbe7ff"] };
+    const colores = { ok: ["#0f5132", "#d1e7dd"], error: ["#842029", "#f8d7da"], info: ["#2f2057", "#e7e3fd"] };
     const [fg, bg] = colores[tipo || "info"];
     caja.style.color = fg;
     caja.style.background = bg;
@@ -68,7 +68,7 @@
     b.type = "button";
     b.textContent = "Llenar desde Clarvex";
     b.style.cssText =
-      "position:fixed;right:12px;bottom:16px;z-index:2147483647;padding:12px 16px;border:0;border-radius:999px;background:#2563eb;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(37,99,235,.45)";
+      "position:fixed;right:12px;bottom:16px;z-index:2147483647;padding:12px 16px;border:0;border-radius:999px;background:#794ae0;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(121,74,224,.45)";
     b.addEventListener("click", () => llenar().catch((e) => aviso("No se pudo llenar: " + (e && e.message ? e.message : e), "error")));
     document.body.appendChild(b);
   }

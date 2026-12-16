@@ -467,10 +467,10 @@ function MetricCard({ metric, value, raw, target, detail, sparkData, trafficLigh
    *
    * Se usa `accent`/`bg-accent` y no `volt` por la razon que explica el propio
    * mapa: dentro del escritorio resuelve al acento aclarado, y fuera cae en
-   * #2563EB, que es el mismo azul.
+   * #794AE0, que es el mismo azul.
    */
   const chipAzul = "bg-accent/10 text-accent";
-  const chispaAzul = "#2563EB";
+  const chispaAzul = "#794AE0";
 
   // Semáforo vs meta configurada: única señal de color de estado en la tarjeta.
   const dotClass = {
@@ -606,7 +606,7 @@ function TargetSheet({ targets, period, onClose, onSave }: { targets: KpiTarget[
           type="button"
           onClick={() => void handleSave()}
           disabled={saving}
-          className="mt-4 min-h-12 w-full rounded-2xl bg-volt text-sm font-semibold text-white shadow-[0_8px_20px_rgb(37_99_235/0.22)] transition hover:bg-volt/85 active:scale-95 disabled:opacity-60"
+          className="mt-4 min-h-12 w-full rounded-2xl bg-volt text-sm font-semibold text-white shadow-[0_8px_20px_rgb(121_74_224/0.22)] transition hover:bg-volt/85 active:scale-95 disabled:opacity-60"
         >
           {saving ? "Guardando..." : "Guardar metas"}
         </button>
@@ -621,10 +621,10 @@ function VentasView({ activeKpi, chartData, progress, periodLabel }: { activeKpi
   const data = chartData.length ? chartData : [{ name: activeKpi.userName, venta: activeKpi.sales, meta: activeKpi.goal }];
   // La gráfica vive directo sobre la card, en los colores del tema: nada de
   // cajas oscuras hardcodeadas en tema claro.
-  const tickFill = isDark ? "#8899BB" : "#64748B";
-  const gridStroke = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.07)";
-  const dotStroke = isDark ? "#1a2540" : "#FFFFFF";
-  return <><Card className="mb-3 p-3.5"><div className="mb-2.5 flex items-center justify-between"><div className="flex items-center gap-2"><TrendingUp className="text-volt" size={18} /><h2 className="text-lg font-semibold">Ventas {periodLabel === "semanal" ? "de la semana" : "del mes"}</h2></div><Badge>{progress}%</Badge></div><div className="h-44"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="kpiSales" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} /><stop offset="95%" stopColor="#2563EB" stopOpacity={0.03} /></linearGradient></defs><XAxis dataKey="name" tick={{ fill: tickFill, fontSize: 9 }} axisLine={false} tickLine={false} /><CartesianGrid strokeDasharray="3 3" stroke={gridStroke} /><Tooltip content={<ChartTooltip isDark={isDark} format={money} />} cursor={lineCursor(isDark)} /><Area type="monotone" dataKey="venta" stroke="#2563EB" strokeWidth={2.5} fill="url(#kpiSales)" dot={{ r: 4, fill: "#2563EB", stroke: dotStroke, strokeWidth: 1.5 }} activeDot={{ r: 6, fill: "#3B82F6", stroke: dotStroke, strokeWidth: 2 }} animationDuration={800} animationEasing="ease-out" animationBegin={0} /></AreaChart></ResponsiveContainer></div></Card><div className="grid grid-cols-2 gap-3"><StatCard compact label={`Venta ${periodLabel}`} value={money(activeKpi.sales)} detail="Acumulada" progress={progress} icon={<ShoppingBag size={15} />} /><StatCard compact label={`Meta ${periodLabel}`} value={money(activeKpi.goal)} detail="Suma de metas diarias" tone="sky" icon={<Target size={15} />} /><StatCard compact label="Cumplimiento" value={`${progress}%`} detail={`Periodo ${periodLabel}`} tone="purple" progress={progress} icon={<TrendingUp size={15} />} /><StatCard compact label="Transacciones" value={String(activeKpi.transactions)} detail="Tickets acumulados" tone="ember" icon={<Receipt size={15} />} /></div></>;
+  const tickFill = isDark ? "#9993B8" : "#736F89";
+  const gridStroke = isDark ? "rgba(255,255,255,0.08)" : "rgba(24,20,40,0.07)";
+  const dotStroke = isDark ? "#27213e" : "#FFFFFF";
+  return <><Card className="mb-3 p-3.5"><div className="mb-2.5 flex items-center justify-between"><div className="flex items-center gap-2"><TrendingUp className="text-volt" size={18} /><h2 className="text-lg font-semibold">Ventas {periodLabel === "semanal" ? "de la semana" : "del mes"}</h2></div><Badge>{progress}%</Badge></div><div className="h-44"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="kpiSales" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#794AE0" stopOpacity={0.35} /><stop offset="95%" stopColor="#794AE0" stopOpacity={0.03} /></linearGradient></defs><XAxis dataKey="name" tick={{ fill: tickFill, fontSize: 9 }} axisLine={false} tickLine={false} /><CartesianGrid strokeDasharray="3 3" stroke={gridStroke} /><Tooltip content={<ChartTooltip isDark={isDark} format={money} />} cursor={lineCursor(isDark)} /><Area type="monotone" dataKey="venta" stroke="#794AE0" strokeWidth={2.5} fill="url(#kpiSales)" dot={{ r: 4, fill: "#794AE0", stroke: dotStroke, strokeWidth: 1.5 }} activeDot={{ r: 6, fill: "#8C6BED", stroke: dotStroke, strokeWidth: 2 }} animationDuration={800} animationEasing="ease-out" animationBegin={0} /></AreaChart></ResponsiveContainer></div></Card><div className="grid grid-cols-2 gap-3"><StatCard compact label={`Venta ${periodLabel}`} value={money(activeKpi.sales)} detail="Acumulada" progress={progress} icon={<ShoppingBag size={15} />} /><StatCard compact label={`Meta ${periodLabel}`} value={money(activeKpi.goal)} detail="Suma de metas diarias" tone="sky" icon={<Target size={15} />} /><StatCard compact label="Cumplimiento" value={`${progress}%`} detail={`Periodo ${periodLabel}`} tone="purple" progress={progress} icon={<TrendingUp size={15} />} /><StatCard compact label="Transacciones" value={String(activeKpi.transactions)} detail="Tickets acumulados" tone="ember" icon={<Receipt size={15} />} /></div></>;
 }
 
 type RankMetricId = "venta" | "conversion" | "upt" | "ept";
@@ -668,11 +668,11 @@ function RankingView({ ranking, periodLabel, isAdvisor, currentUserId }: { ranki
       <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 22, right: 6, left: 6, bottom: 0 }} barCategoryGap="28%">
-            <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.06)"} vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(24,20,40,0.06)"} vertical={false} />
             <XAxis
               dataKey="name"
               tickFormatter={shortName}
-              tick={{ fill: isDark ? "#8899BB" : "#64748B", fontSize: 11 }}
+              tick={{ fill: isDark ? "#9993B8" : "#736F89", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               interval={0}
@@ -681,13 +681,13 @@ function RankingView({ ranking, periodLabel, isAdvisor, currentUserId }: { ranki
               content={<ChartTooltip isDark={isDark} format={(v) => (isAdvisor ? `${v}%` : metric.fmt(v))} />}
               cursor={barCursor(isDark)}
             />
-            <Bar dataKey="valor" fill="#2563EB" radius={[10, 10, 4, 4]} maxBarSize={54} animationDuration={800} animationEasing="ease-out">
+            <Bar dataKey="valor" fill="#794AE0" radius={[10, 10, 4, 4]} maxBarSize={54} animationDuration={800} animationEasing="ease-out">
               <LabelList
                 dataKey="valor"
                 position="top"
                 offset={8}
                 fontSize={11}
-                fill={isDark ? "#C7D2FE" : "#334155"}
+                fill={isDark ? "#D4CDFB" : "#403D53"}
                 formatter={(v) => (isAdvisor ? `${Number(v)}%` : metric.fmt(Number(v)))}
               />
             </Bar>

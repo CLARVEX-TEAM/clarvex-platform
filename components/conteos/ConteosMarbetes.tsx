@@ -121,7 +121,7 @@ export function ConteosMarbetesView({ desktop = false }: { desktop?: boolean }) 
         {/* Alta por rango */}
         <Card className="mb-3 p-4">
           <p className="mb-2 text-sm font-semibold text-ink">Dar de alta por rango</p>
-          <div className={`mb-2 flex rounded-full p-1 ${tono("bg-panel", "bg-slate-100 dark:bg-[#1a2540]")}`}>
+          <div className={`mb-2 flex rounded-full p-1 ${tono("bg-panel", "bg-slate-100 dark:bg-[#27213e]")}`}>
             {zones.map((z) => (
               <button key={z.id} type="button" onClick={() => setZone(z.id)} className={`min-h-9 flex-1 rounded-full text-xs font-semibold transition ${zone === z.id ? tono("bg-white text-ink shadow-sm dark:bg-panel", "bg-white text-ink shadow-sm dark:bg-slate-700") : "text-muted"}`}>
                 {z.label}

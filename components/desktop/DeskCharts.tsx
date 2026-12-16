@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 
 // La meta es una referencia neutra y usa un trazo discontinuo en ambos temas.
 const SERIES = {
-  dark: { sales: "#82AAFF", goal: "#a0a9bb", axis: "#a0a9bb", grid: "rgba(255,255,255,0.09)" },
-  light: { sales: "#1E5AE2", goal: "#68778f", axis: "#586578", grid: "rgba(21,25,32,0.09)" }
+  dark: { sales: "#AE9CF8", goal: "#a0a9bb", axis: "#a0a9bb", grid: "rgba(255,255,255,0.09)" },
+  light: { sales: "#7141D7", goal: "#76728d", axis: "#646177", grid: "rgba(21,25,32,0.09)" }
 };
 
 const compactMoney = new Intl.NumberFormat("es-MX", {

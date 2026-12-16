@@ -177,7 +177,7 @@ function ItemRow({ item, canUp, canDown, onRename, onRemove, onMove }: {
   const changed = label.trim() !== item.label && label.trim().length >= 2;
   return (
     <div className="flex items-center gap-2 py-2.5">
-      <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", item.kind === "scan" ? (compacto ? "bg-volt/10 text-volt" : "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-200") : "bg-panel text-muted")}>
+      <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", item.kind === "scan" ? (compacto ? "bg-volt/10 text-volt" : "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-200") : "bg-panel text-muted")}>
         {item.kind === "scan" ? <FileText size={14} /> : <ListChecks size={14} />}
       </span>
       <input

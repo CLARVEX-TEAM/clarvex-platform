@@ -30,7 +30,7 @@ export function FloatingActionButton({ href, onClick, icon: Icon = Plus, label }
      PLANO. Llevaba el brillo de `btn-sheen`, que recorría el botón solo sin que
      nadie lo tocara, y una sombra azul que teñía el papel blanco de debajo.
      Queda una sombra neutra, que es la que lo despega de la lista. */
-  const clases = "tappable fixed bottom-[calc(5rem+var(--safe-bottom))] left-4 z-20 flex min-h-12 items-center gap-2 overflow-hidden rounded-full bg-volt px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgb(20_21_26/0.16)] hover:bg-[#1D4ED8]";
+  const clases = "tappable fixed bottom-[calc(5rem+var(--safe-bottom))] left-4 z-20 flex min-h-12 items-center gap-2 overflow-hidden rounded-full bg-volt px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgb(20_21_26/0.16)] hover:bg-[#6935CD]";
   if (onClick) {
     return (
       <button type="button" onClick={onClick} className={clases}>

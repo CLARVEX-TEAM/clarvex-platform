@@ -36,7 +36,7 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
     : "No tienes turno asignado";
 
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+    <section className="mt-6 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">
         Mañana · {dia}
       </p>

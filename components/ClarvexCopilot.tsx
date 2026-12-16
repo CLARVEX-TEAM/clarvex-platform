@@ -216,7 +216,7 @@ export function ClarvexCopilot() {
         <motion.button
           onClick={() => setIsOpen(true)}
           aria-label="Abrir Clarvex Copilot"
-          className="flex size-14 items-center justify-center rounded-full shadow-[0_8px_24px_rgba(37,99,235,0.35)] transition-shadow hover:shadow-[0_10px_32px_rgba(37,99,235,0.45)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2"
+          className="flex size-14 items-center justify-center rounded-full shadow-[0_8px_24px_rgba(121,74,224,0.35)] transition-shadow hover:shadow-[0_10px_32px_rgba(121,74,224,0.45)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2"
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
         >
@@ -368,7 +368,7 @@ export function ClarvexCopilot() {
                 <button
                   type="submit"
                   disabled={!input.trim() || loading}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-volt text-white transition-all hover:bg-[#1D4ED8] active:scale-95 disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-volt text-white transition-all hover:bg-[#6935CD] active:scale-95 disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" />
                 </button>

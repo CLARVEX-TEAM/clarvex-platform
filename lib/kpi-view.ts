@@ -66,8 +66,8 @@ export const METRIC_CONFIG: Record<string, MetricConfig> = {
 export const METRIC_ACCENT: Record<string, { chip: string; spark: string }> = {
   // bg-accent/text-accent en vez de volt: dentro del escritorio resuelven al
   // acento aclarado (7.23:1 sobre el lienzo oscuro); fuera, el valor de reserva
-  // de tailwind.config es exactamente #2563EB, así que el móvil no cambia.
-  upt:         { chip: "bg-accent/10 text-accent",   spark: "#2563EB" },
+  // de tailwind.config es exactamente #794AE0, así que el móvil no cambia.
+  upt:         { chip: "bg-accent/10 text-accent",   spark: "#794AE0" },
   aur:         { chip: "bg-sky/10 text-sky",         spark: "#0EA5E9" },
   ept:         { chip: "bg-purple/10 text-purple",   spark: "#4F46E5" },
   conversion:  { chip: "bg-ember/10 text-ember",     spark: "#F59E0B" },

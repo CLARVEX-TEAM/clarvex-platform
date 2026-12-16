@@ -36,7 +36,7 @@ export function TarjetaTienda({ datos, esGerencia, meta = 0 }: { meta?: number; 
      */
     if (!esGerencia) return null;
     return (
-      <section className="mt-4 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+      <section className="mt-4 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
         <Encabezado />
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Esperando la primera captura de ventas de hoy.
@@ -63,7 +63,7 @@ export function TarjetaTienda({ datos, esGerencia, meta = 0 }: { meta?: number; 
   const mayor = Math.max(...datos.personas.map((persona) => persona.venta), 0);
 
   return (
-    <section className="mt-4 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(15_23_42/0.04)]">
+    <section className="mt-4 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
       <div className="flex items-center justify-between gap-3">
         <Encabezado />
         {avance !== null ? (

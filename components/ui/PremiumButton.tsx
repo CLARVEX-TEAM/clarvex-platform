@@ -48,7 +48,7 @@ export function PremiumButton({
       className={cn(
         "app-btn tappable relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full border px-4 text-sm font-semibold tracking-[-0.01em] focus:outline-hidden focus-visible:ring-4 focus-visible:ring-volt/40 disabled:cursor-not-allowed",
         pwa ? "disabled:opacity-65" : "disabled:opacity-55",
-        variant === "primary" && "app-btn-primary border-volt bg-volt text-white hover:bg-[#1D4ED8]",
+        variant === "primary" && "app-btn-primary border-volt bg-volt text-white hover:bg-[#6935CD]",
         variant === "success" && "border-mint bg-mint text-white",
         variant === "danger" && "border-orchid/40 bg-card text-orchid hover:bg-orchid/6",
         variant === "glass" && "border-volt/35 bg-card text-volt hover:bg-volt/6",

@@ -201,7 +201,7 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
 
             {/* Zona + escáner */}
             <div className="mb-3 flex items-center gap-1.5">
-              <div className={`flex min-w-0 flex-1 rounded-full p-1 ${tono("bg-panel", "bg-slate-100 dark:bg-[#1a2540]")}`}>
+              <div className={`flex min-w-0 flex-1 rounded-full p-1 ${tono("bg-panel", "bg-slate-100 dark:bg-[#27213e]")}`}>
                 {(["PISO", "BODEGA"] as const).map((z) => (
                   <button
                     key={z}
@@ -218,7 +218,7 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
                   type="button"
                   onClick={() => setScanning(true)}
                   aria-label="Escanear marbete"
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-volt text-white shadow-[0_6px_16px_rgb(37_99_235/0.3)] transition active:scale-95"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-volt text-white shadow-[0_6px_16px_rgb(121_74_224/0.3)] transition active:scale-95"
                 >
                   <ScanLine size={19} />
                 </button>
@@ -364,7 +364,7 @@ function LivePresence({ present }: { present: Array<{ userId: string; userName: 
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 24, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className="flex items-center gap-2.5 rounded-full border border-line bg-card/95 py-1.5 pl-1.5 pr-3.5 shadow-[0_8px_24px_rgb(15_23_42/0.14)] backdrop-blur-xl"
+              className="flex items-center gap-2.5 rounded-full border border-line bg-card/95 py-1.5 pl-1.5 pr-3.5 shadow-[0_8px_24px_rgb(24_20_40/0.14)] backdrop-blur-xl"
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-volt text-xs font-semibold text-white">
                 {first.slice(0, 2).toUpperCase()}
@@ -573,7 +573,7 @@ function CaptureSheet({ countId, tag, entry, isOpen, onClose, onSaved }: {
               enterKeyHint="done"
               placeholder="0"
               aria-label={`Piezas del marbete ${tag.number}`}
-              className={`mt-3 min-h-16 w-full rounded-2xl border border-line px-4 text-center text-3xl font-semibold tabular-nums text-ink outline-hidden focus:border-volt ${tono("bg-volt/10", "bg-blue-50 dark:bg-[#1a2540]")}`}
+              className={`mt-3 min-h-16 w-full rounded-2xl border border-line px-4 text-center text-3xl font-semibold tabular-nums text-ink outline-hidden focus:border-volt ${tono("bg-volt/10", "bg-violet-50 dark:bg-[#27213e]")}`}
             />
             {error && <p className={`mt-1.5 text-xs font-semibold ${tono("text-orchid", "text-red-500")}`}>{error}</p>}
             <button
@@ -755,7 +755,7 @@ function ManagerPanel({ countId, count, isOpen, canDelete, onChanged, onToggleSt
       <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-3">
         <a
           href={`/api/conteos/${countId}/export`}
-          className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition active:scale-95 ${tono("border border-volt/35 bg-card text-volt", "bg-blue-500/10 text-blue-600 dark:text-blue-400")}`}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition active:scale-95 ${tono("border border-volt/35 bg-card text-volt", "bg-violet-500/10 text-violet-600 dark:text-violet-400")}`}
         >
           <Download size={14} /> Mesa de control (Excel)
         </a>

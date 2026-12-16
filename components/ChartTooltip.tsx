@@ -38,7 +38,7 @@ export function ChartTooltip({ active, payload, label, isDark, format, caption }
     <div
       className={cn(
         "pointer-events-none max-w-56 rounded-lg px-2.5 py-1.5 text-[12px] leading-none shadow-lg",
-        isDark ? "bg-[#0f1729]/95 text-white ring-1 ring-white/12" : "bg-white/97 text-ink ring-1 ring-line"
+        isDark ? "bg-[#181427]/95 text-white ring-1 ring-white/12" : "bg-white/97 text-ink ring-1 ring-line"
       )}
     >
       <span className="font-semibold tabular-nums">{value}</span>
@@ -62,7 +62,7 @@ export function barCursor(isDark: boolean) {
 
 /** Cursor para gráficas de líneas y áreas: una guía fina, no un bloque. */
 export function lineCursor(isDark: boolean) {
-  return { stroke: isDark ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.18)", strokeWidth: 1 };
+  return { stroke: isDark ? "rgba(255,255,255,0.22)" : "rgba(24,20,40,0.18)", strokeWidth: 1 };
 }
 
 /**

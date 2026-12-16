@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaClarvex } from "@/components/MarcaClarvex";
 import { useEffect, useState } from "react";
 
 /**
@@ -52,7 +53,7 @@ export default function ResetPage() {
       <div>
         <div className="mx-auto mb-5 size-10 animate-spin rounded-full border-2 border-white/20 border-t-white" />
         <p className="text-base font-semibold text-ink">{status}</p>
-        <p className="mt-2 text-sm text-muted">CLARVEX Team</p>
+        <MarcaClarvex alto={16} className="mx-auto mt-4 text-muted" />
       </div>
     </main>
   );

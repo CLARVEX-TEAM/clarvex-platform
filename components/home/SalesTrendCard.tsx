@@ -29,8 +29,8 @@ export function SalesTrendCard({ points, title = "Tendencia de venta" }: { point
             <ComposedChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
               <defs>
                 <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity={0.14} />
-                  <stop offset="100%" stopColor="#2563EB" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#794AE0" stopOpacity={0.14} />
+                  <stop offset="100%" stopColor="#794AE0" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="rgb(var(--ch-line))" vertical={false} />
@@ -44,7 +44,7 @@ export function SalesTrendCard({ points, title = "Tendencia de venta" }: { point
                   return date ? new Date(`${date}T00:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "UTC" }) : String(label);
                 }}
               />
-              <Area type="monotone" dataKey="sales" stroke="#2563EB" fill="url(#trendFill)" strokeWidth={2.2} animationDuration={700} />
+              <Area type="monotone" dataKey="sales" stroke="#794AE0" fill="url(#trendFill)" strokeWidth={2.2} animationDuration={700} />
               <Line type="monotone" dataKey="goal" stroke="rgb(var(--ch-muted))" strokeDasharray="4 3" strokeWidth={1.5} dot={false} animationDuration={700} />
             </ComposedChart>
           </ResponsiveContainer>
