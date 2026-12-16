@@ -5,7 +5,7 @@ import { AppFrame, AppHeader } from "@/components/ui";
 import { ConteoDetailView } from "@/components/conteos/ConteoDetail";
 
 export default function ConteoDetallePage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>()!;
   return (
     <>
       <AppHeader title="Conteo" subtitle="Captura por marbete" backHref="/conteos" />

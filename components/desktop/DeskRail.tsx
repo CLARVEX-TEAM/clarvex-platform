@@ -30,7 +30,7 @@ type Props = {
 export function DeskRail({
   user, pinned, onTogglePin, onOpenPalette, onRelock, onLogout, onSwitchToMobile
 }: Props) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const roleLabel = user.role === "GERENTE" ? "Gerente" : user.role === "SUBGERENTE" ? "Subgerente" : "";
 
   return (

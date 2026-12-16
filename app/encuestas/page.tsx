@@ -24,7 +24,7 @@ function EncuestasContent() {
   const [answers, setAnswers] = useState<Record<string, Record<string, { rating?: number; text?: string }>>>({});
   const [sendingId, setSendingId] = useState<string | null>(null);
   // `?encuesta=<id>`: lo pone el aviso para llevar a ESA encuesta y no a la lista.
-  const focusId = useSearchParams().get("encuesta");
+  const focusId = useSearchParams()!.get("encuesta");
 
   // Al llegar desde el aviso, traer la encuesta a la vista. Con varias en la
   // lista, aterrizar arriba del todo obliga a buscarla a mano.

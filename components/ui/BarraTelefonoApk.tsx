@@ -85,7 +85,7 @@ export function BarraTelefonoApk() {
   // decide con la MISMA bandera que usa `accesosPara`, para que la barra y el
   // catálogo no puedan contradecirse.
   const [puedeKpis, setPuedeKpis] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const reduce = useReducedMotion();
 
   useEffect(() => {
