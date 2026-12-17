@@ -1,5 +1,6 @@
 "use client";
 
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
@@ -168,6 +169,7 @@ export default function AdvisorDashboard() {
           lastUpdated={lastUpdated} onLogout={handleLogout} />
         <AppFrame>
           <div className="space-y-4">
+            <NocheDeTienda nombre={user.name} />
             <AccesoAConteos />
             <UniformToday />
             <QuickActions variant="advisor" knownKpisEnabled={false} />
@@ -382,6 +384,7 @@ export default function AdvisorDashboard() {
           </Card>
         </BlurFade>
 
+        <NocheDeTienda nombre={user.name} />
         <motion.div {...cardAnim(0.12)} className="mt-3">
           <PaceCard sales={daily.dailySales} goal={daily.dailyGoal} userId={user.id} />
         </motion.div>

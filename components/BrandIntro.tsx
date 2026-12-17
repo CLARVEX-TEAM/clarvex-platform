@@ -2,9 +2,11 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { MarcaClarvex } from "./MarcaClarvex";
+import { useTemporada } from "@/components/campana/useTemporada";
 import styles from "./BrandIntro.module.css";
 
 export function BrandIntro({ splash = false }: { splash?: boolean }) {
+  const fecha = useTemporada();
   const [play, setPlay] = useState(false);
 
   useLayoutEffect(() => {
@@ -27,11 +29,13 @@ export function BrandIntro({ splash = false }: { splash?: boolean }) {
   return (
     <div
       className={splash ? styles.splash : styles.header}
+      data-temporada={fecha || undefined}
       data-playing={play || undefined}
       onAnimationEnd={splash ? (event) => {
         if (event.target === event.currentTarget && !event.nativeEvent.pseudoElement) setPlay(false);
       } : undefined}
     >
+      {fecha && <span aria-hidden="true" className={styles.paisaje} />}
       <MarcaClarvex alto={48} className={styles.word} />
     </div>
   );

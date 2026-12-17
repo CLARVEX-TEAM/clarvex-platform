@@ -1,0 +1,95 @@
+/* Noche de tienda. Las ilustraciones son decorativas y nunca reciben toques.
+   El calendario y la lista de rutas se aplican en AppChrome. */
+@media screen {
+  html[data-noche-tienda] {
+    & :is(.app-header, .home-header)::after,
+    & .desk-cabecera::before {
+      content: "";
+      display: block;
+      pointer-events: none;
+      background: url("/branding/serie.svg") center / 100% 100% no-repeat;
+      height: 30px;
+      max-width: 528px;
+      margin: 4px auto -5px;
+    }
+
+    & .desk-cabecera::before {
+      display: none;
+    }
+
+    /* En escritorio, la serie se cuelga en el espacio entre título y controles. */
+    @media (min-width: 1280px) {
+      & .desk-cabecera::before {
+        display: block;
+        order: 1;
+        flex: 0 1 20vw;
+        max-width: 350px;
+        align-self: flex-start;
+        margin: 0;
+      }
+      & .desk-cabecera > div:last-child { order: 2; }
+    }
+
+    & :is(.titulo-accesos, .titulo-mes)::after,
+    & .estado-vacio-icono::before {
+      content: "";
+      display: inline-block;
+      pointer-events: none;
+      width: 32px;
+      height: 21px;
+      margin-left: 8px;
+      vertical-align: middle;
+      background: url("/branding/acebo.svg") center / contain no-repeat;
+    }
+    & .estado-vacio-icono { position: relative; }
+    & .estado-vacio-icono::before {
+      position: absolute;
+      right: -9px;
+      top: -9px;
+      transform: rotate(25deg);
+    }
+
+    & a[data-inicio] { position: relative; }
+    & a[data-inicio]::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      width: 23px;
+      height: 15px;
+      background: url("/branding/gorro.svg") center / contain no-repeat;
+      transform: translateX(-45%) rotate(13deg);
+    }
+
+    /* Reservamos sitio debajo de los datos, incluso con cifras largas. */
+    & .app-frame :is(.papel-hero, .paisaje-jornada) {
+      background: radial-gradient(ellipse at 90% 120%, #7950c3, transparent 63%),
+        linear-gradient(125deg, #241544, #52358b);
+    }
+    & .app-frame .paisaje-jornada {
+      padding-bottom: clamp(54px, 15vw, 76px);
+    }
+    & .paisaje-jornada::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(48px, 13vw, 68px);
+      background: url("/branding/villa.svg") center bottom / 100% 100% no-repeat;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-noche-tienda] :is(.app-header, .home-header)::after,
+    html[data-noche-tienda] .desk-cabecera::before {
+      animation: encender-serie 1.6s ease-in-out 2;
+    }
+  }
+}
+@keyframes encender-serie {
+  0%, 100% { opacity: 1; }
+  40% { opacity: .66; }
+  65% { opacity: .98; }
+  75% { opacity: .83; }
+}

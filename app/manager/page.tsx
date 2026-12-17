@@ -1,5 +1,6 @@
 "use client";
 
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
 import { TuOpinion } from "@/components/feedback/TuOpinion";
@@ -257,6 +258,7 @@ export default function ManagerDashboard() {
           delay={0.08}
         />
 
+        <NocheDeTienda nombre={manager?.name} />
         <BuenFinBanner />
 
         <div className="mt-3">

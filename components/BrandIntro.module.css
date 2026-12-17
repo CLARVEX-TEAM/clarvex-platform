@@ -93,3 +93,48 @@
   0%, 82% { transform: none; }
   100% { transform: scale(1.05); }
 }
+
+/* La cabecera comparte altura con el acceso habitual. La escena no ocupa espacio. */
+:is(.splash, .header)[data-temporada] {
+  color: white;
+  background: #1b1035;
+}
+:is(.splash, .header)[data-temporada]::before {
+  background: url("/branding/cielo-navidad.svg") center top / contain no-repeat;
+  inset: var(--safe-top, 0px) 0 auto;
+  height: 23%;
+  opacity: 1;
+  mask-image: none;
+}
+.header[data-temporada]::before { height: 17%; }
+.header[data-temporada] .word { position: relative; bottom: 10%; }
+.paisaje {
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 max(3%, var(--safe-bottom, 0px));
+  height: 32%;
+  z-index: -1;
+  background: url("/branding/tienda-navidad.svg") center bottom / contain no-repeat;
+  max-width: 510px;
+  margin: auto;
+}
+.header .paisaje { bottom: 25px; height: 40%; }
+.header .paisaje::after { top: -12%; }
+.paisaje::after {
+  content: "";
+  position: absolute;
+  inset: -45% 0 0;
+  background: radial-gradient(circle, white 1.3px, transparent 1.8px) 0 0 / 49px 43px,
+    radial-gradient(circle, #d3c3ff 1px, transparent 1.5px) 6px 18px / 67px 59px;
+  opacity: .7;
+}
+@media (max-height: 520px) {
+  .header .paisaje { display: none; }
+  .header[data-temporada] .word { bottom: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-playing] .paisaje { animation: encender 900ms ease-out both; }
+  [data-playing] .paisaje::after { animation: nevar 1800ms ease-out both; }
+}
+@keyframes nevar { from { background-position: -9px -34px, 11px -12px; opacity: 0; } }
+@keyframes encender { from { filter: brightness(.55); } }

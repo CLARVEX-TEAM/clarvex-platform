@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useTemporada } from "@/components/campana/useTemporada";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/ui";
 import { showsBottomNav } from "@/lib/rutas-telefono";
@@ -34,6 +36,18 @@ export { ROUTES_WITH_NAV, showsBottomNav } from "@/lib/rutas-telefono";
 
 export function AppChrome() {
   const pathname = usePathname() ?? "";
-  if (!showsBottomNav(pathname)) return null;
+  const movil = showsBottomNav(pathname);
+  const fecha = useTemporada();
+  const decorar = Boolean(fecha) && (movil || pathname === "/escritorio" || pathname.startsWith("/escritorio/"));
+
+  // Una sola marca para el contenido y la barra flotante, que viven en ramas distintas.
+  useEffect(() => {
+    if (!decorar) return;
+    const raiz = document.documentElement;
+    raiz.setAttribute("data-noche-tienda", "");
+    return () => raiz.removeAttribute("data-noche-tienda");
+  }, [decorar]);
+
+  if (!movil) return null;
   return <BottomNav />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarClock, Cake, CircleAlert, Megaphone, Radio, Store } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BuenFinBanner } from "@/components/campana/BuenFinBanner";
@@ -54,6 +55,7 @@ export default function EscritorioDashboard() {
         </div>
       </div>
 
+      <NocheDeTienda nombre={name} />
       <BuenFinBanner variante="amplia" />
 
       {error && <div className={styles.stale} role="status">Mostrando la última carga. <button type="button" onClick={() => void reload()}>Reintentar</button></div>}
