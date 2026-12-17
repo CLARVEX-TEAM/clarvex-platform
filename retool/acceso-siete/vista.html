@@ -63,6 +63,7 @@
       const dia = /* DIA */;
       const abierto = boton.getAttribute("aria-expanded") === "true";
       titulo.className = "siete-" + dia + (abierto ? " correo-abierto" : " bienvenida");
+      titulo.classList.toggle("noche-tienda", Boolean(/* FIESTAS */));
       boton.textContent = abierto ? "{{ cerrar }}" : "{{ abrir }}";
       for (const id of boton.getAttribute("aria-controls").split(" ")) document.getElementById(id).hidden = !abierto;
     }

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, Shirt } from "lucide-react";
 import { ShineBorder } from "@/components/externos/shine-border";
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { ClimaChip } from "@/components/my-day/ClimaIntro";
 import type { Clima } from "@/lib/clima";
 import { money } from "@/lib/format";
@@ -124,6 +125,7 @@ function Barra({ avance, tono = "volt" }: { avance: number; tono?: "volt" | "min
 
 export function ResumenDelDia({
   nombre,
+  fechaVenta,
   appVersion,
   shift,
   attendance,
@@ -133,6 +135,7 @@ export function ResumenDelDia({
   intro
 }: {
   nombre: string;
+  fechaVenta?: string;
   appVersion: string;
   shift: Turno;
   attendance: Asistencia;
@@ -185,14 +188,21 @@ export function ResumenDelDia({
 
   return (
     <header className="pt-1">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-[25px] font-semibold tracking-[-0.02em] text-ink">
-            {saludo}, {nombre}
-          </h1>
-          {clima ? <div className="mt-1.5"><ClimaChip clima={clima} /></div> : null}
+      <NocheDeTienda
+        nombre={nombre}
+        rendimiento={performance}
+        fechaVenta={fechaVenta}
+        clima={clima && <ClimaChip clima={clima} />}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-[25px] font-semibold tracking-[-0.02em] text-ink">
+              {saludo}, {nombre}
+            </h1>
+            {clima ? <div className="mt-1.5"><ClimaChip clima={clima} /></div> : null}
+          </div>
         </div>
-      </div>
+      </NocheDeTienda>
 
       {/*
         El bloque que manda, con el degradado del LOGOTIPO y su marca de agua.

@@ -20,8 +20,19 @@ function cambiar(texto: string, patron: RegExp, valor: string) {
 
 export function adaptarPagina(pagina: string, titulo: string) {
   if (!pagina.includes("/auth/login") || !pagina.includes('id="LoginWithGoogleButton"') ||
-      !pagina.includes('id="LoginForm"') || pagina.includes('id="accesoCorreo"')) {
+      !pagina.includes('id="LoginForm"')) {
     throw new Error("Se requiere la plantilla original de acceso con Google y recuperación.");
+  }
+
+  // En la versión pública ya existe el botón. Solo actualizamos el título.
+  if (pagina.includes('id="accesoCorreo"')) {
+    if (!pagina.includes('<ToggleButton') || !pagina.includes('correo-abierto')) {
+      throw new Error("No se reconoce el control de correo de La tienda.");
+    }
+    const bloque = /<Text\s+id="FormTitle"[\s\S]*?\/>/;
+    const original = pagina.match(bloque)?.[0] ?? "";
+    const nuevo = cambiar(original, /value=\{[\s\S]*?\}(?=\s+verticalAlign=)/, "value={" + JSON.stringify(titulo) + "}");
+    return cambiar(pagina, bloque, nuevo);
   }
 
   // Admite la versión inicial y la versión Siete ya instalada.
@@ -47,6 +58,7 @@ export function adaptarPagina(pagina: string, titulo: string) {
 
 export function adaptarPosiciones(original: string) {
   const elementos = JSON.parse(original);
+  if (elementos.accesoCorreo?.container === "LoginForm") return original;
   if (elementos.text1?.container !== "LoginForm" || elementos.text2?.container !== "LoginForm" ||
       !elementos.ErrorAlert || elementos.accesoCorreo) {
     throw new Error("La distribución de la plantilla ha cambiado.");

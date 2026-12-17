@@ -50,3 +50,10 @@ test("El botón de correo usa el ancho del formulario y recuperación queda al f
   assert.deepEqual(nueva.EmailInput, origen.EmailInput);
   assert.throws(() => adaptarPosiciones("{}"));
 });
+
+test("Actualizar La tienda solo sustituye el título y conserva las posiciones", () => {
+  const actual = adaptarPagina(acceso, "correo-abierto");
+  assert.equal(adaptarPagina(actual, "noche-tienda"), actual.replace("correo-abierto", "noche-tienda"));
+  const posiciones = JSON.stringify({ accesoCorreo: { container: "LoginForm" }, text1: {} });
+  assert.equal(adaptarPosiciones(posiciones), posiciones);
+});

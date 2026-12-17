@@ -2,9 +2,11 @@
 
 import { useEffect, useEffectEvent } from "react";
 import { ClarvexIcon } from "@/components/ClarvexIcon";
+import { useTemporada } from "@/components/campana/useTemporada";
 import styles from "./PinSuccess.module.css";
 
 export function PinSuccess({ name, onDone }: { name: string; onDone: () => void }) {
+  const fecha = useTemporada();
   const firstName = name.trim().split(/\s+/)[0];
   const finish = useEffectEvent(onDone);
 
@@ -15,7 +17,7 @@ export function PinSuccess({ name, onDone }: { name: string; onDone: () => void 
   }, []);
 
   return (
-    <main className={styles.screen}>
+    <main className={styles.screen} data-temporada={fecha || undefined}>
       <div className={styles.art} aria-hidden="true">
         <ClarvexIcon size={128} />
         <ClarvexIcon size={128} />

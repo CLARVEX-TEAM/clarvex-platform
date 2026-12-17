@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ShoppingBag, TicketCheck } from "lucide-react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { ShineBorder } from "@/components/externos/shine-border";
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { ClimaChip } from "@/components/my-day/ClimaIntro";
 import type { Clima } from "@/lib/clima";
 import { money } from "@/lib/format";
@@ -54,6 +55,7 @@ function Kpi({ label, value, detail, icon }: { label: string; value: number; det
 
 export function ResumenDelDia({
   nombre,
+  fechaVenta,
   shift,
   attendance,
   performance,
@@ -62,6 +64,7 @@ export function ResumenDelDia({
   intro
 }: {
   nombre: string;
+  fechaVenta?: string;
   shift: Turno;
   attendance: Asistencia;
   performance: Rendimiento;
@@ -92,13 +95,20 @@ export function ResumenDelDia({
 
   return (
     <header className="pt-1">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold tracking-[-0.03em] text-ink">{saludo}, {nombre}</h1>
-          <p className="mt-1 text-sm text-muted">{momento === "libre" ? "Tu día, sin prisa" : "Así va tu jornada"}</p>
+      <NocheDeTienda
+        nombre={nombre}
+        rendimiento={performance}
+        fechaVenta={fechaVenta}
+        clima={clima && <ClimaChip clima={clima} />}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-semibold tracking-[-0.03em] text-ink">{saludo}, {nombre}</h1>
+            <p className="mt-1 text-sm text-muted">{momento === "libre" ? "Tu día, sin prisa" : "Así va tu jornada"}</p>
+          </div>
+          {clima ? <div className="shrink-0"><ClimaChip clima={clima} /></div> : null}
         </div>
-        {clima ? <div className="shrink-0"><ClimaChip clima={clima} /></div> : null}
-      </div>
+      </NocheDeTienda>
 
       <section className="relative mt-4 overflow-hidden rounded-2xl bg-[#6443b5] p-5 text-white shadow-[0_8px_24px_rgb(100_67_181/0.20)]" aria-label="Resumen de venta">
         <ShineBorder borderWidth={1} duration={16} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />

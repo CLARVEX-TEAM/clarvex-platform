@@ -1,5 +1,6 @@
 "use client";
 
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -428,8 +429,10 @@ export default function MyDayPage() {
           </div>
         ) : null}
 
+        {!showSales && <NocheDeTienda nombre={firstName} />}
         {showSales ? <ResumenDelDia
           nombre={firstName}
+          fechaVenta={offline ? undefined : data.date}
           shift={data.shift}
           attendance={data.attendance}
           performance={data.performance}

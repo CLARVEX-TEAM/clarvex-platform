@@ -25,6 +25,41 @@
     --google: #fbfaf7;
     --sobre-google: var(--tinta);
   }
+  ._retool-LoginForm .retool-grid-content::before { --marca: var(--marca-oscura); }
+}
+.presentation-canvas:has(._retool-LoginForm .noche-tienda) {
+    --papel: var(--tinta);
+    --texto: white;
+    --pista: #d7ceeb;
+    --enlace: var(--lila);
+    --campo: #30214f;
+    --borde: #a291c4;
+    --error: #ffb4c3;
+    --google: #fbfaf7;
+    --sobre-google: var(--tinta);
+}
+._retool-LoginForm:has(.noche-tienda) .retool-grid-content::before { --marca: var(--marca-oscura); }
+._retool-LoginForm:has(.noche-tienda) .retool-grid-content::after { --tienda: var(--punto, none), /* ESCAPARATE */; }
+@media (min-height: 640px) {
+  ._retool-LoginForm:has(.noche-tienda.bienvenida) .retool-grid-content::before {
+    padding-top: 55px;
+    box-sizing: content-box;
+    background-image: /* CIELO */, var(--marca);
+    background-size: 100% auto, 100% auto;
+    background-position: center top, center bottom;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ._retool-LoginForm:has(.noche-tienda) .retool-grid-content::after {
+    animation: encender-tienda 950ms ease-out both;
+    background-image: radial-gradient(circle, white 1px, transparent 1.6px), var(--tienda);
+    background-size: 53px 41px, contain, contain;
+    background-repeat: repeat, no-repeat, no-repeat;
+  }
+}
+@keyframes encender-tienda {
+  from { filter: brightness(.55); background-position: center -30px, center, center; }
+  to { filter: brightness(1); background-position: center 0, center, center; }
 }
 
 /* El formulario ya lleva el logo dinámico. Evitar una segunda franja de marca. */
@@ -111,14 +146,16 @@ html body .presentation-container .retool-canvas-container .presentation-canvas.
 ._retool-LoginForm .retool-grid-content::after {
   content: "";
   flex: none;
-  background: center / contain no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
 }
 ._retool-LoginForm .retool-grid-content::before {
   order: -2;
   width: min(72%, 242px);
   aspect-ratio: 5;
   margin-bottom: clamp(16px, 4.5vh, 42px);
-  background-image: var(--marca);
+  background-image: var(--marca, var(--marca-clara));
 }
 ._retool-LoginForm .retool-grid-content::after {
   order: -1;

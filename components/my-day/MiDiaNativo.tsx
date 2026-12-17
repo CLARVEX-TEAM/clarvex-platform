@@ -1,5 +1,6 @@
 "use client";
 
+import { NocheDeTienda } from "@/components/campana/NocheDeTienda";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -439,8 +440,10 @@ export default function MyDayPage() {
           pequeño, y el bloque azul salía mucho más alto que cualquier recuadro
           de la pantalla.
         */}
+        {!showSales && <NocheDeTienda nombre={firstName} />}
         {showSales ? <ResumenDelDia
           nombre={firstName}
+          fechaVenta={offline ? undefined : data.date}
           appVersion={data.device.appVersion}
           shift={data.shift}
           attendance={data.attendance}

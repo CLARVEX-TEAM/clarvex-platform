@@ -2,6 +2,7 @@
  * Borrador local. No abre Retool, no toca las acciones del formulario ni publica.
  * pnpm exec tsx retool/acceso-siete/generar.ts [directorio de exportación clásica]
  */
+import { temporada } from "../../lib/navidad";
 import { abrir, cerrar, adaptarPagina, adaptarPosiciones } from "./plantilla";
 import fs from "node:fs";
 import path from "node:path";
@@ -60,26 +61,39 @@ guardar("retool-favicon.ico", Buffer.concat([ico, favicon]));
 
 // La expresión de FormTitle se evalúa al abrir la página, nunca al generar el paquete.
 const calcular = `(${diaDeMarca.toString()})()`;
-const titulo = `<h3 class='siete-{{ ${calcular} }} {{ accesoCorreo.value ? "correo-abierto" : "bienvenida" }}'>¡Qué gusto verte!</h3><p>Elige cómo entrar a Clarvex One.</p>`;
+const fiestas = `(${temporada.toString()})()`;
+const titulo = `<h3 class='siete-{{ ${calcular} }} {{ ${fiestas} ? "noche-tienda" : "" }} {{ accesoCorreo.value ? "correo-abierto" : "bienvenida" }}'>¡Qué gusto verte!</h3><p>Elige cómo entrar a Clarvex One.</p>`;
 guardar("FormTitle.html", titulo);
 const tienda = fs.readFileSync(path.join(src, "tienda.svg"), "utf8");
 const fondo = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 const dias = [-1, ...LETRAS.keys()];
+
+// El punto del letrero cambia sin repetir el escaparate navideño siete veces.
+function puntoDelLetrero(i: number) {
+  const punto = PUNTOS_DEL_SIETE[i];
+  if (!punto) return "none";
+  return fondo(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 246"><circle cx="${356 + punto.x * .055}" cy="${152.5 + punto.y * .055}" r="1.5" fill="${MARCA.hoy}"/></svg>`);
+}
 
 function reglas(claro: boolean) {
   return dias.map(i => {
     const selector = i < 0 ? "" : `:has(.siete-${i})`;
     const ilustracion = tienda.replace("<!-- SIETE -->",
       `<g transform="translate(356 152.5) scale(.055)" stroke="none">${puntosDelDia(i)}</g>`);
-    const arte = claro ? `--tienda: ${fondo(ilustracion)};` : "";
-    return `._retool-LoginForm${selector} { --marca: ${fondo(logo(i, claro))}; ${arte} }`;
+    const arte = claro ? `--tienda: ${fondo(ilustracion)}; --punto: ${puntoDelLetrero(i)};` : "";
+    const variable = claro ? "--marca-clara" : "--marca-oscura";
+    return `._retool-LoginForm${selector} { ${variable}: ${fondo(logo(i, claro))}; ${arte} }`;
   }).join("\n");
 }
-const css = fs.readFileSync(path.join(src, "acceso.css"), "utf8") +
-  `\n${reglas(true)}\n@media (prefers-color-scheme: dark) {\n${reglas(false)}\n}\n`;
+const navidad = (nombre: string) => fondo(fs.readFileSync("public/branding/" + nombre + "-navidad.svg", "utf8"));
+const css = fs.readFileSync(path.join(src, "acceso.css"), "utf8")
+  .replace("/* ESCAPARATE */", () => navidad("tienda"))
+  .replace("/* CIELO */", () => navidad("cielo")) +
+  `\n${reglas(true)}\n${reglas(false)}\n`;
 guardar("Siete.css", css);
 const demo = fs.readFileSync(path.join(src, "vista.html"), "utf8")
   .replace("/* ESTILOS */", () => css)
+  .replace("/* FIESTAS */", () => fiestas)
   .replace("/* DIA */", () => calcular)
   .replace("<!-- TITULO -->", () => titulo.replace(/class='[^']*'/, 'class="bienvenida"'))
   .replaceAll("{{ abrir }}", abrir)

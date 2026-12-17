@@ -28,6 +28,7 @@ test("la cabecera se anima una sola vez por sesión", async ({ page }) => {
 });
 
 test("el acceso usa la cabecera del tema aun sin animaciones", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-30T18:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/login");
   await expect(page.getByLabel("Número de empleado")).toBeEditable();

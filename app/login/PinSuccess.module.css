@@ -72,3 +72,33 @@
 }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+.screen[data-temporada] {
+  --base: #1b1035;
+  color: white;
+  isolation: isolate;
+}
+.screen[data-temporada] .message p { color: #c9b6ff; }
+.screen[data-temporada]::before,
+.screen[data-temporada]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: var(--safe-top, 0px) 0 auto;
+  height: min(18%, 112px);
+  background: url("/branding/cielo-navidad.svg") center top / contain no-repeat;
+}
+.screen[data-temporada]::after {
+  inset: auto 0 var(--safe-bottom, 0px);
+  background: radial-gradient(circle, #c9b6ff 1px, transparent 1.6px) 0 0 / 65px 39px,
+    radial-gradient(80% 46% at 20% 129%, #c9b6ff 98%, transparent 100%),
+    radial-gradient(80% 50% at 85% 119%, #7046b8 98%, transparent 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-temporada]::after { animation: copos 460ms ease-out both; }
+}
+@keyframes copos { from { background-position: 0 -16px, 0 0, 0 0; opacity: 0; } }
+@media (max-height: 410px) {
+  .screen[data-temporada]::before, .screen[data-temporada]::after { display: none; }
+}
