@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildRetailMonths, periodDateKey } from "../lib/kpi-period";
+import { retailMonthBoundsFor } from "../lib/report-deadlines";
 import { aggregateKpis, aggregateStore, aggregateStoreTraffic } from "../lib/kpi-report";
 
 test("construye junio retail desde el inicio de la semana RDV", () => {
@@ -116,4 +117,21 @@ test("deduplica el trafico de tienda por fecha", () => {
     { date: new Date("2026-06-02T00:00:00.000Z"), traffic: 120 }
   ]);
   assert.equal(traffic, 220);
+});
+
+test("2026 se reparte como los RDV: marzo, junio y septiembre traen cinco semanas", () => {
+  const semanas = Array.from({ length: 48 }, (_, i) => {
+    const weekStart = new Date(Date.UTC(2026, 0, 4 + (7 * i)));
+    return { weekStart, weekEnd: new Date(weekStart.getTime() + (6 * 86_400_000)) };
+  });
+  const meses = buildRetailMonths(semanas);
+  assert.deepEqual(meses.slice(0, 6).map((mes) => [periodDateKey(mes.start), periodDateKey(mes.end)]), [
+    ["2026-01-04", "2026-01-31"], ["2026-02-01", "2026-02-28"], ["2026-03-01", "2026-04-04"],
+    ["2026-04-05", "2026-05-02"], ["2026-05-03", "2026-05-30"], ["2026-05-31", "2026-07-04"]
+  ]);
+  // Las dos funciones que reparten meses tienen que decir lo mismo.
+  for (const mes of meses.slice(0, -1)) {
+    const limites = retailMonthBoundsFor(mes.start);
+    assert.deepEqual([limites.start, limites.end], [mes.start, mes.end]);
+  }
 });

@@ -9,6 +9,8 @@
  *   cierra el 1 de agosto, así que avisar el 25 llega una semana antes de tiempo.
  */
 
+import { retailMonthOfWeek } from "@/lib/kpi-period";
+
 const DAY_MS = 86_400_000;
 
 /** Domingo de la semana retail que contiene la fecha. */
@@ -18,20 +20,7 @@ function sundayOf(date: Date): Date {
   return sunday;
 }
 
-/**
- * Mes retail al que pertenece una semana domingo→sábado. Es la MISMA regla que
- * buildRetailMonths() aplica a las semanas del RDV, replicada aquí para poder
- * saber dónde cierra el mes ANTES de que el RDV traiga esa semana cargada.
- */
-function retailMonthOfWeek(weekStart: Date): { year: number; month: number } {
-  const weekEnd = new Date(weekStart.getTime() + (6 * DAY_MS));
-  // Semana que cruza de mes abriendo el siguiente (arranca día 29-31) → cierra
-  // en el mes del sábado. Si arranca del 1 al 28, el mes es el del domingo.
-  if (weekStart.getUTCMonth() !== weekEnd.getUTCMonth() && weekStart.getUTCDate() < 29) {
-    return { year: weekStart.getUTCFullYear(), month: weekStart.getUTCMonth() };
-  }
-  return { year: weekEnd.getUTCFullYear(), month: weekEnd.getUTCMonth() };
-}
+const finDe = (domingo: Date) => new Date(domingo.getTime() + (6 * DAY_MS));
 
 /**
  * Inicio y fin del mes retail que contiene la fecha. El fin siempre cae en
@@ -40,9 +29,9 @@ function retailMonthOfWeek(weekStart: Date): { year: number; month: number } {
  */
 export function retailMonthBoundsFor(date: Date): { start: Date; end: Date; weeks: number } {
   const week = sundayOf(date);
-  const target = retailMonthOfWeek(week);
+  const target = retailMonthOfWeek(week, finDe(week));
   const sameMonth = (candidate: Date) => {
-    const key = retailMonthOfWeek(candidate);
+    const key = retailMonthOfWeek(candidate, finDe(candidate));
     return key.year === target.year && key.month === target.month;
   };
 
