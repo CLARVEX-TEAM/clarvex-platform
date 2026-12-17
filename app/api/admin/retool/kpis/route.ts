@@ -11,6 +11,7 @@ import type { KpiResponse } from "@/lib/kpi-view";
 import type { KpiReportItem } from "@/lib/kpi-report";
 import type { CommissionRule, Role } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
+import { construirRankingAnual, ventanaDelRanking } from "@/lib/ranking-anual";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { signR2Url } from "@/lib/r2";
 import { getKpiReport } from "@/lib/services/kpi-service";
@@ -183,6 +184,24 @@ export async function GET(request: Request) {
       orderBy: [{ date: "asc" }, { userId: "asc" }]
     });
     return NextResponse.json({ ok: true, weeks: buildWeekHistory(rows) }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  if (view === "ranking") {
+    const hoy = new Date(`${resolveMonterreyDate().dateKey}T00:00:00.000Z`);
+    const anio = Number(url.searchParams.get("year") ?? hoy.getUTCFullYear());
+    if (!Number.isInteger(anio) || anio < 2026 || anio > hoy.getUTCFullYear()) return NextResponse.json({ error: "Año inválido." }, { status: 400 });
+    const { desde, hasta } = ventanaDelRanking(anio);
+    const where = { storeId, date: { gte: desde, lte: hasta }, user: { checklistOnly: false } };
+    const [filas, horarios] = await Promise.all([
+      prisma.kpi.findMany({ where, include: { user: { select: { name: true, role: true, photoUrl: true } } } }),
+      prisma.schedule.findMany({ where, select: { userId: true, date: true, status: true, statusRaw: true } })
+    ]);
+    const ranking = construirRankingAnual({ anio, hoy, filas, horarios });
+    const firmado = ranking && {
+      ...ranking,
+      personas: await Promise.all(ranking.personas.map(async (persona) => ({ ...persona, photoUrl: await signR2Url(persona.photoUrl) })))
+    };
+    return NextResponse.json({ ok: true, ranking: firmado }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   return NextResponse.json({ error: "Vista inválida." }, { status: 400 });
