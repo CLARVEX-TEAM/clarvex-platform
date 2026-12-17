@@ -1,43 +1,42 @@
-/* Exclusivo de /p/acceso-clarvex. Mantener los controles y acciones nativos. */
+/* La tienda · solo la plantilla de acceso de Clarvex One */
 .presentation-canvas:has(._retool-LoginForm) {
   --tinta: #1b1035;
   --lila: #c9b6ff;
   --violeta: #5b2fc0;
-  --papel: #261843;
-  --texto: #fff;
-  --campo: #30214f;
-  --borde: #a291c4;
-  --pista: #d7ceeb;
-  --enlace: var(--lila);
-  --error: #ffb4c3;
+  --papel: #fbfaf7;
+  --texto: var(--tinta);
+  --pista: #635676;
+  --enlace: var(--violeta);
+  --campo: white;
+  --borde: #897a9e;
+  --error: #ad1639;
+  --google: var(--tinta);
+  --sobre-google: white;
 }
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   .presentation-canvas:has(._retool-LoginForm) {
-    --papel: #fbfaf7;
-    --texto: var(--tinta);
-    --campo: white;
-    --borde: #897a9e;
-    --pista: #55496e;
-    --enlace: var(--violeta);
-    --error: #ad1639;
+    --papel: var(--tinta);
+    --texto: white;
+    --pista: #d7ceeb;
+    --enlace: var(--lila);
+    --campo: #30214f;
+    --borde: #a291c4;
+    --error: #ffb4c3;
+    --google: #fbfaf7;
+    --sobre-google: var(--tinta);
   }
 }
+
+/* El formulario ya lleva el logo dinámico. Evitar una segunda franja de marca. */
+.presentation-canvas:has(._retool-LoginForm) [class*="_brandingBackgroundColor"] { display: none !important; }
+.presentation-canvas:has(._retool-LoginForm) > div { --viewer-page-layout-branded-header-height: 0px !important; }
+.presentation-canvas main:has(._retool-LoginForm) { background: var(--papel) !important; }
 
 /* La plantilla clásica reserva por defecto un lienzo de 800px. */
 html body .presentation-container .retool-canvas-container .presentation-canvas.retool-canvas.retool-canvas--app-shell:has(._retool-LoginForm) {
   min-width: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
-}
-.presentation-canvas:has(._retool-LoginForm) [class*="_brandingBackgroundColor"] {
-  background: var(--tinta) !important;
-  border-color: #473265 !important;
-}
-.presentation-canvas main:has(._retool-LoginForm) {
-  background:
-    radial-gradient(ellipse at center, #1b1035 24%, transparent 82%),
-    radial-gradient(circle, #c9b6ff55 1.1px, transparent 1.4px) center / 18px 18px,
-    linear-gradient(145deg, #45247b, #1b1035 45%, #291751) !important;
 }
 .presentation-canvas [class*="main-frame-scroll-container"]:has(._retool-LoginForm) { padding: 0 !important; }
 .presentation-canvas .retool-grid:has(._retool-LoginForm),
@@ -49,14 +48,14 @@ html body .presentation-container .retool-canvas-container .presentation-canvas.
 .presentation-canvas .retool-grid-content:has(> ._retool-container-Container) {
   display: grid !important;
   place-items: center;
-  min-height: calc(100svh - 60px) !important;
-  padding: 24px 0 !important;
+  min-height: min(100dvh, var(--retool-canvas-container-height, 100dvh)) !important;
+  padding: 18px 0 !important;
   height: auto !important;
 }
 .presentation-canvas :is(._retool-container-Container, ._retool-container-LoginForm) {
   position: relative !important;
   inset: auto !important;
-  width: min(100%, 492px) !important;
+  width: min(100%, 548px) !important;
   height: auto !important;
   margin: auto !important;
 }
@@ -81,85 +80,165 @@ html body .presentation-container .retool-canvas-container .presentation-canvas.
   min-width: 0 !important;
 }
 .presentation-canvas ._retool-LoginForm {
-  color: var(--texto);
-  margin-inline: auto !important;
-  background: var(--papel) !important;
-  border-radius: 26px;
-  border: 1px solid #927ab9;
-  box-shadow: 0 24px 72px #10052666;
-  padding: 32px clamp(12px, 4vw, 32px);
   height: auto !important;
+  margin-inline: auto !important;
+  background: transparent !important;
+  color: var(--texto);
+  font-family: Geist, Inter, system-ui, sans-serif;
 }
 .presentation-canvas ._retool-LoginForm .retool-grid-content {
   display: flex !important;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 4px;
   height: auto !important;
 }
 .presentation-canvas ._retool-LoginForm .retool-widget {
   position: relative !important;
   inset: auto !important;
-  width: 100% !important;
+  width: min(100%, 378px) !important;
   flex-shrink: 0;
 }
-.presentation-canvas ._retool-LoginForm .retool-grid-content::before {
+.presentation-canvas ._retool-LoginForm ._retool-container-FormTitle {
+  width: 100% !important;
+  height: auto !important;
+  margin-bottom: 14px;
+}
+._retool-LoginForm :is(._retool-FormTitle, ._retool-text2) [class*="_overflow-hidden"] {
+  overflow: visible !important;
+}
+._retool-LoginForm .retool-grid-content::before,
+._retool-LoginForm .retool-grid-content::after {
   content: "";
-  width: min(100%, 258px);
+  flex: none;
+  background: center / contain no-repeat;
+}
+._retool-LoginForm .retool-grid-content::before {
+  order: -2;
+  width: min(72%, 242px);
   aspect-ratio: 5;
-  margin: 0 auto 10px;
-  background: var(--marca) center / contain no-repeat;
+  margin-bottom: clamp(16px, 4.5vh, 42px);
+  background-image: var(--marca);
 }
+._retool-LoginForm .retool-grid-content::after {
+  order: -1;
+  width: min(100%, 495px, 64vh);
+  aspect-ratio: 590 / 246;
+  margin-bottom: 12px;
+  background-image: var(--tienda);
+}
+._retool-LoginForm .retool-grid-content:has(.correo-abierto)::after { display: none; }
+._retool-LoginForm .retool-grid-content:has(.correo-abierto)::before { margin-bottom: 14px; }
 ._retool-FormTitle h3 {
+  font: 680 clamp(29px, 6.7vw, 42px)/1.14 Geist, Inter, system-ui, sans-serif !important;
+  letter-spacing: -.04em;
   color: var(--texto) !important;
+  margin: 0 !important;
   text-align: center !important;
-  letter-spacing: -1.1px;
-  font-size: 28px !important;
-  line-height: 32px !important;
 }
+._retool-FormTitle p {
+  font-size: 16px !important;
+  color: var(--pista) !important;
+  margin: 9px 0 0 !important;
+  text-align: center !important;
+  line-height: 1.4 !important;
+}
+._retool-LoginForm :is(._retool-container-divider1, ._retool-container-divider2, ._retool-container-text1) { display: none !important; }
+._retool-LoginForm ._retool-container-text2 { order: 10; height: auto !important; margin-top: 4px; }
 ._retool-text2 a {
   color: var(--enlace) !important;
   font-size: 13px !important;
-  text-decoration: underline;
+  font-weight: 580;
+  display: inline-block;
+  text-align: center;
+  line-height: 20px !important;
+  padding: 12px 0;
   text-underline-offset: 3px;
+  text-decoration: none;
 }
-._retool-text1 p { color: var(--pista) !important; text-align: center; }
-.presentation-canvas :is(._retool-container-divider1,._retool-container-divider2) { display: none !important; }
-.presentation-canvas ._retool-container-text2 { order: 10; min-height: 40px; }
-.presentation-canvas ._retool-text2 p { line-height: 18px !important; }
-.presentation-canvas ._retool-text2 [class*="overflow-hidden"] { overflow: visible !important; }
-.presentation-canvas ._retool-container-text1 {
-  background: linear-gradient(90deg, var(--borde) 44%, transparent 44% 56%, var(--borde) 56%) center / 100% 1px no-repeat;
+._retool-text2 a:hover { text-decoration: underline; }
+._retool-LoginForm :is(._retool-container-LoginWithGoogleButton, ._retool-container-accesoCorreo,
+  ._retool-container-formButton1, ._retool-container-EmailInput, ._retool-container-PasswordInput) {
+  min-height: 60px;
+  height: auto !important;
 }
-.presentation-canvas ._retool-LoginForm :is(._retool-ButtonWidget2,._retool-TextInputWidget2,._retool-PasswordInputWidget) {
-  min-height: 55px;
+/* Retool puede dejar en la cuadrícula un contenedor vacío por cada campo oculto. */
+._retool-LoginForm:has(.bienvenida) :is(._retool-container-EmailInput,
+  ._retool-container-PasswordInput, ._retool-container-formButton1, ._retool-container-ErrorAlert) {
+  display: none !important;
 }
-._retool-LoginForm :is(._retool-EmailInput,._retool-PasswordInput) span > div:has(input),
-._retool-LoginForm ._retool-ButtonWidget2 button {
+/* Durante la actualización, el acceso anterior sigue visible hasta enlazar el título. */
+._retool-LoginForm:not(:has(.bienvenida, .correo-abierto)) ._retool-container-accesoCorreo { display: none !important; }
+._retool-LoginForm ._retool-LoginWithGoogleButton { --fondo: var(--google); --frente: var(--sobre-google); }
+._retool-LoginForm ._retool-accesoCorreo { --fondo: transparent; --frente: var(--enlace); --linea: var(--enlace); }
+._retool-LoginForm ._retool-formButton1 { --fondo: var(--violeta); --frente: white; --linea: var(--borde); }
+._retool-LoginForm :is(._retool-LoginWithGoogleButton, ._retool-accesoCorreo, ._retool-formButton1) button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--fondo) !important;
+  color: var(--frente) !important;
+  border: 1.5px solid var(--linea, transparent) !important;
+  border-radius: 32px !important;
+  min-height: 52px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+._retool-LoginForm :is(._retool-LoginWithGoogleButton, ._retool-accesoCorreo, ._retool-formButton1) button :is(p, svg, span) { color: var(--frente) !important; font-size: 15px !important; }
+._retool-LoginForm ._retool-accesoCorreo button::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cpath d='m3 6 9 7 9-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Los envoltorios de altura fija del lienzo clásico colapsan al poner la fila en auto. */
+.presentation-canvas ._retool-LoginForm .retool-widget:not(._retool-container-ErrorAlert) :is(div,span):has(:is(h3,a,button,input)) {
+  height: auto !important;
+  flex: 0 0 auto !important;
+  max-height: none !important;
+}
+._retool-LoginForm ._retool-accesoCorreo button > div {
+  width: auto !important;
+  flex: 0 1 auto !important;
+  padding: 0 !important;
+}
+._retool-LoginForm ._retool-accesoCorreo button > div > div:not(:has(p)),
+._retool-LoginForm ._retool-accesoCorreo button svg { display: none !important; }
+._retool-LoginForm button:disabled { cursor: not-allowed; }
+._retool-LoginForm button:not(:disabled):hover { filter: brightness(.92); }
+._retool-LoginForm ._retool-accesoCorreo button:hover { background: #9361ff1c !important; }
+._retool-LoginForm button:not(:disabled):active { filter: brightness(.84); }
+._retool-LoginForm :is(button, a):focus-visible,
+._retool-LoginForm div:has(>input:focus) { outline: 2px solid var(--enlace) !important; outline-offset: 2px; }
+._retool-LoginForm :is(._retool-EmailInput, ._retool-PasswordInput) span > div:has(>input) {
+  min-height: 52px;
+  border-radius: 12px !important;
   background: var(--campo) !important;
   border: 1px solid var(--borde) !important;
-  border-radius: 13px !important;
-  min-height: 46px;
 }
 ._retool-LoginForm input {
-  height: 44px !important;
-  font-size: 16px !important;
+  background: transparent !important;
+  height: 48px !important;
   color: var(--texto) !important;
-  caret-color: var(--enlace) !important;
+  font-size: 16px !important;
+  caret-color: var(--enlace);
 }
-._retool-LoginForm input::placeholder, ._retool-PasswordInput svg { color: var(--pista) !important; opacity: 1 !important; }
-._retool-LoginForm ._retool-ButtonWidget2 button :is(p, svg) { color: var(--texto) !important; font-size: 15px !important; }
-._retool-LoginForm ._retool-formButton1 button { background: var(--violeta) !important; border-color: var(--borde) !important; }
-._retool-LoginForm ._retool-formButton1 button p { color: white !important; }
-._retool-LoginForm :is(button,a):focus-visible, ._retool-LoginForm div:has(>input:focus) {
-  outline: 2px solid var(--enlace) !important;
-  outline-offset: 2px;
-}
+._retool-LoginForm input::placeholder, ._retool-PasswordInput svg { color: var(--pista) !important; opacity: 1; }
 ._retool-LoginForm input[aria-invalid="true"] { outline: 2px solid var(--error); }
-@media (max-width: 390px) {
-  .presentation-canvas ._retool-LoginForm { padding: 24px 10px; }
-  .presentation-canvas ._retool-text2 a { font-size: 12px !important; }
+@media (max-width: 540px) {
+  ._retool-FormTitle p { font-size: 15px !important; }
+  ._retool-LoginForm .retool-grid-content::before { width: min(76%, 218px); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .presentation-canvas ._retool-LoginForm { animation: siete 360ms ease-out both; }
+@media (max-height: 560px) {
+  ._retool-LoginForm .retool-grid-content::after { width: min(100%, 26vh); margin: 0; }
+  ._retool-LoginForm .retool-grid-content::before { margin-bottom: 6px; width: 170px; }
+  ._retool-LoginForm .retool-grid-content:has(.correo-abierto)::before { display: none; }
+  ._retool-LoginForm .correo-abierto, ._retool-FormTitle p { display: none; }
+  .presentation-canvas ._retool-LoginForm ._retool-container-FormTitle { margin-bottom: 0; }
 }
-@keyframes siete { from { opacity: 0; transform: translateY(12px); } }
