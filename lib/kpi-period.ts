@@ -9,22 +9,26 @@ export function parsePeriodDate(value: string | null, fallback = new Date()) {
   return date.getUTCFullYear() === Number(match[1]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[3]) ? date : null;
 }
 
+/**
+ * Semanas que no siguen la regla de abajo. El RDV corporativo cerró marzo de
+ * 2026 con cinco semanas: la del 29 de marzo al 4 de abril es de marzo.
+ */
+const CIERRAN_SU_MES = new Set(["2026-03-29"]);
+
+/**
+ * Mes retail de una semana domingo→sábado. Si cruza de mes y arranca del 29 al
+ * 31, abre el siguiente; si arranca antes, cierra el suyo. Única copia de la regla.
+ */
+export function retailMonthOfWeek(weekStart: Date, weekEnd: Date): { year: number; month: number } {
+  const cierra = weekStart.getUTCDate() < 29 || CIERRAN_SU_MES.has(periodDateKey(weekStart));
+  const dia = weekStart.getUTCMonth() !== weekEnd.getUTCMonth() && cierra ? weekStart : weekEnd;
+  return { year: dia.getUTCFullYear(), month: dia.getUTCMonth() };
+}
+
 export function buildRetailMonths(weeks: Array<{ weekStart: Date; weekEnd: Date }>): RetailMonth[] {
   const months = new Map<string, RetailMonth>();
   for (const week of weeks) {
-    // For cross-calendar-month weeks determine the retail month by weekStart position:
-    // - weekStart on day 29-31 → the week OPENS a new retail month (use weekEnd's month)
-    // - weekStart on day 1-28 crossing into next month → the week CLOSES the current retail
-    //   month (last few days spill over, e.g. Jun 28 – Jul 4 belongs to June retail)
-    let year: number;
-    let month: number;
-    if (week.weekStart.getUTCMonth() !== week.weekEnd.getUTCMonth() && week.weekStart.getUTCDate() < 29) {
-      year = week.weekStart.getUTCFullYear();
-      month = week.weekStart.getUTCMonth();
-    } else {
-      year = week.weekEnd.getUTCFullYear();
-      month = week.weekEnd.getUTCMonth();
-    }
+    const { year, month } = retailMonthOfWeek(week.weekStart, week.weekEnd);
     const key = `${year}-${String(month + 1).padStart(2, "0")}`;
     const existing = months.get(key);
     months.set(key, {

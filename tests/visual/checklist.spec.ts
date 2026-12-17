@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
+// La pantalla se recarga si la fecha ya no es la de hoy: escrita a mano, la prueba caduca.
+const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Monterrey" });
+
 const punto = (key: string, section: string, kind: string, hecho = false) => ({
   key, section, kind, label: `Punto ${key}`, completed: kind === "check" && hecho, note: null, evidenceUrl: null,
   completedAt: null, completedBy: null,
@@ -28,7 +31,7 @@ for (const apk of [true, false]) {
       if (ruta === "/api/legal/accept") return route.fulfill({ json: { accepted: true } });
       if (ruta === "/api/checklist") {
         if (route.request().method() === "POST") { enviado.push(route.request().postDataJSON()); items[2].completed = true; }
-        return route.fulfill({ json: { date: "2026-12-16", items } });
+        return route.fulfill({ json: { date: hoy(), items } });
       }
       return route.fulfill({ status: 404, json: { error: "sin datos" } });
     });
