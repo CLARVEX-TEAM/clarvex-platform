@@ -240,7 +240,7 @@ function HorariosCompactos() {
           <div className="relative flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[13px] font-semibold opacity-75">{anioDeLaSemana}</p>
-              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">{mesDeLaSemana}</h2>
+              <h2 className="titulo-mes text-[26px] font-semibold leading-tight tracking-[-0.02em]">{mesDeLaSemana}</h2>
               <p className="mt-0.5 text-xs opacity-75">Semana {isoWeekNumber(new Date(`${weekStart}T00:00:00Z`))} · {rangeLabel}</p>
             </div>
             <div className="flex shrink-0 items-center">

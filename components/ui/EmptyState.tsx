@@ -27,7 +27,7 @@ export function EmptyState({
         initial={{ scale: 0.4, rotate: -12, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 380, damping: 17, delay: 0.08 }}
-        className="grid size-14 place-items-center rounded-[20px] border border-line bg-volt/10 text-volt"
+        className="estado-vacio-icono grid size-14 place-items-center rounded-[20px] border border-line bg-volt/10 text-volt"
       >
         <Icon size={26} />
       </motion.span>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60" preserveAspectRatio="none">
+  <defs>
+    <g id="pino">
+      <path fill="#27214f" d="M-2-6H2V1H-2Z"/>
+      <path fill="#125760" stroke="#242049" stroke-linejoin="round" d="M0-40L-10-21L-6-22L-14-11L-9-12L-17-3Q0 1 17-3L9-12L14-11L6-22L10-21Z"/>
+      <path fill="#209a85" d="M0-38L-10-21L-6-22L-14-11L-9-12L-16-3L0-5Z"/>
+      <path fill="#f3f5ff" d="M0-41L-8-25L-3-27L1-24L4-28L8-25ZM-6-21L-14-11Q-3-12 1-19Q-8-15-6-21M8-13L17-3L7-5L4-9L10-7Z"/>
+    </g>
+    <g id="ventana">
+      <rect width="6" height="8" rx="1" fill="#ffe292" stroke="#302058"/>
+      <path d="M3 0V8M0 4H6" stroke="#a95a4c" stroke-width=".8"/>
+    </g>
+    <g id="casa" stroke-linejoin="round">
+      <path d="M-13 0V-19L0-32L13-19V0Z" stroke="#29224b"/>
+      <path fill="#e14c56" stroke="#29224b" d="M6-26V-34H11V-19"/>
+      <path d="M-16-17L0-32L16-17" fill="none" stroke="#291946" stroke-width="7"/>
+      <path d="M-16-18L0-33L16-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <use href="#ventana" x="-9" y="-14"/><use href="#ventana" x="3" y="-14"/>
+      <circle cy="-22" r="2.6" fill="#ffd57b" stroke="#361957"/>
+    </g>
+    <path id="estrella" d="M0-6L1-1L5 0L1 1L0 6L-1 1L-5 0L-1-1Z" fill="#ffe8a2"/>
+    <g id="regalo">
+      <rect x="-8" y="-12" width="16" height="13" rx="1" stroke="#291946"/>
+      <rect x="-9" y="-15" width="18" height="5" rx="1" stroke="#291946"/>
+      <path d="M0-15V1" stroke="#ffd474" stroke-width="3"/>
+      <path d="M0-15C-14-18-4-25 0-15C4-25 14-18 0-15" stroke="#ffd474" stroke-width="2" fill="none"/>
+    </g>
+  </defs>
+  <path fill="#9985df" d="M0 24Q43 19 109 42T270 34T400 29V60H0Z"/>
+  <path fill="#c3bafb" d="M0 45Q70 33 120 44T252 43Q350 19 400 40V60H0Z"/>
+  <use href="#pino" transform="translate(11 44) scale(.75)"/>
+  <use href="#casa" transform="translate(42 47) scale(.82)" fill="#925ade"/>
+  <use href="#casa" transform="translate(71 48)" fill="#e75873"/>
+  <use href="#pino" transform="translate(94 51) scale(.67)"/>
+  <use href="#pino" transform="translate(113 51) scale(.42)"/>
+  <use href="#casa" transform="translate(235 48) scale(.60)" fill="#8059ce"/>
+  <use href="#pino" transform="translate(255 46) scale(.6)"/>
+  <use href="#pino" transform="translate(275 46) scale(.85)"/>
+  <path d="M0 46Q43 39 112 49T253 44Q352 29 400 39V60H0Z" fill="#edeaff"/>
+  <use href="#pino" transform="translate(388 43) scale(.69)"/>
+  <use href="#pino" transform="translate(346 53) scale(1.13)"/>
+  <path d="M337 30Q346 34 354 29M333 39Q345 45 359 37" stroke="#fdd774" stroke-width="1.5" fill="none"/>
+  <g fill="#f44d6d"><circle cx="346" cy="32" r="2.2"/><circle cx="338" cy="41" r="2.2"/><circle cx="354" cy="40" r="2.2"/></g>
+  <path d="M346 1l2 4 5 .6-3.7 3.5 1 4.7-4.3-2.5-4.3 2.5 1-4.7-3.7-3.5 5-.6Z" fill="#ffd55b" stroke="#bb6537" stroke-linejoin="round"/>
+  <use href="#regalo" x="319" y="51" fill="#df294e"/>
+  <use href="#regalo" transform="translate(306 52) scale(.7)" fill="#8562da"/>
+  <use href="#regalo" transform="translate(366 51) scale(.8)" fill="#9d69e5"/>
+  <path d="M0 51Q66 44 149 54T271 52Q301 47 360 52L400 47V60H0Z" fill="#fff"/>
+  <use href="#estrella" x="22" y="8"/><use href="#estrella" x="116" y="15"/><use href="#estrella" x="221" y="14"/><use href="#estrella" x="306" y="12"/><use href="#estrella" x="376" y="9"/>
+  <path d="M8 17h.5M56 8h.5M102 24h.5M130 31h.5M151 14h.5M177 27h.5M200 8h.5M207 36h.5M252 11h.5M266 7h.5M296 23h.5M324 16h.5M355 8h.5M392 6h.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
+</svg>

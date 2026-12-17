@@ -210,7 +210,7 @@ export function ResumenDelDia({
         sitio donde vive la cifra del día, así que el ojo no tiene que
         aprenderse una composición por pantalla.
       */}
-      <div className="papel-hero papel-elev-alta relative mt-6 overflow-hidden rounded-[26px] px-6 py-6">
+      <div className="paisaje-jornada papel-hero papel-elev-alta relative mt-6 overflow-hidden rounded-[26px] px-6 py-6">
         <svg
           aria-hidden
           viewBox="-12 -12 126 124"

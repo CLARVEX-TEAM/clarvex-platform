@@ -442,7 +442,7 @@ export default function MyDayPage() {
         /> : <AccesoAConteos />}
 
         <section className="mt-4" aria-labelledby="mi-dia-accesos">
-          <h2 id="mi-dia-accesos" className="text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
+          <h2 id="mi-dia-accesos" className="titulo-accesos text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Quick href="/horarios" icon={<CalendarDays size={18} />} label="Horarios" detail={data.shift?.summary ?? "Consultar"} />
             <Quick href="/pendientes" icon={<ListTodo size={18} />} label="Pendientes" detail={`${data.counts.openPendings} abiertos`} />

@@ -51,6 +51,7 @@ export function BarraTelefonoWeb() {
           return (
             <Link
               key={item.href}
+              data-inicio={item.icon === Home || undefined}
               href={item.href === "/manager" ? homeHref : item.href}
               aria-current={active ? "page" : undefined}
               aria-label={item.label}

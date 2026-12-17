@@ -110,7 +110,7 @@ export function ResumenDelDia({
         </div>
       </NocheDeTienda>
 
-      <section className="relative mt-4 overflow-hidden rounded-2xl bg-[#6443b5] p-5 text-white shadow-[0_8px_24px_rgb(100_67_181/0.20)]" aria-label="Resumen de venta">
+      <section className="paisaje-jornada relative mt-4 overflow-hidden rounded-2xl bg-[#6443b5] p-5 text-white shadow-[0_8px_24px_rgb(100_67_181/0.20)]" aria-label="Resumen de venta">
         <ShineBorder borderWidth={1} duration={16} shineColor={["#FFFFFF", "#B8A9F9", "#FFFFFF"]} />
         {intro}
         <div className="relative">

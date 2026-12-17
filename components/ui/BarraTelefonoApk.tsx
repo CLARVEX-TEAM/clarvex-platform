@@ -133,6 +133,7 @@ export function BarraTelefonoApk() {
   const destino = (href: string, label: string, Icono: LucideIcon, activo: boolean) => (
     <Link
       key={href}
+      data-inicio={Icono === Home || undefined}
       href={href}
       onClick={() => { if (!activo) haptic("light"); }}
       aria-current={activo ? "page" : undefined}

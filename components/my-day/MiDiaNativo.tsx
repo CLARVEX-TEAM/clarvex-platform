@@ -638,7 +638,7 @@ export default function MyDayPage() {
         ) : null}
 
         <section className="mt-6">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
+          <h2 className="titulo-accesos text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Quick href="/horarios" icon={<Clock3 size={18} />} label="Horarios" detail={data.shift?.summary ?? "Consultar"} />
             <Quick href="/pendientes" icon={<ClipboardCheck size={18} />} label="Pendientes" detail={`${data.counts.openPendings} abiertos`} />
