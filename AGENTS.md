@@ -77,7 +77,8 @@ en `lib/wrapped.ts` y la ruta `/api/wrapped` solo responde lo de quien pregunta.
 - Pantalla sin dato, pantalla que no se enseña. Contra el año anterior solo se
   comparan los meses retail completos que existan en los DOS años.
 - Del equipo sale el lugar y entre cuántos, nunca nombres ni importes. El orden
-  es el de KPIs: avance contra la propia meta.
+  es por venta total acumulada, NO el de KPIs: contra la meta, los días con meta
+  y sin captura no contaban y eso movía el lugar.
 - Las escenas salen de las letras de la marca (`components/wrapped/Escenas.tsx`).
   Solo aquí el naranja va en grande.
 - Las comisiones salen del mismo cálculo que KPIs → Comisión, solo de meses

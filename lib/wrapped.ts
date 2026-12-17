@@ -159,12 +159,12 @@ export function construirWrapped(opciones: {
   for (const f of delAnio) dias.set(clave(f.date), [...(dias.get(clave(f.date)) ?? []), f]);
   const mejorDia = [...dias].map(([fecha, filas]) => ({ fecha, venta: sumar(filas)?.sales ?? 0 })).reduce((a, b) => (b.venta > a.venta ? b : a));
 
-  // Mismo orden que la pantalla de KPIs: por avance contra su propia meta, para
-  // que entrar a medio año no mande a nadie al último lugar.
+  // Por venta total acumulada, NO por avance contra la meta como en KPIs: los
+  // días con meta y sin captura no entran aquí, y eso movía el lugar.
   const equipo = opciones.equipo.filter((f) => valida(f) && mesRetail(f.date).anio === anio);
   const diasDe = new Map<string, Set<string>>();
   for (const f of equipo) diasDe.set(f.userId, (diasDe.get(f.userId) ?? new Set()).add(clave(f.date)));
-  const tabla = aggregateKpis(equipo.filter((f) => diasDe.get(f.userId)!.size >= DIAS_MINIMOS_LUGAR)).filter((r) => r.goal > 0);
+  const tabla = aggregateKpis(equipo.filter((f) => diasDe.get(f.userId)!.size >= DIAS_MINIMOS_LUGAR)).sort((a, b) => b.sales - a.sales);
   const puesto = tabla.findIndex((r) => r.userId === userId) + 1;
 
   return {

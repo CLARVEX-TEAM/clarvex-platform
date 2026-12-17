@@ -111,7 +111,7 @@ function pantallas(w: Wrapped): Pantalla[] {
     id: "lugar", tono: "lila", escena: <EscenaLugar {...w.lugar} />, texto: <>
       <Titulo>Tu lugar en el equipo</Titulo>
       <p className={`${styles.cifra} ${styles.salta}`}>{w.lugar.puesto}.º</p>
-      <p className={styles.texto}>de <strong>{w.lugar.de} asesores</strong>, por avance contra tu propia meta. Solo tú ves esta pantalla.</p>
+      <p className={styles.texto}>de <strong>{w.lugar.de} asesores</strong>, por tu venta total acumulada. Solo tú ves esta pantalla.</p>
     </>
   });
   salida.push({

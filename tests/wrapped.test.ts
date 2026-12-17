@@ -52,11 +52,11 @@ test("una devolución resta y un día duplicado no se suma dos veces", () => {
   assert.equal(w.venta.dias, 2);
 });
 
-test("el lugar va por avance contra la meta y no filtra a los compañeros", () => {
+test("el lugar va por venta total, no por avance contra la meta, y no filtra a los compañeros", () => {
   const propias = tramo("a", "2026-07-01", 25, 900, 1000);
   const equipo = [...propias, ...tramo("b", "2026-07-01", 25, 1500, 3000), ...tramo("nueva", "2026-12-10", 5, 9000, 1000)];
   const w = armar({ propias, equipo })!;
-  assert.deepEqual(w.lugar, { puesto: 1, de: 2 });
+  assert.deepEqual(w.lugar, { puesto: 2, de: 2 }, "90 % de su meta, pero vendió menos");
   assert.doesNotMatch(JSON.stringify(w), /nueva|"b"|1500|37500/);
   assert.equal(armar({ propias, equipo: propias })!.lugar, null);
 });
