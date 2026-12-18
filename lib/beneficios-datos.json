@@ -13,7 +13,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=BYFTOPG89QWIVMEACBYEKMJ9IVMLNQZYODAPMGLUVCTODSG0",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/vkzr5j6qn0f5w3",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/grupoaxo.com.webp"
  },
  {
   "id": "r3rrx759rznd3w4dj",
@@ -29,7 +30,8 @@
   "sitio": "https://www.oldnavy.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/r3rrx759rznd3w4dj",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/oldnavy.mx.webp"
  },
  {
   "id": "19wsgd8h5dhvr82968",
@@ -45,7 +47,8 @@
   "sitio": "https://privalia.com.mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/19wsgd8h5dhvr82968",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/privalia.com.mx.webp"
  },
  {
   "id": "bb9f7x9lz5bnmmttw",
@@ -61,7 +64,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=BMFPXWRBLVN00LCIPCTATC21EQBZCPKAAKT0QMQNLMSYIMS",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bb9f7x9lz5bnmmttw",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/grupoaxo.com.webp"
  },
  {
   "id": "63l3c4chcwc1cpv",
@@ -77,7 +81,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=RROQ75MZHSIRZUJIXTZJZV1VP1FTZHU3OURKQNL0WNAPAN",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/63l3c4chcwc1cpv",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/grupoaxo.com.webp"
  },
  {
   "id": "cx6qfq6260h38tm",
@@ -93,7 +98,8 @@
   "sitio": "https://bioparquemexico.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/cx6qfq6260h38tm",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "czq8q2txzt9y4k",
@@ -109,7 +115,8 @@
   "sitio": "https://chilimbalam.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/czq8q2txzt9y4k",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "r55f1fwpnjsvqrvvy",
@@ -125,7 +132,8 @@
   "sitio": "https://www.indo.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/r55f1fwpnjsvqrvvy",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/indo.edu.mx.webp"
  },
  {
   "id": "x1cmjh7yj52ltmv",
@@ -141,7 +149,8 @@
   "sitio": "https://gaxo-my.sharepoint.com/:b:/g/personal/lhernandezm_grupoaxo_com/EWfMWmMKEqZKlJYMC_lPpBEBsAKs6cj2MlZyGWb9cGx_cQ?e=cyNXgu",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/x1cmjh7yj52ltmv",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "fsbhx3t1d6r7ftqm",
@@ -157,7 +166,8 @@
   "sitio": "https://italiannis.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/fsbhx3t1d6r7ftqm",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/italiannis.com.mx.webp"
  },
  {
   "id": "2cs5x1cvxc58pzvslm",
@@ -173,7 +183,8 @@
   "sitio": "https://www.moshimoshi.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2cs5x1cvxc58pzvslm",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/moshimoshi.mx.webp"
  },
  {
   "id": "0mk48qjfnhkgwbjcxchk",
@@ -189,7 +200,8 @@
   "sitio": "https://uane.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/0mk48qjfnhkgwbjcxchk",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/uane.edu.mx.webp"
  },
  {
   "id": "h2kfnt1pgxgjyq47k7m",
@@ -205,7 +217,8 @@
   "sitio": "https://www.ula.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/h2kfnt1pgxgjyq47k7m",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/ula.edu.mx.webp"
  },
  {
   "id": "2hdyj3w3z38rqt890p",
@@ -221,7 +234,8 @@
   "sitio": "https://utc.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2hdyj3w3z38rqt890p",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/utc.mx.webp"
  },
  {
   "id": "zpxlm3tncwvk9nh6h",
@@ -237,7 +251,8 @@
   "sitio": "https://www.uteg.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/zpxlm3tncwvk9nh6h",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/uteg.edu.mx.webp"
  },
  {
   "id": "t5n3fhh7sg5kxt3977",
@@ -253,7 +268,8 @@
   "sitio": "https://www.enviaflores.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/t5n3fhh7sg5kxt3977",
-  "vence": "2027-02-13"
+  "vence": "2027-02-13",
+  "logo": "/beneficios/enviaflores.com.webp"
  },
  {
   "id": "yvpy8vh6r3w7fpnmblh",
@@ -269,7 +285,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=NLEOUXO40SWQADSCDH5X2Z7EXOHVTZ838M1G23K4TBDBRERT",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/yvpy8vh6r3w7fpnmblh",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "gd8n1z164hljnlg9f",
@@ -285,7 +302,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=JX9V893XKFUVGG30GNOM2JIJ13RFIZM5VQP4LCQC0SQCP",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gd8n1z164hljnlg9f",
-  "vence": "2027-03-01"
+  "vence": "2027-03-01",
+  "logo": null
  },
  {
   "id": "6ds35hfv979fftf1",
@@ -301,7 +319,8 @@
   "sitio": "https://www.locomarino.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=D7TVSJAFGABBTNWFFIWCNFJJNVH4FAFQITGFAMYR7AYULD",
   "portal": "https://axocompensation.benefithub.com/app/vendor/6ds35hfv979fftf1",
-  "vence": "2026-12-21"
+  "vence": "2026-12-21",
+  "logo": null
  },
  {
   "id": "nqvfd8gc3s42zw74f",
@@ -320,7 +339,8 @@
   "sitio": "https://www.samsung.com/mx/multistore/empresas_mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=7QKZHSXHJYL8D8MWZAIBIRVVY75HYP7JHLNCKUXV9U8HIM",
   "portal": "https://axocompensation.benefithub.com/app/vendor/nqvfd8gc3s42zw74f",
-  "vence": "2027-01-04"
+  "vence": "2027-01-04",
+  "logo": "/beneficios/samsung.com.webp"
  },
  {
   "id": "by4v95xnz2cq2f47",
@@ -339,7 +359,8 @@
   "sitio": "https://bit.ly/4dj8eOh",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/by4v95xnz2cq2f47",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "r5013m4jgw2qdm0nfd",
@@ -355,7 +376,8 @@
   "sitio": "https://www.wine.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/r5013m4jgw2qdm0nfd",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "2jkw9np4bl6nbw2",
@@ -371,7 +393,8 @@
   "sitio": "https://www.advenio.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=WMRWNWPRAO8D5YJAXG6GOFSBXSSHPZ8BD1T9RG3YYWA1DGX",
   "portal": "https://axocompensation.benefithub.com/app/vendor/2jkw9np4bl6nbw2",
-  "vence": "2027-01-08"
+  "vence": "2027-01-08",
+  "logo": "/beneficios/advenio.mx.webp"
  },
  {
   "id": "b4gbchzj00kwsgpt",
@@ -387,7 +410,8 @@
   "sitio": "https://www.7clean.mx/",
   "cupon": "https://www.7clean.mx/registro-beneficios-convenios-usuarios?utm_campaign=Convenios%20prospecci%C3%B3n&utm_source=benefithub",
   "portal": "https://axocompensation.benefithub.com/app/vendor/b4gbchzj00kwsgpt",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "k24hg9nlfxhnb511p",
@@ -404,7 +428,8 @@
   "sitio": "https://www.9round.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/k24hg9nlfxhnb511p",
-  "vence": "2027-04-01"
+  "vence": "2027-04-01",
+  "logo": "/beneficios/9round.mx.webp"
  },
  {
   "id": "qbh40k1dpp4zp0x35yv",
@@ -420,7 +445,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=BJZP2T4IYZAK7GAKSUWRLVSK8C59XUWZGN6JBHMV7TZO8LK",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/qbh40k1dpp4zp0x35yv",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "8j1jfcr7bc74bhgwr2",
@@ -436,7 +462,8 @@
   "sitio": "https://www.acuarioinbursa.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/8j1jfcr7bc74bhgwr2",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "ktyqqdbw2mqlt5pwk4l",
@@ -454,7 +481,8 @@
   "sitio": "https://www.alamo.com/en_US/car-rental/partners/partner-details/affinity/7016259-motivano.html",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/ktyqqdbw2mqlt5pwk4l",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "rr5qh6d6rc0d6zv2g",
@@ -470,7 +498,8 @@
   "sitio": "http://www.aliatempresarial.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rr5qh6d6rc0d6zv2g",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "4gzfzy0j0csfpppwhm",
@@ -486,7 +515,8 @@
   "sitio": "https://www.americanstandardcentrodeidiomas.com.mx/presentacion/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4gzfzy0j0csfpppwhm",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/americanstandardcentrodeidiomas.com.mx.webp"
  },
  {
   "id": "mkccz70z68bs0m0xn9",
@@ -502,7 +532,8 @@
   "sitio": "https://laboratorioasesores.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=PDXTQQMKUJIQAAE8VWTDEBCWOQ3CMVVP5EJCZRXAQTQAZBBB",
   "portal": "https://axocompensation.benefithub.com/app/vendor/mkccz70z68bs0m0xn9",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/laboratorioasesores.com.webp"
  },
  {
   "id": "v8jgsyzjgn5wyk5q9",
@@ -519,7 +550,8 @@
   "sitio": "https://www.assistcard.com/mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/v8jgsyzjgn5wyk5q9",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/assistcard.com.webp"
  },
  {
   "id": "6m1wn3jglsdjxb9f0vl",
@@ -535,7 +567,8 @@
   "sitio": "http://es.autoeurope.com/index.cfm?eslflag=MEX&aff=BENEFITHUB",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6m1wn3jglsdjxb9f0vl",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/es.autoeurope.com.webp"
  },
  {
   "id": "6xk67tffplz3vl8by9l",
@@ -553,7 +586,8 @@
   "sitio": "https://www.avis.com/car-rental/profile/go.ac?T815900",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6xk67tffplz3vl8by9l",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/avis.com.webp"
  },
  {
   "id": "6bmb2l67m6637w1",
@@ -569,7 +603,8 @@
   "sitio": "https://babysteps.com.mx/index.php",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6bmb2l67m6637w1",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "w09qfcx6zd2nv2sg",
@@ -585,7 +620,8 @@
   "sitio": "https://ad.doubleclick.net/ddm/trackclk/N79604.5599063BENEFITHUB/B24302281.421417314;dc_trk_aid=613800775;dc_trk_cid=100982563;dc_lat=;dc_rdid=;tag_for_child_directed_treatment=;tfua=;gdpr=$%7BGDPR%7D;gdpr_consent=$%7BGDPR_CONSENT_755%7D;gpp=$%7BGPP_STRING_755%7D;gpp_sid=$%7BGPP_SID%7D;ltd=;dc_tdv=1",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/w09qfcx6zd2nv2sg",
-  "vence": "2028-01-01"
+  "vence": "2028-01-01",
+  "logo": null
  },
  {
   "id": "kh3wvsxhyyhb4x3",
@@ -602,7 +638,8 @@
   "sitio": "https://www.barrexercise.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/kh3wvsxhyyhb4x3",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/barrexercise.com.webp"
  },
  {
   "id": "0p03qb3gb8bzm16cby",
@@ -619,7 +656,8 @@
   "sitio": "https://www.barrexercise.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/0p03qb3gb8bzm16cby",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/barrexercise.com.webp"
  },
  {
   "id": "b6fzqb80mt00wrhjc5",
@@ -637,7 +675,8 @@
   "sitio": "https://www.bebbiainstitucional.com/alianzas-colaborador?utm_source=BENEFITHUB&utm_medium=BEBBIAFEST&utm_campaign=ALIANZA",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/b6fzqb80mt00wrhjc5",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/bebbiainstitucional.com.webp"
  },
  {
   "id": "5073qq72y7rl1rlgfw",
@@ -653,7 +692,8 @@
   "sitio": "https://www.biomedicadereferencia.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=P1SKRLI26TCWVYYCALAW3R7BBTMMI2J5B6BR4OGM1CCNEVYP",
   "portal": "https://axocompensation.benefithub.com/app/vendor/5073qq72y7rl1rlgfw",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/biomedicadereferencia.com.webp"
  },
  {
   "id": "pnqkwqn25l9vn0lqmh",
@@ -671,7 +711,8 @@
   "sitio": "https://www.bumiwellness.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/pnqkwqn25l9vn0lqmh",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/bumiwellness.mx.webp"
  },
  {
   "id": "6dyn66nrb98t49s99nr",
@@ -688,7 +729,8 @@
   "sitio": "https://cadenaautopartes.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=VQUDTFE2Q346GDVGAN2ZBEAUQGAGREF8EHAIST2ZFKLTSV",
   "portal": "https://axocompensation.benefithub.com/app/vendor/6dyn66nrb98t49s99nr",
-  "vence": "2027-09-30"
+  "vence": "2027-09-30",
+  "logo": "/beneficios/cadenaautopartes.com.webp"
  },
  {
   "id": "npqvvtg33b8xzzm7s",
@@ -706,7 +748,8 @@
   "sitio": "https://www.cadex-cycling.com/mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/npqvvtg33b8xzzm7s",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/cadex-cycling.com.webp"
  },
  {
   "id": "slp76rl3t888w8n64",
@@ -722,7 +765,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=ANYRS6A1NGS22N35H7XSQZ6YJBHROKFWM2DLDDQEWTLL2A42",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/slp76rl3t888w8n64",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "z9zjxn680kh9258k",
@@ -739,7 +783,8 @@
   "sitio": "https://www.capitalbus.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=YWIMMZGT58CTANM2SG0GFIZOM0QJJCDSEVPTPQUUMOUNZW",
   "portal": "https://axocompensation.benefithub.com/app/vendor/z9zjxn680kh9258k",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "n9b5gstlyyq04sqv2p",
@@ -755,7 +800,8 @@
   "sitio": "https://www.desarrollomusical.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/n9b5gstlyyq04sqv2p",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/desarrollomusical.com.webp"
  },
  {
   "id": "7m1swy9ys7m67m2st",
@@ -772,7 +818,8 @@
   "sitio": "https://chezvoustimecafe.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7m1swy9ys7m67m2st",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/chezvoustimecafe.com.webp"
  },
  {
   "id": "6p7v1ntlt155484cz",
@@ -788,7 +835,8 @@
   "sitio": "https://cielitoquerido.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6p7v1ntlt155484cz",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": "/beneficios/cielitoquerido.com.mx.webp"
  },
  {
   "id": "tb4lzfzz41j3dct8ffz",
@@ -804,7 +852,8 @@
   "sitio": "https://www.clickbus.com.mx/es/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/tb4lzfzz41j3dct8ffz",
-  "vence": "2027-12-01"
+  "vence": "2027-12-01",
+  "logo": null
  },
  {
   "id": "t0sh9ct2s9yfrs0",
@@ -820,7 +869,8 @@
   "sitio": "https://join.clivi.com.mx/a?utm_source=b2b&utm_medium=organico&utm_campaign=Benefit_Hub",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=OAPPBYDZZRRRFEI6GLO0PWCUQGNZPVRHR3KCUD4M90VHO1Z",
   "portal": "https://axocompensation.benefithub.com/app/vendor/t0sh9ct2s9yfrs0",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/join.clivi.com.mx.webp"
  },
  {
   "id": "rb41j86jds5c900mq",
@@ -837,7 +887,8 @@
   "sitio": "https://cdbg.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rb41j86jds5c900mq",
-  "vence": "2027-04-01"
+  "vence": "2027-04-01",
+  "logo": "/beneficios/cdbg.com.mx.webp"
  },
  {
   "id": "lyy0wy470vy6416jdpq",
@@ -854,7 +905,8 @@
   "sitio": "https://www.clubmundet.com",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lyy0wy470vy6416jdpq",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/clubmundet.com.webp"
  },
  {
   "id": "w12hzr242d4801t5w8r",
@@ -870,7 +922,8 @@
   "sitio": "https://que-es.royal-holiday.com/benefithub-regina/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/w12hzr242d4801t5w8r",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "nlrqdfwcrmstg1jhj8",
@@ -886,7 +939,8 @@
   "sitio": "https://que-es.royal-holiday.com/benefithub-regina/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/nlrqdfwcrmstg1jhj8",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "r235tzhd4d5vp988v",
@@ -902,7 +956,8 @@
   "sitio": "https://que-es.royal-holiday.com/benefithub-regina/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/r235tzhd4d5vp988v",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "b9327tnpppmhcgnb7s6",
@@ -918,7 +973,8 @@
   "sitio": "https://www.coderhouse.com/alianzas/benefithub?utm_source=benefithub&utm_medium=alianzas&utm_campaign=",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/b9327tnpppmhcgnb7s6",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/coderhouse.com.webp"
  },
  {
   "id": "4l4s4df43n0d34cnb2b",
@@ -934,7 +990,8 @@
   "sitio": "https://cohacer.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4l4s4df43n0d34cnb2b",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/cohacer.com.webp"
  },
  {
   "id": "qd8v5dzrnbysklg3",
@@ -951,7 +1008,8 @@
   "sitio": "https://lester.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=QY1C22HYD5GEEQPQ1NCVKXJEYFRYVSHWUHQLDZR9R16PN0GX",
   "portal": "https://axocompensation.benefithub.com/app/vendor/qd8v5dzrnbysklg3",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/lester.mx.webp"
  },
  {
   "id": "07b3xhm1m40t0wmbw",
@@ -967,7 +1025,8 @@
   "sitio": "https://buenatierra.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/07b3xhm1m40t0wmbw",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": "/beneficios/buenatierra.edu.mx.webp"
  },
  {
   "id": "39xq11kky5502ny5b",
@@ -983,7 +1042,8 @@
   "sitio": "https://colegiolasalle.edu.mx/primaria/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/39xq11kky5502ny5b",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/colegiolasalle.edu.mx.webp"
  },
  {
   "id": "y5x63lq90y6bxd5x",
@@ -999,7 +1059,8 @@
   "sitio": "https://www.cri.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/y5x63lq90y6bxd5x",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": "/beneficios/cri.edu.mx.webp"
  },
  {
   "id": "7g5sm0337l2f08rb",
@@ -1015,7 +1076,8 @@
   "sitio": "https://www.colegiosancarlos.edu.mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7g5sm0337l2f08rb",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/colegiosancarlos.edu.mx.webp"
  },
  {
   "id": "jlhj2hf9mybj9fmv49",
@@ -1031,7 +1093,8 @@
   "sitio": "https://www.colegiowilliams.edu.mx/admisiones",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/jlhj2hf9mybj9fmv49",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "3p9c8tr7w392h",
@@ -1047,7 +1110,8 @@
   "sitio": "https://www.choicehotels.com/es-us",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/3p9c8tr7w392h",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/choicehotels.com.webp"
  },
  {
   "id": "l8kr0s3xwv8qjn5r4w",
@@ -1063,7 +1127,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=NAGRQNT0Q57GE50W6JX50RZV6BAO7UY4LG3NOCU8UHRN0I",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/l8kr0s3xwv8qjn5r4w",
-  "vence": "2027-02-27"
+  "vence": "2027-02-27",
+  "logo": null
  },
  {
   "id": "9mpqm2h9zrcb1q2czt",
@@ -1087,7 +1152,8 @@
   "sitio": "https://www.costco.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9mpqm2h9zrcb1q2czt",
-  "vence": "2027-02-21"
+  "vence": "2027-02-21",
+  "logo": "/beneficios/costco.com.mx.webp"
  },
  {
   "id": "8j2gkdzn5284837",
@@ -1103,7 +1169,8 @@
   "sitio": "https://www.coturlife.mx/paquetenamores",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/8j2gkdzn5284837",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/coturlife.mx.webp"
  },
  {
   "id": "rgmh07w2kl1qqdbt2cjp",
@@ -1119,7 +1186,8 @@
   "sitio": "https://www.coturlife.mx/paqueterelajes",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rgmh07w2kl1qqdbt2cjp",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/coturlife.mx.webp"
  },
  {
   "id": "p6jjx93y8rv5pl",
@@ -1135,7 +1203,8 @@
   "sitio": "https://www.cumbresmexico.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/p6jjx93y8rv5pl",
-  "vence": "2028-03-18"
+  "vence": "2028-03-18",
+  "logo": "/beneficios/cumbresmexico.com.webp"
  },
  {
   "id": "bgd12n5nqm8gs0mp7j",
@@ -1151,7 +1220,8 @@
   "sitio": "https://www.d-natural.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bgd12n5nqm8gs0mp7j",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/d-natural.mx.webp"
  },
  {
   "id": "z042gplx3mykdbyrqn1",
@@ -1167,7 +1237,8 @@
   "sitio": "https://www.d-natural.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/z042gplx3mykdbyrqn1",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/d-natural.mx.webp"
  },
  {
   "id": "2x2vgwnr0lqqgymh8",
@@ -1183,7 +1254,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2x2vgwnr0lqqgymh8",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "zktynz1dqgjfv8z0ds",
@@ -1199,7 +1271,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/zktynz1dqgjfv8z0ds",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "tqv9xyft0jshhfjk",
@@ -1215,7 +1288,8 @@
   "sitio": "https://desertikaspa.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=VHOACPOA8IQXNJF5KB5BIHZAVCFUFR72WO0ALZRVCAEKDDSG",
   "portal": "https://axocompensation.benefithub.com/app/vendor/tqv9xyft0jshhfjk",
-  "vence": "2027-06-23"
+  "vence": "2027-06-23",
+  "logo": "/beneficios/desertikaspa.com.webp"
  },
  {
   "id": "f2svrglsbh22zh18ghj",
@@ -1231,7 +1305,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/f2svrglsbh22zh18ghj",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "8kqn6gspv33595m",
@@ -1247,7 +1322,8 @@
   "sitio": "https://assets.ikhnaie.me/click.html?wgcampaignid=1243464&wgprogramid=308955&wgtarget=https://dollarmexico.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/8kqn6gspv33595m",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": null
  },
  {
   "id": "thxwkzhnwdx11nxyn0q",
@@ -1263,7 +1339,8 @@
   "sitio": "https://www.institutodomus.org/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/thxwkzhnwdx11nxyn0q",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/institutodomus.org.webp"
  },
  {
   "id": "557gwqw4kfqpzcc5q",
@@ -1279,7 +1356,8 @@
   "sitio": "https://www.dr-live.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/557gwqw4kfqpzcc5q",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/dr-live.com.webp"
  },
  {
   "id": "1qm3z114458jjcxy6k",
@@ -1295,7 +1373,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=M5YAYFRSSP1YMFACBV8UMHUMW0AXT3ARB5EG64IC9FZXBK",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1qm3z114458jjcxy6k",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "tk927y0slvd11tc11d",
@@ -1311,7 +1390,8 @@
   "sitio": "https://www.egregor.io/benefit/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/tk927y0slvd11tc11d",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/egregor.io.webp"
  },
  {
   "id": "rxwtt0q3ppb78wf8d",
@@ -1327,7 +1407,8 @@
   "sitio": "https://www.eiraaidiomas.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rxwtt0q3ppb78wf8d",
-  "vence": "2027-01-29"
+  "vence": "2027-01-29",
+  "logo": null
  },
  {
   "id": "nhr3wh0nljty6thp3r",
@@ -1345,7 +1426,8 @@
   "sitio": "https://www.elbuencampo.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/nhr3wh0nljty6thp3r",
-  "vence": "2028-01-01"
+  "vence": "2028-01-01",
+  "logo": "/beneficios/elbuencampo.com.webp"
  },
  {
   "id": "6h2p226pllwrhdl",
@@ -1361,7 +1443,8 @@
   "sitio": "https://www.elperiban.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6h2p226pllwrhdl",
-  "vence": "2028-06-16"
+  "vence": "2028-06-16",
+  "logo": "/beneficios/elperiban.com.webp"
  },
  {
   "id": "bj5qqvvztqk6d80ddb",
@@ -1377,7 +1460,8 @@
   "sitio": "https://www.awin1.com/cread.php?awinmid=25301&awinaffid=172867&ued=https%3A%2F%2Fwww.emma-colchon.com.mx%2F%3Futm_code%3DBENEFITHUB12",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bj5qqvvztqk6d80ddb",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": null
  },
  {
   "id": "76ljg7z93rsz001w",
@@ -1393,7 +1477,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=KEVX1JS5XYRHZWWVHAAAVXOUG8WFWQPWBLUZN886RHPEDXLP",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/76ljg7z93rsz001w",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "j3k4svsg46c9ymk",
@@ -1410,7 +1495,8 @@
   "sitio": "https://www.entrecomidillas.com",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/j3k4svsg46c9ymk",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "b9b21slbglygkwh26vc",
@@ -1426,7 +1512,8 @@
   "sitio": "https://www.annesullivan.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/b9b21slbglygkwh26vc",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": "/beneficios/annesullivan.edu.mx.webp"
  },
  {
   "id": "lxv4yxg794hbnn4vh0",
@@ -1443,7 +1530,8 @@
   "sitio": "https://clk.tradedoubler.com/click?p=391287&a=3363971&url=https%3A%2F%2Fwww.esimflag.com%2Fpartners%2Ftd%3Fdiscount%3DBENEFITHUB%26utm_source%3Dbravodescuento%26utm_medium%3Daffiliate%26utm_content%3Dtradedoubler_mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lxv4yxg794hbnn4vh0",
-  "vence": "2027-01-07"
+  "vence": "2027-01-07",
+  "logo": null
  },
  {
   "id": "6gzn9jbgnpgt96jfz",
@@ -1460,7 +1548,8 @@
   "sitio": "https://esimo.pxf.io/9VOrqy",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6gzn9jbgnpgt96jfz",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/esimo.io.webp"
  },
  {
   "id": "crzjm8sqv0brm63102",
@@ -1476,7 +1565,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/crzjm8sqv0brm63102",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "hwswhws2l9zwydcph2l",
@@ -1493,7 +1583,8 @@
   "sitio": "https://www.euclidfurniture.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/hwswhws2l9zwydcph2l",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "t08735sbz101s63dy",
@@ -1509,7 +1600,8 @@
   "sitio": "https://exakta.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=XIJTHWHMLNL0WGQ4FSGVESYSJPI3QYQVZP1LXBYBSASBF308",
   "portal": "https://axocompensation.benefithub.com/app/vendor/t08735sbz101s63dy",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/exakta.mx.webp"
  },
  {
   "id": "lqrr6jcxh1g0dh06k",
@@ -1525,7 +1617,8 @@
   "sitio": "https://tidd.ly/3X836oP",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lqrr6jcxh1g0dh06k",
-  "vence": "2027-12-31"
+  "vence": "2027-12-31",
+  "logo": null
  },
  {
   "id": "83g9fbqz5j4cvtv5m",
@@ -1541,7 +1634,8 @@
   "sitio": "https://facultaddecine.edu.mx/",
   "cupon": "https://docs.google.com/forms/d/e/1FAIpQLSeCyeVH2LUeiEU87XGV-t6wsvXikr8M0yg_RQJXdZE7QyjHKw/viewform?usp=header",
   "portal": "https://axocompensation.benefithub.com/app/vendor/83g9fbqz5j4cvtv5m",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/facultaddecine.edu.mx.webp"
  },
  {
   "id": "5yx3t25vgrf95zbg",
@@ -1557,7 +1651,8 @@
   "sitio": "https://www.fiorinet.com.mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/5yx3t25vgrf95zbg",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/fiorinet.com.mx.webp"
  },
  {
   "id": "cqd7b7n1wxjdw200v",
@@ -1575,7 +1670,8 @@
   "sitio": "https://assets.ikhnaie.me/click.html?wgcampaignid=1243464&wgprogramid=308975&wgtarget=https://www.fireflycarrental.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/cqd7b7n1wxjdw200v",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "vlrykz0jv8bf4dshz1",
@@ -1591,7 +1687,8 @@
   "sitio": "https://www.flores.guru/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/vlrykz0jv8bf4dshz1",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "90z52wc367y0vhm",
@@ -1607,7 +1704,8 @@
   "sitio": "https://www.gimnaten.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/90z52wc367y0vhm",
-  "vence": "2027-12-05"
+  "vence": "2027-12-05",
+  "logo": "/beneficios/gimnaten.com.webp"
  },
  {
   "id": "j23c1rkzjmkms2k9d3h",
@@ -1623,7 +1721,8 @@
   "sitio": "https://granjalasamericas.com",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=XPXYQGYMCPO6VWYMOIUAUFGCSCLWP7AEYQFXTI4MCPTOA",
   "portal": "https://axocompensation.benefithub.com/app/vendor/j23c1rkzjmkms2k9d3h",
-  "vence": "2027-04-30"
+  "vence": "2027-04-30",
+  "logo": "/beneficios/granjalasamericas.com.webp"
  },
  {
   "id": "xtd49nb9dv46v8crxf",
@@ -1639,7 +1738,8 @@
   "sitio": "https://www.groomia.mx/convenios.html",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/xtd49nb9dv46v8crxf",
-  "vence": "2027-06-25"
+  "vence": "2027-06-25",
+  "logo": "/beneficios/groomia.mx.webp"
  },
  {
   "id": "njhtc5bq1bbxrh3",
@@ -1656,7 +1756,8 @@
   "sitio": "https://ismomotors.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=BODUNNKJJN69Q0Q1ZFDGEXMLV9OMZ7EPFBRPTYZQNHAF1Q",
   "portal": "https://axocompensation.benefithub.com/app/vendor/njhtc5bq1bbxrh3",
-  "vence": "2076-01-01"
+  "vence": "2076-01-01",
+  "logo": null
  },
  {
   "id": "vmn4l2k04ccg3g9nw75",
@@ -1672,7 +1773,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/vmn4l2k04ccg3g9nw75",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "7crtwtvbxyjmc40p2",
@@ -1688,7 +1790,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=OPM0SQE2TZMILMLBRIKXWTAN0FEGJRJPWDH6VRBKKN9VAY",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7crtwtvbxyjmc40p2",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": null
  },
  {
   "id": "jyyphy3l3gc0h089",
@@ -1706,7 +1809,8 @@
   "sitio": "https://assets.ikhnaie.me/click.html?wgcampaignid=1243464&wgprogramid=308945&wgtarget=https://www.hertzmexico.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/jyyphy3l3gc0h089",
-  "vence": "2075-12-30"
+  "vence": "2075-12-30",
+  "logo": null
  },
  {
   "id": "nwqlgcfcsw486522l",
@@ -1724,7 +1828,8 @@
   "sitio": "https://www.hostinger.mx/?utm_medium=affiliate&utm_source=aff19398&utm_campaign=143&session=1025a2a7f8f50221dd60c32e826306",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/nwqlgcfcsw486522l",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/hostinger.mx.webp"
  },
  {
   "id": "rbl82v824khj9xqs",
@@ -1740,7 +1845,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rbl82v824khj9xqs",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "yhmh68ngtdhgc8mhd",
@@ -1756,7 +1862,8 @@
   "sitio": "https://inflalandia.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/yhmh68ngtdhgc8mhd",
-  "vence": "2027-06-22"
+  "vence": "2027-06-22",
+  "logo": "/beneficios/inflalandia.com.webp"
  },
  {
   "id": "kd1w622xm46pc4ybn",
@@ -1772,7 +1879,8 @@
   "sitio": "https://goo.su/jmgAq",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/kd1w622xm46pc4ybn",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "x55nx0n74d40d4xq",
@@ -1788,7 +1896,8 @@
   "sitio": "https://estudiar.iep-edu.mx/iepmx-mx-gen-ma-all-bh/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/x55nx0n74d40d4xq",
-  "vence": "2029-08-21"
+  "vence": "2029-08-21",
+  "logo": null
  },
  {
   "id": "5cgzvrm9djgdxc9s2k",
@@ -1805,7 +1914,8 @@
   "sitio": "https://www.intermundial.com.mx/afiliados/seguros-de-viaje-recomendado?utm_source=Affiliates&utm_medium=Affiliates&utm_campaign=General&utm_term=hj5qi00x0wu2h&utm_content=hj5qi00x0wu2h",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/5cgzvrm9djgdxc9s2k",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/intermundial.com.mx.webp"
  },
  {
   "id": "yky684nt2xhp4bgbtbv",
@@ -1821,7 +1931,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=WZ6SOTYHGPBFLQUL2DRFKKNW0FQJQQAI0CKXVECTIWIRFC",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/yky684nt2xhp4bgbtbv",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "wthwkmx0z1jqbmt5gh",
@@ -1837,7 +1948,8 @@
   "sitio": "https://www.ipmmontessori.edu.mx/",
   "cupon": "https://ipmmontessori.edu.mx/recibe-informacion",
   "portal": "https://axocompensation.benefithub.com/app/vendor/wthwkmx0z1jqbmt5gh",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/ipmmontessori.edu.mx.webp"
  },
  {
   "id": "54vsjtd3gnzt7jby",
@@ -1853,7 +1965,8 @@
   "sitio": "https://www.iumm.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/54vsjtd3gnzt7jby",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "4z2m8smyqlw4qnhj",
@@ -1869,7 +1982,8 @@
   "sitio": "https://www.iuv.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4z2m8smyqlw4qnhj",
-  "vence": "2029-06-25"
+  "vence": "2029-06-25",
+  "logo": "/beneficios/iuv.edu.mx.webp"
  },
  {
   "id": "plxww338st75qnf4vn",
@@ -1885,7 +1999,8 @@
   "sitio": "https://jgarcialopez.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/plxww338st75qnf4vn",
-  "vence": "2027-02-16"
+  "vence": "2027-02-16",
+  "logo": "/beneficios/jgarcialopez.com.mx.webp"
  },
  {
   "id": "03sc7v3j30zywv7k",
@@ -1901,7 +2016,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=D4MZE0AZXAV4UVYMSJDYIWXDFUQLYM5VYZ8NNLGLQQP2NB",
   "cupon": "https://www.joeysplanet.com.mx/",
   "portal": "https://axocompensation.benefithub.com/app/vendor/03sc7v3j30zywv7k",
-  "vence": "2028-05-29"
+  "vence": "2028-05-29",
+  "logo": null
  },
  {
   "id": "w5vslypg7rtk6t31vsgm",
@@ -1917,7 +2033,8 @@
   "sitio": "https://julio.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=RR3L8GFKCKEMXHXSWDTOEBNAT72FASLMZZAPIUOFXFWGFXX",
   "portal": "https://axocompensation.benefithub.com/app/vendor/w5vslypg7rtk6t31vsgm",
-  "vence": "2027-07-27"
+  "vence": "2027-07-27",
+  "logo": null
  },
  {
   "id": "5jzys23jc12y2w865g",
@@ -1933,7 +2050,8 @@
   "sitio": "https://www.jumpin.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=KAF4VDNAVUEJYXH8JCMVZGU2ZODGJSHLQ9JT1CCYV3UKB",
   "portal": "https://axocompensation.benefithub.com/app/vendor/5jzys23jc12y2w865g",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/jumpin.com.mx.webp"
  },
  {
   "id": "hfk7bgddqwj4w5ydp4",
@@ -1949,7 +2067,8 @@
   "sitio": "https://www.jumpin.com.mx/fiestas-y-eventos/fiestas-cumpleanos",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/hfk7bgddqwj4w5ydp4",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/jumpin.com.mx.webp"
  },
  {
   "id": "lzxpsyy8mly014fm",
@@ -1966,7 +2085,8 @@
   "sitio": "https://keat.mx/discount/KEATBENEFIT20?utm_source=benefithub&utm_medium=referral&utm_campaign=benefithub_2026",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lzxpsyy8mly014fm",
-  "vence": "2027-06-01"
+  "vence": "2027-06-01",
+  "logo": "/beneficios/keat.mx.webp"
  },
  {
   "id": "3vsgq3s5qq9125hz",
@@ -1982,7 +2102,8 @@
   "sitio": "https://kidsongoing.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/3vsgq3s5qq9125hz",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/kidsongoing.com.mx.webp"
  },
  {
   "id": "cj901dcx8h7175fh",
@@ -1998,7 +2119,8 @@
   "sitio": "https://mexico.kidzania.com/es-mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/cj901dcx8h7175fh",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/mexico.kidzania.com.webp"
  },
  {
   "id": "xytz902hxg5882m8jb",
@@ -2015,7 +2137,8 @@
   "sitio": "https://kinguin.sjv.io/c/66413/3872340/50048",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/xytz902hxg5882m8jb",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "d534qyr857rww27g07z",
@@ -2031,7 +2154,8 @@
   "sitio": "http://kreatykids.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=LPOCS038R72JGCA8L5JVPHTHDNAA1PRXSXOFQNCAHAHKRIE",
   "portal": "https://axocompensation.benefithub.com/app/vendor/d534qyr857rww27g07z",
-  "vence": "2027-11-19"
+  "vence": "2027-11-19",
+  "logo": "/beneficios/kreatykids.com.mx.webp"
  },
  {
   "id": "y2nltv9yhh18dz506c4",
@@ -2047,7 +2171,8 @@
   "sitio": "https://www.kumon.com/mx-es/home",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=LXPMHOPOAF6BKPSDQCQEZWJOZA3WV3NKPJWLXZGOCNE4A",
   "portal": "https://axocompensation.benefithub.com/app/vendor/y2nltv9yhh18dz506c4",
-  "vence": "2027-07-01"
+  "vence": "2027-07-01",
+  "logo": null
  },
  {
   "id": "224ytdgh8xykg2f2by",
@@ -2064,7 +2189,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=IDJR54GAU2QTRFOVZPZIDWNNHYUQPQYPVRMJTO0OCUU1Z2U",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/224ytdgh8xykg2f2by",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "7v28vxjp0ygpn4ydf5",
@@ -2080,7 +2206,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7v28vxjp0ygpn4ydf5",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "40lrmj5x36gp88mncb3",
@@ -2096,7 +2223,8 @@
   "sitio": "https://latromperia.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/40lrmj5x36gp88mncb3",
-  "vence": "2027-03-19"
+  "vence": "2027-03-19",
+  "logo": "/beneficios/latromperia.com.webp"
  },
  {
   "id": "lm33pxml3dqjz14j",
@@ -2112,7 +2240,8 @@
   "sitio": "https://polab.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=Q3XLIPREMXVLL6IMZKVSDQB2QPDTOTRMU5UKIBROIGQZXC6",
   "portal": "https://axocompensation.benefithub.com/app/vendor/lm33pxml3dqjz14j",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/polab.com.mx.webp"
  },
  {
   "id": "plck2jbrgl48b5g0cx4",
@@ -2128,7 +2257,8 @@
   "sitio": "https://www.chopo.com.mx/sucursales/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=DJDAIPLSG54ZR5TSEY1FUAZT2ND9AHMC5K9IT594PLKLMZ",
   "portal": "https://axocompensation.benefithub.com/app/vendor/plck2jbrgl48b5g0cx4",
-  "vence": "2028-10-09"
+  "vence": "2028-10-09",
+  "logo": null
  },
  {
   "id": "fvfyqhlvc1ssspnx3",
@@ -2144,7 +2274,8 @@
   "sitio": "https://laboratorioazteca.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=L1GVJRPIRG5NHZYUMKMAVKUBRSSFSYBTAOHTGP98PECXRUH",
   "portal": "https://axocompensation.benefithub.com/app/vendor/fvfyqhlvc1ssspnx3",
-  "vence": "2076-01-01"
+  "vence": "2076-01-01",
+  "logo": "/beneficios/laboratorioazteca.com.mx.webp"
  },
  {
   "id": "7p66jbb0xkjgt2p9px6r",
@@ -2160,7 +2291,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=9J5DGHAJ1TSAS4NLREZU3Z0YXHLDLIQXOZA5C1HTLK438OK",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=RKCY5UYNNQFJTREVBK90WBGS4YYBM0TOE4GSG9KZCEI3NCC",
   "portal": "https://axocompensation.benefithub.com/app/vendor/7p66jbb0xkjgt2p9px6r",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": null
  },
  {
   "id": "ybb931x7bftlvn57",
@@ -2176,7 +2308,8 @@
   "sitio": "https://www.labmoreira.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=JVXWNEFESNPYMJXPYRLTGWOIF5DUAI0ONEHGIJYLYOU7QMS",
   "portal": "https://axocompensation.benefithub.com/app/vendor/ybb931x7bftlvn57",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/labmoreira.com.webp"
  },
  {
   "id": "r5lqjy213m8gpz3v7",
@@ -2192,7 +2325,8 @@
   "sitio": "https://swisslab.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=9J5DGHAJ1TSAS4NLREZU3Z0YXHLDLIQXOZA5C1HTLK438OK",
   "portal": "https://axocompensation.benefithub.com/app/vendor/r5lqjy213m8gpz3v7",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/swisslab.com.mx.webp"
  },
  {
   "id": "pcjg53l2dz3372xfrv",
@@ -2209,7 +2343,8 @@
   "sitio": "https://www.gandhi.com.mx/?utm_source=soicos&utm_content=2426145315",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/pcjg53l2dz3372xfrv",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/gandhi.com.mx.webp"
  },
  {
   "id": "ys8pd8t82d5b24b42b",
@@ -2227,7 +2362,8 @@
   "sitio": "https://www.liv-cycling.com/mx",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/ys8pd8t82d5b24b42b",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/liv-cycling.com.webp"
  },
  {
   "id": "jsjvp97l0gsrxyh6",
@@ -2244,7 +2380,8 @@
   "sitio": "https://llantaz.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/jsjvp97l0gsrxyh6",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "9fgnj214xzdq7v77m",
@@ -2260,7 +2397,8 @@
   "sitio": "https://www.medicasur.com.mx/es/ms/centro-integral-diagnostico-tratamiento",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9fgnj214xzdq7v77m",
-  "vence": "2028-12-31"
+  "vence": "2028-12-31",
+  "logo": "/beneficios/medicasur.com.mx.webp"
  },
  {
   "id": "cy3dncfhns1bd1nq",
@@ -2276,7 +2414,8 @@
   "sitio": "https://jardinesdesantacruz.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/cy3dncfhns1bd1nq",
-  "vence": "2027-02-14"
+  "vence": "2027-02-14",
+  "logo": "/beneficios/jardinesdesantacruz.com.webp"
  },
  {
   "id": "f2l4rbry7dnlcclrc9",
@@ -2292,7 +2431,8 @@
   "sitio": "https://mgmuebles.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/f2l4rbry7dnlcclrc9",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "6gpdz30kkj6w4nxvn1dm",
@@ -2310,7 +2450,8 @@
   "sitio": "https://micuento.com/es-mx/?utm_medium=affiliate&utm_source=g7ljvxloqw8",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6gpdz30kkj6w4nxvn1dm",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "gk5k5jjg75sj2kcjh59l",
@@ -2326,7 +2467,8 @@
   "sitio": "https://garrafonhogar.com",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gk5k5jjg75sj2kcjh59l",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/garrafonhogar.com.webp"
  },
  {
   "id": "7pnz9603wy4h00qkbw",
@@ -2342,7 +2484,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7pnz9603wy4h00qkbw",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "p82bwr6mtp5c9j1",
@@ -2358,7 +2501,8 @@
   "sitio": "https://www.miradortorrelatino.com/boletos",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/p82bwr6mtp5c9j1",
-  "vence": "2028-01-01"
+  "vence": "2028-01-01",
+  "logo": "/beneficios/miradortorrelatino.com.webp"
  },
  {
   "id": "yh4vmh4w1rc8wccqbxh0",
@@ -2374,7 +2518,8 @@
   "sitio": "https://mumbii.com/boutique/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/yh4vmh4w1rc8wccqbxh0",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/mumbii.com.webp"
  },
  {
   "id": "fknjybh57k8cxf2kf",
@@ -2390,7 +2535,8 @@
   "sitio": "https://mumbii.com/boutique/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/fknjybh57k8cxf2kf",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/mumbii.com.webp"
  },
  {
   "id": "ld8ss7hz8rqh8fkwbnr",
@@ -2406,7 +2552,8 @@
   "sitio": "https://mumbii.com/resort/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/ld8ss7hz8rqh8fkwbnr",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/mumbii.com.webp"
  },
  {
   "id": "2l34nm3trj838xj4ngc",
@@ -2422,7 +2569,8 @@
   "sitio": "https://mumbii.com/hospital/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2l34nm3trj838xj4ngc",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/mumbii.com.webp"
  },
  {
   "id": "nwx0hnrhcsn29jh1dfbt",
@@ -2440,7 +2588,8 @@
   "sitio": "https://legacy.nationalcar.com/en_US/car-rental/partners/partner-details/affinity/5030623-motivano.html?msg=national_Motivano",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/nwx0hnrhcsn29jh1dfbt",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "y37g650pt97jgjdvc2g",
@@ -2456,7 +2605,8 @@
   "sitio": "https://www.oficinagourmet.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=FMK2U0GUHND4KWCOREGGNHEISHKFFAEUWEYNDZ7SWIWM9",
   "portal": "https://axocompensation.benefithub.com/app/vendor/y37g650pt97jgjdvc2g",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/oficinagourmet.mx.webp"
  },
  {
   "id": "2ygk5v6r4d2sy27nw0sb",
@@ -2472,7 +2622,8 @@
   "sitio": "https://www.olab.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=JQPFJ1HX9YMRV8N9OJWBZOFGOO8VF4KMZP5GKNXMS4P4DTH",
   "portal": "https://axocompensation.benefithub.com/app/vendor/2ygk5v6r4d2sy27nw0sb",
-  "vence": "2076-01-01"
+  "vence": "2076-01-01",
+  "logo": "/beneficios/olab.com.mx.webp"
  },
  {
   "id": "3lsbr61pn75g6x2rcj7m",
@@ -2489,7 +2640,8 @@
   "sitio": "https://www.olimpus7.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/3lsbr61pn75g6x2rcj7m",
-  "vence": "2027-12-05"
+  "vence": "2027-12-05",
+  "logo": "/beneficios/olimpus7.com.mx.webp"
  },
  {
   "id": "j8tjq206xhgyft7p7wls",
@@ -2505,7 +2657,8 @@
   "sitio": "https://www.openenglish.com/para-empresas/alianzas/benefit-hub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/j8tjq206xhgyft7p7wls",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "dlwvq2rgcwlnk5v9",
@@ -2522,7 +2675,8 @@
   "sitio": "https://www.devlyn.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=ZBF1VMAUGDUTBBRNU8LBU5QQTDST4GUMGCELDWHP6KHMM4",
   "portal": "https://axocompensation.benefithub.com/app/vendor/dlwvq2rgcwlnk5v9",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": null
  },
  {
   "id": "6h08s3yptny3s1tfp",
@@ -2538,7 +2692,8 @@
   "sitio": "https://ortizespinosa.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/6h08s3yptny3s1tfp",
-  "vence": "2027-08-31"
+  "vence": "2027-08-31",
+  "logo": null
  },
  {
   "id": "gh2vck31vb0cs0mqqq4",
@@ -2554,7 +2709,8 @@
   "sitio": "https://okaipoke.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gh2vck31vb0cs0mqqq4",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/okaipoke.com.mx.webp"
  },
  {
   "id": "t49yp4tfjw7x9ht8r19n",
@@ -2570,7 +2726,8 @@
   "sitio": "https://www.okaisushi.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/t49yp4tfjw7x9ht8r19n",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/okaisushi.com.webp"
  },
  {
   "id": "bltkq9ndzw6nq4pmfy",
@@ -2586,7 +2743,8 @@
   "sitio": "https://compraenlinea.papalote.org.mx/chapultepec",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bltkq9ndzw6nq4pmfy",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/compraenlinea.papalote.org.mx.webp"
  },
  {
   "id": "bpytc6t4b55nv9pjgbx",
@@ -2602,7 +2760,8 @@
   "sitio": "https://eventos.papalote.org.mx/mi-cumple-en-papalote?hs_preview=jvdUsumE-167951685505",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bpytc6t4b55nv9pjgbx",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "8q9gxg4v93z767v5k",
@@ -2618,7 +2777,8 @@
   "sitio": "https://www.perfumesclub.com.mx/?utm_source=afiliacion&utm_medium=interna&utm_term=colectivos&utm_content=textlink&utm_campaign=benefithub&origen=afiliacion-interna&codigoorigen=colectivos&accion=benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/8q9gxg4v93z767v5k",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/perfumesclub.com.mx.webp"
  },
  {
   "id": "483mxf9rmy6mchntlz",
@@ -2635,7 +2795,8 @@
   "sitio": "https://www.perimagico.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/483mxf9rmy6mchntlz",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/perimagico.com.webp"
  },
  {
   "id": "b6gb6jjstxs0w5k",
@@ -2651,7 +2812,8 @@
   "sitio": "https://petstable.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/b6gb6jjstxs0w5k",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/petstable.mx.webp"
  },
  {
   "id": "zz7zct31525bypgj2s",
@@ -2667,7 +2829,8 @@
   "sitio": "https://www.petsandyou.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/zz7zct31525bypgj2s",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/petsandyou.mx.webp"
  },
  {
   "id": "gn8dd2tpbz7zkcy7",
@@ -2684,7 +2847,8 @@
   "sitio": "https://piccolomondo.com.mx/piccoloboutique/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gn8dd2tpbz7zkcy7",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "hx3wdxv7g02zchx842g",
@@ -2701,7 +2865,8 @@
   "sitio": "https://piccolomondo.com.mx/piccololudo/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/hx3wdxv7g02zchx842g",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "p6hk3qrf27y71hz9h",
@@ -2718,7 +2883,8 @@
   "sitio": "https://piccolomondo.com.mx/piccolo-mondo-xtremo/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/p6hk3qrf27y71hz9h",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "drwdwk0wt6fds8kj1yt",
@@ -2734,7 +2900,8 @@
   "sitio": "https://plantaoxigeno.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/drwdwk0wt6fds8kj1yt",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "qz728knvfyccg7410",
@@ -2751,7 +2918,8 @@
   "sitio": "https://www.playtocho.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/qz728knvfyccg7410",
-  "vence": "2027-12-05"
+  "vence": "2027-12-05",
+  "logo": null
  },
  {
   "id": "2clkyys8trjkstnfjr",
@@ -2767,7 +2935,8 @@
   "sitio": "https://preply.sjv.io/X4avnM",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2clkyys8trjkstnfjr",
-  "vence": "2027-02-28"
+  "vence": "2027-02-28",
+  "logo": null
  },
  {
   "id": "9syw3vdmzh7zk6291",
@@ -2783,7 +2952,8 @@
   "sitio": "https://promova.pxf.io/c/66413/3760665/21240",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9syw3vdmzh7zk6291",
-  "vence": "2075-02-10"
+  "vence": "2075-02-10",
+  "logo": null
  },
  {
   "id": "04kx3h537qz2kzgrd",
@@ -2800,7 +2970,8 @@
   "sitio": "https://clk.tradedoubler.com/click?p=358803&a=3363971",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/04kx3h537qz2kzgrd",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "xgkj8q9rzkbpf8vk90z",
@@ -2816,7 +2987,8 @@
   "sitio": "https://maristas.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/xgkj8q9rzkbpf8vk90z",
-  "vence": "2027-09-04"
+  "vence": "2027-09-04",
+  "logo": "/beneficios/maristas.edu.mx.webp"
  },
  {
   "id": "9kfv5b34nf5sxvz1c",
@@ -2832,7 +3004,8 @@
   "sitio": "https://www.psicoterapeutareyna.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9kfv5b34nf5sxvz1c",
-  "vence": "2027-11-30"
+  "vence": "2027-11-30",
+  "logo": "/beneficios/psicoterapeutareyna.com.webp"
  },
  {
   "id": "7jcbtm3389b2sg6b9",
@@ -2848,7 +3021,8 @@
   "sitio": "https://psyca.net/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7jcbtm3389b2sg6b9",
-  "vence": "2028-06-27"
+  "vence": "2028-06-27",
+  "logo": "/beneficios/psyca.net.webp"
  },
  {
   "id": "jx8v8rhst3061w99rvhx",
@@ -2864,7 +3038,8 @@
   "sitio": "https://www.choicehotels.com/es-us",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/jx8v8rhst3061w99rvhx",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/choicehotels.com.webp"
  },
  {
   "id": "sqmchl03txxwbmr9",
@@ -2880,7 +3055,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/sqmchl03txxwbmr9",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "p6rmfl0kyfsq0bscv",
@@ -2896,7 +3072,8 @@
   "sitio": "https://ranchomagico.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=ETZ06COOGOYUZXINK289GIYU8IHFM5AUKZ1TWYXZVVV0SX",
   "portal": "https://axocompensation.benefithub.com/app/vendor/p6rmfl0kyfsq0bscv",
-  "vence": "2027-06-30"
+  "vence": "2027-06-30",
+  "logo": "/beneficios/ranchomagico.com.mx.webp"
  },
  {
   "id": "wxnrlsvgk1d0b4qgcf",
@@ -2913,7 +3090,8 @@
   "sitio": "https://refacciones.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wxnrlsvgk1d0b4qgcf",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "bqz6c28f9mq18xndxmt",
@@ -2929,7 +3107,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bqz6c28f9mq18xndxmt",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "lpp8n8sqn3tpjww",
@@ -2946,7 +3125,8 @@
   "sitio": "https://resetsmartrecovery.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lpp8n8sqn3tpjww",
-  "vence": "2075-12-12"
+  "vence": "2075-12-12",
+  "logo": "/beneficios/resetsmartrecovery.com.webp"
  },
  {
   "id": "9clndzk180ymm48yx",
@@ -2962,7 +3142,8 @@
   "sitio": "https://www.liverpool.com.mx/tienda/paginas/restaurante",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9clndzk180ymm48yx",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/liverpool.com.mx.webp"
  },
  {
   "id": "4r8s3jgkb8bbc030fz",
@@ -2978,7 +3159,8 @@
   "sitio": "https://www.richmond-dae-college.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4r8s3jgkb8bbc030fz",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/richmond-dae-college.com.webp"
  },
  {
   "id": "674f32zd0jwzhkchthd",
@@ -2996,7 +3178,8 @@
   "sitio": "https://saboresmexicofoodtours.com/es/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/674f32zd0jwzhkchthd",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/saboresmexicofoodtours.com.webp"
  },
  {
   "id": "7qdclsmt1f9hb9k8268n",
@@ -3012,7 +3195,8 @@
   "sitio": "https://safetyid.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7qdclsmt1f9hb9k8268n",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/safetyid.com.mx.webp"
  },
  {
   "id": "9mzbvblhywpdynpdmf",
@@ -3028,7 +3212,8 @@
   "sitio": "https://www.salud-digna.org/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=LYHJR9IMW5N87PEDLCLG0FH1BDPPMNZWDO25Z33D4BZGNZA",
   "portal": "https://axocompensation.benefithub.com/app/vendor/9mzbvblhywpdynpdmf",
-  "vence": "2027-07-24"
+  "vence": "2027-07-24",
+  "logo": "/beneficios/salud-digna.org.webp"
  },
  {
   "id": "88tr21dhlq3c5kc7cfdw",
@@ -3047,7 +3232,8 @@
   "sitio": "https://www.samsung.com/mx/empresas/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/88tr21dhlq3c5kc7cfdw",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/samsung.com.webp"
  },
  {
   "id": "yywc7wvb7tcp3n51d7",
@@ -3072,7 +3258,8 @@
   "sitio": "https://www.sams.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/yywc7wvb7tcp3n51d7",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": "/beneficios/sams.com.mx.webp"
  },
  {
   "id": "gncn3fgbtwkkmtr",
@@ -3088,7 +3275,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=R2IEW9CUSSHDOOZYDY2IZB3Z2ZUDBBS6WLLPYWO94ZTVU7",
   "cupon": "https://restaurante-save.mx/gallery-category/inicio/",
   "portal": "https://axocompensation.benefithub.com/app/vendor/gncn3fgbtwkkmtr",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "vmyg9h75vwwzrf3099",
@@ -3104,7 +3292,8 @@
   "sitio": "https://www.sedi.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/vmyg9h75vwwzrf3099",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/sedi.edu.mx.webp"
  },
  {
   "id": "91tz09xn3tpktv9w7j",
@@ -3121,7 +3310,8 @@
   "sitio": "https://www.shiftmexico.com/",
   "cupon": "https://url.us.m.mimecastprotect.com/s/5MbSCyPv5xuNYWREcqt1CxLbRL?domain=clicktime.symantec.com",
   "portal": "https://axocompensation.benefithub.com/app/vendor/91tz09xn3tpktv9w7j",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": "/beneficios/sportcity.com.mx.webp"
  },
  {
   "id": "626ylmq55mpp34vc7",
@@ -3137,7 +3327,8 @@
   "sitio": "https://sirloinstockade.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/626ylmq55mpp34vc7",
-  "vence": "2027-06-03"
+  "vence": "2027-06-03",
+  "logo": null
  },
  {
   "id": "wsbksjldk79g42ksww",
@@ -3153,7 +3344,8 @@
   "sitio": "https://www.choicehotels.com/es-us",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wsbksjldk79g42ksww",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/choicehotels.com.webp"
  },
  {
   "id": "wbd0nw48p4xvcnr83",
@@ -3170,7 +3362,8 @@
   "sitio": "https://www.spiderpadel.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wbd0nw48p4xvcnr83",
-  "vence": "2027-12-05"
+  "vence": "2027-12-05",
+  "logo": "/beneficios/spiderpadel.com.webp"
  },
  {
   "id": "9zy0pyyq881syy21h",
@@ -3186,7 +3379,8 @@
   "sitio": "https://www.starmedica.com/s/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9zy0pyyq881syy21h",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": "/beneficios/starmedica.com.webp"
  },
  {
   "id": "fxj2rjdg2vjtm12421r",
@@ -3202,7 +3396,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/fxj2rjdg2vjtm12421r",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "qf6z1d6vk9ykp65c6z7",
@@ -3218,7 +3413,8 @@
   "sitio": "https://sushi-itto.com.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=ICI4CVCKDFOS4AHGMPJ3YHUTBDWKKXNEQOMWMRVYLYY6ICQ",
   "portal": "https://axocompensation.benefithub.com/app/vendor/qf6z1d6vk9ykp65c6z7",
-  "vence": "2027-05-06"
+  "vence": "2027-05-06",
+  "logo": null
  },
  {
   "id": "hn54r1kftsm5s8t55",
@@ -3234,7 +3430,8 @@
   "sitio": "https://monterregios.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/hn54r1kftsm5s8t55",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "jzkkbm8fww8rv0b8kth",
@@ -3250,7 +3447,8 @@
   "sitio": "https://www.tamarindo.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/jzkkbm8fww8rv0b8kth",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "lb7qxqs4nqbb4ktlp",
@@ -3266,7 +3464,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=3HXGCZWACY1IBVXGKIRSNBXPIJG3UCHDGQEXJJDFH3OR9Z",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lb7qxqs4nqbb4ktlp",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "pch03gs8mgwzry4p",
@@ -3282,7 +3481,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=LYGC5R8DC4UMZN5JWFZZQDJRJXGOUQFBQG27YMDIT5E",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/pch03gs8mgwzry4p",
-  "vence": "2027-02-11"
+  "vence": "2027-02-11",
+  "logo": null
  },
  {
   "id": "qmp46d2fr8v3jrf21y",
@@ -3298,7 +3498,8 @@
   "sitio": "https://www.teethandtooth.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=YNUPEJP1Z5KX9SOID2U8GVRXHKZWQCN7B3TXOCSCMEWK9",
   "portal": "https://axocompensation.benefithub.com/app/vendor/qmp46d2fr8v3jrf21y",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/teethandtooth.mx.webp"
  },
  {
   "id": "m74d9bcs0mj3z6tjk",
@@ -3314,7 +3515,8 @@
   "sitio": "https://theangloacademy.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/m74d9bcs0mj3z6tjk",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/theangloacademy.mx.webp"
  },
  {
   "id": "2qk7pl15l2b3ctr5",
@@ -3330,7 +3532,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=KUX90NVQRHOFFDTLXND60B6XOK8HS7BFB61LXQPJGMZAWOQ",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/2qk7pl15l2b3ctr5",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "g9jphmkrplqf3yx5nn",
@@ -3347,7 +3550,8 @@
   "sitio": "https://therafis.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/g9jphmkrplqf3yx5nn",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": "/beneficios/therafis.com.mx.webp"
  },
  {
   "id": "czmynkfdr9",
@@ -3363,7 +3567,8 @@
   "sitio": "https://therafis.com.mx/spa/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/czmynkfdr9",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/therafis.com.mx.webp"
  },
  {
   "id": "8y15njdpvs951",
@@ -3381,7 +3586,8 @@
   "sitio": "https://assets.ikhnaie.me/click.html?wgcampaignid=1243464&wgprogramid=308965&wgtarget=https://www.thrifty.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/8y15njdpvs951",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "lm8tq566fyvkpzkc",
@@ -3397,7 +3603,8 @@
   "sitio": "https://www.tiendamabe.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lm8tq566fyvkpzkc",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/tiendamabe.com.webp"
  },
  {
   "id": "g6mh3d1207rlb51p22p",
@@ -3413,7 +3620,8 @@
   "sitio": "https://www.tierragarat.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=4XNO5M7JDYHXZGMMDGMSKRHHLIOD4CIUEDPKZ9ETCYLKCA",
   "portal": "https://axocompensation.benefithub.com/app/vendor/g6mh3d1207rlb51p22p",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "08wkg314p0vzb8mkz",
@@ -3429,7 +3637,8 @@
   "sitio": "https://timhortonsmx.com/es/index.html",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=QY5Z0DEKWBRP9XAVPOYILU4ZXGXNBU6DPTUS191MF7A4XUH",
   "portal": "https://axocompensation.benefithub.com/app/vendor/08wkg314p0vzb8mkz",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/timhortonsmx.com.webp"
  },
  {
   "id": "1mtvp2ttcq4qwpv84145",
@@ -3445,7 +3654,8 @@
   "sitio": "https://www.timesejx.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1mtvp2ttcq4qwpv84145",
-  "vence": "2027-01-01"
+  "vence": "2027-01-01",
+  "logo": "/beneficios/timesejx.com.webp"
  },
  {
   "id": "4dxdcpx6y0qwrw85",
@@ -3461,7 +3671,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4dxdcpx6y0qwrw85",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "0bhrsxmxdxzbq57",
@@ -3478,7 +3689,8 @@
   "sitio": "https://trainbistro.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/0bhrsxmxdxzbq57",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/trainbistro.com.webp"
  },
  {
   "id": "0z15sgrtlbwktxk",
@@ -3494,7 +3706,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/0z15sgrtlbwktxk",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "gcdyg72km6rnns69gb7",
@@ -3510,7 +3723,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gcdyg72km6rnns69gb7",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "gdph0mx7fh5y3nvg70p",
@@ -3526,7 +3740,8 @@
   "sitio": "https://tuttifrutti.com.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/gdph0mx7fh5y3nvg70p",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/tuttifrutti.com.mx.webp"
  },
  {
   "id": "wbj37l1cn4vc1p9chk7j",
@@ -3542,7 +3757,8 @@
   "sitio": "https://educaedtech.udavinci.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wbj37l1cn4vc1p9chk7j",
-  "vence": "2027-04-11"
+  "vence": "2027-04-11",
+  "logo": "/beneficios/educaedtech.udavinci.edu.mx.webp"
  },
  {
   "id": "61h643pg4z6fzp864",
@@ -3558,7 +3774,8 @@
   "sitio": "https://educaedtech.udavinci.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/61h643pg4z6fzp864",
-  "vence": "2027-04-11"
+  "vence": "2027-04-11",
+  "logo": "/beneficios/educaedtech.udavinci.edu.mx.webp"
  },
  {
   "id": "rdts3lnxhysjr57s",
@@ -3574,7 +3791,8 @@
   "sitio": "https://educaedtech.udavinci.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/rdts3lnxhysjr57s",
-  "vence": "2027-04-11"
+  "vence": "2027-04-11",
+  "logo": "/beneficios/educaedtech.udavinci.edu.mx.webp"
  },
  {
   "id": "7xfsd28fpj7qv5c",
@@ -3590,7 +3808,8 @@
   "sitio": "https://forms.gle/K93GkfuYNfCSMWua8",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/7xfsd28fpj7qv5c",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "29tn4vvwp2k932h6t",
@@ -3606,7 +3825,8 @@
   "sitio": "https://estudiar.unir.net/mx/mx-gen-mmx-gene-colectivos-global/?utm_medium=off&utm_source=colectivos&utm_campaign=np-colectivos_x_colectivos_unirmx_x_x_x_landing_sesiones-informativas_x_BENEFIT_HUB",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/29tn4vvwp2k932h6t",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "4p78g6lk3jw8bdd3c",
@@ -3622,7 +3842,8 @@
   "sitio": "https://www.univdep.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/4p78g6lk3jw8bdd3c",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "1tcg1vhy3ggywbq",
@@ -3638,7 +3859,8 @@
   "sitio": "https://online.anahuac.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1tcg1vhy3ggywbq",
-  "vence": "2027-12-31"
+  "vence": "2027-12-31",
+  "logo": "/beneficios/online.anahuac.mx.webp"
  },
  {
   "id": "cwwck979x8r5tffg28",
@@ -3654,7 +3876,8 @@
   "sitio": "https://www.upedregal.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/cwwck979x8r5tffg28",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/upedregal.edu.mx.webp"
  },
  {
   "id": "y7sqv5hgzgw07ftsbp",
@@ -3670,7 +3893,8 @@
   "sitio": "https://landing.universidadinsurgentes.edu.mx/p/estudia-sin-descuidar-tu-trabajo-uin",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/y7sqv5hgzgw07ftsbp",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "qcqx0l37c62j42dj",
@@ -3686,7 +3910,8 @@
   "sitio": "https://www.tecmilenio.mx/es",
   "cupon": "https://forms.gle/4oWhXyxETkqndfuX8",
   "portal": "https://axocompensation.benefithub.com/app/vendor/qcqx0l37c62j42dj",
-  "vence": "2027-04-22"
+  "vence": "2027-04-22",
+  "logo": "/beneficios/tecmilenio.mx.webp"
  },
  {
   "id": "x7f0z3pvgsmfxpn1md",
@@ -3702,7 +3927,8 @@
   "sitio": "https://www.tecmilenio.mx/es",
   "cupon": "https://forms.gle/4oWhXyxETkqndfuX8",
   "portal": "https://axocompensation.benefithub.com/app/vendor/x7f0z3pvgsmfxpn1md",
-  "vence": "2027-04-22"
+  "vence": "2027-04-22",
+  "logo": "/beneficios/tecmilenio.mx.webp"
  },
  {
   "id": "lgbkndmr26ly57ctx",
@@ -3718,7 +3944,8 @@
   "sitio": "https://www.tecmilenio.mx/es",
   "cupon": "https://forms.gle/4oWhXyxETkqndfuX8",
   "portal": "https://axocompensation.benefithub.com/app/vendor/lgbkndmr26ly57ctx",
-  "vence": "2027-04-22"
+  "vence": "2027-04-22",
+  "logo": "/beneficios/tecmilenio.mx.webp"
  },
  {
   "id": "zvc38wpqxdrrstj3qf",
@@ -3734,7 +3961,8 @@
   "sitio": "https://www.tecmilenio.mx/es",
   "cupon": "https://forms.gle/4oWhXyxETkqndfuX8",
   "portal": "https://axocompensation.benefithub.com/app/vendor/zvc38wpqxdrrstj3qf",
-  "vence": "2027-04-22"
+  "vence": "2027-04-22",
+  "logo": "/beneficios/tecmilenio.mx.webp"
  },
  {
   "id": "wh3nf0mnf1y6gwryc",
@@ -3750,7 +3978,8 @@
   "sitio": "https://universidad.utel.edu.mx/convenios/benefithub/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wh3nf0mnf1y6gwryc",
-  "vence": "2028-04-01"
+  "vence": "2028-04-01",
+  "logo": "/beneficios/universidad.utel.edu.mx.webp"
  },
  {
   "id": "l89rxjm1t5lycv1v8",
@@ -3766,7 +3995,8 @@
   "sitio": "https://www.anrdoezrs.net/click-575869-17051493",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/l89rxjm1t5lycv1v8",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "g6blz58ljhhz09hn55",
@@ -3782,7 +4012,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=JJBR12DVAAUOK9QHMBTBUCDWVIQGYKZQ70ZJGHQ0G7WTVQ",
   "cupon": "https://www.vrim.com.mx/",
   "portal": "https://axocompensation.benefithub.com/app/vendor/g6blz58ljhhz09hn55",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "j91jxvr09m4hdcjw",
@@ -3798,7 +4029,8 @@
   "sitio": "https://waxrevolution.com",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/j91jxvr09m4hdcjw",
-  "vence": "2028-09-02"
+  "vence": "2028-09-02",
+  "logo": null
  },
  {
   "id": "j263jgtvkvtg21s9g",
@@ -3814,7 +4046,8 @@
   "sitio": "https://www.wisdomacademycr.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/j263jgtvkvtg21s9g",
-  "vence": "2027-10-15"
+  "vence": "2027-10-15",
+  "logo": "/beneficios/wisdomacademycr.com.webp"
  },
  {
   "id": "hghpzsn3lpfqttpv2r",
@@ -3830,7 +4063,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/hghpzsn3lpfqttpv2r",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "300gs15tr26x8rzndwt",
@@ -3846,7 +4080,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/300gs15tr26x8rzndwt",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "tdyj1y2y3mh18n9k48d5",
@@ -3862,7 +4097,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/tdyj1y2y3mh18n9k48d5",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "1fwc7cmhylgqt0",
@@ -3878,7 +4114,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1fwc7cmhylgqt0",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "wgw80w30133wm1qs",
@@ -3895,7 +4132,8 @@
   "sitio": "https://www.zvcmasaryk.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wgw80w30133wm1qs",
-  "vence": "2027-01-28"
+  "vence": "2027-01-28",
+  "logo": null
  },
  {
   "id": "s37zrh1y4r3rwgqmjpxk",
@@ -3911,7 +4149,8 @@
   "sitio": "https://zooaventuras.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/s37zrh1y4r3rwgqmjpxk",
-  "vence": "2027-12-31"
+  "vence": "2027-12-31",
+  "logo": "/beneficios/zooaventuras.mx.webp"
  },
  {
   "id": "3g98wnxs2ggrw06",
@@ -3927,7 +4166,8 @@
   "sitio": "https://www.zwemmen.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/3g98wnxs2ggrw06",
-  "vence": "2027-12-04"
+  "vence": "2027-12-04",
+  "logo": "/beneficios/zwemmen.mx.webp"
  },
  {
   "id": "r7hy9dbj77dx5889ld",
@@ -3944,7 +4184,8 @@
   "sitio": "http://www.jdoqocy.com/click-575869-15408818",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/r7hy9dbj77dx5889ld",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "bw2s5fmd97292f2wj",
@@ -3960,7 +4201,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/bw2s5fmd97292f2wj",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "kbjvcyy2t6tltg86",
@@ -3976,7 +4218,8 @@
   "sitio": "http://www.babiesmommiesdaddies.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/kbjvcyy2t6tltg86",
-  "vence": "2027-07-31"
+  "vence": "2027-07-31",
+  "logo": null
  },
  {
   "id": "1z8yq43jf58jw2jkn",
@@ -3992,7 +4235,8 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1z8yq43jf58jw2jkn",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  },
  {
   "id": "ccdgsyzb2wg6yqs",
@@ -4008,7 +4252,8 @@
   "sitio": "https://www.devlyn.com.mx/bienestar-auditivo",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=JSEA9CHKNX2IVAHYRKHDSWQ0IW4VTX2CNWSNDFPWLOPI8WX",
   "portal": "https://axocompensation.benefithub.com/app/vendor/ccdgsyzb2wg6yqs",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": null
  },
  {
   "id": "68tf65027l5w4g6lqk",
@@ -4024,7 +4269,8 @@
   "sitio": "https://www.badenpowell.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/68tf65027l5w4g6lqk",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": "/beneficios/badenpowell.edu.mx.webp"
  },
  {
   "id": "qtt969h7lwk1v9jn",
@@ -4040,7 +4286,8 @@
   "sitio": "https://merici.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/qtt969h7lwk1v9jn",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/merici.edu.mx.webp"
  },
  {
   "id": "3lqhfs55pfjkqxw2vw",
@@ -4056,7 +4303,8 @@
   "sitio": "https://www.colegiosaraalarcon.edu.mx/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=SYVRD4SDATGPGE4K0LQ5XITT9AMKUTEZMNBN5PNSEKBVLDC",
   "portal": "https://axocompensation.benefithub.com/app/vendor/3lqhfs55pfjkqxw2vw",
-  "vence": "2027-05-31"
+  "vence": "2027-05-31",
+  "logo": "/beneficios/colegiosaraalarcon.edu.mx.webp"
  },
  {
   "id": "5pmt8b63mk53p4j5xsq",
@@ -4072,7 +4320,8 @@
   "sitio": "https://daucentro.com",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/5pmt8b63mk53p4j5xsq",
-  "vence": "2075-05-19"
+  "vence": "2075-05-19",
+  "logo": "/beneficios/daucentro.com.webp"
  },
  {
   "id": "zdh7pphqchp0tq6hl0",
@@ -4088,7 +4337,8 @@
   "sitio": "https://www.imaveracruz.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/zdh7pphqchp0tq6hl0",
-  "vence": "2028-07-31"
+  "vence": "2028-07-31",
+  "logo": "/beneficios/imaveracruz.edu.mx.webp"
  },
  {
   "id": "9xd03kwctspjjqp0tsv",
@@ -4104,7 +4354,8 @@
   "sitio": "https://funasist.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/9xd03kwctspjjqp0tsv",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/funasist.mx.webp"
  },
  {
   "id": "z1g4mh26x96lxgjr82",
@@ -4120,7 +4371,8 @@
   "sitio": "https://www.liacsa.com/",
   "cupon": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=4SDPAQQB1FSVOYWIRR6UWZXBOFSIGNTKUZEBUYMRHSHBB1R",
   "portal": "https://axocompensation.benefithub.com/app/vendor/z1g4mh26x96lxgjr82",
-  "vence": "2076-01-01"
+  "vence": "2076-01-01",
+  "logo": "/beneficios/liacsa.com.webp"
  },
  {
   "id": "c4825514",
@@ -4136,7 +4388,8 @@
   "sitio": "https://www.jdoqocy.com/click-6233216-17262591-1773781942000?sid=replace_with_sid",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/c4825514",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "77wd0lvw16xf2fcvn",
@@ -4152,7 +4405,8 @@
   "sitio": "https://www.tumim.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/77wd0lvw16xf2fcvn",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "jvtvrlgfzzlrwvh5j",
@@ -4168,7 +4422,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=NUTNZBC3QAKUNF3ZZL3FCSWMICFETXNWP4CV3YHDBFAFRFQU",
   "cupon": "https://mundogranjero.com.mx/",
   "portal": "https://axocompensation.benefithub.com/app/vendor/jvtvrlgfzzlrwvh5j",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": null
  },
  {
   "id": "sc7tp1vtt19ztxybllp",
@@ -4184,7 +4439,8 @@
   "sitio": "https://preparatorialasalle.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/sc7tp1vtt19ztxybllp",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/preparatorialasalle.edu.mx.webp"
  },
  {
   "id": "y0kjtxrx358fgy4617rh",
@@ -4200,7 +4456,8 @@
   "sitio": "https://rawoutdoorfitness.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/y0kjtxrx358fgy4617rh",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "m93nfv683m7y6d1v6v",
@@ -4216,7 +4473,8 @@
   "sitio": "https://starskids.edu.co/ingles-online/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/m93nfv683m7y6d1v6v",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/starskids.edu.co.webp"
  },
  {
   "id": "1sd1qvs5q0wx10wr02",
@@ -4232,7 +4490,8 @@
   "sitio": "https://axocompensation.benefithub.com/api/ResourceProxyV2/FileResource?resourceid=BRKHSIOXCKJZTYHCEPFJ20EXUAKXA6LXXQ1XRGHW2MUWGIQZ",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/1sd1qvs5q0wx10wr02",
-  "vence": "2075-12-31"
+  "vence": "2075-12-31",
+  "logo": null
  },
  {
   "id": "yv1pbt9rxdqjrjgrb8m",
@@ -4248,7 +4507,8 @@
   "sitio": "https://thunderbird.asu.edu/executive-education/individual",
   "cupon": "https://forms.gle/HYYg9mseYLvTQJzi9",
   "portal": "https://axocompensation.benefithub.com/app/vendor/yv1pbt9rxdqjrjgrb8m",
-  "vence": "2026-12-31"
+  "vence": "2026-12-31",
+  "logo": "/beneficios/thunderbird.asu.edu.webp"
  },
  {
   "id": "wywg1lm3dvqw1xfg",
@@ -4264,7 +4524,8 @@
   "sitio": "https://www.tiendawhirlpool.com/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/wywg1lm3dvqw1xfg",
-  "vence": null
+  "vence": null,
+  "logo": null
  },
  {
   "id": "lg7jtjczbm0zyswk",
@@ -4280,7 +4541,8 @@
   "sitio": "https://www.universidadsancarlos.edu.mx/",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/lg7jtjczbm0zyswk",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/universidadsancarlos.edu.mx.webp"
  },
  {
   "id": "k9jlrnb2887qvv7r1v5",
@@ -4296,6 +4558,7 @@
   "sitio": "https://www.wyndhamhotels.com/es-xl/hotel-deals/benefithub",
   "cupon": null,
   "portal": "https://axocompensation.benefithub.com/app/vendor/k9jlrnb2887qvv7r1v5",
-  "vence": null
+  "vence": null,
+  "logo": "/beneficios/wyndhamhotels.com.webp"
  }
 ]

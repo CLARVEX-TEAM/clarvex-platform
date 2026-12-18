@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DESTACADOS,
   armarCatalogo,
   beneficioEnEspanol,
   coincide,
+  dominioDeLogo,
   diasParaVencer,
   estaVigente,
   fechaDeVigencia,
@@ -113,4 +114,20 @@ test("el mensaje del bot lleva el descuento de Axo y el enlace", () => {
 test("ninguna pantalla importa el JSON con los códigos", () => {
   const pagina = readFileSync(join(__dirname, "..", "app", "beneficios", "page.tsx"), "utf8");
   assert.doesNotMatch(pagina, /beneficios-datos/);
+});
+
+test("el logo sale del sitio de la marca, no de un intermediario", () => {
+  assert.equal(dominioDeLogo({ sitio: "https://www.oldnavy.mx/" }), "oldnavy.mx");
+  assert.equal(dominioDeLogo({ sitio: "https://www.awin1.com/cread.php?x=1" }), null);
+  assert.equal(dominioDeLogo({ sitio: "https://clk.tradedoubler.com/click?p=1" }), null);
+  assert.equal(dominioDeLogo({ sitio: "https://axocompensation.benefithub.com/api/x" }), null);
+  assert.equal(dominioDeLogo({ id: "vkzr5j6qn0f5w3", sitio: "https://axocompensation.benefithub.com/api/x" }), "grupoaxo.com");
+});
+
+test("cada logo del catálogo existe en public/", () => {
+  for (const x of todos) {
+    if (!x.logo) continue;
+    assert.match(x.logo, /^\/beneficios\/[a-z0-9.-]+\.webp$/, x.marca);
+    assert.ok(existsSync(join(__dirname, "..", "public", x.logo)), `falta ${x.logo}`);
+  }
 });

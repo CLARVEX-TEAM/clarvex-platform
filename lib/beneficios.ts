@@ -36,6 +36,8 @@ export type Beneficio = {
   portal: string;
   /** Último día de vigencia (`YYYY-MM-DD`), o null si no tiene. */
   vence: string | null;
+  /** Logo de la marca en `public/beneficios/`, lo pone `scripts/logos-beneficios.ts`. */
+  logo?: string | null;
 };
 
 export const PORTAL_BENEFITHUB = "https://axocompensation.benefithub.com/app/discounts/home";
@@ -95,6 +97,43 @@ export function beneficioEnEspanol(valor: string): string {
   const fijo = limpio.match(/^(\d+(?:\.\d+)?)% off$/i);
   if (fijo) return `${fijo[1]}% de descuento`;
   return limpio;
+}
+
+/**
+ * Sitios que no son de la marca: acortadores, redes de afiliados, anuncios y el
+ * propio portal. Su ícono es el del intermediario, no el de la marca.
+ */
+const SIN_LOGO = /(^|\.)(benefithub\.com|bit\.ly|doubleclick\.net|sharepoint\.com|google\.com|forms\.gle|wa\.me|awin1\.com|tradedoubler\.com|tidd\.ly|goo\.su|ikhnaie\.me|prf\.hn|linksynergy\.com|webgains\.com|admitad\.com|rakuten\.com)$/;
+
+/**
+ * El sitio de la marca cuando el Excel no lo trae (enlaza al PDF del portal o a
+ * un acortador) o cuando el suyo no publica ícono. Por id del portal.
+ */
+const SITIO_DE_LA_MARCA: Record<string, string> = {
+  vkzr5j6qn0f5w3: "grupoaxo.com",
+  bb9f7x9lz5bnmmttw: "grupoaxo.com",
+  "63l3c4chcwc1cpv": "grupoaxo.com",
+  dlwvq2rgcwlnk5v9: "devlyn.com.mx",
+  ccdgsyzb2wg6yqs: "devlyn.com.mx",
+  plck2jbrgl48b5g0cx4: "chopo.com.mx",
+  gd8n1z164hljnlg9f: "chopo.com.mx",
+  "91tz09xn3tpktv9w7j": "sportcity.com.mx",
+  "6gzn9jbgnpgt96jfz": "esimo.io"
+};
+
+/** Marcas cuyo ícono no se reconoce sin el nombre (Sushi Itto es un círculo rojo). */
+const ICONO_IRRECONOCIBLE = new Set(["sushi-itto.com.mx"]);
+
+/** El dominio del que se saca el logo de la marca, o null si no hay uno propio. */
+export function dominioDeLogo(b: Pick<Beneficio, "sitio"> & { id?: string }): string | null {
+  if (b.id && SITIO_DE_LA_MARCA[b.id]) return SITIO_DE_LA_MARCA[b.id];
+  if (!b.sitio) return null;
+  try {
+    const dominio = new URL(b.sitio).hostname.toLowerCase().replace(/^www\./, "");
+    return SIN_LOGO.test(dominio) || ICONO_IRRECONOCIBLE.has(dominio) || !/^[a-z0-9.-]+$/.test(dominio) ? null : dominio;
+  } catch {
+    return null;
+  }
 }
 
 /** Vigente el día `hoy` (`YYYY-MM-DD`): el último día todavía cuenta. */

@@ -23,7 +23,7 @@ const catalogo = {
   hoy: "2026-12-18",
   portal: "https://axocompensation.benefithub.com/app/discounts/home",
   axo: [
-    beneficio("a1", "Grupo Axo Old Navy", { tipo: "EMPLEADO_AXO", categorias: ["Moda"], beneficio: "50% de Descuento", codigo: null, requisito: "Credencial o recibo de Axo" })
+    beneficio("a1", "Grupo Axo Old Navy", { tipo: "EMPLEADO_AXO", categorias: ["Moda"], beneficio: "50% de Descuento", codigo: null, requisito: "Credencial o recibo de Axo", logo: "/beneficios/oldnavy.mx.webp" })
   ],
   destacados: [
     { ...beneficio("d1", "Opticas Devlyn", { categorias: ["Salud y Belleza"], beneficio: "Hasta 25% en Descuento en Lentes", codigo: "10820 / BENEFITHUB" }), motivo: "Hay un Devlyn dentro de Plaza Fiesta San Agustín" },
@@ -57,6 +57,10 @@ test("Beneficios: alianza, secciones, búsqueda y código", async ({ page, conte
   expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("heading", { name: "Tu descuento de empleado" })).toBeVisible();
   await expect(page.getByText("Vence en 13 días")).toBeVisible();
+  // El logo de la marca carga; sin logo va el ícono de su categoría.
+  const logoMarca = page.locator('img[src="/beneficios/oldnavy.mx.webp"]');
+  await expect(logoMarca).toBeVisible();
+  expect(await logoMarca.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: info.outputPath("beneficios.png"), fullPage: true });
 
   await page.getByRole("button", { name: /Opticas Devlyn/ }).click();
