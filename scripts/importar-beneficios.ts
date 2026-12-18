@@ -3,6 +3,7 @@
  * `lib/beneficios-datos.json`, que es lo que lee la pantalla Beneficios.
  *
  *   node --import tsx scripts/importar-beneficios.ts <Cupones_y_Convenios_BenefitHub_AXO.xlsx>
+ *   node --import tsx scripts/logos-beneficios.ts      (después: pone los logos)
  *
  * El Excel lo arma gerencia desde el portal de Axo. Se leen dos pestañas:
  * «Exclusivos Grupo AXO» y «Con Código o Convenio». Las de monedero electrónico

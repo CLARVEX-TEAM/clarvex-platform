@@ -1,7 +1,32 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, ExternalLink, Gift, RefreshCw, Search, Sparkles } from "lucide-react";
+import {
+  Baby,
+  Bike,
+  Car,
+  Check,
+  ChevronDown,
+  Copy,
+  Dumbbell,
+  ExternalLink,
+  Gift,
+  GraduationCap,
+  HeartPulse,
+  Home,
+  Laptop,
+  Landmark,
+  PawPrint,
+  Plane,
+  RefreshCw,
+  Search,
+  Shirt,
+  Smartphone,
+  Sparkles,
+  Ticket,
+  Utensils,
+  type LucideIcon
+} from "lucide-react";
 import { MarcaClarvex } from "@/components/MarcaClarvex";
 import { AppFrame, AppHeader, Card } from "@/components/ui";
 import { coincide, diasParaVencer, type Beneficio, type Catalogo } from "@/lib/beneficios";
@@ -171,6 +196,44 @@ function Seccion({ titulo, nota, children }: { titulo: string; nota?: string; ch
   );
 }
 
+/** Qué es el beneficio, cuando la marca no tiene logo. Gana la primera categoría. */
+const ICONOS: Record<string, LucideIcon> = {
+  Alimentos: Utensils,
+  "Salud y Belleza": HeartPulse,
+  Deportes: Dumbbell,
+  "Educación y Cursos": GraduationCap,
+  Viajes: Plane,
+  Entretenimiento: Ticket,
+  Moda: Shirt,
+  Hogar: Home,
+  Mascotas: PawPrint,
+  Celulares: Smartphone,
+  "Electrónica y Cómputo": Laptop,
+  Oficina: Laptop,
+  Autos: Car,
+  "Bicis y Motos": Bike,
+  Juguetes: Baby,
+  "Soluciones Financieras": Landmark
+};
+
+function Emblema({ b }: { b: Beneficio }) {
+  const [falla, setFalla] = useState(false);
+  if (b.logo && !falla) {
+    return (
+      <span className="mt-0.5 grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={b.logo} alt="" width={36} height={36} loading="lazy" onError={() => setFalla(true)} className="size-9 object-contain" />
+      </span>
+    );
+  }
+  const Icono = b.tipo === "EMPLEADO_AXO" ? Sparkles : (b.categorias.map((c) => ICONOS[c]).find(Boolean) ?? Gift);
+  return (
+    <span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-volt/10 text-volt">
+      <Icono size={19} />
+    </span>
+  );
+}
+
 function Tarjeta({ b, hoy, motivo }: { b: Beneficio; hoy: string; motivo?: string }) {
   const [abierta, setAbierta] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -195,9 +258,7 @@ function Tarjeta({ b, hoy, motivo }: { b: Beneficio; hoy: string; motivo?: strin
         aria-expanded={abierta}
         className="flex w-full items-start gap-3 p-3.5 text-left"
       >
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-volt/10 text-volt">
-          {b.tipo === "CODIGO" ? <Gift size={17} /> : <Sparkles size={17} />}
-        </span>
+        <Emblema b={b} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-ink">{b.marca}</span>
           <span className="block text-sm text-ink/85">{b.beneficio}</span>

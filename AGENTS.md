@@ -34,6 +34,9 @@ los dos temas: es azul marino y no se recolorea.
   otra empresa va en `TIENDAS_SIN_BENEFITHUB`.
 - El bot contesta «beneficios», «convenios», «cupones» o «descuentos para
   empleados» con la lista; «descuento» a secas es el margen DTO y no lo toca.
+- Logos de cada marca: `node --import tsx scripts/logos-beneficios.ts` los baja
+  del sitio de la marca a `public/beneficios/` (96 px). Sin logo usable (menos
+  de 48 px, acortador o red de afiliados) va el ícono de la categoría.
 
 ## La descarga de la APK vive en `pages/` — 16 de diciembre de 2026
 
