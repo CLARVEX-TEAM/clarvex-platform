@@ -13,6 +13,8 @@ import { clasificarFoto } from "@/lib/foto-bot-ia";
 import { registrarMarcaje } from "@/lib/marcaje-registro";
 import { crearCodigoForms, FORMS_AXO, pideCodigoForms, URL_DEL_SCRIPT } from "@/lib/forms-axo";
 import { pideVincularReloj } from "@/lib/reloj";
+import { pideBeneficios, puedeVerBeneficios, textoParaBot, type Beneficio } from "@/lib/beneficios";
+import beneficiosDatos from "@/lib/beneficios-datos.json";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { registrarFeedback, tieneEncuestaAbierta } from "@/lib/feedback-equipo-db";
 import { clasificarMensaje } from "@/lib/feedback-equipo-ia";
@@ -313,6 +315,16 @@ El código va en el siguiente mensaje 👇`
       });
       await enviarAvisoPorWhatsApp({ phone: telefono, text: codigo });
       return NextResponse.json({ ok: true, accion: "codigo_forms" });
+    }
+
+    // Descuentos de BenefitHub: lo de siempre, sin gastar una respuesta de la IA.
+    if (pideBeneficios(texto) && puedeVerBeneficios({ storeId: STORE_ID })) {
+      const app = (process.env.APP_URL ?? process.env.WEBAUTHN_ORIGIN ?? "https://team.clarvex.tech").replace(/\/$/, "");
+      await enviarAvisoPorWhatsApp({
+        phone: telefono,
+        text: textoParaBot(beneficiosDatos as Beneficio[], resolveMonterreyDate().dateKey, `${app}/beneficios`)
+      });
+      return NextResponse.json({ ok: true, accion: "beneficios" });
     }
 
     // «reloj K7M4QX»: vincula el Pixel Watch que enseña ese código. Solo gerencia:

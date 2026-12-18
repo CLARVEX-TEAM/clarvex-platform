@@ -11,7 +11,7 @@ const grupos = [
   { titulo: "Tu jornada", rutas: ["/horarios", "/pendientes", "/checklist", "/asistencia", "/uniformes", "/solicitudes"] },
   { titulo: "Tienda y resultados", rutas: ["/kpis", "/conteos", "/faltantes", "/equipo", "/campanas/tailored-help"] },
   { titulo: "Conecta y aprende", rutas: ["/comunicados", "/chat", "/bitacora", "/capacitacion", "/kudos", "/encuestas"] },
-  { titulo: "Tu cuenta", rutas: ["/perfil", "/credencial", "/notificaciones", "/soporte", "/suscripcion"] }
+  { titulo: "Tu cuenta", rutas: ["/perfil", "/credencial", "/beneficios", "/notificaciones", "/soporte", "/suscripcion"] }
 ];
 
 const accesosComunes: AccesoTelefono[] = [

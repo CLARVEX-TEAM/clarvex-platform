@@ -48,7 +48,9 @@ const sharedRoutes = [
   // muestra su propia identidad, nunca la de un compañero.
   "/credencial",
   // El resumen del año de cada quien: solo enseña lo suyo.
-  "/wrapped"
+  "/wrapped",
+  // Los descuentos de BenefitHub. La API deja fuera la demo y el kiosko.
+  "/beneficios"
 ];
 
 /** Rutas API públicas (sin cookie de sesión). Cron/webhooks usan su propio secreto. */
@@ -432,7 +434,8 @@ export const config = {
     "/soporte/:path*",
     "/credencial/:path*",
     "/credencial",
-    "/wrapped"
+    "/wrapped",
+    "/beneficios"
     /*
      * ⚠️ `/v/<token>` NO está aquí, y es deliberado: es la verificación
      * pública de una credencial. Supervisión de AXO, el centro comercial o

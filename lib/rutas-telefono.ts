@@ -2,6 +2,7 @@ export const ROUTES_WITH_NAV = new Set([
   "/admin",
   "/advisor",
   "/asistencia",
+  "/beneficios",
   "/bitacora",
   "/campanas/tailored-help",
   "/capacitacion",
