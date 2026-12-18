@@ -19,6 +19,23 @@ aquí. Acuerdo completo en `docs/dos-agentes.md`. Lo mínimo:
   (`lib/candados-api.ts`). Las rutas de captura de Retool los saltaban; ver
   `tests/kiosko-camara.test.ts`.
 
+## Beneficios de BenefitHub — 18 de diciembre de 2026
+
+Axo ya da BenefitHub a su gente (club de descuentos); Clarvex lo acerca en
+`/beneficios`, con el logo de BenefitHub × Clarvex autorizado por Axo. El logo
+oficial está en `public/branding/benefithub-logo.png` y va sobre fondo blanco en
+los dos temas: es azul marino y no se recolorea.
+
+- Los datos salen del Excel que exporta gerencia:
+  `node --import tsx scripts/importar-beneficios.ts <xlsx>` reescribe
+  `lib/beneficios-datos.json`. Los vencidos se ocultan solos.
+- ⚠️ El JSON lleva los códigos de cupón: solo lo sirve `/api/beneficios`, con
+  sesión y nunca a la demo ni al kiosko. No importarlo desde una pantalla.
+- Solo para gente de Axo. Hoy todas las tiendas reales lo son; una tienda de
+  otra empresa va en `TIENDAS_SIN_BENEFITHUB`.
+- El bot contesta «beneficios», «convenios», «cupones» o «descuentos para
+  empleados» con la lista; «descuento» a secas es el margen DTO y no lo toca.
+
 ## La descarga de la APK vive en `pages/` — 16 de diciembre de 2026
 
 ⚠️ Next 16 borra `Content-Length` de toda respuesta de un `route.ts`, y
