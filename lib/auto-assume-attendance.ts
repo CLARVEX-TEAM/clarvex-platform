@@ -107,7 +107,9 @@ export async function autoAssumeAttendance(
       expectedEntry: expected,
       arrivedAt: arrivedText,
       leftAt: null,
-      expectedExit: expectedLeave
+      expectedExit: expectedLeave,
+      date: dateKey,
+      userId: schedule.userId
     });
 
     try {

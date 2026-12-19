@@ -165,7 +165,9 @@ export async function importAttendance(workbook: WorkBook, storeId: string, now 
       expectedEntry: expectedAt,
       expectedExit: expectedLeaveAt,
       arrivedAt: row.arrived,
-      leftAt: row.leftAt
+      leftAt: row.leftAt,
+      date,
+      userId
     });
 
     const data = {

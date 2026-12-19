@@ -38,7 +38,9 @@ async function main() {
       expectedEntry: record.expectedAt,
       expectedExit: record.expectedLeaveAt,
       arrivedAt: record.arrivedAt,
-      leftAt: record.leftAt
+      leftAt: record.leftAt,
+      date: record.date,
+      userId: record.userId
     });
     if (next !== record.minutesBalance) {
       changes.push({ id: record.id, name: record.user.name, date: record.date, from: record.minutesBalance, to: next });

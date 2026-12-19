@@ -175,7 +175,9 @@ export async function PATCH(request: Request) {
     expectedEntry: expectedAt,
     expectedExit: expectedLeaveAt,
     arrivedAt: arrivedAt ?? null,
-    leftAt: leftAt ?? null
+    leftAt: leftAt ?? null,
+    date: day,
+    userId
   });
 
   const data = {
