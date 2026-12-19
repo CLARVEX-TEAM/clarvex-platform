@@ -212,7 +212,7 @@ export async function PATCH(request: Request) {
     const leftAt = correction.requestedLeftAt;
     const status = correction.requestedStatus as AttendanceStatus;
     const minutesLate = arrivedAt ? classifyArrival({ expected: expectedAt, arrived: arrivedAt }).minutesLate : 0;
-    const minutesBalance = dayBalanceMinutes({ status, expectedEntry: expectedAt, expectedExit: expectedLeaveAt, arrivedAt, leftAt });
+    const minutesBalance = dayBalanceMinutes({ status, expectedEntry: expectedAt, expectedExit: expectedLeaveAt, arrivedAt, leftAt, date: correction.date, userId: correction.userId });
 
     await prisma.$transaction(async (tx) => {
       await tx.attendance.upsert({

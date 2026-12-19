@@ -102,8 +102,8 @@ const LONG_SHIFT_EXTRA_MINUTES = 60;
  * programa de 9:30 a 22:00 (apertura y cierre, 12½ h) y lo cumple no se le
  * sumaba nada: trabajaba dos horas de más y el banco decía 0.
  *
- * ⚠️ Solo SUMA. Un turno corto programado (12:00–21:00 de temporada, 10:00–18:00
- * del 31 de diciembre) no le quita horas a nadie: lo decidió la tienda.
+ * El turno CORTO programado sí resta desde el 19 de diciembre de 2026: ver
+ * `shortShiftDebit`.
  * ⚠️ Menos de una hora no cuenta: el 24 de diciembre es de 9:00 a 20:00 y esa
  * media hora no se acredita. Decidido por gerencia el 15 de diciembre de 2026.
  *
@@ -122,6 +122,60 @@ function longShiftCredit(
   return extra >= LONG_SHIFT_EXTRA_MINUTES ? extra : 0;
 }
 
+/**
+ * Días de horario extraordinario: la tienda abre menos o cierra, así que su turno
+ * corto no cuenta como horas debidas. "MM-DD".
+ */
+const EXTRAORDINARY_DAYS = new Set(["12-24", "12-25", "12-31", "01-01"]);
+
+/**
+ * Personas de MEDIO TURNO: su jornada es la de su horario y no se mide contra
+ * las 10½ h. Por id de usuario porque es lo que tienen todos los que calculan el
+ * saldo. Para agregar a alguien: su id de la tabla User.
+ *
+ *   Sophia Corona (135611), TH San Agustín: de 12:00 a 21:00. Adrián, 19 dic 2026.
+ */
+export const MEDIO_TURNO = new Set<string>(["9defa0d8-9320-443e-8d12-cba66bb9c3ef"]);
+
+function monthDay(date: Date | string | null | undefined): string | null {
+  if (!date) return null;
+  const iso = typeof date === "string" ? date : date.toISOString();
+  return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(5, 10) : null;
+}
+
+/**
+ * Horas que FALTAN para la jornada mínima.
+ *
+ * La jornada mínima es la estándar, de 10:30 a 21:00 (10½ h). A quien se le
+ * programa menos --entrar a la 1:00 y salir a las 21:00-- se le descuenta la
+ * diferencia aunque cumpla su horario: −2:30 en ese ejemplo. Lo pidió Adrián el
+ * 19 de diciembre de 2026 por un caso real de Itzel. Antes el banco solo medía
+ * contra el horario del día y un turno corto quedaba en 0.
+ *
+ * ⚠️ Es la cara inversa de `longShiftCredit`, y como ella exige las dos marcas:
+ * irse antes o entrar tarde con permiso ya se cuentan aparte contra el mismo
+ * horario, así que nada se descuenta dos veces.
+ * ⚠️ Tampoco a quien es de medio turno (`MEDIO_TURNO`).
+ * ⚠️ No aplica el 24, 25 y 31 de diciembre ni el 1 de enero: son horarios
+ * extraordinarios decididos por la tienda.
+ */
+function shortShiftDebit(
+  expectedEntry: number,
+  expectedExit: number,
+  arrived: number | null,
+  left: number | null,
+  date: Date | string | null | undefined,
+  userId: string | null | undefined
+): number {
+  if (arrived === null || left === null) return 0;
+  if (userId && MEDIO_TURNO.has(userId)) return 0;
+  const day = monthDay(date);
+  if (day && EXTRAORDINARY_DAYS.has(day)) return 0;
+  const normal = toMinutes(DEFAULT_EXIT)! - toMinutes(DEFAULT_ENTRY)!;
+  const scheduled = expectedExit - expectedEntry;
+  return scheduled > 0 && scheduled < normal ? scheduled - normal : 0;
+}
+
 /** Días en los que no se esperaba a la persona: no generan saldo.
  *  El CONTEO (INVENTORY) NO está aquí: es día laborable y sí mueve el banco de
  *  horas (entró tarde → descuenta; entró temprano / se quedó → suma). */
@@ -135,6 +189,11 @@ export type DayBalanceInput = {
   expectedExit?: string | null;
   arrivedAt: string | null;
   leftAt: string | null;
+  /** Día de la jornada ("YYYY-MM-DD" o la fecha guardada). Decide los días de
+   *  horario extraordinario; sin él se aplica la jornada mínima siempre. */
+  date?: Date | string | null;
+  /** Quién trabajó. Deja fuera de la jornada mínima a quien es de medio turno. */
+  userId?: string | null;
 };
 
 /** Saldo del día EN MINUTOS. Positivo = a favor del colaborador. */
@@ -165,6 +224,7 @@ export function dayBalanceMinutes(input: DayBalanceInput): number {
   if (arrived !== null) balance += entryCredit(expectedEntry, arrived, input.status); // antes = suma; tarde = resta solo con permiso
   if (left !== null) balance += beyondTolerance(left - expectedExit);   // se queda = suma, se va = resta
   balance += longShiftCredit(expectedEntry, expectedExit, arrived, left); // jornada larga programada
+  balance += shortShiftDebit(expectedEntry, expectedExit, arrived, left, input.date, input.userId); // jornada corta programada
   return balance;
 }
 
@@ -173,7 +233,7 @@ export function totalBalanceMinutes(days: DayBalanceInput[]): number {
   return days.reduce((total, day) => total + dayBalanceMinutes(day), 0);
 }
 
-export type BalancePart = { part: "entry" | "exit" | "rest" | "shift"; minutes: number };
+export type BalancePart = { part: "entry" | "exit" | "rest" | "shift" | "short"; minutes: number };
 
 /**
  * El saldo del día, desglosado por MOTIVO (entrada, salida, descanso trabajado).
@@ -205,6 +265,8 @@ export function dayBalanceParts(input: DayBalanceInput): BalancePart[] {
   }
   const extra = longShiftCredit(expectedEntry, expectedExit, arrived, left);
   if (extra !== 0) parts.push({ part: "shift", minutes: extra });
+  const short = shortShiftDebit(expectedEntry, expectedExit, arrived, left, input.date, input.userId);
+  if (short !== 0) parts.push({ part: "short", minutes: short });
   return parts;
 }
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { AttendanceStatus } from "../lib/attendance";
-import { dayBalanceMinutes, dayBalanceParts, formatBalance, totalBalanceMinutes } from "../lib/hours-balance";
+import { MEDIO_TURNO, dayBalanceMinutes, dayBalanceParts, formatBalance, totalBalanceMinutes } from "../lib/hours-balance";
 
 // Horario estándar de la tienda: 10:30 a 21:00.
 const day = (arrivedAt: string | null, leftAt: string | null, status: AttendanceStatus = "ON_TIME") =>
@@ -172,12 +172,53 @@ test("la jornada larga no se acredita sin las dos marcas ni en días sin jornada
   assert.equal(dayBalanceMinutes(larga(null, null, "VACATION")), 0);
 });
 
-test("los turnos programados normales, cortos o con media hora de más no mueven el banco", () => {
-  for (const [entrada, salida] of [["09:30", "20:00"], ["11:30", "22:00"], ["12:00", "21:00"], ["10:00", "18:00"], ["09:00", "20:00"]]) {
+test("los turnos programados de 10½ h o con media hora de más no mueven el banco", () => {
+  for (const [entrada, salida] of [["09:30", "20:00"], ["11:30", "22:00"], ["10:30", "21:00"], ["09:00", "20:00"]]) {
     const turno = { status: "ON_TIME" as const, arrivedAt: entrada, leftAt: salida, expectedEntry: entrada, expectedExit: salida };
     assert.equal(dayBalanceMinutes(turno), 0, `${entrada}–${salida}`);
     assert.deepEqual(dayBalanceParts(turno), []);
   }
+});
+
+const corto = (entrada: string, salida: string, date = "2026-12-19", status: AttendanceStatus = "ON_TIME") =>
+  ({ status, arrivedAt: entrada, leftAt: salida, expectedEntry: entrada, expectedExit: salida, date });
+
+test("un turno corto programado DESCUENTA lo que falta para las 10½ h", () => {
+  // Itzel, 19 de diciembre de 2026: programada de 13:00 a 21:00 y lo cumplió.
+  assert.equal(dayBalanceMinutes(corto("13:00", "21:00")), -150);
+  assert.deepEqual(dayBalanceParts(corto("13:00", "21:00")), [{ part: "short", minutes: -150 }]);
+  assert.equal(dayBalanceMinutes(corto("12:00", "21:00")), -90);
+  assert.equal(dayBalanceMinutes(corto("10:30", "20:30")), -30);
+  // Entrar antes de su hora sí le suma: trabajó 9 h de 10½.
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), arrivedAt: "12:00" }), -90);
+  // Funciona igual con la fecha guardada como Date.
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), date: new Date("2026-12-19T00:00:00.000Z") }), -150);
+});
+
+test("el turno corto no se descuenta dos veces ni sin las dos marcas", () => {
+  // Programada 13:00–21:00 y se fue a las 20:00: −2:30 de jornada corta y −1:00 de salida.
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), leftAt: "20:00" }), -210);
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), leftAt: null }), 0);
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), arrivedAt: null, leftAt: null, status: "ABSENT" }), 0);
+  assert.equal(dayBalanceMinutes({ ...corto("13:00", "21:00"), status: "VACATION" }), 0);
+});
+
+test("a quien es de medio turno no se le mide contra las 10½ h", () => {
+  const [sophia] = MEDIO_TURNO;
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "21:00"), userId: sophia }), 0);
+  // Irse antes de su horario sí le resta, como a cualquiera.
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "21:00"), userId: sophia, leftAt: "20:00" }), -60);
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "21:00"), userId: "otra-persona" }), -90);
+});
+
+test("el 24, 25 y 31 de diciembre y el 1 de enero no descuentan el turno corto", () => {
+  assert.equal(dayBalanceMinutes(corto("10:00", "18:00", "2026-12-31")), 0);
+  assert.equal(dayBalanceMinutes(corto("09:00", "20:00", "2026-12-24")), 0);
+  assert.equal(dayBalanceMinutes(corto("12:00", "20:00", "2026-12-25")), 0);
+  assert.equal(dayBalanceMinutes(corto("12:00", "20:00", "2027-01-01")), 0);
+  // Un día antes o después sí.
+  assert.equal(dayBalanceMinutes(corto("10:00", "18:00", "2026-12-30")), -150);
+  assert.equal(dayBalanceMinutes(corto("10:00", "18:00", "2027-01-02")), -150);
 });
 
 test("el acumulado suma los días", () => {

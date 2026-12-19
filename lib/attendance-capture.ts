@@ -177,7 +177,9 @@ export async function captureAttendance(
       expectedEntry: expectedAt,
       expectedExit: expectedLeaveAt,
       arrivedAt: item.arrivedAt,
-      leftAt: item.leftAt
+      leftAt: item.leftAt,
+      date: item.date,
+      userId: item.userId
     });
 
     const data = {

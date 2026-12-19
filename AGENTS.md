@@ -78,6 +78,20 @@ lo que gerencia publicó (`lib/horarios-publicados.ts`,
   pedida por Adrián a «en el grupo solo comunicados».
 - Las imágenes del bot llevan la marca de Clarvex One y las horas con am y pm.
 
+## El turno corto resta hasta las 10½ h — 19 de diciembre de 2026
+
+Programar a alguien de 13:00 a 21:00 dejaba el banco en 0 aunque trabajara 2½ h
+menos que la jornada de 10:30 a 21:00. Ahora lo que el turno quede por debajo de
+10½ h se descuenta (`shortShiftDebit` en `lib/hours-balance.ts`). Lo pidió Adrián
+por Itzel; sustituye a «un turno corto programado no resta».
+
+- Exige entrada y salida, igual que la jornada larga; no se cobra dos veces lo
+  que ya resta salir antes o entrar tarde con permiso.
+- ⚠️ No aplica el 24, 25 y 31 de diciembre ni el 1 de enero: por eso el saldo
+  recibe la FECHA. Tampoco a quien es de medio turno (`MEDIO_TURNO`, por id de
+  usuario; hoy Sophia, de 12:00 a 21:00).
+- Solo hacia adelante: los saldos ya guardados no se recalcularon.
+
 ## La jornada larga programada suma al banco — 15 de diciembre de 2026
 
 El saldo se medía solo contra el horario del día: quien tenía 9:30–22:00 y lo
@@ -85,7 +99,7 @@ cumplía quedaba en 0, con dos horas trabajadas de más. Ahora lo que el turno
 pase de 10½ h se acredita (`longShiftCredit` en `lib/hours-balance.ts`).
 
 - Solo suma, desde UNA hora de más y con entrada y salida. Un turno corto
-  programado no resta, y el 24 de diciembre (9:00–20:00) no suma su media hora.
+  programado sí resta desde el 19 de diciembre (ver arriba), y el 24 de diciembre (9:00–20:00) no suma su media hora.
 
 ## Clarvex Wrapped — 16 de diciembre de 2026 (abierto al equipo)
 

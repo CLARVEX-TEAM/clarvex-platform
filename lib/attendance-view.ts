@@ -244,7 +244,9 @@ export function hoursMovements(record: AttendanceRecord): HoursMovement[] {
     expectedEntry: record.expectedAt,
     expectedExit: record.expectedLeaveAt,
     arrivedAt: record.arrivedAt,
-    leftAt: record.leftAt
+    leftAt: record.leftAt,
+    date: record.date,
+    userId: record.userId
   });
   return parts.map((part) => {
     if (part.part === "rest") {
@@ -252,6 +254,9 @@ export function hoursMovements(record: AttendanceRecord): HoursMovement[] {
     }
     if (part.part === "shift") {
       return { minutes: part.minutes, text: `Jornada larga (${record.expectedAt}–${record.expectedLeaveAt})` };
+    }
+    if (part.part === "short") {
+      return { minutes: part.minutes, text: `Jornada corta (${record.expectedAt}–${record.expectedLeaveAt}), mínimo 10½ h` };
     }
     if (part.part === "entry") {
       return {

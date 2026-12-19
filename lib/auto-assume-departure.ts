@@ -85,7 +85,9 @@ export async function autoAssumeDeparture(
       expectedEntry: att.expectedAt,
       arrivedAt: att.arrivedAt,
       leftAt: expectedLeave,
-      expectedExit: expectedLeave
+      expectedExit: expectedLeave,
+      date,
+      userId: att.userId
     });
 
     try {
