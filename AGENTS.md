@@ -35,6 +35,10 @@ la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
 - La llave de captura no sale del servidor: OpenBot copia el JSON por `scp` y
   ejecuta el script por `ssh`, como la rutina de Axo Feed. Cada aplicación deja
   `kpi.powerbi` en `AuditLog`.
+- ⚠️ **Todo script con Prisma va con `node --env-file=.env --import tsx`.**
+  Prisma 7 ya no lee el `.env` solo: con `pnpm exec tsx` a secas la auditoría
+  del kardex falló a diario del 17 de noviembre al 20 de diciembre sin que nadie
+  lo viera. El crontab ya se corrigió (respaldo en `/home/ubuntu/logs/`).
 
 ## Beneficios de BenefitHub — 18 de diciembre de 2026
 
