@@ -3,7 +3,11 @@
  * imposibles.
  *
  * Uso (VPS):
- *   cd /root/clarvex-app && pnpm exec tsx scripts/audit-kardex.ts
+ *   cd /home/ubuntu/clarvex/actual && node --env-file=.env --import tsx scripts/audit-kardex.ts
+ *
+ * ⚠️ Con `pnpm exec tsx` a secas Prisma 7 no encuentra el `.env` y falla con
+ * «DatabaseAccessDenied». Así estuvo del 17 de noviembre al 20 de diciembre de
+ * 2026 sin que nadie lo notara.
  *
  * Sale con código 1 si encuentra algo. Con 0 y en silencio si todo está bien,
  * para que en el cron solo hable cuando haya que mirarlo.
