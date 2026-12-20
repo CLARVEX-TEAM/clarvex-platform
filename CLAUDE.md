@@ -28,8 +28,11 @@ la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
 
 - Comprobado contra el corte del POS del 19: venta, tickets y piezas cuadran al
   peso y SIN IVA. Power BI no enseña centavos.
-- ⚠️ **El corte del POS manda.** Si el día ya tiene `PosCorte`, el script no
-  escribe nada. Solo acepta hoy o ayer.
+- ⚠️ **El corte del POS manda, salvo que Power BI ya vaya ADELANTE.** Con
+  `PosCorte` en el día, Power BI solo escribe si su venta supera la del último
+  corte (más de $10, por el redondeo), y nunca baja a nadie
+  (`decidirSobreCorte`). Antes no escribía nada: el 20 de diciembre un corte a
+  las 15:21 congeló la venta en $102,139. Solo acepta hoy o ayer.
 - ⚠️ «EMPLOYEE DEFAULT» son devoluciones sin dueño: se ignoran, igual que el POS.
 - ⚠️ Capturar KPIs sin meta la deja en CERO; cada fila viaja con la meta que ya
   tenía la persona.

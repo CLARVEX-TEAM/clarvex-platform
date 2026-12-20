@@ -23,7 +23,7 @@ import { prisma } from "@/lib/prisma";
 import { captureKpis } from "@/lib/kpi-capture";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { resolveMonterreyDate } from "@/lib/cron-time";
-import { planPowerBi } from "@/lib/ventas-powerbi";
+import { decidirSobreCorte, planPowerBi } from "@/lib/ventas-powerbi";
 
 const valor = z.union([z.string().max(40), z.number()]);
 const esquema = z.object({
@@ -64,8 +64,13 @@ async function main() {
   if (!tienda) salir(1, { ok: false, error: "Tienda inexistente." });
 
   const fecha = new Date(`${lectura.date}T00:00:00.000Z`);
-  const corte = await prisma.posCorte.findFirst({ where: { storeId: lectura.storeId, date: fecha }, select: { id: true } });
-  if (corte) salir(0, { ok: true, omitido: "El día ya tiene corte del POS; manda el POS." });
+  // El último corte del día, si lo hay. Power BI solo escribe encima si su
+  // venta lo supera (ver `decidirSobreCorte`).
+  const corte = await prisma.posCorte.findFirst({
+    where: { storeId: lectura.storeId, date: fecha },
+    orderBy: { revision: "desc" },
+    select: { sinIva: true }
+  });
 
   const people = await prisma.user.findMany({
     where: { storeId: lectura.storeId, ...PERSON_WHERE },
@@ -73,12 +78,21 @@ async function main() {
   });
   const filas = await prisma.kpi.findMany({
     where: { storeId: lectura.storeId, date: fecha, userId: { in: people.map((p) => p.id) } },
-    select: { userId: true, dailyGoal: true }
+    select: { userId: true, dailyGoal: true, dailySales: true }
   });
   const numeroDe = new Map(people.map((p) => [p.id, p.employeeNumber]));
   const metas = new Map(filas.map((f) => [numeroDe.get(f.userId)!, Number(f.dailyGoal)]));
 
   const plan = planPowerBi(lectura, people, metas);
+  if (corte) {
+    const actuales = new Map(filas.map((f) => [numeroDe.get(f.userId)!, Number(f.dailySales)]));
+    const decision = decidirSobreCorte(plan.entries, Number(corte.sinIva), actuales);
+    if (!decision.aplicar) salir(0, { ok: true, omitido: decision.motivo });
+    plan.entries = decision.entries;
+    if (decision.conservadas.length) {
+      plan.avisos.push(`Se conservó lo del corte para ${decision.conservadas.length} persona(s) que Power BI traía por debajo.`);
+    }
+  }
   if (plan.entries.length === 0 && plan.traffic.length === 0) {
     salir(0, { ok: true, guardadas: 0, avisos: plan.avisos });
   }
