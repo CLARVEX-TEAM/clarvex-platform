@@ -45,9 +45,19 @@ export type PlanPowerBi = {
 const IGNORADAS = new Set(["EMPLOYEE DEFAULT", "TOTAL"]);
 
 /**
- * Número como lo pinta Power BI en español: «$1.165.983», «($2.171)»,
- * «1.130», «$1.049,01». El punto es de miles y la coma de decimales; los
- * paréntesis, negativo.
+ * Número como lo pinta Power BI, en español O en inglés: depende del idioma
+ * del navegador que lo abre, y no se elige.
+ *
+ * ⚠️ El 20 de diciembre de 2026 el navegador de OpenBot lo enseñó en inglés
+ * («$9,860») mientras el de Claude lo enseñaba en español («$9.860»). Leer la
+ * coma siempre como decimal guardó $9.86 de venta. Por eso se DEDUCE:
+ *
+ *  - con punto y coma a la vez, el que va al final es el decimal;
+ *  - con un solo tipo de separador, si cada grupo tras él tiene exactamente
+ *    tres dígitos son miles («1,130», «1.165.983»); si no, es decimal
+ *    («9,86», «2.42»).
+ *
+ * Los paréntesis son negativo.
  */
 export function numeroPowerBi(raw: string | number | null | undefined): number | null {
   if (raw === null || raw === undefined) return null;
@@ -63,7 +73,23 @@ export function numeroPowerBi(raw: string | number | null | undefined): number |
     signo = -signo;
     texto = texto.slice(1);
   }
-  texto = texto.replace(/[$\s]/g, "").replace(/\./g, "").replace(",", ".");
+  texto = texto.replace(/[$\s\u00a0]/g, "");
+  if (!/^[\d.,]+$/.test(texto)) return null;
+  const ultimoPunto = texto.lastIndexOf(".");
+  const ultimaComa = texto.lastIndexOf(",");
+  let decimal: "." | "," | null = null;
+  if (ultimoPunto >= 0 && ultimaComa >= 0) {
+    decimal = ultimoPunto > ultimaComa ? "." : ",";
+  } else if (ultimoPunto >= 0 || ultimaComa >= 0) {
+    const sep = ultimoPunto >= 0 ? "." : ",";
+    const grupos = texto.split(sep);
+    const sonMiles = grupos[0].length >= 1 && grupos[0].length <= 3 && grupos.slice(1).every((g) => g.length === 3);
+    decimal = sonMiles ? null : sep;
+    if (!sonMiles && grupos.length > 2) return null;
+  }
+  const miles = decimal === "." ? "," : decimal === "," ? "." : /[.,]/g;
+  texto = texto.split(miles).join("");
+  if (decimal === ",") texto = texto.replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(texto)) return null;
   return signo * Number(texto);
 }
