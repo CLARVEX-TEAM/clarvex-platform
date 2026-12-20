@@ -163,3 +163,52 @@ export function planPowerBi(
 
   return { entries, traffic, avisos };
 }
+
+/**
+ * Margen para dar por NUEVA una venta de Power BI frente al corte del POS.
+ * Power BI no enseña centavos y redondea cada fila al peso: con cinco personas
+ * su total puede quedar unos pesos arriba del corte sin una sola venta nueva.
+ */
+export const MARGEN_SOBRE_CORTE = 10;
+
+export type DecisionCorte =
+  | { aplicar: true; entries: KpiCaptureEntry[]; conservadas: string[] }
+  | { aplicar: false; motivo: string };
+
+/**
+ * Qué hacer cuando el día ya tiene corte del POS.
+ *
+ * El 20 de diciembre de 2026 se subió un corte a las 15:21 ($102,139) y la
+ * venta se quedó congelada ahí: la regla anterior —con corte no se escribe— no
+ * distinguía un corte de cierre de uno a media jornada. Ahora Power BI escribe
+ * si su venta del día SUPERA la del último corte: solo puede ser más reciente.
+ *
+ * ⚠️ Nunca BAJA a nadie. Power BI se refresca con retraso y por persona puede
+ * ir atrás del corte aunque en total vaya adelante; esa persona conserva lo
+ * del corte. Un total igual o menor no escribe nada: el corte manda.
+ *
+ * @param actuales venta guardada ese día, por número de empleado.
+ */
+export function decidirSobreCorte(
+  entries: KpiCaptureEntry[],
+  corteSinIva: number,
+  actuales: Map<string, number>
+): DecisionCorte {
+  const total = entries.reduce((suma, e) => suma + Number(e.dailySales ?? 0), 0);
+  if (total <= corteSinIva + MARGEN_SOBRE_CORTE) {
+    return {
+      aplicar: false,
+      motivo: `El corte del POS ($${corteSinIva.toFixed(2)}) va igual o adelante de Power BI ($${total.toFixed(2)}); manda el POS.`
+    };
+  }
+  const conservadas: string[] = [];
+  const subir = entries.filter((e) => {
+    const antes = actuales.get(e.employeeNumber) ?? 0;
+    if (Number(e.dailySales ?? 0) < antes) {
+      conservadas.push(e.employeeNumber);
+      return false;
+    }
+    return true;
+  });
+  return { aplicar: true, entries: subir, conservadas };
+}

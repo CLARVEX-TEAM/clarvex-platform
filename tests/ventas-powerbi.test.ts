@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { numeroPowerBi, planPowerBi, type LecturaPowerBi } from "../lib/ventas-powerbi";
+import { decidirSobreCorte, numeroPowerBi, planPowerBi, type LecturaPowerBi } from "../lib/ventas-powerbi";
 
 const people = [
   { id: "u1", name: "JAZMIN CASTRO ZUÑIGA", employeeNumber: "101" },
@@ -98,4 +98,36 @@ test("cifras ilegibles no se guardan", () => {
 test("sin tráfico no se toca el tráfico", () => {
   const plan = planPowerBi({ ...lectura19, traffic: "(En blanco)" }, people, new Map());
   assert.deepEqual(plan.traffic, []);
+});
+
+// Lo que pasó el 20 de diciembre de 2026: corte a media jornada de $102,139 y
+// Power BI siguió sumando venta que nunca llegó a Clarvex.
+const filaVenta = (employeeNumber: string, dailySales: number) =>
+  ({ employeeNumber, date: "2026-12-20", dailySales, transactions: 1, pieces: 1, dailyGoal: 0 });
+
+test("con corte, Power BI escribe si su venta lo supera", () => {
+  const actuales = new Map([["101", 16528], ["102", 31867], ["103", 39764]]);
+  const decision = decidirSobreCorte(
+    [filaVenta("101", 30000), filaVenta("102", 45000), filaVenta("103", 50000)],
+    102138.92,
+    actuales
+  );
+  assert.equal(decision.aplicar, true);
+  assert.equal(decision.aplicar && decision.entries.length, 3);
+});
+
+test("con corte, un total igual o menor no escribe: manda el POS", () => {
+  const decision = decidirSobreCorte([filaVenta("101", 60000), filaVenta("102", 42139)], 102138.92, new Map());
+  assert.equal(decision.aplicar, false);
+  // Unos pesos arriba por el redondeo de Power BI tampoco cuentan como venta nueva.
+  assert.equal(decidirSobreCorte([filaVenta("101", 102145)], 102138.92, new Map()).aplicar, false);
+});
+
+test("con corte, nunca baja a quien Power BI trae por debajo", () => {
+  const actuales = new Map([["101", 40000], ["102", 10000]]);
+  const decision = decidirSobreCorte([filaVenta("101", 35000), filaVenta("102", 90000)], 50000, actuales);
+  assert.equal(decision.aplicar, true);
+  if (!decision.aplicar) return;
+  assert.deepEqual(decision.entries.map((e) => e.employeeNumber), ["102"]);
+  assert.deepEqual(decision.conservadas, ["101"]);
 });
