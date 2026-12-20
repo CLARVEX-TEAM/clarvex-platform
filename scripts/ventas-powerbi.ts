@@ -2,7 +2,10 @@
  * Aplica en Clarvex la venta del día leída de Power BI (informe «CSL»).
  *
  * Uso (servidor):
- *   cd /home/ubuntu/clarvex/actual && pnpm exec tsx scripts/ventas-powerbi.ts /tmp/ventas-powerbi.json
+ *   cd /home/ubuntu/clarvex/actual && node --env-file=.env --import tsx scripts/ventas-powerbi.ts /tmp/ventas-powerbi.json
+ *
+ * ⚠️ `--env-file` no es opcional: Prisma 7 ya no lee el `.env` solo y sin él
+ * la conexión falla con «client password must be a string».
  *
  * Lo llama la rutina de OpenBot cada media hora. El JSON lo arma OpenBot; la
  * llave de captura nunca sale del servidor porque esto escribe directo con la
