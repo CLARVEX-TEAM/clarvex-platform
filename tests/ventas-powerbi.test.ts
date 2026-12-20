@@ -36,6 +36,20 @@ test("lee los números como los pinta Power BI en español", () => {
   assert.equal(numeroPowerBi(""), null);
 });
 
+// El 20 de diciembre de 2026 el navegador de OpenBot enseñó el informe en
+// inglés y «$9,860» se guardó como $9.86.
+test("lee también el formato en inglés", () => {
+  assert.equal(numeroPowerBi("$9,860"), 9860);
+  assert.equal(numeroPowerBi("$1,165,983"), 1165983);
+  assert.equal(numeroPowerBi("($2,171)"), -2171);
+  assert.equal(numeroPowerBi("1,130"), 1130);
+  assert.equal(numeroPowerBi("$1,049.01"), 1049.01);
+  assert.equal(numeroPowerBi("2.42"), 2.42);
+  assert.equal(numeroPowerBi("9,86"), 9.86);
+  assert.equal(numeroPowerBi("68"), 68);
+  assert.equal(numeroPowerBi("1,2,3"), null);
+});
+
 test("empareja a cada quien aunque Power BI escriba el nombre distinto", () => {
   const plan = planPowerBi(lectura19, people, new Map());
   const porNumero = new Map(plan.entries.map((e) => [e.employeeNumber, e]));
