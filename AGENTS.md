@@ -18,6 +18,24 @@ completo está en `docs/dos-agentes.md`. Lo mínimo:
   que el middleware deje pasar sin aplicarlos queda abierta para los dos. Pasó
   el 27 nov 2026 con las rutas de Retool.
 
+## La venta del día llega de Power BI cada media hora — 20 de diciembre de 2026
+
+En temporada alta Adrián no quiere subir la venta a mano durante el día. Una
+rutina de OpenBot abre el informe «CSL» de Power BI con la cuenta de la tienda,
+pone el botón en **Natural**, elige mes y día de hoy, lee la tabla por asesor y
+la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
+
+- Comprobado contra el corte del POS del 19: venta, tickets y piezas cuadran al
+  peso y SIN IVA. Power BI no enseña centavos.
+- ⚠️ **El corte del POS manda.** Si el día ya tiene `PosCorte`, el script no
+  escribe nada. Solo acepta hoy o ayer.
+- ⚠️ «EMPLOYEE DEFAULT» son devoluciones sin dueño: se ignoran, igual que el POS.
+- ⚠️ Capturar KPIs sin meta la deja en CERO; cada fila viaja con la meta que ya
+  tenía la persona.
+- La llave de captura no sale del servidor: OpenBot copia el JSON por `scp` y
+  ejecuta el script por `ssh`, como la rutina de Axo Feed. Cada aplicación deja
+  `kpi.powerbi` en `AuditLog`.
+
 ## Beneficios de BenefitHub — 18 de diciembre de 2026
 
 Axo ya da BenefitHub a su gente (club de descuentos); Clarvex lo acerca en
