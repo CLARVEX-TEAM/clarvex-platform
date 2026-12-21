@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { isApiError } from "@/lib/api";
 import { commissionReference, commissionScenarios, formatCommissionLevel, projectMonthlyCommission, type CommissionBasis } from "@/lib/commission";
 import { buildCommissionPerson } from "@/lib/commission-read";
+import { requireAdminCapture } from "@/lib/admin-capture-auth";
+import { lineasDeGerencia, type LineaGerencia, type PersonaGerencia } from "@/lib/comision-gerencia";
+import { PERSON_WHERE } from "@/lib/store-people";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { buildWeekHistory } from "@/lib/kpi-history";
 import { parsePeriodDate, type KpiPeriod } from "@/lib/kpi-period";
@@ -61,12 +64,31 @@ async function signReportPhotos(report: KpiResponse): Promise<KpiResponse> {
   };
 }
 
+/**
+ * La administración de plataforma ve la comisión de cada persona de gerencia.
+ * Solo se concede por la puerta del backend de Retool (con su secreto), que es
+ * quien sabe si la cuenta es la administrativa: una sesión de la app nunca lo pide.
+ */
+async function gerenciaVisible(request: Request, storeId: string): Promise<PersonaGerencia[] | null> {
+  if (new URL(request.url).searchParams.get("gerencia") !== "1") return null;
+  if (requireAdminCapture(request)) return null;
+  return prisma.user.findMany({
+    where: { storeId, ...PERSON_WHERE, role: { in: ["GERENTE", "SUBGERENTE"] } },
+    select: { id: true, name: true, role: true, photoUrl: true }
+  });
+}
+
+async function firmarGerencia(lineas: LineaGerencia[]): Promise<LineaGerencia[]> {
+  return Promise.all(lineas.map(async (linea) => ({ ...linea, photoUrl: await signR2Url(linea.photoUrl) })));
+}
+
 export async function GET(request: Request) {
   const session = await requireSessionOrRetool(request, ["GERENTE", "SUBGERENTE"]);
   if (isApiError(session)) return session;
   const url = new URL(request.url);
   const storeId = session.storeId;
   const view = url.searchParams.get("view") ?? "report";
+  const gerencia = await gerenciaVisible(request, storeId);
 
   if (view === "report") {
     const periodParam = url.searchParams.get("period") ?? "week";
@@ -106,7 +128,8 @@ export async function GET(request: Request) {
     const enriched = {
       ...report,
       projection: projection && monthWeeks ? { ...monthWeeks, ...projection } : null,
-      salesProjection
+      salesProjection,
+      ...(gerencia && store ? { gerencia: await firmarGerencia(lineasDeGerencia(store, gerencia, report.commissionRules)) } : {})
     };
     return NextResponse.json({ ok: true, report: await signReportPhotos(enriched) }, { headers: { "Cache-Control": "private, no-store" } });
   }
@@ -125,7 +148,8 @@ export async function GET(request: Request) {
         start,
         isCurrent: today >= report.startDate && today <= report.endDate,
         main: { ...main, photoUrl: await signR2Url(main.photoUrl) },
-        team: await Promise.all(team.map(async (person) => ({ ...person, photoUrl: await signR2Url(person.photoUrl) })))
+        team: await Promise.all(team.map(async (person) => ({ ...person, photoUrl: await signR2Url(person.photoUrl) }))),
+        ...(gerencia ? { gerencia: await firmarGerencia(lineasDeGerencia(report.store, gerencia, report.commissionRules)) } : {})
       };
     }));
     return NextResponse.json({ ok: true, receipts: receipts.filter((receipt) => receipt !== null).sort((a, b) => b.start.localeCompare(a.start)) }, { headers: { "Cache-Control": "private, no-store" } });
