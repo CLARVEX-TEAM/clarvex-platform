@@ -14,6 +14,9 @@ import type { KpiResponse } from "@/lib/kpi-view";
 import type { KpiReportItem } from "@/lib/kpi-report";
 import type { CommissionRule, Role } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
+import { construirComparativo, metaPendiente, proyectarMes, ventanasDelComparativo } from "@/lib/comparativo-mes";
+import { leerHistorico } from "@/lib/comparativo-historico";
+import { origenDeLaVenta } from "@/lib/origen-venta-consulta";
 import { construirRankingAnual, ventanaDelRanking } from "@/lib/ranking-anual";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { signR2Url } from "@/lib/r2";
@@ -24,6 +27,14 @@ export const runtime = "nodejs";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DIAS = 45;
+
+/** Un importe opcional de la URL: vacío usa el valor por omisión; algo raro, null. */
+function importe(params: URLSearchParams, nombre: string, omision: number): number | null {
+  const crudo = params.get(nombre);
+  if (crudo === null || crudo.trim() === "") return omision;
+  const valor = Number(crudo);
+  return Number.isFinite(valor) && valor >= 0 && valor <= 100_000_000 ? valor : null;
+}
 
 function enrichCommissionItem(item: KpiReportItem, role: Role, rules: CommissionRule[], basis: CommissionBasis, includeScenarios = false): KpiReportItem {
   const commission = buildCommissionPerson(item, rules, role, basis);
@@ -226,6 +237,53 @@ export async function GET(request: Request) {
       personas: await Promise.all(ranking.personas.map(async (persona) => ({ ...persona, photoUrl: await signR2Url(persona.photoUrl) })))
     };
     return NextResponse.json({ ok: true, ranking: firmado }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  // El mes contra el año anterior, con su proyección de cierre. Solo lectura.
+  if (view === "comparativo") {
+    const { dateKey } = resolveMonterreyDate();
+    const hoy = new Date(`${dateKey}T00:00:00.000Z`);
+    const objetivoGerencia = importe(url.searchParams, "objetivoGerencia", 0);
+    const objetivoAsesor = importe(url.searchParams, "objetivoAsesor", 0);
+    if (objetivoGerencia === null || objetivoAsesor === null) return NextResponse.json({ error: "Objetivo de comisión inválido." }, { status: 400 });
+    const { actual, anterior } = ventanasDelComparativo(hoy);
+    // Quien ya no está activo SÍ cuenta: su venta es del mes.
+    const consulta = ({ desde, hasta }: { desde: Date; hasta: Date }) => prisma.kpi.findMany({
+      where: { storeId, date: { gte: desde, lte: hasta }, user: { checklistOnly: false } },
+      select: {
+        date: true, userId: true, salesCapturedAt: true, dailySales: true, dailyGoal: true, commissionMinimum: true,
+        transactions: true, pieces: true, traffic: true, user: { select: { name: true, role: true, photoUrl: true } }
+      }
+    });
+    const [filas, filasAnterior, report, origenVenta, historico, delPuesto] = await Promise.all([
+      consulta(actual),
+      consulta(anterior),
+      getKpiReport(session, { period: "month", selectedDate: hoy }),
+      origenDeLaVenta(storeId, dateKey),
+      leerHistorico(storeId),
+      gerencia ? null : prisma.user.findMany({
+        where: { storeId, ...PERSON_WHERE, role: session.role }, select: { id: true, name: true, role: true, photoUrl: true }
+      })
+    ]);
+    const comparativo = construirComparativo({ hoy, filas, filasAnterior, historico: historico.dias });
+    const sugerida = metaPendiente(comparativo, historico.metaPendiente[comparativo.inicio] ?? null);
+    const metaExtra = importe(url.searchParams, "metaExtra", sugerida);
+    if (metaExtra === null) return NextResponse.json({ error: "Meta por cargar inválida." }, { status: 400 });
+    // Cada puesto ve su comisión; las dos, solo la cuenta administrativa.
+    // Una cuenta de Retool cuyo correo no está en Clarvex solo se reconoce si es la única del puesto.
+    const propia = delPuesto?.find((persona) => persona.id === session.userId) ?? (delPuesto?.length === 1 ? delPuesto[0] : undefined);
+    const visibles = gerencia ?? (propia ? [propia] : []);
+    const proyeccion = proyectarMes({
+      comparativo, metaExtra, objetivoGerencia, objetivoAsesor,
+      gerencia: visibles.map(({ id, ...persona }) => ({ ...persona, userId: id })),
+      rules: report.commissionRules, basis: report.commissionBasis
+    });
+    const lineas = await Promise.all(proyeccion.lineas.map(async (linea) => ({ ...linea, photoUrl: await signR2Url(linea.photoUrl) })));
+    const { personas: _personas, ...mes } = comparativo;
+    return NextResponse.json({
+      ok: true,
+      comparativo: { ...mes, consultadoEn: new Date().toISOString(), origenVenta: origenVenta?.texto ?? null, metaPendiente: sugerida, proyeccion: { ...proyeccion, lineas } }
+    }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   return NextResponse.json({ error: "Vista inválida." }, { status: 400 });
