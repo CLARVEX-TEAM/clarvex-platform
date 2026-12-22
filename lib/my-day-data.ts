@@ -4,6 +4,7 @@ import { cambiosPorDia } from "@/lib/cambios-turno";
 import { dashboardDateKey, dashboardDateRange } from "@/lib/dashboard-kpi";
 import { progressPercent, shiftSummary } from "@/lib/my-day";
 import { prisma } from "@/lib/prisma";
+import { origenDeLaVenta } from "@/lib/origen-venta-consulta";
 import { signR2Url } from "@/lib/r2";
 import type { Session } from "@/lib/session";
 import { PERSON_WHERE } from "@/lib/store-people";
@@ -56,7 +57,7 @@ export async function respuestaMiDia(
     status: { in: ["PENDIENTE", "EN_PROCESO"] as ("PENDIENTE" | "EN_PROCESO")[] }
   };
 
-  const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos, recibidosMes, openPendings, unreadAnnouncements] = await Promise.all([
+  const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos, recibidosMes, openPendings, unreadAnnouncements, origenVenta] = await Promise.all([
     prisma.user.findFirst({
       where: { id: session.userId, storeId: session.storeId, active: true },
       select: { id: true, name: true, role: true, photoUrl: true, uniformVariant: true, hasSalesTarget: true }
@@ -167,7 +168,8 @@ export async function respuestaMiDia(
     prisma.pending.count({ where: abiertos }),
     prisma.announcement.count({
       where: { storeId: session.storeId, reads: { none: { userId: session.userId } } }
-    })
+    }),
+    origenDeLaVenta(session.storeId, date)
   ]);
 
   if (!user || !store) return NextResponse.json({ error: "No se encontró tu jornada." }, { status: 404 });
@@ -237,6 +239,7 @@ export async function respuestaMiDia(
      * ve la tarjeta, y gerencia la ve diciendo que aún no hay captura --que no
      * es lo mismo que una tienda con cero vendido--.
      */
+    origenVenta: origenVenta?.texto ?? null,
     ...(manager ? { metaTienda: filasDeTienda.reduce((sum, row) => sum + Number(row.dailyGoal), 0) } : {}),
     tienda: resumirTienda(
       filasDeTienda.map((fila) => ({

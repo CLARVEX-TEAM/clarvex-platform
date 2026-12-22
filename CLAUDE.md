@@ -36,6 +36,11 @@ la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
 - ⚠️ «EMPLOYEE DEFAULT» son devoluciones sin dueño: se ignoran, igual que el POS.
 - ⚠️ Capturar KPIs sin meta la deja en CERO; cada fila viaja con la meta que ya
   tenía la persona.
+- «Mi día», Inicio y KPIs de Retool dicen de dónde salió la última venta y a qué
+  hora (`lib/origen-venta.ts`): Power BI, corte del POS o captura manual. La hora
+  de los DATOS de Power BI llega en `dataUpdated` del JSON, tal cual la pinta el
+  informe; sin ella solo se dice cuándo se leyó. Se guarda al final del detalle
+  de `kpi.powerbi` como `[datos <ISO>]`: no quitar esa marca.
 - La llave de captura no sale del servidor: OpenBot copia el JSON por `scp` y
   ejecuta el script por `ssh`, como la rutina de Axo Feed. Cada aplicación deja
   `kpi.powerbi` en `AuditLog`.

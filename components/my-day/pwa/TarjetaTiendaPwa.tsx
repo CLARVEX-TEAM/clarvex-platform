@@ -2,6 +2,7 @@
 
 import { Store } from "lucide-react";
 import { money } from "@/lib/format";
+import { OrigenDeVenta } from "@/components/my-day/OrigenDeVenta";
 import type { VentaDeTienda } from "@/lib/venta-de-tienda";
 
 /**
@@ -17,7 +18,7 @@ import type { VentaDeTienda } from "@/lib/venta-de-tienda";
  * ⚠️ **No se pinta si el servidor no la manda**, y no la manda a un asesor. La
  * visibilidad de verdad está en la consulta; esto solo es la pantalla.
  */
-export function TarjetaTienda({ datos, esGerencia, meta = 0 }: { meta?: number; datos: VentaDeTienda | null; esGerencia: boolean }) {
+export function TarjetaTienda({ datos, esGerencia, meta = 0, origen }: { meta?: number; origen?: string | null; datos: VentaDeTienda | null; esGerencia: boolean }) {
   /*
    * ⚠️ Sin captura NO se pinta «$0.00».
    *
@@ -84,6 +85,8 @@ export function TarjetaTienda({ datos, esGerencia, meta = 0 }: { meta?: number; 
       ) : (
         <p className="mt-1.5 text-sm font-medium text-muted">La meta de hoy todavía no está cargada.</p>
       )}
+
+      <OrigenDeVenta texto={origen} className="mt-1.5" />
 
       {avance !== null ? (
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-panel">
