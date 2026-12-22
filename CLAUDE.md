@@ -49,6 +49,24 @@ la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
   del kardex falló a diario del 17 de noviembre al 20 de diciembre sin que nadie
   lo viera. El crontab ya se corrigió (respaldo en `/home/ubuntu/logs/`).
 
+## Comparativo del mes en Retool — 22 de diciembre de 2026
+
+Clarvex One → Reportes → «Comparativo del mes» (`/comparativo`): el mes retail en
+curso contra el año anterior y con cuánto cierra. Se consulta sola cada 2 minutos.
+El cálculo está en `lib/comparativo-mes.ts` y sale por
+`/api/admin/retool/kpis?view=comparativo`.
+
+- Se compara 364 días atrás, para que caiga el mismo día de la SEMANA. Hoy va
+  aparte: entra a la comparación mañana, ya cerrado.
+- Diciembre de 2025 no existe en Clarvex: sale del RDV, en
+  `/home/ubuntu/clarvex/compartido/comparativo/<tienda>.json`, fuera del repositorio.
+  ⚠️ No subir esas ventas a git. Desde enero de 2027 el año anterior sale de
+  `Kpi`, que siempre manda sobre ese archivo.
+- ⚠️ La comisión no tiene fórmula propia: usa `lib/commission.ts`. Cada puesto de
+  gerencia ve solo la suya; las dos, solo la cuenta administrativa.
+- La meta que falta cargar en diciembre de 2026 la dio Adrián y va en ese archivo; en
+  otro mes se estima, y desaparece cuando ya hay meta en todos los días.
+
 ## Beneficios de BenefitHub — 18 de diciembre de 2026
 
 Axo ya da BenefitHub a su gente (club de descuentos); Clarvex lo acerca en
