@@ -28,6 +28,7 @@ import { CambiosHorario } from "@/components/my-day/CambiosHorario";
 import { Manana, type MananaDatos } from "@/components/my-day/Manana";
 import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/ResumenDelDia";
+import { OrigenDeVenta } from "@/components/my-day/OrigenDeVenta";
 import { TarjetaTienda } from "@/components/my-day/TarjetaTienda";
 import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
@@ -88,6 +89,8 @@ type MyDay = {
    */
   tienda?: VentaDeTienda | null;
   metaTienda?: number;
+  /** De dónde salió la venta y a qué hora, ya redactado. Ver `lib/origen-venta.ts`. */
+  origenVenta?: string | null;
   plan: { id: string; focus: string; message: string; tasks: Array<{ id: string; title: string; completed: boolean }> } | null;
   pendings: Array<{ id: string; title: string; priority: string; status: string; dueDate: string }>;
   announcements: Array<{ id: string; title: string; body: string; date: string; read: boolean }>;
@@ -456,6 +459,8 @@ export default function MyDayPage() {
             ) : null
           }
         /> : <AccesoAConteos />}
+        {/* Gerencia lo ve dentro de la tarjeta de la tienda. */}
+        {showSales && !data.capabilities.canOpenChecklist && <OrigenDeVenta texto={data.origenVenta} className="mt-2" />}
 
         {/*
           La venta de la TIENDA, justo debajo y solo para gerencia.
@@ -468,7 +473,7 @@ export default function MyDayPage() {
           la de su turno. Separadas, el recuadro de arriba es EL MISMO que ve un
           asesor: una composición menos que mantener.
         */}
-        <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
+        <TarjetaTienda origen={data.origenVenta} meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
 
         <BuenFinBanner />
 

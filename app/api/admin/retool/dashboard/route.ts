@@ -6,6 +6,7 @@ import { decodeSyncLogMessage, type KpiSyncMetrics } from "@/lib/data-source";
 import { buildRetailMonths, periodDateKey, selectRdvWeek, selectRetailMonth } from "@/lib/kpi-period";
 import { upcomingCelebrations } from "@/lib/celebrations";
 import { prisma } from "@/lib/prisma";
+import { origenDeLaVenta } from "@/lib/origen-venta-consulta";
 import { signR2Url } from "@/lib/r2";
 import { buildManagerDashboardMetric } from "@/lib/retool-manager-dashboard";
 import { buildStoreAudit } from "@/lib/retool-store-audit";
@@ -147,7 +148,8 @@ export async function GET(request: Request) {
     pendingRequests,
     openInventoryRounds,
     weeklyPerformanceCloses,
-    latestKpi
+    latestKpi,
+    origenVenta
   ] = await Promise.all([
     prisma.store.findUnique({ where: { id: storeId }, select: { id: true, name: true, kpisEnabled: true } }),
     prisma.kpi.findMany({
@@ -224,7 +226,8 @@ export async function GET(request: Request) {
     prisma.kpi.aggregate({
       where: { storeId, user: PERSON_WHERE },
       _max: { date: true }
-    })
+    }),
+    origenDeLaVenta(storeId, today)
   ]);
 
   if (!store) return NextResponse.json({ error: "Tienda no encontrada." }, { status: 404 });
@@ -379,6 +382,7 @@ export async function GET(request: Request) {
     date: today,
     retailMonth: { start: periodDateKey(selectedRetailMonth.start), end: periodDateKey(selectedRetailMonth.end) },
     today: todayMetric,
+    origenVenta,
     month: monthMetric,
     trend,
     celebrations,

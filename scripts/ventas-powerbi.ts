@@ -23,6 +23,7 @@ import { prisma } from "@/lib/prisma";
 import { captureKpis } from "@/lib/kpi-capture";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { resolveMonterreyDate } from "@/lib/cron-time";
+import { horaPowerBi, marcaDeDatos } from "@/lib/origen-venta";
 import { decidirSobreCorte, planPowerBi } from "@/lib/ventas-powerbi";
 
 const valor = z.union([z.string().max(40), z.number()]);
@@ -30,6 +31,8 @@ const esquema = z.object({
   storeId: z.string().min(1).max(64),
   date: z.iso.date(),
   traffic: valor.nullish(),
+  // Lo que Power BI dice de sus datos («21/12/26 20:05»), tal cual. Opcional.
+  dataUpdated: z.string().max(120).nullish(),
   rows: z.array(z.object({
     employee: z.string().max(120),
     sales: valor,
@@ -101,6 +104,7 @@ async function main() {
   if (!resultado.ok) salir(1, { ok: false, error: resultado.errors.join(" "), avisos: plan.avisos });
 
   const venta = plan.entries.reduce((suma, e) => suma + Number(e.dailySales ?? 0), 0);
+  const datosEn = horaPowerBi(lectura.dataUpdated, new Date());
   await prisma.auditLog.create({
     data: {
       storeId: lectura.storeId,
@@ -108,7 +112,7 @@ async function main() {
       action: "kpi.powerbi",
       entity: "Kpi",
       entityId: lectura.date,
-      detail: `${plan.entries.length} personas · venta ${venta.toFixed(2)}` + (plan.avisos.length ? ` · ${plan.avisos.join(" ")}` : "")
+      detail: `${plan.entries.length} personas · venta ${venta.toFixed(2)}` + (plan.avisos.length ? ` · ${plan.avisos.join(" ")}` : "") + marcaDeDatos(datosEn)
     }
   });
 
@@ -118,6 +122,7 @@ async function main() {
     guardadas: plan.entries.length,
     venta,
     trafico: plan.traffic[0]?.value ?? null,
+    datosEn: datosEn?.toISOString() ?? null,
     avisos: plan.avisos,
     errores: resultado.result.errors
   });

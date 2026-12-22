@@ -29,6 +29,7 @@ import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/pwa/ResumenDelDiaPwa";
 import { ClimaIntro } from "@/components/my-day/ClimaIntro";
 import { CambiosHorario } from "@/components/my-day/CambiosHorario";
+import { OrigenDeVenta } from "@/components/my-day/OrigenDeVenta";
 import { TarjetaTienda } from "@/components/my-day/pwa/TarjetaTiendaPwa";
 import { EntradaWrapped } from "@/components/wrapped/EntradaWrapped";
 import { BandaCampana } from "@/components/campana/BandaCampana";
@@ -89,6 +90,8 @@ type MyDay = {
    */
   tienda?: VentaDeTienda | null;
   metaTienda?: number;
+  /** De dónde salió la venta y a qué hora, ya redactado. Ver `lib/origen-venta.ts`. */
+  origenVenta?: string | null;
   plan: { id: string; focus: string; message: string; tasks: Array<{ id: string; title: string; completed: boolean }> } | null;
   pendings: Array<{ id: string; title: string; priority: string; status: string; dueDate: string }>;
   announcements: Array<{ id: string; title: string; body: string; date: string; read: boolean }>;
@@ -440,6 +443,8 @@ export default function MyDayPage() {
           clima={clima}
           intro={clima && introPendiente ? <ClimaIntro clima={clima} ciudad={ciudad} onTerminar={() => setIntroPendiente(false)} /> : null}
         /> : <AccesoAConteos />}
+        {/* Gerencia lo ve dentro de la tarjeta de la tienda. */}
+        {showSales && !data.capabilities.canOpenChecklist && <OrigenDeVenta texto={data.origenVenta} className="mt-2" />}
 
         <section className="mt-4" aria-labelledby="mi-dia-accesos">
           <h2 id="mi-dia-accesos" className="titulo-accesos text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
@@ -480,7 +485,7 @@ export default function MyDayPage() {
           </div>
         </section>
 
-        <TarjetaTienda meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
+        <TarjetaTienda origen={data.origenVenta} meta={data.metaTienda} datos={data.tienda ?? null} esGerencia={data.capabilities.canOpenChecklist} />
         <BuenFinBanner />
         <TuOpinion />
         <EntradaWrapped />

@@ -5,6 +5,7 @@ import { captureKpis } from "@/lib/kpi-capture";
 import { resolveMonterreyDate } from "@/lib/cron-time";
 import { avisarVentaEnVivo } from "@/lib/venta-en-vivo";
 import { ConflictoPos, corteInput } from "@/lib/pos-corte";
+import { origenDeLaVenta } from "@/lib/origen-venta-consulta";
 import { historialDeCortes } from "@/lib/historial-cortes";
 import { guardarCortePos } from "@/lib/guardar-corte-pos";
 import { prisma } from "@/lib/prisma";
@@ -59,8 +60,11 @@ export async function GET(request: Request) {
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = z.object({ storeId: z.string().min(1).max(64), date: z.iso.date() }).safeParse(params);
   if (!parsed.success) return NextResponse.json({ error: "Fecha o tienda inválidas." }, { status: 400 });
-  const cortes = await historialDeCortes(parsed.data.storeId, new Date(parsed.data.date));
-  return NextResponse.json({ date: parsed.data.date, cortes }, { headers: { "Cache-Control": "private, no-store" } });
+  const [cortes, origenVenta] = await Promise.all([
+    historialDeCortes(parsed.data.storeId, new Date(parsed.data.date)),
+    origenDeLaVenta(parsed.data.storeId, parsed.data.date)
+  ]);
+  return NextResponse.json({ date: parsed.data.date, cortes, origenVenta }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
