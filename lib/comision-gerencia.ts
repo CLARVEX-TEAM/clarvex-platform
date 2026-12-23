@@ -1,3 +1,4 @@
+import type { CommissionBasis } from "@/lib/commission";
 import { computeReceiptLine, type ReceiptLine } from "@/lib/kpi-view";
 import type { CommissionRule, Role } from "@/lib/types";
 
@@ -22,13 +23,14 @@ const ORDEN: Record<string, number> = { GERENTE: 0, SUBGERENTE: 1 };
 export function lineasDeGerencia(
   store: { sales: number; goal: number; commissionMinimum: number | null },
   personas: PersonaGerencia[],
-  rules: CommissionRule[]
+  rules: CommissionRule[],
+  basis?: CommissionBasis | null
 ): LineaGerencia[] {
   return personas
     .filter((persona) => persona.role === "GERENTE" || persona.role === "SUBGERENTE")
     .sort((a, b) => (ORDEN[a.role] ?? 9) - (ORDEN[b.role] ?? 9) || a.name.localeCompare(b.name, "es"))
     .map((persona) => ({
-      ...computeReceiptLine({ ...store, userName: persona.name, photoUrl: persona.photoUrl }, persona.role, rules),
+      ...computeReceiptLine({ ...store, userName: persona.name, photoUrl: persona.photoUrl }, persona.role, rules, basis),
       userId: persona.id,
       role: persona.role
     }));

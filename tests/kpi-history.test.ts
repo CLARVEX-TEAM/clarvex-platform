@@ -33,20 +33,20 @@ function row(overrides: {
 
 const rows = [
   // Semana 24: dos asesores
-  row({ userId: "u1", date: "2026-06-08", weekNumber: 24, weekStart: "2026-06-07", weekEnd: "2026-06-13", sales: 1000, goal: 800, transactions: 10, pieces: 20, traffic: 100 }),
-  row({ userId: "u2", date: "2026-06-08", weekNumber: 24, weekStart: "2026-06-07", weekEnd: "2026-06-13", sales: 500, goal: 700, transactions: 5, pieces: 5, traffic: 100, user: other }),
+  row({ userId: "u1", date: "2026-06-08", weekNumber: 23, weekStart: "2026-06-07", weekEnd: "2026-06-13", sales: 1000, goal: 800, transactions: 10, pieces: 20, traffic: 100 }),
+  row({ userId: "u2", date: "2026-06-08", weekNumber: 23, weekStart: "2026-06-07", weekEnd: "2026-06-13", sales: 500, goal: 700, transactions: 5, pieces: 5, traffic: 100, user: other }),
   // Semana 25: solo u1
-  row({ userId: "u1", date: "2026-06-15", weekNumber: 25, weekStart: "2026-06-14", weekEnd: "2026-06-20", sales: 2000, goal: 900, transactions: 8, pieces: 24, traffic: 150 })
+  row({ userId: "u1", date: "2026-06-15", weekNumber: 24, weekStart: "2026-06-14", weekEnd: "2026-06-20", sales: 2000, goal: 900, transactions: 8, pieces: 24, traffic: 150 })
 ];
 
 test("histórico de tienda: agrega por semana y ordena ascendente", () => {
   const weeks = buildWeekHistory(rows);
   assert.equal(weeks.length, 2);
-  assert.equal(weeks[0].weekNumber, 24);
+  assert.equal(weeks[0].weekNumber, 23);
   assert.equal(weeks[0].sales, 1500);
   assert.equal(weeks[0].goal, 1500);
   assert.equal(weeks[0].transactions, 15);
-  assert.equal(weeks[1].weekNumber, 25);
+  assert.equal(weeks[1].weekNumber, 24);
   assert.equal(weeks[1].sales, 2000);
   assert.equal(weeks[1].upt, 3); // 24 piezas / 8 tickets
 });
@@ -65,7 +65,7 @@ test("ignora filas sin semana retail asignada", () => {
   const legacy = { ...rows[0], weekNumber: null, weekStart: null, weekEnd: null };
   const weeks = buildWeekHistory([legacy, rows[2]]);
   assert.equal(weeks.length, 1);
-  assert.equal(weeks[0].weekNumber, 25);
+  assert.equal(weeks[0].weekNumber, 24);
 });
 
 test("filas con weekStart guardado por día se fusionan en una sola semana", () => {

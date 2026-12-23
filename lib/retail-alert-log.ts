@@ -12,8 +12,9 @@ export const RETAIL_ALERT_TYPES = {
 
 export type RetailAlertType = (typeof RETAIL_ALERT_TYPES)[keyof typeof RETAIL_ALERT_TYPES];
 
-export function weekGoalPeriodKey(weekNumber: number | null, startDate: string, endDate: string): string {
-  return weekNumber !== null ? `week:${weekNumber}` : `week:${startDate}:${endDate}`;
+/** Con fechas y no con el número: `week:1` de 2026 callaba el aviso de 2027. */
+export function weekGoalPeriodKey(startDate: string, endDate: string): string {
+  return `week:${startDate}:${endDate}`;
 }
 
 type Tx = Prisma.TransactionClient;

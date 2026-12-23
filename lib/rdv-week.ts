@@ -1,3 +1,5 @@
+import { semanaRetail } from "@/lib/calendario-retail";
+
 const DAY_MS = 86_400_000;
 
 export type RdvWeek = {
@@ -7,15 +9,8 @@ export type RdvWeek = {
 };
 
 export function reconstructRdvWeek(date: Date): RdvWeek {
-  const weekStart = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay());
-  const weekEnd = new Date(weekStart.getTime() + (6 * DAY_MS));
-
-  return {
-    weekNumber: isoWeekNumber(weekStart),
-    weekStart,
-    weekEnd
-  };
+  const { numero, inicio, fin } = semanaRetail(date);
+  return { weekNumber: numero, weekStart: inicio, weekEnd: fin };
 }
 
 export function mergeRdvWeeks(primary: RdvWeek[], legacyDates: Date[]) {
@@ -31,21 +26,13 @@ export function mergeRdvWeeks(primary: RdvWeek[], legacyDates: Date[]) {
   return Array.from(weeks.values()).sort((left, right) => right.weekStart.getTime() - left.weekStart.getTime());
 }
 
+/** El número sale de la fecha y no del guardado: hay filas de 2027 escritas como semana 53. */
 function fullWeekSpan(week: RdvWeek): RdvWeek {
-  const sunday = new Date(week.weekStart.getTime() - week.weekStart.getUTCDay() * DAY_MS);
-  return { weekNumber: week.weekNumber, weekStart: sunday, weekEnd: new Date(sunday.getTime() + 6 * DAY_MS) };
+  return reconstructRdvWeek(week.weekStart);
 }
 
 function weekKey(week: RdvWeek) {
   const day = week.weekStart.getUTCDay();
   const monday = new Date(week.weekStart.getTime() + (day === 0 ? 1 : 1 - day) * DAY_MS);
   return monday.toISOString().slice(0, 10);
-}
-
-function isoWeekNumber(date: Date) {
-  const target = new Date(date);
-  const isoDay = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - isoDay);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  return Math.ceil((((target.getTime() - yearStart.getTime()) / DAY_MS) + 1) / 7);
 }

@@ -21,6 +21,7 @@ const bodySchema = z.object({
       z.object({
         employeeNumber: z.string().min(1).max(32),
         weekNumber: z.union([z.number(), z.string()]),
+        weekStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
         grossSales: z.union([z.number(), z.string()]).nullish(),
         discountAmount: z.union([z.number(), z.string()]).nullish()
       })

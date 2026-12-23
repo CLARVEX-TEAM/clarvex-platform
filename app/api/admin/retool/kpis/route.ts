@@ -3,6 +3,7 @@ import { isApiError } from "@/lib/api";
 import { commissionReference, commissionScenarios, formatCommissionLevel, projectMonthlyCommission, type CommissionBasis } from "@/lib/commission";
 import { buildCommissionPerson } from "@/lib/commission-read";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
+import { semanaRetail } from "@/lib/calendario-retail";
 import { lineasDeGerencia, type LineaGerencia, type PersonaGerencia } from "@/lib/comision-gerencia";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { resolveMonterreyDate } from "@/lib/cron-time";
@@ -140,7 +141,7 @@ export async function GET(request: Request) {
       ...report,
       projection: projection && monthWeeks ? { ...monthWeeks, ...projection } : null,
       salesProjection,
-      ...(gerencia && store ? { gerencia: await firmarGerencia(lineasDeGerencia(store, gerencia, report.commissionRules)) } : {})
+      ...(gerencia && store ? { gerencia: await firmarGerencia(lineasDeGerencia(store, gerencia, report.commissionRules, report.commissionBasis)) } : {})
     };
     return NextResponse.json({ ok: true, report: await signReportPhotos(enriched) }, { headers: { "Cache-Control": "private, no-store" } });
   }
@@ -152,15 +153,15 @@ export async function GET(request: Request) {
     const receipts = await Promise.all(starts.map(async (start) => {
       const report = await getKpiReport(session, { period: "month", selectedDate: new Date(`${start}T00:00:00.000Z`) });
       if (!report.store) return null;
-      const main = computeReceiptLine(report.store, session.role, report.commissionRules);
-      const team = report.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", report.commissionRules));
+      const main = computeReceiptLine(report.store, session.role, report.commissionRules, report.commissionBasis);
+      const team = report.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", report.commissionRules, report.commissionBasis));
       return {
         label: report.retailMonthLabel ?? start,
         start,
         isCurrent: today >= report.startDate && today <= report.endDate,
         main: { ...main, photoUrl: await signR2Url(main.photoUrl) },
         team: await Promise.all(team.map(async (person) => ({ ...person, photoUrl: await signR2Url(person.photoUrl) }))),
-        ...(gerencia ? { gerencia: await firmarGerencia(lineasDeGerencia(report.store, gerencia, report.commissionRules)) } : {})
+        ...(gerencia ? { gerencia: await firmarGerencia(lineasDeGerencia(report.store, gerencia, report.commissionRules, report.commissionBasis)) } : {})
       };
     }));
     return NextResponse.json({ ok: true, receipts: receipts.filter((receipt) => receipt !== null).sort((a, b) => b.start.localeCompare(a.start)) }, { headers: { "Cache-Control": "private, no-store" } });
@@ -223,8 +224,10 @@ export async function GET(request: Request) {
 
   if (view === "ranking") {
     const hoy = new Date(`${resolveMonterreyDate().dateKey}T00:00:00.000Z`);
-    const anio = Number(url.searchParams.get("year") ?? hoy.getUTCFullYear());
-    if (!Number.isInteger(anio) || anio < 2026 || anio > hoy.getUTCFullYear()) return NextResponse.json({ error: "Año inválido." }, { status: 400 });
+    // Año RETAIL: el 1 y 2 de enero de 2027 todavía son diciembre de 2026.
+    const enCurso = semanaRetail(hoy).anio;
+    const anio = Number(url.searchParams.get("year") ?? enCurso);
+    if (!Number.isInteger(anio) || anio < 2026 || anio > enCurso) return NextResponse.json({ error: "Año inválido." }, { status: 400 });
     const { desde, hasta } = ventanaDelRanking(anio);
     const where = { storeId, date: { gte: desde, lte: hasta }, user: { checklistOnly: false } };
     const [filas, horarios] = await Promise.all([

@@ -92,6 +92,9 @@ export type MpPayment = {
   date_approved: string | null;
 };
 
+/** Mercado Pago contestó que ese pago no existe: repetir la consulta no lo va a crear. */
+export class PagoInexistente extends Error {}
+
 /** Consulta un pago por id para confirmar su estado real (no confiar en el webhook). */
 export async function getPayment(paymentId: string): Promise<MpPayment> {
   if (process.env.NODE_ENV === "test" || process.env.MOCK_EXTERNAL_SERVICES === "true") {
@@ -111,6 +114,7 @@ export async function getPayment(paymentId: string): Promise<MpPayment> {
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
+    if (response.status === 404) throw new PagoInexistente(`El pago ${paymentId} no existe en Mercado Pago.`);
     throw new Error(`No se pudo leer el pago ${paymentId} (${response.status}): ${detail.slice(0, 200)}`);
   }
   return await response.json() as MpPayment;

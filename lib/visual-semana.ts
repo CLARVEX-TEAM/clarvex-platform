@@ -1,3 +1,4 @@
+import { semanaRetail } from "@/lib/calendario-retail";
 import { retailWeekRange } from "@/lib/cron-time";
 import { prisma } from "@/lib/prisma";
 
@@ -5,15 +6,9 @@ import { prisma } from "@/lib/prisma";
  * Numero de semana retail y nombre de tienda, para bautizar el archivo del
  * visual: `RF_W34_SAN_AGUSTIN.pptx`.
  *
- * ⚠️ El numero NO se calcula: se lee de `Kpi.weekNumber`, que es la numeracion
- * que trajo el RDV y la que usa todo lo demas. Inventar aqui una cuenta propia
- * --semanas desde el 1 de enero, ISO 8601, lo que sea-- crearia una segunda
- * numeracion que tarde o temprano se separaria de la real, y nadie sabria cual
- * de las dos mira.
- *
- * Si esa semana todavia no tiene KPIs (el reporte se hace el jueves, asi que
- * normalmente ya los hay), se deduce contando domingos desde la ultima semana
- * conocida. Es una aproximacion honesta y se avisa.
+ * El numero se lee de `Kpi.weekNumber`. Si esa semana todavia no tiene KPIs, sale
+ * de `lib/calendario-retail`, que es la misma cuenta de la empresa. ⚠️ No escribir
+ * aqui otra: contar domingos desde la ultima semana daba 53 en enero de 2027.
  */
 export async function semanaYTienda(storeId: string, hoy: Date): Promise<{
   semana: number;
@@ -41,15 +36,5 @@ export async function semanaYTienda(storeId: string, hoy: Date): Promise<{
   });
   if (enLaSemana?.weekNumber) return { semana: enLaSemana.weekNumber, tienda, exacta: true };
 
-  // Sin KPIs de esta semana: se cuenta desde la ultima que si los tenga.
-  const ultima = await prisma.kpi.findFirst({
-    where: { storeId, weekNumber: { not: null }, date: { lt: weekStart } },
-    orderBy: { date: "desc" },
-    select: { weekNumber: true, date: true }
-  });
-  if (!ultima?.weekNumber) throw new Error("No hay ninguna semana de referencia para numerar el reporte.");
-
-  const inicioUltima = retailWeekRange(ultima.date).weekStart;
-  const semanas = Math.round((weekStart.getTime() - inicioUltima.getTime()) / (7 * 86_400_000));
-  return { semana: ultima.weekNumber + semanas, tienda, exacta: false };
+  return { semana: semanaRetail(weekStart).numero, tienda, exacta: false };
 }

@@ -15,6 +15,8 @@ const MAX_AMOUNT = 50_000_000;
 export type DiscountCaptureEntry = {
   employeeNumber: string;
   weekNumber: number | string;
+  /** Cualquier día de la semana (YYYY-MM-DD). El número solo se repite cada año. */
+  weekStart?: string | null;
   grossSales?: number | string | null;
   discountAmount?: number | string | null;
 };
@@ -22,6 +24,7 @@ export type DiscountCaptureEntry = {
 export type NormalizedDiscountEntry = {
   employeeNumber: string;
   weekNumber: number;
+  weekStart: string | null;
   grossSales: number;
   discountAmount: number;
   /** `descuento / venta bruta`. Derivado, nunca capturado. */
@@ -70,6 +73,7 @@ export function normalizeDiscountEntry(entry: DiscountCaptureEntry): NormalizeDi
     value: {
       employeeNumber,
       weekNumber,
+      weekStart: entry.weekStart ?? null,
       grossSales,
       discountAmount,
       discountMargin: computeDiscountMargin(grossSales, discountAmount)

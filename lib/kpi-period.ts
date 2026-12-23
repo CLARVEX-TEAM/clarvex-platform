@@ -1,3 +1,5 @@
+import { semanaRetail } from "@/lib/calendario-retail";
+
 export type KpiPeriod = "week" | "month";
 export type RetailMonth = { label: string; start: Date; end: Date };
 
@@ -9,26 +11,16 @@ export function parsePeriodDate(value: string | null, fallback = new Date()) {
   return date.getUTCFullYear() === Number(match[1]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[3]) ? date : null;
 }
 
-/**
- * Semanas que no siguen la regla de abajo. El RDV corporativo cerró marzo de
- * 2026 con cinco semanas: la del 29 de marzo al 4 de abril es de marzo.
- */
-const CIERRAN_SU_MES = new Set(["2026-03-29"]);
-
-/**
- * Mes retail de una semana domingo→sábado. Si cruza de mes y arranca del 29 al
- * 31, abre el siguiente; si arranca antes, cierra el suyo. Única copia de la regla.
- */
-export function retailMonthOfWeek(weekStart: Date, weekEnd: Date): { year: number; month: number } {
-  const cierra = weekStart.getUTCDate() < 29 || CIERRAN_SU_MES.has(periodDateKey(weekStart));
-  const dia = weekStart.getUTCMonth() !== weekEnd.getUTCMonth() && cierra ? weekStart : weekEnd;
-  return { year: dia.getUTCFullYear(), month: dia.getUTCMonth() };
+/** Mes retail de una semana domingo→sábado. La regla vive en `lib/calendario-retail`. */
+export function retailMonthOfWeek(weekStart: Date): { year: number; month: number } {
+  const { anio, mes } = semanaRetail(weekStart);
+  return { year: anio, month: mes };
 }
 
 export function buildRetailMonths(weeks: Array<{ weekStart: Date; weekEnd: Date }>): RetailMonth[] {
   const months = new Map<string, RetailMonth>();
   for (const week of weeks) {
-    const { year, month } = retailMonthOfWeek(week.weekStart, week.weekEnd);
+    const { year, month } = retailMonthOfWeek(week.weekStart);
     const key = `${year}-${String(month + 1).padStart(2, "0")}`;
     const existing = months.get(key);
     months.set(key, {

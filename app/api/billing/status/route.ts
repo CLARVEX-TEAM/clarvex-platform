@@ -16,7 +16,7 @@ export async function GET() {
       where: { id: session.storeId },
       select: {
         name: true, billingExempt: true, subscriptionPaidUntil: true, pricePerUserMxn: true,
-        subscriptionPayments: { orderBy: { paidAt: "desc" }, take: 6, select: { id: true, amountMxn: true, method: true, paidAt: true, periodEnd: true } }
+        subscriptionPayments: { orderBy: { paidAt: "desc" }, take: 6, select: { id: true, amountMxn: true, status: true, method: true, paidAt: true, periodEnd: true } }
       }
     }),
     prisma.user.count({ where: { storeId: session.storeId, active: true } })
@@ -38,6 +38,7 @@ export async function GET() {
     payments: store.subscriptionPayments.map((payment) => ({
       id: payment.id,
       amountMxn: Number(payment.amountMxn),
+      devuelto: payment.status !== "approved",
       method: payment.method,
       paidAt: payment.paidAt.toISOString(),
       periodEnd: payment.periodEnd.toISOString()

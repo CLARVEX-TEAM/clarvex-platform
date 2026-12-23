@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_PRICE_PER_USER_MXN, extendSubscription, monthlyAmount, pricePerUser, subscriptionState } from "../lib/billing";
+import { DEFAULT_PRICE_PER_USER_MXN, extendSubscription, monthlyAmount, pricePerUser, retrocederSuscripcion, subscriptionState } from "../lib/billing";
 
 test("precio por usuario: usa el de la tienda si existe, si no el default $80", () => {
   assert.equal(pricePerUser(120), 120);
@@ -35,4 +35,14 @@ test("estado: exenta, activa, por vencer, vencida, sin pago", () => {
   assert.equal(subscriptionState({ billingExempt: false, subscriptionPaidUntil: new Date("2026-08-10T00:00:00.000Z"), now }).state, "activa");
   assert.equal(subscriptionState({ billingExempt: false, subscriptionPaidUntil: new Date("2026-07-13T00:00:00.000Z"), now }).state, "por_vencer");
   assert.equal(subscriptionState({ billingExempt: false, subscriptionPaidUntil: new Date("2026-07-01T00:00:00.000Z"), now }).state, "vencida");
+});
+
+test("un mes desde el día 31 termina en el último del siguiente", () => {
+  assert.equal(extendSubscription(null, new Date("2027-01-31T12:00:00.000Z")).toISOString(), "2027-02-28T12:00:00.000Z");
+  assert.equal(extendSubscription(null, new Date("2026-12-31T12:00:00.000Z")).toISOString(), "2027-01-31T12:00:00.000Z");
+});
+
+test("devolver un pago quita justo el mes que dio", () => {
+  const antes = new Date("2027-03-10T12:00:00.000Z");
+  assert.equal(retrocederSuscripcion(extendSubscription(antes, new Date("2027-03-01T00:00:00.000Z"))).toISOString(), antes.toISOString());
 });

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminCapture } from "@/lib/admin-capture-auth";
+import { semanaDeCaptura } from "@/lib/calendario-retail";
+import { resolveMonterreyDate } from "@/lib/cron-time";
 import {
   loadElectronicTicketCapture,
   saveElectronicTicketCapture
@@ -15,6 +17,8 @@ const storeIdSchema = z.string().trim().min(1).max(64);
 const saveSchema = z.object({
   storeId: storeIdSchema,
   weekNumber: z.number().int().min(1).max(53),
+  /** Cualquier día de la semana: el número solo se repite cada año. */
+  weekStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
   entries: z
     .array(
       z.object({
@@ -64,9 +68,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Tienda no encontrada." }, { status: 404 });
   }
 
+  const semana = semanaDeCaptura(parsed.data, new Date(`${resolveMonterreyDate().dateKey}T00:00:00.000Z`));
+  if (!semana) {
+    return NextResponse.json({ error: "No se reconoce esa semana. Recarga la pantalla y vuelve a intentarlo." }, { status: 400 });
+  }
   const result = await saveElectronicTicketCapture(
     parsed.data.storeId,
-    parsed.data.weekNumber,
+    semana,
     parsed.data.entries
   );
   if (result.rejected.length > 0) {

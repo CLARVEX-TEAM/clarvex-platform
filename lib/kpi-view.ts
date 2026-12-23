@@ -3,7 +3,7 @@
 // viven aquí para que un arreglo aplique a ambas versiones a la vez.
 import { BarChart3, Mail, MessageCircle, Percent, Receipt, ShoppingBag, Target, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { findCommissionRule, resolveCommissionMinimum, type CommissionBasis } from "@/lib/commission";
+import { accruedCommission, findCommissionRule, formatCommissionLevel, type CommissionBasis } from "@/lib/commission";
 import { periodDateKey, type KpiPeriod } from "@/lib/kpi-period";
 import type { KpiReportItem } from "@/lib/kpi-report";
 import type { CommissionRule, Role } from "@/lib/types";
@@ -85,27 +85,26 @@ export const KPI_TABS: { id: KpiTab; label: string }[] = [
   { id: "recibo", label: "Recibo" }
 ];
 
-export type ReceiptLine = { name: string; photoUrl: string | null; sales: number; goal: number; minimum: number; achievement: number; percent: number; commission: number; hasMinimum: boolean };
+export type ReceiptLine = { name: string; photoUrl: string | null; sales: number; goal: number; minimum: number; achievement: number; percent: number; commission: number; hasMinimum: boolean; levelLabel: string; referenceLabel: "Meta" | "Mínimo" };
 export type ReceiptMonth = { label: string; start: string; isCurrent: boolean; main: ReceiptLine; team: ReceiptLine[] };
 
-// Mismo cálculo que la pestaña Comisión: alcance = venta ÷ mínimo, nivel por bracket.
-// No modifica la lógica de comisión, sólo reutiliza los helpers existentes.
-export function computeReceiptLine(scope: { userName?: string; photoUrl?: string | null; sales: number; goal: number; commissionMinimum: number | null }, role: Role, rules: CommissionRule[]): ReceiptLine {
-  const minimum = resolveCommissionMinimum(scope.commissionMinimum, scope.goal);
-  const hasMinimum = minimum > 0;
-  const achievement = hasMinimum ? (scope.sales / minimum) * 100 : 0;
-  const rule = hasMinimum ? findCommissionRule(rules, role, achievement) : undefined;
-  const percent = rule?.commissionPercent ?? 0;
+// La MISMA cuenta que la pestaña Comisión (`accruedCommission`), con la base de la
+// tienda: GUESS mide contra la meta y paga importes fijos por debajo del 100 %.
+export function computeReceiptLine(scope: { userName?: string; photoUrl?: string | null; sales: number; goal: number; commissionMinimum: number | null }, role: Role, rules: CommissionRule[], basis?: CommissionBasis | null): ReceiptLine {
+  const estimado = accruedCommission({ sales: scope.sales, goal: scope.goal, minimum: scope.commissionMinimum, rules, role, basis });
+  const hasMinimum = estimado.minimum > 0;
   return {
     name: scope.userName ?? "",
     photoUrl: scope.photoUrl ?? null,
     sales: scope.sales,
     goal: scope.goal,
-    minimum,
-    achievement,
-    percent,
-    commission: hasMinimum ? scope.sales * (percent / 100) : 0,
-    hasMinimum
+    minimum: estimado.minimum,
+    achievement: estimado.achievement,
+    percent: estimado.percent,
+    commission: hasMinimum ? estimado.amount : 0,
+    hasMinimum,
+    levelLabel: estimado.amount > 0 ? formatCommissionLevel(findCommissionRule(rules, role, estimado.achievement)) : "—",
+    referenceLabel: basis === "META" ? "Meta" : "Mínimo"
   };
 }
 

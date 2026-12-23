@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineTool, toolOk } from "@/lib/ai/tools/tool";
 import { prisma } from "@/lib/prisma";
 import { isStoreManager } from "@/lib/ai/tools/role-guards";
+import { domingoDe } from "@/lib/calendario-retail";
 import { reportedRate, rateStatus, sumTickets, targetValue } from "@/lib/electronic-tickets";
 
 const argsSchema = z.object({
@@ -59,7 +60,7 @@ export const getElectronicTicketsTool = defineTool<z.infer<typeof argsSchema>>({
       take: 400,
       select: {
         userId: true,
-        weekNumber: true,
+        date: true,
         crmTransactions: true,
         posTransactions: true,
         user: { select: { name: true, role: true, active: true } }
@@ -82,13 +83,13 @@ export const getElectronicTicketsTool = defineTool<z.infer<typeof argsSchema>>({
     const metaAsesor = targetValue(plain, "ticketElectronicoAsesor");
 
     // Agregado por persona.
-    const byUser = new Map<string, { nombre: string; rol: string; crm: number; tickets: number; semanas: Set<number> }>();
+    const byUser = new Map<string, { nombre: string; rol: string; crm: number; tickets: number; semanas: Set<string> }>();
     for (const row of rows) {
       if (!row.user.active) continue;
-      const current = byUser.get(row.userId) ?? { nombre: row.user.name, rol: row.user.role, crm: 0, tickets: 0, semanas: new Set<number>() };
+      const current = byUser.get(row.userId) ?? { nombre: row.user.name, rol: row.user.role, crm: 0, tickets: 0, semanas: new Set<string>() };
       current.crm += row.crmTransactions ?? 0;
       current.tickets += row.posTransactions ?? 0;
-      if (row.weekNumber !== null) current.semanas.add(row.weekNumber);
+      current.semanas.add(domingoDe(row.date).toISOString());
       byUser.set(row.userId, current);
     }
 
