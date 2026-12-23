@@ -75,6 +75,12 @@ for (const apk of [false, true]) {
     await page.clock.setFixedTime(new Date("2027-01-01T10:00:00Z"));
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(page.getByText(/Feliz Año Nuevo/)).toBeVisible();
+    // Pasada la Navidad no queda ningún adorno navideño en la pantalla.
+    await expect(page.locator("html")).toHaveAttribute("data-noche-tienda", "nuevo");
+    expect(await page.evaluate(() => [...document.querySelectorAll("*")].flatMap(el => [null, "::before", "::after"].map(s => {
+      const css = getComputedStyle(el, s);
+      return s && css.content === "none" ? "" : css.backgroundImage;
+    })).filter(f => /\/(serie|acebo|gorro|villa|cielo-navidad|tienda-navidad)\.svg/.test(f)))).toEqual([]);
     await expect(page.getByText("¡Cumpliste tu meta de hoy!")).toHaveCount(0);
     await page.clock.setFixedTime(new Date("2027-01-06T06:00:00Z"));
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
