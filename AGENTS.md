@@ -57,6 +57,21 @@ estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla co
 comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
 el teléfono del bot.
 
+## Los temas cambian solos durante el año — 23 de diciembre de 2026
+
+San Valentín, primavera, Día de las Madres, verano, regreso a clases, fiestas patrias,
+Día de Muertos y Buen Fin usan los mismos lugares que diciembre: acceso, saludo, serie,
+tarjeta del día y Clarvex One. Entre una y otra la app vuelve a la normalidad.
+
+- Fechas y saludos: `lib/navidad.ts`. Dibujos en `public/branding/temporadas/` y colores
+  en `app/temporadas.css`; cada tema solo define variables `--t-*`, y el lugar de cada
+  adorno sigue en `navidad.css`. Retool lleva su copia: `frontend/utils/navidad.ts`,
+  `components/shell/temporadas.css` y `assets/temporadas/`. Cambiar los dos.
+- El Buen Fin se calcula: del lunes anterior al puente de noviembre hasta un día después.
+- El 10 de mayo el saludo va sin nombre: no toda persona es mamá.
+- ⚠️ La página de acceso de Retool usa `fiestasDecembrinas`, no `temporada`: su plantilla
+  solo tiene dibujos de diciembre.
+
 ## Año Nuevo en la banda de temporada — 22 de diciembre de 2026
 
 Del 26 al 31 de diciembre la banda del saludo enseña el Cerro de la Silla y un cronómetro
@@ -3276,3 +3291,13 @@ La columna **`Kpi.discountDaily`** distingue una fila de la otra:
 - `lib/discount-capture.ts` se niega si la semana ya viene por días.
 
 Se arrancó limpio en la **semana 33**, que no tenía margen capturado.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

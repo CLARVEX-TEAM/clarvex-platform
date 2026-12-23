@@ -7,7 +7,7 @@
       content: "";
       display: block;
       pointer-events: none;
-      background: url("/branding/serie.svg") center / 100% 100% no-repeat;
+      background: var(--t-serie, url("/branding/serie.svg")) center / 100% 100% no-repeat;
       height: 30px;
       max-width: 528px;
       margin: 4px auto -5px;
@@ -39,7 +39,7 @@
       height: 21px;
       margin-left: 8px;
       vertical-align: middle;
-      background: url("/branding/acebo.svg") center / contain no-repeat;
+      background: var(--t-hoja, url("/branding/acebo.svg")) center / contain no-repeat;
     }
     & .estado-vacio-icono { position: relative; }
     & .estado-vacio-icono::before {
@@ -58,14 +58,16 @@
       left: 50%;
       width: 23px;
       height: 15px;
-      background: url("/branding/gorro.svg") center / contain no-repeat;
+      background: var(--t-inicio, url("/branding/gorro.svg")) center / contain no-repeat;
       transform: translateX(-45%) rotate(13deg);
     }
+    /* Solo el gorro va ladeado, como puesto; el resto son figuras derechas. */
+    &:not([data-noche-tienda=""]) a[data-inicio]::before { transform: translateX(-45%); }
 
     /* Reservamos sitio debajo de los datos, incluso con cifras largas. */
     & .app-frame :is(.papel-hero, .paisaje-jornada) {
-      background: radial-gradient(ellipse at 90% 120%, #7950c3, transparent 63%),
-        linear-gradient(125deg, #241544, #52358b);
+      background: var(--t-hero, radial-gradient(ellipse at 90% 120%, #7950c3, transparent 63%),
+        linear-gradient(125deg, #241544, #52358b));
     }
     & .app-frame .paisaje-jornada {
       padding-bottom: clamp(54px, 15vw, 76px);
@@ -76,7 +78,7 @@
       position: absolute;
       inset: auto 0 0;
       height: clamp(48px, 13vw, 68px);
-      background: url("/branding/villa.svg") center bottom / 100% 100% no-repeat;
+      background: var(--t-franja, url("/branding/villa.svg")) center bottom / 100% 100% no-repeat;
     }
     /* Del 26 de diciembre al 5 de enero ya no queda nada navideño: cada adorno
        conserva su sitio y su medida, solo cambia el dibujo. */
@@ -87,7 +89,6 @@
       & .estado-vacio-icono::before { background-image: url("/branding/uvas.svg"); }
       & a[data-inicio]::before {
         background-image: url("/branding/destello.svg");
-        transform: translateX(-45%);
       }
       & .paisaje-jornada::after { background-image: url("/branding/ciudad-nuevo.svg"); }
     }

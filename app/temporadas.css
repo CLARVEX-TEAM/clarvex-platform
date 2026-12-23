@@ -1,0 +1,132 @@
+/* Los temas del año. Cada uno solo dice qué dibujos y qué colores lleva: el lugar y
+   la medida de cada adorno están en navidad.css y en los módulos de la banda y del
+   acceso, que sin estas variables pintan diciembre. Las fechas, en lib/navidad.ts.
+   Todos los fondos son oscuros: encima va siempre texto blanco. */
+[data-noche-tienda="amor"], [data-temporada="amor"] {
+  --t-serie: url("/branding/temporadas/serie-amor.svg");
+  --t-hoja: url("/branding/temporadas/hoja-amor.svg");
+  --t-inicio: url("/branding/temporadas/inicio-amor.svg");
+  --t-franja: url("/branding/temporadas/franja-amor.svg");
+  --t-escena: url("/branding/temporadas/escena-amor.svg");
+  --t-cielo: url("/branding/temporadas/cielo-amor.svg");
+  --t-cielo-banda: none;
+  --t-noche: #3a0f2e;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #a83a66, transparent 68%), #3a0f2e;
+  --t-hero: linear-gradient(125deg, #4a1238, #8a2f5e);
+  --t-loma-cerca: #ffb3c8;
+  --t-loma-lejos: #c2557f;
+  --t-meta: #ffd6e0;
+  --t-copo: #ff9ab8;
+}
+[data-noche-tienda="primavera"], [data-temporada="primavera"] {
+  --t-serie: url("/branding/temporadas/serie-primavera.svg");
+  --t-hoja: url("/branding/temporadas/hoja-primavera.svg");
+  --t-inicio: url("/branding/temporadas/inicio-primavera.svg");
+  --t-franja: url("/branding/temporadas/franja-primavera.svg");
+  --t-escena: url("/branding/temporadas/escena-primavera.svg");
+  --t-cielo: url("/branding/temporadas/cielo-primavera.svg");
+  --t-cielo-banda: none;
+  --t-noche: #123a38;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #2f8a66, transparent 68%), #123a38;
+  --t-hero: linear-gradient(125deg, #123f3b, #256b56);
+  --t-loma-cerca: #a9dcb4;
+  --t-loma-lejos: #3f9a70;
+  --t-meta: #ffe08a;
+  --t-copo: #ffb3cc;
+}
+[data-noche-tienda="mama"], [data-temporada="mama"] {
+  --t-serie: url("/branding/temporadas/serie-mama.svg");
+  --t-hoja: url("/branding/temporadas/hoja-mama.svg");
+  --t-inicio: url("/branding/temporadas/inicio-mama.svg");
+  --t-franja: url("/branding/temporadas/franja-mama.svg");
+  --t-escena: url("/branding/temporadas/escena-mama.svg");
+  --t-cielo: url("/branding/temporadas/cielo-mama.svg");
+  --t-cielo-banda: none;
+  --t-noche: #3b1238;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #8d4596, transparent 68%), #3b1238;
+  --t-hero: linear-gradient(125deg, #451642, #7a3a86);
+  --t-loma-cerca: #eabff5;
+  --t-loma-lejos: #a05fb0;
+  --t-meta: #ffd9ea;
+  --t-copo: #ffa9c2;
+}
+[data-noche-tienda="verano"], [data-temporada="verano"] {
+  --t-serie: url("/branding/temporadas/serie-verano.svg");
+  --t-hoja: url("/branding/temporadas/hoja-verano.svg");
+  --t-inicio: url("/branding/temporadas/inicio-verano.svg");
+  --t-franja: url("/branding/temporadas/franja-verano.svg");
+  --t-escena: url("/branding/temporadas/escena-verano.svg");
+  --t-cielo: url("/branding/temporadas/cielo-verano.svg");
+  --t-cielo-banda: none;
+  --t-noche: #0b2f4a;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #c9622f, transparent 68%), #0b2f4a;
+  --t-hero: linear-gradient(125deg, #0d3a58, #1a6a88);
+  --t-loma-cerca: #ffd9a0;
+  --t-loma-lejos: #1f93b0;
+  --t-meta: #ffe08a;
+  --t-copo: #a5ecf0;
+}
+[data-noche-tienda="clases"], [data-temporada="clases"] {
+  --t-serie: url("/branding/temporadas/serie-clases.svg");
+  --t-hoja: url("/branding/temporadas/hoja-clases.svg");
+  --t-inicio: url("/branding/temporadas/inicio-clases.svg");
+  --t-franja: url("/branding/temporadas/franja-clases.svg");
+  --t-escena: url("/branding/temporadas/escena-clases.svg");
+  --t-cielo: url("/branding/temporadas/cielo-clases.svg");
+  --t-cielo-banda: none;
+  --t-noche: #14264a;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #3767bd, transparent 68%), #14264a;
+  --t-hero: linear-gradient(125deg, #172c58, #34589f);
+  --t-loma-cerca: #bcd0ff;
+  --t-loma-lejos: #4a78cf;
+  --t-meta: #ffe08a;
+  --t-copo: #9bb4ff;
+}
+[data-noche-tienda="patria"], [data-temporada="patria"] {
+  --t-serie: url("/branding/temporadas/serie-patria.svg");
+  --t-hoja: url("/branding/temporadas/hoja-patria.svg");
+  --t-inicio: url("/branding/temporadas/inicio-patria.svg");
+  --t-franja: url("/branding/temporadas/franja-patria.svg");
+  --t-escena: url("/branding/temporadas/escena-patria.svg");
+  --t-cielo: url("/branding/temporadas/cielo-patria.svg");
+  --t-cielo-banda: none;
+  --t-noche: #0c2f24;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #a03040, transparent 68%), #0c2f24;
+  --t-hero: linear-gradient(125deg, #0f3b2c, #1f6a4b);
+  --t-loma-cerca: #d8efdf;
+  --t-loma-lejos: #2a8a5e;
+  --t-meta: #ffe08a;
+  --t-copo: #f3c9ce;
+}
+[data-noche-tienda="muertos"], [data-temporada="muertos"] {
+  --t-serie: url("/branding/temporadas/serie-muertos.svg");
+  --t-hoja: url("/branding/temporadas/hoja-muertos.svg");
+  --t-inicio: url("/branding/temporadas/inicio-muertos.svg");
+  --t-franja: url("/branding/temporadas/franja-muertos.svg");
+  --t-escena: url("/branding/temporadas/escena-muertos.svg");
+  --t-cielo: url("/branding/temporadas/cielo-muertos.svg");
+  --t-cielo-banda: none;
+  --t-noche: #2a1038;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #b4561c, transparent 68%), #2a1038;
+  --t-hero: linear-gradient(125deg, #33134a, #6a2f86);
+  --t-loma-cerca: #e6b8f2;
+  --t-loma-lejos: #8a45a6;
+  --t-meta: #ffd98a;
+  --t-copo: #ffb04a;
+}
+[data-noche-tienda="buenfin"], [data-temporada="buenfin"] {
+  --t-serie: url("/branding/temporadas/serie-buenfin.svg");
+  --t-hoja: url("/branding/temporadas/hoja-buenfin.svg");
+  --t-inicio: url("/branding/temporadas/inicio-buenfin.svg");
+  --t-franja: url("/branding/temporadas/franja-buenfin.svg");
+  --t-escena: url("/branding/temporadas/escena-buenfin.svg");
+  --t-cielo: url("/branding/temporadas/cielo-buenfin.svg");
+  --t-cielo-banda: none;
+  --t-noche: #2b0f28;
+  --t-banda: radial-gradient(ellipse at 84% 118%, #a32a4e, transparent 68%), #2b0f28;
+  --t-hero: linear-gradient(125deg, #3a1433, #7d2a52);
+  --t-loma-cerca: #ffb8c8;
+  --t-loma-lejos: #b0436a;
+  --t-meta: #ffe08a;
+  --t-copo: #ffc23d;
+}

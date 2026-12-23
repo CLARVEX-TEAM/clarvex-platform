@@ -155,6 +155,46 @@ for (const apk of [false, true]) {
   });
 }
 
+test("Los temas del año cambian solos y cada uno trae únicamente sus dibujos", async ({ page, context, baseURL }) => {
+  await sesionLocal(context, baseURL!);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const sinArchivo: string[] = [];
+  page.on("response", r => { if (r.url().includes("/branding/") && r.status() >= 400) sinArchivo.push(r.url()); });
+  await page.clock.setFixedTime(new Date("2027-02-10T18:00:00Z"));
+  await page.addInitScript(() => sessionStorage.setItem("clarvex-splash", "1"));
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/session") return route.fulfill({ json: { user: usuario } });
+    if (path === "/api/legal/accept") return route.fulfill({ json: { accepted: true } });
+    if (path === "/api/mi-dia") return route.fulfill({ json: jornada });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/mi-dia");
+  await expect(page.locator(".paisaje-jornada")).toBeVisible();
+  const dibujos = () => page.evaluate(() => [...document.querySelectorAll("*")].flatMap(el => [null, "::before", "::after"].map(s => {
+    const css = getComputedStyle(el, s);
+    return s && css.content === "none" ? "" : css.backgroundImage;
+  })).flatMap(f => [...f.matchAll(/\/branding\/([^"]+)/g)].map(m => m[1])));
+  for (const [tema, dia] of [
+    ["amor", "02-10"], ["primavera", "03-25"], ["mama", "05-10"], ["verano", "06-25"],
+    ["clases", "08-20"], ["patria", "09-15"], ["muertos", "11-01"], ["buenfin", "11-12"]
+  ]) {
+    await page.clock.setFixedTime(new Date("2027-" + dia + "T18:00:00Z"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(page.locator("html")).toHaveAttribute("data-noche-tienda", tema);
+    // Con espera: el navegador enseña el fondo anterior un instante más.
+    await expect.poll(async () => (await dibujos()).filter(f => !f.endsWith("-" + tema + ".svg")), tema).toEqual([]);
+    expect(new Set(await dibujos()).size, tema).toBeGreaterThanOrEqual(5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tema).toBe(true);
+  }
+  // Entre una temporada y otra, la app de siempre.
+  await page.clock.setFixedTime(new Date("2027-10-10T18:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.locator("html")).not.toHaveAttribute("data-noche-tienda");
+  await expect.poll(dibujos).toEqual([]);
+  expect(sinArchivo).toEqual([]);
+});
+
 test("La serie del escritorio deja libres el título y las acciones", async ({ page, context, baseURL }, info) => {
   const gerente = { ...usuario, role: "GERENTE", storeName: "Centro" };
   await sesionLocal(context, baseURL!, gerente);

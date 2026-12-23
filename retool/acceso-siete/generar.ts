@@ -2,7 +2,7 @@
  * Borrador local. No abre Retool, no toca las acciones del formulario ni publica.
  * pnpm exec tsx retool/acceso-siete/generar.ts [directorio de exportación clásica]
  */
-import { temporada } from "../../lib/navidad";
+import { fiestasDecembrinas } from "../../lib/navidad";
 import { abrir, cerrar, adaptarPagina, adaptarPosiciones } from "./plantilla";
 import fs from "node:fs";
 import path from "node:path";
@@ -61,7 +61,7 @@ guardar("retool-favicon.ico", Buffer.concat([ico, favicon]));
 
 // La expresión de FormTitle se evalúa al abrir la página, nunca al generar el paquete.
 const calcular = `(${diaDeMarca.toString()})()`;
-const fiestas = `(${temporada.toString()})()`;
+const fiestas = `(${fiestasDecembrinas.toString()})()`;
 const titulo = `<h3 class='siete-{{ ${calcular} }} {{ ${fiestas} ? "noche-tienda" : "" }} {{ accesoCorreo.value ? "correo-abierto" : "bienvenida" }}'>¡Qué gusto verte!</h3><p>Elige cómo entrar a Clarvex One.</p>`;
 guardar("FormTitle.html", titulo);
 const tienda = fs.readFileSync(path.join(src, "tienda.svg"), "utf8");
