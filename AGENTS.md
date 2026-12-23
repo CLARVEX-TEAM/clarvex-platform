@@ -66,6 +66,23 @@ El cálculo está en `lib/comparativo-mes.ts` y sale por
 - La meta que falta cargar en diciembre de 2026 la dio Adrián y va en ese archivo; en
   otro mes se estima, y desaparece cuando ya hay meta en todos los días.
 
+## El calendario retail es el de la empresa, no el ISO — 22 de diciembre de 2026
+
+`lib/calendario-retail.ts` es la ÚNICA copia de la regla: semanas de domingo a sábado,
+el año arranca el domingo entre el 30 de diciembre y el 5 de enero, ahí la semana
+vuelve a ser la 1, y los meses son 4-4-5. Si el año trae 53 semanas, la de más va en
+enero. Comprobado contra el Concentrado de la tienda de 2023 a 2026.
+
+- En 2026 da lo mismo que la semana ISO; en 2027 la ISO deja todo el año una abajo.
+- ⚠️ **Nunca buscar KPIs por `weekNumber`**: se repite cada año, y la «semana 1» de
+  2027 escribía sobre la de 2026. Se busca por fechas. Las capturas mandan
+  `weekStart`; sin él se toma la semana más cercana con ese número.
+- Retool lleva su copia en `frontend/utils/semanaRetail.ts`.
+- **Comisión:** un nivel termina donde empieza el siguiente. Entre 99.99 y 100 % paga
+  el de abajo; antes no casaba ninguna regla y salía $0.
+- **Mercado Pago:** si algo falla el webhook responde 500 para que reintente, y un
+  pago devuelto o contracargado quita el mes que dio, una sola vez.
+
 ## Beneficios de BenefitHub — 18 de diciembre de 2026
 
 Axo ya da BenefitHub a su gente (club de descuentos); Clarvex lo acerca en
@@ -1337,8 +1354,8 @@ es nulable, a diferencia de `upt` y `avgTicket`.
 ### Lo que hace especial a `DESCUENTOS_POS`
 
 La numeración del RDV no se muestra como una semana ISO lunes-domingo. Para la
-captura, la semana retail es **domingo-sábado** y conserva el número ISO de la
-semana que termina en ese domingo. Ejemplo verificado: **semana 32 de 2026 = 9
+captura, la semana retail es **domingo-sábado** y su número sale de
+`lib/calendario-retail.ts` (en 2026 coincidía con el ISO; en 2027 ya no). Ejemplo verificado: **semana 32 de 2026 = 9
 al 15 de agosto**; la semana 33 = 16 al 22 de agosto. El parche Retool `0.0.4`
 corrigió la pantalla de Descuentos, que antes mostraba erróneamente 3–9 de
 agosto. La conversión se hace en UTC para evitar desplazamientos por zona
