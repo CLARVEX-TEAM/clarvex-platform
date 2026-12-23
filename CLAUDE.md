@@ -49,6 +49,21 @@ la aplica con `scripts/ventas-powerbi.ts` (reglas en `lib/ventas-powerbi.ts`).
   del kardex falló a diario del 17 de noviembre al 20 de diciembre sin que nadie
   lo viera. El crontab ya se corrigió (respaldo en `/home/ubuntu/logs/`).
 
+## La foto del bot de WhatsApp no se cambia por la API — 22 de diciembre de 2026
+
+⚠️ `POST /chat/updateProfilePicture` de Evolution 2.3.7 abre una segunda conexión y no
+cierra la primera: las dos se expulsan más de una vez por segundo (`conflict: replaced`) y el
+estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla con
+`docker restart evolution-api` (la sesión vive en Postgres y Redis; no pide código) y se
+comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
+el teléfono del bot.
+
+## Año Nuevo en la banda de temporada — 22 de diciembre de 2026
+
+Del 26 al 31 de diciembre la banda del saludo enseña el Cerro de la Silla y un cronómetro
+para el 1 de enero; a las 12 cambia sola al festejo, que dura hasta el 5. Sale por FECHA de
+Monterrey (`lib/navidad.ts`); Retool lleva su copia en `frontend/utils/navidad.ts`.
+
 ## Comparativo del mes en Retool — 22 de diciembre de 2026
 
 Clarvex One → Reportes → «Comparativo del mes» (`/comparativo`): el mes retail en
