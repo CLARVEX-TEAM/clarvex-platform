@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     }
 
     const achievement = storeKpi.achievement;
-    const periodKey = weekGoalPeriodKey(report.weekNumber, report.startDate, report.endDate);
+    const periodKey = weekGoalPeriodKey(report.startDate, report.endDate);
     const weekLabel = formatWeekLabel(report.weekNumber, report.startDate, report.endDate);
     const managerIds = managers.map((manager) => manager.id);
 

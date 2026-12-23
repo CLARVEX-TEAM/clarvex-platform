@@ -1,5 +1,6 @@
 "use client";
 
+import { semanaRetail } from "@/lib/calendario-retail";
 import { LETRA_X } from "@/lib/marca";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
@@ -241,7 +242,7 @@ function HorariosCompactos() {
             <div className="min-w-0">
               <p className="text-[13px] font-semibold opacity-75">{anioDeLaSemana}</p>
               <h2 className="titulo-mes text-[26px] font-semibold leading-tight tracking-[-0.02em]">{mesDeLaSemana}</h2>
-              <p className="mt-0.5 text-xs opacity-75">Semana {isoWeekNumber(new Date(`${weekStart}T00:00:00Z`))} · {rangeLabel}</p>
+              <p className="mt-0.5 text-xs opacity-75">Semana {semanaRetail(new Date(`${weekStart}T00:00:00Z`)).numero} · {rangeLabel}</p>
             </div>
             <div className="flex shrink-0 items-center">
               <button
@@ -458,14 +459,6 @@ function formatWeekRange(value: string) {
 
 function formatLongDate(date: Date) {
   return date.toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" });
-}
-
-function isoWeekNumber(date: Date) {
-  const target = new Date(date.getTime());
-  const day = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  return Math.ceil((((target.getTime() - yearStart.getTime()) / 86_400_000) + 1) / 7);
 }
 
 function localDateKey(date: Date) {

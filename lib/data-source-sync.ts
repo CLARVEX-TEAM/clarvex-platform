@@ -10,6 +10,7 @@ import { rulesDiffer, tabuladorToRules } from "@/lib/guess-tabulador-sync";
 import { parseKpiWorkbook } from "@/lib/kpi-parser";
 import { parsePosDiscountWorkbook } from "@/lib/pos-discount-parser";
 import { prisma } from "@/lib/prisma";
+import { domingoDe, semanaPorNumero } from "@/lib/calendario-retail";
 import { retailMonthBoundsFor } from "@/lib/report-deadlines";
 import { parseScheduleWorkbook } from "@/lib/schedule-parser";
 import { reconcileAbsences } from "@/lib/attendance-reconcile";
@@ -381,25 +382,27 @@ async function refreshCapturedDenominators(storeId: string): Promise<void> {
     // Las anclas: la captura vive en la PRIMERA fila de cada semana, no repetida
     // en los siete días (repetirla multiplicaría por siete al sumar).
     const anchors = await prisma.kpi.findMany({
-      where: { storeId, crmTransactions: { not: null }, weekNumber: { not: null } },
-      select: { id: true, userId: true, weekNumber: true, posTransactions: true }
+      where: { storeId, crmTransactions: { not: null } },
+      select: { id: true, userId: true, date: true, posTransactions: true }
     });
     if (anchors.length === 0) return;
 
-    const weekNumbers = Array.from(new Set(anchors.map((anchor) => anchor.weekNumber!)));
+    // La semana es su domingo: el número se repite cada año.
+    const semanaDe = (date: Date) => domingoDe(date).toISOString();
+    const primera = anchors.reduce((min, anchor) => (anchor.date < min ? anchor.date : min), anchors[0].date);
     const rows = await prisma.kpi.findMany({
-      where: { storeId, weekNumber: { in: weekNumbers } },
-      select: { userId: true, weekNumber: true, transactions: true }
+      where: { storeId, date: { gte: domingoDe(primera) } },
+      select: { userId: true, date: true, transactions: true }
     });
 
     const totals = new Map<string, number>();
     for (const row of rows) {
-      const key = `${row.userId}:${row.weekNumber}`;
+      const key = `${row.userId}:${semanaDe(row.date)}`;
       totals.set(key, (totals.get(key) ?? 0) + row.transactions);
     }
 
     for (const anchor of anchors) {
-      const live = totals.get(`${anchor.userId}:${anchor.weekNumber}`) ?? 0;
+      const live = totals.get(`${anchor.userId}:${semanaDe(anchor.date)}`) ?? 0;
       if (anchor.posTransactions === live) continue;
       await prisma.kpi.update({ where: { id: anchor.id }, data: { posTransactions: live } });
       syncLog("[SYNC] Denominador de ticket electronico actualizado:", anchor.posTransactions, "->", live);
@@ -780,8 +783,10 @@ async function importDiscounts(workbook: Parameters<typeof parsePosDiscountWorkb
     recordsProcessed += 1;
 
     // Find all KPI records for this employee in this week, sorted by date ascending
-    const weekKpis = await prisma.kpi.findMany({
-      where: { storeId, userId, weekNumber: record.weekNumber },
+    // El archivo solo trae el número; se toma la semana más cercana con ese número.
+    const semana = semanaPorNumero(record.weekNumber, new Date());
+    const weekKpis = !semana ? [] : await prisma.kpi.findMany({
+      where: { storeId, userId, date: { gte: semana.inicio, lte: semana.fin } },
       orderBy: { date: "asc" },
       select: { id: true, date: true }
     });

@@ -15,7 +15,7 @@ import {
 } from "@/lib/kpi-capture-entry";
 import type { Prisma } from "@/lib/prisma-client";
 import { prisma } from "@/lib/prisma";
-import { reconstructRdvWeek } from "@/lib/rdv-week";
+import { reconstructRdvWeek, type RdvWeek } from "@/lib/rdv-week";
 import { retailMonthBoundsFor } from "@/lib/report-deadlines";
 
 /**
@@ -136,21 +136,21 @@ export async function captureKpis(
    * margen del día en una semana que ya trae el semanal, y `lib/discount-capture`
    * hace lo simétrico.
    */
-  const marginWeeks = new Map<string, { userId: string; employeeNumber: string; weekNumber: number }>();
+  const marginWeeks = new Map<string, { userId: string; employeeNumber: string; week: RdvWeek }>();
   for (const item of matched) {
     if (item.grossSales === null || item.discountAmount === null) continue;
-    const { weekNumber } = reconstructRdvWeek(item.date);
-    marginWeeks.set(`${item.userId}:${weekNumber}`, { userId: item.userId, employeeNumber: item.employeeNumber, weekNumber });
+    const week = reconstructRdvWeek(item.date);
+    marginWeeks.set(`${item.userId}:${week.weekStart.toISOString()}`, { userId: item.userId, employeeNumber: item.employeeNumber, week });
   }
   const mixed: string[] = [];
-  for (const { userId, employeeNumber, weekNumber } of Array.from(marginWeeks.values())) {
+  for (const { userId, employeeNumber, week } of Array.from(marginWeeks.values())) {
     const weekly = await db.kpi.findFirst({
-      where: { storeId, userId, weekNumber, grossSales: { not: null }, discountDaily: false },
+      where: { storeId, userId, date: { gte: week.weekStart, lte: week.weekEnd }, grossSales: { not: null }, discountDaily: false },
       select: { id: true }
     });
     if (weekly) {
       mixed.push(
-        `${employeeNumber}: la semana ${weekNumber} ya tiene el margen capturado POR SEMANA. Bórralo desde Descuentos antes de capturarlo por día, o se sumarían los dos.`
+        `${employeeNumber}: la semana ${week.weekNumber} ya tiene el margen capturado POR SEMANA. Bórralo desde Descuentos antes de capturarlo por día, o se sumarían los dos.`
       );
     }
   }

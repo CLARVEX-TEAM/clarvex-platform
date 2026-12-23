@@ -3,6 +3,8 @@ import {
   type DiscountCaptureEntry,
   type NormalizedDiscountEntry
 } from "@/lib/discount-capture-entry";
+import { semanaDeCaptura } from "@/lib/calendario-retail";
+import { resolveMonterreyDate } from "@/lib/cron-time";
 import { buildUserByEmployeeNumber } from "@/lib/employee-match";
 import { prisma } from "@/lib/prisma";
 
@@ -34,16 +36,24 @@ export async function captureDiscounts(
 ): Promise<{ ok: false; errors: string[] } | { ok: true; result: DiscountCaptureResult }> {
   const normalized: NormalizedDiscountEntry[] = [];
   const errors: string[] = [];
+  const hoy = new Date(`${resolveMonterreyDate().dateKey}T00:00:00.000Z`);
+  const semanas = new Map<NormalizedDiscountEntry, { inicio: Date; fin: Date }>();
   for (const entry of entries) {
     const outcome = normalizeDiscountEntry(entry);
-    if (outcome.ok) normalized.push(outcome.value);
-    else errors.push(outcome.error);
+    if (!outcome.ok) { errors.push(outcome.error); continue; }
+    const semana = semanaDeCaptura(outcome.value, hoy);
+    if (!semana) {
+      errors.push(`${outcome.value.employeeNumber}: no se reconoce la semana ${outcome.value.weekNumber}. Recarga la pantalla y vuelve a intentarlo.`);
+      continue;
+    }
+    normalized.push(outcome.value);
+    semanas.set(outcome.value, semana);
   }
   if (errors.length > 0) return { ok: false, errors };
 
   // Una misma persona y semana enviadas dos veces: gana la última.
   const deduped = Array.from(
-    new Map(normalized.map((item) => [`${item.employeeNumber}:${item.weekNumber}`, item])).values()
+    new Map(normalized.map((item) => [`${item.employeeNumber}:${semanas.get(item)!.inicio.toISOString()}`, item])).values()
   );
 
   const employeeNumbers = Array.from(new Set(deduped.map((item) => item.employeeNumber)));
@@ -70,11 +80,12 @@ export async function captureDiscounts(
     const userId = userByEmployee.get(item.employeeNumber);
     if (!userId) continue;
 
-    // Se agrupa por weekNumber, NO por weekStart: en esta tabla `weekStart` vale
-    // lo mismo que `date` en cada fila, así que agrupar por él daría una
-    // "semana" por día. Ver la advertencia en CLAUDE.md.
+    // ⚠️ Por FECHAS, nunca por `weekNumber`: el número se repite cada año y en
+    // enero de 2027 la «semana 1» escribía sobre la de 2026. Tampoco por
+    // `weekStart`, que en esta tabla puede valer lo mismo que `date`.
+    const semana = semanas.get(item)!;
     const weekKpis = await prisma.kpi.findMany({
-      where: { storeId, userId, weekNumber: item.weekNumber },
+      where: { storeId, userId, date: { gte: semana.inicio, lte: semana.fin } },
       orderBy: { date: "asc" },
       select: { id: true, discountDaily: true, grossSales: true }
     });

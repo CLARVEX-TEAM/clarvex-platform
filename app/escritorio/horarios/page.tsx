@@ -3,6 +3,7 @@
 import ui from "../operacion.module.css";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
+import { semanaRetail } from "@/lib/calendario-retail";
 import { getSession } from "@/lib/auth";
 import { addWeeks, dateKey, startOfWeek } from "@/lib/schedule-week";
 import { SHIFT_TYPE_LABELS } from "@/lib/shift-requests";
@@ -143,7 +144,7 @@ export default function EscritorioHorarios() {
             <ChevronLeft size={17} />
           </button>
           <div className="min-w-44 text-center leading-tight">
-            <p className="text-ui font-medium text-ink">Semana {isoWeekNumber(new Date(`${weekStart}T00:00:00Z`))}</p>
+            <p className="text-ui font-medium text-ink">Semana {semanaRetail(new Date(`${weekStart}T00:00:00Z`)).numero}</p>
             <p className="text-caption text-muted">{rangeLabel}</p>
           </div>
           <button
@@ -294,14 +295,6 @@ function formatWeekRange(value: string) {
 
 function formatLongDate(date: Date) {
   return date.toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" });
-}
-
-function isoWeekNumber(date: Date) {
-  const target = new Date(date.getTime());
-  const day = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  return Math.ceil((((target.getTime() - yearStart.getTime()) / 86_400_000) + 1) / 7);
 }
 
 function localDateKey(date: Date) {

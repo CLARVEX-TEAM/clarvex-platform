@@ -17,6 +17,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
+import { semanaRetail } from "@/lib/calendario-retail";
 import { useSession } from "@/lib/use-session";
 import { addWeeks, dateKey, startOfWeek } from "@/lib/schedule-week";
 import { SHIFT_TYPE_LABELS } from "@/lib/shift-requests";
@@ -144,7 +145,7 @@ export function HorariosWeb() {
             <button type="button" onClick={() => moveWeek(-1)} className="grid size-11 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-ink transition active:scale-95" aria-label="Semana anterior"><ChevronLeft size={20} /></button>
             <div className="min-w-0 text-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-volt">{isManager && view === "team" ? "Semana del equipo" : "Mi semana"}</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-[-0.03em] text-ink">Semana {isoWeekNumber(new Date(`${weekStart}T00:00:00Z`))}</h2>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-[-0.03em] text-ink">Semana {semanaRetail(new Date(`${weekStart}T00:00:00Z`)).numero}</h2>
               <p className="text-xs font-semibold text-muted">{rangeLabel}</p>
             </div>
             <button type="button" onClick={() => moveWeek(1)} className="grid size-11 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-ink transition active:scale-95" aria-label="Semana siguiente"><ChevronRight size={20} /></button>
@@ -222,14 +223,6 @@ function formatWeekRange(value: string) {
 
 function formatLongDate(date: Date) {
   return date.toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" });
-}
-
-function isoWeekNumber(date: Date) {
-  const target = new Date(date.getTime());
-  const day = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  return Math.ceil((((target.getTime() - yearStart.getTime()) / 86_400_000) + 1) / 7);
 }
 
 function localDateKey(date: Date) {

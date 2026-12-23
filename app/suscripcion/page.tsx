@@ -22,7 +22,7 @@ type Status = {
   amountMxn: number;
   paidUntil: string | null;
   canPayOnline: boolean;
-  payments: Array<{ id: string; amountMxn: number; method: string | null; paidAt: string; periodEnd: string }>;
+  payments: Array<{ id: string; devuelto: boolean; amountMxn: number; method: string | null; paidAt: string; periodEnd: string }>;
 };
 
 const STATE_UI: Record<Status["state"], { label: string; tone: "success" | "warn" | "danger" | "default"; text: string }> = {
@@ -206,7 +206,7 @@ export default function SubscriptionPage() {
                         <p className="text-sm font-semibold text-ink">{money(payment.amountMxn)}</p>
                         <p className="text-[11px] font-semibold text-muted">{fmtDate(payment.paidAt)}{payment.method ? ` · ${payment.method}` : ""}</p>
                       </div>
-                      <Badge tone="success">Hasta {fmtDate(payment.periodEnd)}</Badge>
+                      {payment.devuelto ? <Badge tone="danger">Devuelto</Badge> : <Badge tone="success">Hasta {fmtDate(payment.periodEnd)}</Badge>}
                     </div>
                   ))}
                 </div>

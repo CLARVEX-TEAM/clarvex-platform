@@ -67,17 +67,26 @@ export function rulePercent(rule: { commissionPercent?: number; payoutType?: Com
 
 function stableAchievement(value: number) { return Number(value.toFixed(10)); }
 
+/**
+ * Un nivel termina donde EMPIEZA el siguiente, no en su tope escrito.
+ *
+ * El tabulador dice «0 a 99.99» y «100 a 114.99», pero el alcance es continuo: con
+ * 99.995 % no casaba ninguna regla y la comisión salía en $0. Ese tramo es del nivel
+ * de abajo, porque el de arriba todavía no se alcanza. Solo se cierra el hueco del
+ * redondeo, de una centésima: un tope sin nivel pegado encima se respeta.
+ */
+const HUECO_DE_REDONDEO = 0.011;
+
 export function findCommissionRule(rules: CommissionRule[], role: Role, achievement: number) {
   // 115000 / 100000 * 100 en JS puede dar 114.99999999999999.
   const level = stableAchievement(achievement);
-  const rule = rules.find((item) => (
-    item.active &&
-    item.role === role &&
-    level >= item.minAchievement &&
-    (item.maxAchievement === null || item.maxAchievement === undefined || level <= item.maxAchievement)
-  ));
-
-  return rule;
+  const delRol = rules.filter((item) => item.active && item.role === role);
+  return delRol.find((item) => {
+    if (level < item.minAchievement) return false;
+    const tope = item.maxAchievement;
+    if (tope === null || tope === undefined || level <= tope) return true;
+    return delRol.some((otro) => otro.minAchievement > tope && otro.minAchievement - tope <= HUECO_DE_REDONDEO && level < otro.minAchievement);
+  });
 }
 
 // El mínimo de comisión equivale a meta ÷ 1.15 (al 100% de la meta el alcance vs

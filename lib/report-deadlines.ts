@@ -20,8 +20,6 @@ function sundayOf(date: Date): Date {
   return sunday;
 }
 
-const finDe = (domingo: Date) => new Date(domingo.getTime() + (6 * DAY_MS));
-
 /**
  * Inicio y fin del mes retail que contiene la fecha. El fin siempre cae en
  * sábado, y los meses de 5 semanas salen solos: se recorren las semanas hacia
@@ -29,9 +27,9 @@ const finDe = (domingo: Date) => new Date(domingo.getTime() + (6 * DAY_MS));
  */
 export function retailMonthBoundsFor(date: Date): { start: Date; end: Date; weeks: number } {
   const week = sundayOf(date);
-  const target = retailMonthOfWeek(week, finDe(week));
+  const target = retailMonthOfWeek(week);
   const sameMonth = (candidate: Date) => {
-    const key = retailMonthOfWeek(candidate, finDe(candidate));
+    const key = retailMonthOfWeek(candidate);
     return key.year === target.year && key.month === target.month;
   };
 

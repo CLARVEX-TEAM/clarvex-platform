@@ -116,3 +116,16 @@ test("comision acumulada: sin venta da 0 sin reventar", () => {
   assert.equal(c.amount, 0);
   assert.equal(c.percent, 1.53);
 });
+
+test("entre 99.99 y 100 no hay hueco: paga el nivel de abajo", () => {
+  assert.equal(findCommissionRule(rules, "SUBGERENTE", 99.9946)?.commissionPercent, 0.93);
+  assert.equal(findCommissionRule(rules, "SUBGERENTE", 100)?.commissionPercent, 1.16);
+  assert.equal(findCommissionRule(rules, "SUBGERENTE", 114.9981)?.commissionPercent, 1.16);
+  assert.equal(findCommissionRule(rules, "SUBGERENTE", 115)?.commissionPercent, 1.39);
+});
+
+test("un tope sin nivel pegado encima se respeta", () => {
+  const conHueco = rules.filter((rule) => rule.id !== "sub-middle");
+  assert.equal(findCommissionRule(conHueco, "SUBGERENTE", 99.995), undefined);
+  assert.equal(findCommissionRule(conHueco, "SUBGERENTE", 107), undefined);
+});

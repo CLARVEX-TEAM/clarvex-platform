@@ -2,6 +2,7 @@ import { buildUserDashboardKpi, dashboardDateKey, dashboardDateRange, type Dashb
 import { decodeSyncLogMessage, type KpiSyncMetrics } from "@/lib/data-source";
 import { aggregateKpis, aggregateStore, aggregateStoreTraffic } from "@/lib/kpi-report";
 import { buildRetailMonths, periodDateKey, selectRetailMonth, selectRdvWeek, type KpiPeriod } from "@/lib/kpi-period";
+import { reconstructRdvWeek } from "@/lib/rdv-week";
 import { prisma } from "@/lib/prisma";
 import { mergeRdvWeeks } from "@/lib/rdv-week";
 import type { Session } from "@/lib/session-token";
@@ -84,9 +85,9 @@ export async function getKpiReport(session: Session, { period, selectedDate, asO
       orderBy: [{ active: "desc" }, { role: "asc" }, { minAchievement: "asc" }]
     }),
     prisma.kpi.findFirst({
-      where: { storeId: session.storeId, ...(!manager ? { userId: session.userId } : {}), discountAmount: { not: null }, weekNumber: { not: null } },
+      where: { storeId: session.storeId, ...(!manager ? { userId: session.userId } : {}), discountAmount: { not: null } },
       orderBy: { date: "desc" },
-      select: { weekNumber: true }
+      select: { date: true }
     }),
     // La BASE de comisión viaja con las reglas: sin ella el cliente no sabe si
     // el alcance se mide contra el mínimo o contra la meta, y en GUESS ese
@@ -145,16 +146,17 @@ export async function getKpiReport(session: Session, { period, selectedDate, asO
     : null;
 
   const currentDiscountMargin = manager ? store?.discountMargin : own?.discountMargin;
-  const latestDiscountWeekNum = latestDiscountAnchor?.weekNumber ?? null;
+  // ⚠️ Por fechas: por número, la semana 1 de 2027 sumaba también la de 2026.
+  const semanaConMargen = latestDiscountAnchor ? reconstructRdvWeek(latestDiscountAnchor.date) : null;
   let latestDiscountWeek: { weekNumber: number; margin: number | null } | null = null;
-  if (latestDiscountWeekNum !== null && currentDiscountMargin === null) {
+  if (semanaConMargen && currentDiscountMargin === null) {
     const weekRows = await prisma.kpi.findMany({
-      where: { storeId: session.storeId, ...(!manager ? { userId: session.userId } : {}), weekNumber: latestDiscountWeekNum, discountAmount: { not: null } },
+      where: { storeId: session.storeId, ...(!manager ? { userId: session.userId } : {}), date: { gte: semanaConMargen.weekStart, lte: semanaConMargen.weekEnd }, discountAmount: { not: null } },
       select: { grossSales: true, discountAmount: true }
     });
     const totalGross = weekRows.reduce((t, r) => t + (r.grossSales ? Number(r.grossSales) : 0), 0);
     const totalDiscount = weekRows.reduce((t, r) => t + (r.discountAmount ? Number(r.discountAmount) : 0), 0);
-    latestDiscountWeek = { weekNumber: latestDiscountWeekNum, margin: totalGross > 0 ? Math.round((totalDiscount / totalGross) * 10_000) / 100 : null };
+    latestDiscountWeek = { weekNumber: semanaConMargen.weekNumber, margin: totalGross > 0 ? Math.round((totalDiscount / totalGross) * 10_000) / 100 : null };
   }
 
   return {

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { denyDemo, isApiError, parseJson, requireSession } from "@/lib/api";
+import { semanaDeCaptura } from "@/lib/calendario-retail";
+import { resolveMonterreyDate } from "@/lib/cron-time";
 import {
   loadElectronicTicketCapture,
   saveElectronicTicketCapture
@@ -11,6 +13,8 @@ export const runtime = "nodejs";
 
 const saveSchema = z.object({
   weekNumber: z.number().int().min(1).max(53),
+  /** Cualquier día de la semana: el número solo se repite cada año. */
+  weekStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
   entries: z
     .array(
       z.object({
@@ -44,7 +48,11 @@ export async function PUT(request: Request) {
   const parsed = await parseJson(request, saveSchema);
   if ("response" in parsed) return parsed.response;
 
-  const result = await saveElectronicTicketCapture(session.storeId, parsed.data.weekNumber, parsed.data.entries);
+  const semana = semanaDeCaptura(parsed.data, new Date(`${resolveMonterreyDate().dateKey}T00:00:00.000Z`));
+  if (!semana) {
+    return NextResponse.json({ error: "No se reconoce esa semana. Recarga la pantalla y vuelve a intentarlo." }, { status: 400 });
+  }
+  const result = await saveElectronicTicketCapture(session.storeId, semana, parsed.data.entries);
   if (result.rejected.length > 0) {
     return NextResponse.json(
       {

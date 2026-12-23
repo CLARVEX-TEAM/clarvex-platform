@@ -118,9 +118,9 @@ export function useKpiReceipts({ activeTab, session, report, period, selectedDat
         .then((payload): ReceiptMonth | null => {
           const scope = manager ? payload.store : payload.own;
           if (!scope) return null;
-          const main = computeReceiptLine(scope, manager ? session.role : "ASESOR", payload.commissionRules);
+          const main = computeReceiptLine(scope, manager ? session.role : "ASESOR", payload.commissionRules, payload.commissionBasis);
           const team = manager
-            ? payload.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", payload.commissionRules))
+            ? payload.team.filter((item) => item.role === "ASESOR").map((item) => computeReceiptLine(item, "ASESOR", payload.commissionRules, payload.commissionBasis))
             : [];
           return { label: month.label, start: month.start, isCurrent: todayKey >= month.start && todayKey <= month.end, main, team };
         })

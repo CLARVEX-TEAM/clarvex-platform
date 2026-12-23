@@ -24,8 +24,22 @@ export function monthlyAmount(activeUsers: number, storePricePerUserMxn: number 
  */
 export function extendSubscription(current: Date | null | undefined, now: Date, months = 1): Date {
   const base = current && current.getTime() > now.getTime() ? new Date(current) : new Date(now);
-  const result = new Date(base);
-  result.setUTCMonth(result.getUTCMonth() + months);
+  return sumarMeses(base, months);
+}
+
+/** Quita el mes que dio un pago que Mercado Pago devolvió. */
+export function retrocederSuscripcion(current: Date, months = 1): Date {
+  return sumarMeses(current, -months);
+}
+
+/** Si el mes de destino no tiene ese día se usa el último: 31 ene + 1 = 28 feb, no 3 mar. */
+function sumarMeses(fecha: Date, meses: number): Date {
+  const dia = fecha.getUTCDate();
+  const result = new Date(fecha);
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() + meses);
+  const ultimo = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  result.setUTCDate(Math.min(dia, ultimo));
   return result;
 }
 

@@ -1,3 +1,4 @@
+import type { SemanaRetail } from "@/lib/calendario-retail";
 import { captureDenominator, captureRate, validateCapture, weekLabel } from "@/lib/electronic-tickets";
 import { prisma } from "@/lib/prisma";
 
@@ -110,7 +111,7 @@ export async function loadElectronicTicketCapture(storeId: string): Promise<Elec
 
 export async function saveElectronicTicketCapture(
   storeId: string,
-  weekNumber: number,
+  semana: Pick<SemanaRetail, "inicio" | "fin">,
   entries: ElectronicTicketSaveEntry[]
 ): Promise<{ saved: number; rejected: Array<{ name: string; reason: string }> }> {
   let saved = 0;
@@ -118,7 +119,8 @@ export async function saveElectronicTicketCapture(
 
   for (const entry of entries) {
     const weekKpis = await prisma.kpi.findMany({
-      where: { storeId, userId: entry.userId, weekNumber },
+      // ⚠️ Por fechas: el número de semana se repite cada año.
+      where: { storeId, userId: entry.userId, date: { gte: semana.inicio, lte: semana.fin } },
       orderBy: { date: "asc" },
       select: { id: true, transactions: true, user: { select: { name: true } } }
     });

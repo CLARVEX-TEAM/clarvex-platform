@@ -77,3 +77,16 @@ test("el recibo conserva la meta para mostrar cuánto falta", () => {
   assert.equal(receipt.goal, 1000);
   assert.equal(receipt.minimum, 800);
 });
+
+test("el recibo de GUESS paga lo mismo que la pestaña Comisión", () => {
+  const guess: CommissionRule[] = [
+    { id: "f", storeId: "store", role: "ASESOR", minSales: 0, maxSales: null, minAchievement: 90, maxAchievement: 94.99, commissionPercent: 0, payoutType: "FIXED", fixedAmount: 2649, fixedAmountHigh: null, active: true },
+    { id: "p", storeId: "store", role: "ASESOR", minSales: 0, maxSales: null, minAchievement: 100, maxAchievement: null, commissionPercent: 2.025, payoutType: "PERCENT", active: true }
+  ];
+  const item = { userId: "u", userName: "Ana", role: "ASESOR" as const, sales: 90_000, goal: 100_000, commissionMinimum: 87_000 };
+  const recibo = computeReceiptLine(item, "ASESOR", guess, "META");
+  assert.equal(recibo.commission, 2649);
+  assert.equal(recibo.commission, buildCommissionPerson(item, guess, "ASESOR", "META").commissionAmount);
+  assert.equal(recibo.referenceLabel, "Meta");
+  assert.equal(recibo.levelLabel, "$2,649");
+});

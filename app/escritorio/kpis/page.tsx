@@ -738,7 +738,7 @@ function ReceiptBody({ line, highlight }: { line: ReceiptLine; highlight?: boole
     return (
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
         <ReceiptRow label="Venta" value={money(line.sales)} />
-        <ReceiptRow label="Mínimo" value="—" />
+        <ReceiptRow label={line.referenceLabel} value="—" />
         <ReceiptRow label="Alcance" value="—" />
         <ReceiptRow label="Comisión" value="—" />
       </div>
@@ -748,9 +748,9 @@ function ReceiptBody({ line, highlight }: { line: ReceiptLine; highlight?: boole
     <>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
         <ReceiptRow label="Venta" value={money(line.sales)} />
-        <ReceiptRow label="Mínimo" value={money(line.minimum)} />
+        <ReceiptRow label={line.referenceLabel} value={money(line.minimum)} />
         <ReceiptRow label="Alcance" value={`${line.achievement.toFixed(1)}%`} />
-        <ReceiptRow label="Nivel" value={line.percent > 0 ? `${line.percent}%` : "—"} />
+        <ReceiptRow label="Nivel" value={line.levelLabel} />
       </div>
       <div className={cn("mt-2.5 flex items-center justify-between rounded-2xl px-3 py-2.5", highlight ? "bg-accent/10 ring-1 ring-accent/30" : "bg-panel")}>
         <span className="text-sm font-semibold text-muted">Comisión</span>
