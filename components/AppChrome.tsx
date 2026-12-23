@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { esAnioNuevo } from "@/lib/navidad";
 import { useTemporada } from "@/components/campana/useTemporada";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/ui";
@@ -44,9 +45,9 @@ export function AppChrome() {
   useEffect(() => {
     if (!decorar) return;
     const raiz = document.documentElement;
-    raiz.setAttribute("data-noche-tienda", "");
+    raiz.setAttribute("data-noche-tienda", esAnioNuevo(fecha) ? "nuevo" : "");
     return () => raiz.removeAttribute("data-noche-tienda");
-  }, [decorar]);
+  }, [decorar, fecha]);
 
   if (!movil) return null;
   return <BottomNav />;

@@ -62,6 +62,11 @@
       transform: translateX(-45%) rotate(13deg);
     }
 
+    /* Pasada la Navidad, el gorro del inicio cede su sitio a un destello. */
+    &[data-noche-tienda="nuevo"] a[data-inicio]::before {
+      background-image: url("/branding/destello.svg");
+      transform: translateX(-45%);
+    }
     /* Reservamos sitio debajo de los datos, incluso con cifras largas. */
     & .app-frame :is(.papel-hero, .paisaje-jornada) {
       background: radial-gradient(ellipse at 90% 120%, #7950c3, transparent 63%),

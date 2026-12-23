@@ -118,6 +118,9 @@
   max-width: 510px;
   margin: auto;
 }
+[data-temporada]:is([data-temporada="cuenta"], [data-temporada="fin"], [data-temporada="enero"]) .paisaje {
+  background-image: url("/branding/anio-nuevo.svg");
+}
 .header .paisaje { bottom: 25px; height: 40%; }
 .header .paisaje::after { top: -12%; }
 .paisaje::after {
