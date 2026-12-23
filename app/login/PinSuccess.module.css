@@ -89,6 +89,9 @@
   height: min(18%, 112px);
   background: url("/branding/cielo-navidad.svg") center top / contain no-repeat;
 }
+.screen:is([data-temporada="cuenta"], [data-temporada="fin"], [data-temporada="enero"])::before {
+  background-image: url("/branding/cielo-nuevo.svg");
+}
 .screen[data-temporada]::after {
   inset: auto 0 var(--safe-bottom, 0px);
   background: radial-gradient(circle, #c9b6ff 1px, transparent 1.6px) 0 0 / 65px 39px,

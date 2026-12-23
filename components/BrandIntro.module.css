@@ -118,8 +118,11 @@
   max-width: 510px;
   margin: auto;
 }
-[data-temporada]:is([data-temporada="cuenta"], [data-temporada="fin"], [data-temporada="enero"]) .paisaje {
+:is([data-temporada="cuenta"], [data-temporada="fin"], [data-temporada="enero"]) .paisaje {
   background-image: url("/branding/anio-nuevo.svg");
+}
+:is(.splash, .header):is([data-temporada="cuenta"], [data-temporada="fin"], [data-temporada="enero"])::before {
+  background-image: url("/branding/cielo-nuevo.svg");
 }
 .header .paisaje { bottom: 25px; height: 40%; }
 .header .paisaje::after { top: -12%; }
