@@ -97,10 +97,10 @@
 /* La cabecera comparte altura con el acceso habitual. La escena no ocupa espacio. */
 :is(.splash, .header)[data-temporada] {
   color: white;
-  background: #1b1035;
+  background: var(--t-noche, #1b1035);
 }
 :is(.splash, .header)[data-temporada]::before {
-  background: url("/branding/cielo-navidad.svg") center top / contain no-repeat;
+  background: var(--t-cielo, url("/branding/cielo-navidad.svg")) center top / contain no-repeat;
   inset: var(--safe-top, 0px) 0 auto;
   height: 23%;
   opacity: 1;
@@ -114,7 +114,7 @@
   inset: auto 0 max(3%, var(--safe-bottom, 0px));
   height: 32%;
   z-index: -1;
-  background: url("/branding/tienda-navidad.svg") center bottom / contain no-repeat;
+  background: var(--t-escena, url("/branding/tienda-navidad.svg")) center bottom / contain no-repeat;
   max-width: 510px;
   margin: auto;
 }
@@ -130,8 +130,8 @@
   content: "";
   position: absolute;
   inset: -45% 0 0;
-  background: radial-gradient(circle, white 1.3px, transparent 1.8px) 0 0 / 49px 43px,
-    radial-gradient(circle, #d3c3ff 1px, transparent 1.5px) 6px 18px / 67px 59px;
+  background: radial-gradient(circle, var(--t-copo, white) 1.3px, transparent 1.8px) 0 0 / 49px 43px,
+    radial-gradient(circle, var(--t-loma-cerca, #d3c3ff) 1px, transparent 1.5px) 6px 18px / 67px 59px;
   opacity: .7;
 }
 @media (max-height: 520px) {

@@ -58,6 +58,21 @@ estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla co
 comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
 el teléfono del bot.
 
+## Los temas cambian solos durante el año — 23 de diciembre de 2026
+
+San Valentín, primavera, Día de las Madres, verano, regreso a clases, fiestas patrias,
+Día de Muertos y Buen Fin usan los mismos lugares que diciembre: acceso, saludo, serie,
+tarjeta del día y Clarvex One. Entre una y otra la app vuelve a la normalidad.
+
+- Fechas y saludos: `lib/navidad.ts`. Dibujos en `public/branding/temporadas/` y colores
+  en `app/temporadas.css`; cada tema solo define variables `--t-*`, y el lugar de cada
+  adorno sigue en `navidad.css`. Retool lleva su copia: `frontend/utils/navidad.ts`,
+  `components/shell/temporadas.css` y `assets/temporadas/`. Cambiar los dos.
+- El Buen Fin se calcula: del lunes anterior al puente de noviembre hasta un día después.
+- El 10 de mayo el saludo va sin nombre: no toda persona es mamá.
+- ⚠️ La página de acceso de Retool usa `fiestasDecembrinas`, no `temporada`: su plantilla
+  solo tiene dibujos de diciembre.
+
 ## Año Nuevo en la banda de temporada — 22 de diciembre de 2026
 
 Del 26 al 31 de diciembre la banda del saludo enseña el Cerro de la Silla y un cronómetro
