@@ -1,4 +1,4 @@
-import type { SemanaRetail } from "@/lib/calendario-retail";
+import { semanaRetail, type SemanaRetail } from "@/lib/calendario-retail";
 import { captureDenominator, captureRate, validateCapture, weekLabel } from "@/lib/electronic-tickets";
 import { prisma } from "@/lib/prisma";
 
@@ -46,12 +46,11 @@ export async function loadElectronicTicketCapture(storeId: string): Promise<Elec
   floor.setUTCDate(floor.getUTCDate() - 42);
 
   const kpis = await prisma.kpi.findMany({
-    where: { storeId, date: { gte: floor }, weekNumber: { not: null } },
+    where: { storeId, date: { gte: floor } },
     orderBy: { date: "asc" },
     select: {
       userId: true,
       date: true,
-      weekNumber: true,
       transactions: true,
       crmTransactions: true,
       posTransactions: true,
@@ -63,18 +62,18 @@ export async function loadElectronicTicketCapture(storeId: string): Promise<Elec
   const byWeek = new Map<number, Map<string, ElectronicTicketCaptureRow>>();
 
   for (const kpi of kpis) {
-    if (kpi.weekNumber === null) continue;
+    const { numero } = semanaRetail(kpi.date);
 
-    const bounds = weekBounds.get(kpi.weekNumber);
-    if (!bounds) weekBounds.set(kpi.weekNumber, { start: kpi.date, end: kpi.date });
+    const bounds = weekBounds.get(numero);
+    if (!bounds) weekBounds.set(numero, { start: kpi.date, end: kpi.date });
     else {
       if (kpi.date < bounds.start) bounds.start = kpi.date;
       if (kpi.date > bounds.end) bounds.end = kpi.date;
     }
 
     if (!kpi.user.active) continue;
-    if (!byWeek.has(kpi.weekNumber)) byWeek.set(kpi.weekNumber, new Map());
-    const week = byWeek.get(kpi.weekNumber)!;
+    if (!byWeek.has(numero)) byWeek.set(numero, new Map());
+    const week = byWeek.get(numero)!;
     const current = week.get(kpi.userId) ?? {
       userId: kpi.userId,
       name: kpi.user.name,

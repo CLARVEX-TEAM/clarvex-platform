@@ -1,3 +1,4 @@
+import { semanaRetail } from "./calendario-retail";
 import { aggregateKpis, aggregateStore, aggregateStoreTraffic, type RawKpi } from "./kpi-report";
 
 // Histórico de KPIs por semana retail. Reutiliza la agregación ya probada
@@ -40,8 +41,7 @@ export function buildWeekHistory(rows: HistoryRow[], ownUserId: string | null = 
     const day = new Date(Date.UTC(row.date.getUTCFullYear(), row.date.getUTCMonth(), row.date.getUTCDate()));
     const sunday = new Date(day.getTime() - day.getUTCDay() * DAY_MS);
     const key = sunday.toISOString().slice(0, 10);
-    const group = byWeek.get(key) ?? { weekNumber: row.weekNumber, weekStart: sunday, weekEnd: new Date(sunday.getTime() + 6 * DAY_MS), rows: [] };
-    group.weekNumber = row.weekNumber; // el weekNumber del RDV manda (última fila gana)
+    const group = byWeek.get(key) ?? { weekNumber: semanaRetail(sunday).numero, weekStart: sunday, weekEnd: new Date(sunday.getTime() + 6 * DAY_MS), rows: [] };
     group.rows.push(row);
     byWeek.set(key, group);
   }

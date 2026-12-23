@@ -26,9 +26,9 @@ export function mergeRdvWeeks(primary: RdvWeek[], legacyDates: Date[]) {
   return Array.from(weeks.values()).sort((left, right) => right.weekStart.getTime() - left.weekStart.getTime());
 }
 
+/** El número sale de la fecha y no del guardado: hay filas de 2027 escritas como semana 53. */
 function fullWeekSpan(week: RdvWeek): RdvWeek {
-  const sunday = new Date(week.weekStart.getTime() - week.weekStart.getUTCDay() * DAY_MS);
-  return { weekNumber: week.weekNumber, weekStart: sunday, weekEnd: new Date(sunday.getTime() + 6 * DAY_MS) };
+  return reconstructRdvWeek(week.weekStart);
 }
 
 function weekKey(week: RdvWeek) {
