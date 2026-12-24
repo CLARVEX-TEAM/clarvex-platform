@@ -185,6 +185,8 @@ por Itzel; sustituye a «un turno corto programado no resta».
 - ⚠️ No aplica el 24, 25 y 31 de diciembre ni el 1 de enero: por eso el saldo
   recibe la FECHA. Tampoco a quien es de medio turno (`MEDIO_TURNO`, por id de
   usuario; hoy Sophia, de 12:00 a 21:00).
+- ⚠️ Los cierres de 12:00 a 22:00 del 21 al 23 de diciembre de 2026 tampoco restan
+  (`CIERRE_SIN_UBER`): la tienda recorrió la entrada porque no se pagaba Uber.
 - Solo hacia adelante: los saldos ya guardados no se recalcularon.
 
 ## La jornada larga programada suma al banco — 15 de diciembre de 2026

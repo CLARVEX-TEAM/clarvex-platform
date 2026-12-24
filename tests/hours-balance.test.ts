@@ -238,3 +238,21 @@ test("formatBalance usa el mismo formato que la hoja CONTROL HORAS", () => {
   assert.equal(formatBalance(-60), "−1:00");
   assert.equal(formatBalance(5), "+0:05");
 });
+
+test("los cierres de 12:00 a 22:00 del 21 al 23 de diciembre de 2026 no descuentan", () => {
+  for (const dia of ["2026-12-21", "2026-12-22", "2026-12-23"]) {
+    assert.equal(dayBalanceMinutes(corto("12:00", "22:00", dia)), 0);
+    assert.deepEqual(dayBalanceParts(corto("12:00", "22:00", dia)), []);
+    // Otro turno corto esos mismos días sí descuenta.
+    assert.equal(dayBalanceMinutes(corto("13:00", "22:00", dia)), -90);
+    assert.equal(dayBalanceMinutes(corto("12:00", "21:00", dia)), -90);
+  }
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "22:00"), date: new Date("2026-12-22T00:00:00.000Z") }), 0);
+  // Quedarse más o irse antes se sigue midiendo contra su horario.
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "22:00", "2026-12-22"), leftAt: "22:30" }), 30);
+  assert.equal(dayBalanceMinutes({ ...corto("12:00", "22:00", "2026-12-22"), leftAt: "21:00" }), -60);
+  // Ni antes, ni después, ni otro año.
+  for (const dia of ["2026-12-20", "2026-12-26", "2027-12-22"]) {
+    assert.equal(dayBalanceMinutes(corto("12:00", "22:00", dia)), -30);
+  }
+});
