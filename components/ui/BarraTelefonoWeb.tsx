@@ -44,7 +44,7 @@ export function BarraTelefonoWeb() {
     : items.find((item) => item.href !== "/todo" && pathname.startsWith(item.href))?.href ?? "/todo";
 
   return (
-    <nav aria-label="Navegación principal" className="pwa-nav">
+    <nav aria-label="Navegación principal" data-barra-abajo="" className="pwa-nav">
       <div className="pwa-nav-items">
         {items.map((item) => {
           const active = item.href === activeHref;

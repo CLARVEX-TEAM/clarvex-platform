@@ -58,6 +58,22 @@ estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla co
 comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
 el teléfono del bot.
 
+## Santa pasa el 24 y el 25 — 24 de diciembre de 2026
+
+Al entrar al inicio de la app (o a Inicio de Clarvex One) Santa cruza la pantalla y su
+estela escribe «¡Feliz Navidad!». Una vez al día por aparato, se quita con un toque y
+vuelve al tocar la tienda de la banda (en Clarvex One, el trineo).
+
+- El dibujo en movimiento está en `lib/noche-de-santa.ts`; Clarvex One lleva la misma
+  copia en `frontend/utils/nocheDeSanta.ts`. Cambiar las dos.
+- Espera a que no haya nada encima (bienvenida, huella, avisos) y nunca sale con
+  «reducir movimiento» activado. El celular de la tienda no la ve: no tiene esa banda.
+- La nieve de la banda y los focos que titilan salen todo diciembre, hasta el 25.
+- También nieva sobre la pantalla y la nieve se junta: encima de la barra de abajo en la
+  app, al pie de la ventana en Clarvex One (`lib/nevada.ts` y su copia
+  `frontend/utils/nevada.ts`). ⚠️ Nieva 75 segundos por apertura y el lienzo se detiene:
+  no hacerlo continuo, gasta batería. La barra se reconoce por `data-barra-abajo`.
+
 ## Los temas cambian solos durante el año — 23 de diciembre de 2026
 
 San Valentín, primavera, Día de las Madres, verano, regreso a clases, fiestas patrias,

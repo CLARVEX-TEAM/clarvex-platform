@@ -99,6 +99,12 @@
     html[data-noche-tienda] .desk-cabecera::before {
       animation: encender-serie 1.6s ease-in-out 2;
     }
+    /* Los focos de diciembre titilan por turnos: la animación va dentro del dibujo. */
+    html[data-noche-tienda=""] :is(.app-header, .home-header)::after,
+    html[data-noche-tienda=""] .desk-cabecera::before {
+      background-image: url("/branding/navidad/serie-viva.svg");
+      animation: none;
+    }
   }
 }
 @keyframes encender-serie {

@@ -1,0 +1,42 @@
+.llamar {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.llamar:focus-visible { outline: 2px solid #ffdf90; outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .llamar { display: none; } }
+
+/* Tapa la pantalla unos segundos, así que un toque en cualquier sitio la quita. */
+.noche {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: linear-gradient(#0e0725, #22133f 55%, #4a2f80);
+  color: white;
+  cursor: pointer;
+  animation: anochece 600ms ease-out both;
+}
+.noche[data-saliendo] { animation: amanece 420ms ease-in both; }
+.noche::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(84px, 17vw, 190px);
+  background: url("/branding/villa.svg") center bottom / 100% 100% no-repeat;
+}
+.noche canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pista {
+  position: absolute;
+  inset: auto 0 calc(clamp(84px, 17vw, 190px) + 18px);
+  text-align: center;
+  font-size: 13px;
+  color: #ddd0ff;
+  animation: anochece 500ms 1.4s ease-out both;
+}
+@keyframes anochece { from { opacity: 0; } }
+@keyframes amanece { to { opacity: 0; } }

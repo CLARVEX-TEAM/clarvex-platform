@@ -5,6 +5,7 @@ import { todayInMonterrey } from "@/lib/mexico-timezone";
 import { esAnioNuevo, saludoDeTemporada } from "@/lib/navidad";
 import { CuentaAnioNuevo } from "./CuentaAnioNuevo";
 import { FuegosArtificiales } from "./FuegosArtificiales";
+import { NocheDeSanta } from "./NocheDeSanta";
 import { useTemporada } from "./useTemporada";
 import styles from "./NocheDeTienda.module.css";
 
@@ -26,18 +27,21 @@ export function NocheDeTienda({ nombre, rendimiento, fechaVenta, children, clima
     rendimiento.goal > 0 && rendimiento.sales >= rendimiento.goal;
   const nuevo = esAnioNuevo(fecha);
   const celebrar = logro || fecha === "enero";
+  const nieva = fecha === "diciembre" || fecha === "navidad";
 
   return (
     <>
       <div className={styles.banda} data-temporada={fecha} data-nuevo={nuevo || undefined}>
+        {nieva && <span aria-hidden="true" className={styles.nieve} />}
         {fecha === "enero" && <FuegosArtificiales duracion={hoy.endsWith("-01") ? 9000 : 3500} />}
         <div className={styles.saludo}>
           <Titulo>{saludoDeTemporada(fecha, nombre)}</Titulo>
           {(fecha === "cuenta" || fecha === "fin") && <CuentaAnioNuevo />}
           {logro && <span className={styles.meta}>¡Cumpliste tu meta de hoy!</span>}
         </div>
-        <div aria-hidden="true" className={styles.tienda}>
-          {celebrar && <span className={styles.destellos} />}
+        <div className={styles.tienda}>
+          {celebrar && <span aria-hidden="true" className={styles.destellos} />}
+          {fecha === "navidad" && <NocheDeSanta nombre={nombre} />}
         </div>
       </div>
       {clima}

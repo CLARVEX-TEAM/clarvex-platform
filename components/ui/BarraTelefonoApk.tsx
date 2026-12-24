@@ -174,7 +174,7 @@ export function BarraTelefonoApk() {
         30 cm con cinco cosas dentro-- y el `px-6` del padre le deja el margen
         en un teléfono, donde manda el ancho de la pantalla y no el tope.
       */}
-      <div className="pointer-events-auto flex w-full max-w-88 items-center gap-1 rounded-full border border-line bg-card/85 p-1.5 shadow-[0_8px_28px_rgb(0_0_0/0.18)] backdrop-blur-xl">
+      <div data-barra-abajo="" className="pointer-events-auto flex w-full max-w-88 items-center gap-1 rounded-full border border-line bg-card/85 p-1.5 shadow-[0_8px_28px_rgb(0_0_0/0.18)] backdrop-blur-xl">
         {destino(homeHref, "Mi día", Home, enPortada)}
         {destino("/conteos", "Conteos", Boxes, conteosActivo)}
 
