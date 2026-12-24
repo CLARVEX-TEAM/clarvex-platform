@@ -137,10 +137,18 @@ const EXTRAORDINARY_DAYS = new Set(["12-24", "12-25", "12-31", "01-01"]);
  */
 export const MEDIO_TURNO = new Set<string>(["9defa0d8-9320-443e-8d12-cba66bb9c3ef"]);
 
-function monthDay(date: Date | string | null | undefined): string | null {
+/**
+ * Cierres de 12:00 a 22:00 del 21 al 23 de diciembre de 2026. La tienda recorrió la
+ * entrada a las 12 porque esos días no se iba a pagar Uber: la media hora que falta
+ * la decidió la tienda, no la persona, así que no se descuenta. Adrián, 23 dic 2026.
+ * ⚠️ Solo ese turno y esos días: cualquier otro turno corto sí descuenta.
+ */
+const CIERRE_SIN_UBER = { entrada: "12:00", salida: "22:00", dias: new Set(["2026-12-21", "2026-12-22", "2026-12-23"]) };
+
+function dayKey(date: Date | string | null | undefined): string | null {
   if (!date) return null;
   const iso = typeof date === "string" ? date : date.toISOString();
-  return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(5, 10) : null;
+  return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null;
 }
 
 /**
@@ -158,6 +166,7 @@ function monthDay(date: Date | string | null | undefined): string | null {
  * ⚠️ Tampoco a quien es de medio turno (`MEDIO_TURNO`).
  * ⚠️ No aplica el 24, 25 y 31 de diciembre ni el 1 de enero: son horarios
  * extraordinarios decididos por la tienda.
+ * ⚠️ Ni a los cierres de 12:00 a 22:00 del 21 al 23 de diciembre (`CIERRE_SIN_UBER`).
  */
 function shortShiftDebit(
   expectedEntry: number,
@@ -169,8 +178,12 @@ function shortShiftDebit(
 ): number {
   if (arrived === null || left === null) return 0;
   if (userId && MEDIO_TURNO.has(userId)) return 0;
-  const day = monthDay(date);
-  if (day && EXTRAORDINARY_DAYS.has(day)) return 0;
+  const day = dayKey(date);
+  if (day && EXTRAORDINARY_DAYS.has(day.slice(5))) return 0;
+  if (
+    day && CIERRE_SIN_UBER.dias.has(day) &&
+    expectedEntry === toMinutes(CIERRE_SIN_UBER.entrada) && expectedExit === toMinutes(CIERRE_SIN_UBER.salida)
+  ) return 0;
   const normal = toMinutes(DEFAULT_EXIT)! - toMinutes(DEFAULT_ENTRY)!;
   const scheduled = expectedExit - expectedEntry;
   return scheduled > 0 && scheduled < normal ? scheduled - normal : 0;
