@@ -50,6 +50,19 @@
   box-shadow: 0 -10px, 7px -7px, 10px 0, 7px 7px, 0 10px, -7px 7px, -10px 0, -7px -7px;
 }
 .destellos::after { left: 92%; top: 8%; color: #c9b6ff; }
+/* Dos capas a distinta velocidad. Solo se mueven con transform: no repintan nada. */
+.nieve, .nieve::before, .nieve::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Se desvanece hacia el saludo: un copo detrás de una letra parece suciedad. */
+.nieve { mask-image: linear-gradient(90deg, transparent 38%, #000 74%); }
+.nieve::before, .nieve::after { content: ""; top: -120px; }
+.nieve::before {
+  background: radial-gradient(circle at 12px 18px, #fff 1.7px, transparent 2.2px), radial-gradient(circle at 71px 84px, #ffffffd9 2.1px, transparent 2.6px);
+  background-size: 113px 120px;
+}
+.nieve::after {
+  background: radial-gradient(circle at 31px 14px, #ffffffa6 1.1px, transparent 1.6px), radial-gradient(circle at 58px 41px, #ffffff8c 1.2px, transparent 1.7px);
+  background-size: 79px 60px;
+}
 /* Año Nuevo: misma banda, otra noche. El cerro es el de la Silla. */
 .banda[data-nuevo] {
   min-height: 84px;
@@ -94,9 +107,12 @@
 .parte b { font-size: clamp(19px, 5.4vw, 25px); font-weight: 700; }
 .parte small { color: #e3d8ff; font-size: 12px; font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) {
+  .nieve::before { animation: nieva 6.5s linear infinite; }
+  .nieve::after { animation: nieva 13s linear infinite; }
   .destellos::before, .destellos::after { animation: luces 950ms ease-out both; }
   .destellos::after { animation-delay: 180ms; }
 }
+@keyframes nieva { to { transform: translateY(120px); } }
 @keyframes luces {
   from { transform: scale(.1); opacity: 0; }
   65% { transform: scale(1.1); opacity: 1; }

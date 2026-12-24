@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { marcaDeTemporada } from "@/lib/navidad";
+import { NieveEnLaBarra } from "@/components/campana/NieveEnLaBarra";
 import { useTemporada } from "@/components/campana/useTemporada";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/ui";
@@ -50,5 +51,10 @@ export function AppChrome() {
   }, [decorar, fecha]);
 
   if (!movil) return null;
-  return <BottomNav />;
+  return (
+    <>
+      <BottomNav />
+      {(fecha === "diciembre" || fecha === "navidad") && <NieveEnLaBarra />}
+    </>
+  );
 }

@@ -46,6 +46,7 @@ for (const apk of [false, true]) {
     await page.clock.setFixedTime(new Date("2026-12-24T19:00:00Z"));
     await page.addInitScript(({ apk, jornada }) => {
       sessionStorage.setItem("clarvex-splash", "1");
+      localStorage.setItem("clarvex-santa-2026-12-24", "1");
       if (apk) {
         Object.defineProperty(navigator, "userAgent", { value: navigator.userAgent + " ClarvexApp/test" });
         localStorage.setItem("clarvex-my-day-v1:demo", JSON.stringify(jornada));
@@ -224,4 +225,98 @@ test("La serie del escritorio deja libres el título y las acciones", async ({ p
   }
   await page.setViewportSize({ width: 1150, height: 800 });
   expect(await header.evaluate(el => getComputedStyle(el, "::before").display)).toBe("none");
+});
+
+test("Santa pasa una sola vez el 24, se quita con un toque y vuelve al tocar la tienda", async ({ page, context, baseURL }) => {
+  await sesionLocal(context, baseURL!);
+  await page.clock.setFixedTime(new Date("2026-12-24T19:00:00Z"));
+  await page.addInitScript(() => {
+    sessionStorage.setItem("clarvex-splash", "1");
+    localStorage.setItem("clarvex-whatsnew-2026-08-captura-propia", "1");
+  });
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/session") return route.fulfill({ json: { user: usuario } });
+    if (path === "/api/legal/accept") return route.fulfill({ json: { accepted: true } });
+    if (path === "/api/mi-dia") return route.fulfill({ json: jornada });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  const santa = page.locator("[data-noche-de-santa]");
+  await page.goto("/mi-dia");
+  await expect(santa).toBeVisible({ timeout: 15_000 });
+  await santa.click({ position: { x: 40, y: 200 } });
+  await expect(santa).toHaveCount(0);
+
+  await page.reload();
+  const llamar = page.getByRole("button", { name: "Ver pasar a Santa" });
+  await expect(llamar).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(santa).toHaveCount(0);
+  await llamar.click();
+  await expect(santa).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(santa).toHaveCount(0);
+
+  // Con «reducir movimiento» no sale nunca, y el 26 ya es Año Nuevo.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => localStorage.removeItem("clarvex-santa-2026-12-24"));
+  await page.reload();
+  await expect(page.locator('[data-temporada="navidad"]')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(santa).toHaveCount(0);
+  await expect(llamar).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date("2026-12-26T19:00:00Z"));
+  await page.reload();
+  await expect(page.locator('[data-temporada="cuenta"]')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(santa).toHaveCount(0);
+  await expect(llamar).toHaveCount(0);
+});
+
+test("La nieve se junta sobre la barra sin estorbar los toques y luego se detiene", async ({ page, context, baseURL }) => {
+  // Son dos minutos de reloj simulado, cuadro por cuadro.
+  test.setTimeout(100_000);
+  await sesionLocal(context, baseURL!);
+  await page.clock.install({ time: new Date("2026-12-24T19:00:00Z") });
+  await page.addInitScript(() => {
+    sessionStorage.setItem("clarvex-splash", "1");
+    localStorage.setItem("clarvex-whatsnew-2026-08-captura-propia", "1");
+    localStorage.setItem("clarvex-santa-2026-12-24", "1");
+  });
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/session") return route.fulfill({ json: { user: usuario } });
+    if (path === "/api/legal/accept") return route.fulfill({ json: { accepted: true } });
+    if (path === "/api/mi-dia") return route.fulfill({ json: jornada });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/mi-dia");
+  const barra = page.locator("[data-barra-abajo]");
+  const nieve = page.locator("[data-nevada]");
+  await expect(barra).toBeVisible();
+  await expect(nieve).toHaveCSS("pointer-events", "none");
+  /** Alto de la nieve, en píxeles, justo encima del centro de la barra. */
+  const alto = () => page.evaluate(() => {
+    const lienzo = document.querySelector<HTMLCanvasElement>("[data-nevada]")!;
+    const caja = document.querySelector("[data-barra-abajo]")!.getBoundingClientRect();
+    const escala = lienzo.width / innerWidth;
+    const x = Math.round((caja.left + caja.width / 2) * escala);
+    let y = Math.round((caja.top - 1) * escala);
+    const ctx = lienzo.getContext("2d")!;
+    while (y > 0 && ctx.getImageData(x, y, 1, 1).data[3]! > 200) y--;
+    return caja.top - y / escala;
+  });
+  await page.clock.runFor(60_000);
+  const lleno = await alto();
+  expect(lleno).toBeGreaterThan(4);
+  expect(lleno).toBeLessThan(20);
+  // Pasado el rato el lienzo queda quieto, con la nieve puesta.
+  await page.clock.runFor(60_000);
+  const foto = () => nieve.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  const quieta = await foto();
+  await page.clock.runFor(5_000);
+  expect(await foto()).toBe(quieta);
+  await barra.getByRole("link", { name: "Chat" }).click();
+  await expect(page).toHaveURL(/\/chat$/);
 });

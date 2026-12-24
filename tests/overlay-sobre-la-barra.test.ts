@@ -40,6 +40,7 @@ const PERMITIDOS = new Map<string, string>([
   ["components/SplashIntro.tsx", "montado en el layout raíz"],
   ["components/TermsGate.tsx", "montado en el layout raíz"],
   ["components/WhatsNewModal.tsx", "montado en el layout raíz"],
+  ["components/campana/NieveEnLaBarra.tsx", "montado por AppChrome en el layout raíz, junto a la barra"],
   // Decorativos: van DETRÁS del contenido a propósito. Sacarlos al `body` los
   // pondría por delante, que es justo lo contrario de lo que son.
   ["components/Confetti.tsx", "decorativo, va detrás del contenido"],

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -11 92 78" width="368" height="312">
+  <defs><path id="chispa" fill="#fff0a6" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8"/></defs>
+  <g stroke="#25183e" stroke-linejoin="round" stroke-width="1.6">
+    <path d="M9 49Q-2 30 19 23L13 15L26 16L24 23Q40 26 36 48Z" fill="#36bda2"/>
+    <path d="M22 23L16 24" stroke="#ffd657" stroke-width="3"/>
+    <path d="M29 44Q27 21 45 21L57 41L51 49Z" fill="#e9194d"/>
+    <path d="M43 30L52 34L64 30" stroke="#f32b49" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="63" cy="30" r="5" fill="#2c5474"/>
+    <path d="M31 15Q25 20 34 28Q42 36 49 31L51 35Q60 29 53 16Z" fill="white"/>
+    <path d="M36 13V21Q43 27 54 22L51 12Z" fill="#ffbd97"/>
+    <circle cx="46" cy="18" r="1"/><circle cx="53" cy="21" r="3" fill="#f28e73" stroke="none"/>
+    <path d="M27 9Q42-7 52 13L34 15L34 8Z" fill="#f33756"/>
+    <circle cx="26" cy="10" r="4" fill="white"/>
+    <rect x="30" y="10" width="24" height="6" rx="3" fill="white"/>
+    <path d="M24 54V61M59 54V61M12 62H68Q85 62 82 53Q80 48 75 54" stroke="#ffd264" stroke-width="3" fill="none"/>
+    <path d="M1 36H33L42 44H65Q57 33 71 33Q80 33 78 40Q72 57 56 57H23Q10 55 1 36Z" fill="#e52149"/>
+    <path d="M1 36H33L42 44H65" stroke="#ffcc5c" stroke-width="4" fill="none"/>
+    <path d="M21 50H62" stroke="#ff9380" fill="none"/>
+    <use href="#chispa" x="24" y="45" stroke="none"/>
+  </g>
+</svg>
