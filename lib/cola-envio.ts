@@ -30,6 +30,8 @@ function avisar(evento: string = EVENTO_CAMBIO): void {
 }
 
 export type Encargo = {
+  /** La clave, si quien encarga necesita conocerla. Sale de `claveNueva()`. */
+  id?: string;
   ruta: string;
   etiqueta: string;
   campos: Array<[string, string | Blob]>;
@@ -44,7 +46,7 @@ export type Encargo = {
  * duplique: el servidor reconoce el segundo intento por ella. Generarla en cada
  * envío convertiría la cola en una máquina de duplicar.
  */
-function clave(): string {
+export function claveNueva(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   // Respaldo para WebViews viejos: `randomUUID` exige contexto seguro.
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -53,7 +55,7 @@ function clave(): string {
 /** Devuelve `false` si ni siquiera se pudo encolar, para poder DECIRLO. */
 export async function encolar(encargo: Encargo): Promise<boolean> {
   const operacion: OperacionGuardada = {
-    id: clave(),
+    id: encargo.id ?? claveNueva(),
     creada: Date.now(),
     ruta: encargo.ruta,
     etiqueta: encargo.etiqueta,
@@ -77,7 +79,7 @@ export async function encolar(encargo: Encargo): Promise<boolean> {
  * lo que se le puede romper --perder la clave, perder la foto, leer mal el
  * código del 409-- no da error, solo pierde capturas.
  */
-export async function intentar(op: OperacionGuardada): Promise<{ status: number | null; codigo: string | null; local?: string }> {
+export async function intentar(op: OperacionGuardada): Promise<{ status: number | null; codigo: string | null; local?: string; error?: string }> {
   let respuesta: Response;
   if (!op.firmado && typeof op.json === "string") {
     /*
@@ -126,14 +128,16 @@ export async function intentar(op: OperacionGuardada): Promise<{ status: number 
   // ninguna prueba puede demostrar que haga falta. Se conserva para que quien
   // añada esa lectura no se encuentre el flujo ya consumido.
   let codigo: string | null = null;
+  let error: string | undefined;
   try {
-    const cuerpo = await respuesta.clone().json() as { codigo?: unknown };
+    const cuerpo = await respuesta.clone().json() as { codigo?: unknown; error?: unknown };
     if (typeof cuerpo?.codigo === "string") codigo = cuerpo.codigo;
+    if (typeof cuerpo?.error === "string") error = cuerpo.error;
   } catch {
     // Una respuesta sin JSON no es un problema: el status ya decide.
   }
 
-  return { status: respuesta.status, codigo };
+  return { status: respuesta.status, codigo, ...(error ? { error } : {}) };
 }
 
 function enviarFormulario(op: OperacionGuardada): Promise<Response> {
@@ -211,8 +215,10 @@ export async function drenar(): Promise<void> {
         continue;
       }
 
-      const { status, codigo, local } = await intentar(conCuerpo);
+      const { status, codigo, local, error } = await intentar(conCuerpo);
       const fallo: Veredicto = local ? { decision: "rendirse", motivo: local } : veredicto(status, codigo);
+      // El motivo del servidor le dice a la persona qué hacer; «conflicto», no.
+      if (fallo.decision === "rendirse" && error) fallo.motivo = error;
       const despues = tras(op, fallo);
 
       if (despues === null) {
@@ -241,6 +247,7 @@ export async function resumen() {
     .map(({ id, etiqueta, creada, ultimoError, ruta }) => ({
       id, etiqueta, creada, ultimoError,
       corregir: ruta === "/api/support" ? "/soporte"
+        : ruta.startsWith("/api/conteos") ? "/conteos"
         : ruta.startsWith("/api/checklist") ? "/checklist" : "/mi-dia#correcciones"
     }));
   return { ...resumenDeLaCola(cola), errores };

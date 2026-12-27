@@ -8,6 +8,8 @@ import type { User } from "@/lib/types";
  * nuevo en el aparato lo agrega a `borrarCopias`.
  */
 const SESION = "clarvex-sesion-v1";
+/** Lo contado sin señal. Ver `lib/conteo-pendiente.ts`. */
+const CONTEO = "clarvex-conteo-v1";
 const AL_DIA = "clarvex-copias-al-dia";
 /** El mismo nombre está en `public/sw.js`, que no puede importar nada. */
 const CONSULTAS = "clarvex-datos-v1";
@@ -39,7 +41,7 @@ function borrarConsultas(): void {
 }
 
 export function borrarCopias(): void {
-  try { localStorage.removeItem(SESION); } catch { /* modo privado */ }
+  try { localStorage.removeItem(SESION); localStorage.removeItem(CONTEO); } catch { /* modo privado */ }
   borrarConsultas();
 }
 

@@ -1,7 +1,7 @@
 # La app sin internet
 
-Tres partes. La 1 (abrir y consultar) está hecha; faltan la 2 (conteos y marbetes)
-y la 3 (pendientes, «Enterado» y lo demás).
+Tres partes. Están hechas la 1 (abrir y consultar) y la 2 (conteos y marbetes); falta la
+3 (pendientes, «Enterado» y lo demás).
 
 ## Cómo funciona
 
@@ -30,6 +30,22 @@ y la 3 (pendientes, «Enterado» y lo demás).
   venta de ayer.
 - `next.config.mjs` deja `BUILD_ID` en el entorno. Sin eso cada proceso del build
   calculaba el suyo y el paquete nunca se daba por completo.
+
+## Contar marbetes sin señal
+
+- La captura entra a la cola de siempre (`lib/cola-envio.ts`) y sale por
+  `/api/conteos/sin-senal`, con su clave para no repetirse. Con la APK se entrega aunque la
+  app esté cerrada: por eso viaja como formulario y no como JSON.
+- **Dos personas, el mismo marbete.** Nadie borra a nadie: la que llega después ocupa el
+  siguiente conteo libre (`destinoDeCaptura`, `lib/captura-diferida.ts`) y queda en
+  auditoría como `cyclecount.sin-senal.movido`. Con los tres llenos se rechaza.
+- Solo se corrige a otra persona si se veía su conteo y se quiso cambiar (`intencion`).
+- Lo rechazado se queda en «Mis envíos» con el marbete y sus piezas.
+- El día viaja con la captura (hasta 7 días). Si nadie abrió el conteo de dama, lo abre la
+  primera entrega. Sin señal se parte del último guardado con `diarioDeHoy`.
+- Con algo por enviar, lo nuevo se forma detrás aunque ya haya red: una corrección no puede
+  llegar antes que lo que corrige.
+- No se puede sin señal: abrir o cerrar el inventario, quitar marbetes ni cambiar etiquetas.
 
 ## Pruebas
 

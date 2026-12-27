@@ -8,6 +8,7 @@ import { AlertTriangle, CheckCircle2, Download, Lock, LockOpen, Plus, ScanLine, 
 import { getSession } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { entryCountsDone, entryHasMismatch, entryMismatch, entryNeedsRecount, entryReal, entryResolved, parseTagQr, slotFilled, zoneProgress, type CycleZone, type SerializedEntry, type SerializedTag } from "@/lib/cycle-count";
+import { conPendientes, ESPERA_CAPTURA_MS, guardarSinSenal, intencionDe, useConteoPendiente, type MarbetePendiente } from "@/lib/conteo-pendiente";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { Badge, Card, ProgressBar } from "@/components/ui";
 import { ScannerOverlay } from "@/components/conteos/ScannerOverlay";
@@ -36,7 +37,7 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
   const [session, setSession] = useState<User | null>(null);
   const [count, setCount] = useState<CountDetail | null>(null);
   const [tags, setTags] = useState<TagRow[]>([]);
-  const [entries, setEntries] = useState<Map<string, SerializedEntry>>(new Map());
+  const [delServidor, setEntries] = useState<Map<string, SerializedEntry>>(new Map());
   const [zone, setZone] = useState<CycleZone>("PISO");
   const [active, setActive] = useState<TagRow | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -75,6 +76,24 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
       // se ignora en vez de subir como "unhandledrejection" a Sentry.
     }
   }, [id]);
+
+  // Lo contado sin señal se ve igual que lo demás mientras llega.
+  const pendientes = useConteoPendiente(id, load);
+  const porMarbete = useMemo(() => {
+    const mapa = new Map<number, MarbetePendiente[]>();
+    for (const nota of pendientes) mapa.set(nota.numero, [...(mapa.get(nota.numero) ?? []), nota]);
+    return mapa;
+  }, [pendientes]);
+  const entries = useMemo(() => {
+    if (porMarbete.size === 0) return delServidor;
+    const mapa = new Map(delServidor);
+    for (const tag of tags) {
+      const notas = porMarbete.get(tag.number);
+      const entry = notas && conPendientes(delServidor.get(tag.id) ?? null, tag.id, session?.name ?? "", notas);
+      if (entry) mapa.set(tag.id, entry);
+    }
+    return mapa;
+  }, [delServidor, porMarbete, tags, session?.name]);
 
   // Avance en vivo: varias personas capturan a la vez. Con el conteo abierto
   // el poll es de 3 s (casi en vivo); cerrado baja a 30 s. Al volver la app al
@@ -332,10 +351,13 @@ export function ConteoDetailView({ countId: id, desktop = false }: { countId: st
             countId={id}
             tag={active}
             entry={entries.get(active.id) ?? null}
+            session={session}
+            pendientes={porMarbete.get(active.number) ?? []}
+            hayCola={pendientes.length > 0}
             isOpen={!!isOpen}
             onClose={() => setActive(null)}
             onSaved={(entry) => {
-              setEntries((prev) => new Map(prev).set(entry.tagId, entry));
+              if (entry) setEntries((prev) => new Map(prev).set(entry.tagId, entry));
               setActive(null);
             }}
           />
@@ -386,13 +408,18 @@ function LivePresence({ present }: { present: Array<{ userId: string; userName: 
 
 
 // ── Captura de un marbete (bottom sheet con teclado numérico) ────────────────
-function CaptureSheet({ countId, tag, entry, isOpen, onClose, onSaved }: {
+function CaptureSheet({ countId, tag, entry, session, pendientes, hayCola, isOpen, onClose, onSaved }: {
   countId: string;
   tag: TagRow;
   entry: SerializedEntry | null;
+  session: User | null;
+  /** Lo de este marbete que aún no llega al servidor. */
+  pendientes: MarbetePendiente[];
+  hayCola: boolean;
   isOpen: boolean;
   onClose: () => void;
-  onSaved: (entry: SerializedEntry) => void;
+  /** `null` cuando quedó por enviar. */
+  onSaved: (entry: SerializedEntry | null) => void;
 }) {
   const tono = useTono();
   // Slot sugerido: 1 si no hay conteo; con diferencia pendiente → 3; ya
@@ -448,17 +475,31 @@ function CaptureSheet({ countId, tag, entry, isOpen, onClose, onSaved }: {
     if (!Number.isFinite(pieces) || pieces < 0) { setError("Captura las piezas."); return; }
     setSaving(true);
     setError("");
+    const sinSenal = async () => {
+      if (!session) { setError(sinConexion("No se guardó el marbete.")); return; }
+      const mio = entry !== null && entry[`count${slot}ByName`] === session.name;
+      const guardado = await guardarSinSenal({
+        conteo: countId, numero: tag.number, slot, piezas: pieces, userId: session.id,
+        intencion: intencionDe(slot, entry !== null && slotFilled(entry, slot), mio, pendientes)
+      }, { tagId: tag.id });
+      if (guardado) onSaved(null);
+      else setError("No se guardó: el teléfono no tiene espacio. Anota las piezas.");
+    };
     try {
+      // Con algo por enviar, lo nuevo se forma detrás: así una corrección no llega antes que lo que corrige.
+      if (hayCola || !navigator.onLine) { await sinSenal(); return; }
       const res = await fetch(`/api/conteos/${countId}/capture`, {
         method: "POST",
+        signal: AbortSignal.timeout(ESPERA_CAPTURA_MS),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tagId: tag.id, pieces, slot })
       });
+      if (res.status >= 500) { await sinSenal(); return; }
       const data = await leerJson<{ entry: SerializedEntry }>(res);
       if (!res.ok || !data.entry) { setError(mensajeDeFallo(res, data, "No se guardó el marbete.")); return; }
       onSaved(data.entry);
     } catch {
-      setError(sinConexion("No se guardó el marbete."));
+      await sinSenal();
     } finally {
       setSaving(false);
     }

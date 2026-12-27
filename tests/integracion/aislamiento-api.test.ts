@@ -855,3 +855,53 @@ test("Wrapped: cada quien recibe su año, y de sus compañeros solo el lugar", a
   assert.equal(vecino.comision, null, "sin permiso no hay comisiones");
   assert.equal((await fetch(`${RAIZ}/api/wrapped`)).status, 401);
 });
+
+test("marbetes contados sin señal: dos personas a la vez, repeticiones, otra tienda y conteo cerrado", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  await prisma.cycleCountTag.createMany({ data: [
+    { id: "test-marbete-7", storeId: NORTE, number: 7, zone: "PISO" },
+    { id: "test-marbete-8", storeId: NORTE, number: 8, zone: "PISO" }
+  ] });
+  const fisico = await prisma.cycleCount.create({ data: { storeId: NORTE, date: new Date("2026-08-05T00:00:00Z") } });
+  const entregar = async (numero: string, datos: Record<string, unknown>, clave: string) => {
+    const form = new FormData();
+    form.append("datos", JSON.stringify({ slot: 1, intencion: "nuevo", contadoEn: Date.now() - 60_000, ...datos }));
+    const r = await fetch(`${RAIZ}/api/conteos/sin-senal`, {
+      method: "POST", body: form, headers: { Cookie: await entrar(numero), "Idempotency-Key": `marbete-sin-senal-${clave}` }
+    });
+    return { status: r.status, body: await r.json() as { slot?: number; movido?: boolean; error?: string } };
+  };
+  const uno = { tipo: "fisico", countId: fisico.id, tagId: "test-marbete-7", userId: "test-advisor-1", pieces: 12 };
+  const dos = { ...uno, userId: "test-advisor-2", pieces: 14 };
+
+  // Los dos teléfonos recuperan la señal en el mismo instante.
+  const juntas = await Promise.all([entregar("TEST-ADV-001", uno, "uno"), entregar("TEST-ADV-002", dos, "dos")]);
+  assert.deepEqual(juntas.map(r => r.status), [200, 200], JSON.stringify(juntas));
+  assert.deepEqual(juntas.map(r => r.body.slot).sort(), [1, 2]);
+  // La respuesta se perdió y se repite: ni duplica ni ocupa otro conteo.
+  await entregar("TEST-ADV-001", uno, "uno");
+  const renglones = await prisma.cycleCountEntry.findMany({ where: { countId: fisico.id } });
+  assert.equal(renglones.length, 1);
+  assert.deepEqual([renglones[0].count1, renglones[0].count2].sort(), [12, 14]);
+  assert.equal(renglones[0].count3, null);
+
+  assert.equal((await entregar("TEST-ADV-002", uno, "ajena")).status, 403, "nadie firma lo que contó otra persona");
+  assert.equal((await entregar("TEST-ADV-003", { ...uno, userId: "test-advisor-3" }, "vecina")).status, 404);
+  await prisma.cycleCount.update({ where: { id: fisico.id }, data: { status: "CLOSED" } });
+  const tarde = await entregar("TEST-ADV-001", { ...uno, tagId: "test-marbete-8" }, "tarde");
+  assert.equal(tarde.status, 409);
+  assert.match(tarde.body.error ?? "", /se cerró/);
+
+  // Dama: nadie había abierto el conteo de hoy y los dos llegan juntos.
+  const hoy = dashboardDateKey();
+  const dama = { tipo: "diario", section: "DAMA", date: hoy, pieces: 5 };
+  const dePronto = await Promise.all([
+    entregar("TEST-ADV-001", { ...dama, number: 7, userId: "test-advisor-1" }, "dama-7"),
+    entregar("TEST-ADV-002", { ...dama, number: 8, userId: "test-advisor-2" }, "dama-8")
+  ]);
+  assert.deepEqual(dePronto.map(r => r.status), [200, 200], JSON.stringify(dePronto));
+  assert.equal(await prisma.cycleCount.count({ where: { storeId: NORTE, kind: "DIARIO", section: "DAMA" } }), 1);
+  const posiciones = await prisma.cycleCountTag.findMany({ where: { storeId: NORTE, section: "DAMA" }, select: { sectionPosition: true } });
+  assert.deepEqual(posiciones.map(p => p.sectionPosition).sort(), [1, 2]);
+  assert.equal((await entregar("TEST-ADV-001", { ...dama, number: 7, userId: "test-advisor-1", date: "2026-01-01" }, "vieja")).status, 400);
+});

@@ -10,9 +10,13 @@ const PANTALLAS = [
 export function pantallasParaGuardar(quien: QuienEntra, enApp: boolean): { portada: string; rutas: string[] } {
   if (quien.role === "REGIONAL") return { portada: "/regional", rutas: ["/regional", "/login"] };
   const portada = portadaDe(quien, enApp);
-  if (quien.checklistOnly) return { portada, rutas: [portada, "/login"] };
+  // El celular de la tienda también cuenta marbetes.
+  if (quien.checklistOnly) return { portada, rutas: [portada, "/conteos", "/conteos/dama", "/login"] };
   return { portada, rutas: [...new Set([portada, ...PANTALLAS])] };
 }
+
+/** Los conteos los hace todo el equipo, incluido el celular de la tienda. */
+export const CONSULTAS_DE_CONTEO = ["/api/conteos", "/api/conteos/tags", "/api/conteos/diario?section=DAMA"];
 
 /**
  * Las consultas que se bajan por adelantado, para que Horarios o KPIs abran sin

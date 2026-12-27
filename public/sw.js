@@ -30,8 +30,13 @@ const MAX_COPIAS = 80;
 const CONSULTAS = new Set([
   "/api/schedules", "/api/shift-requests", "/api/kpis", "/api/kpis/dias", "/api/kpis/history", "/api/kpi-targets",
   "/api/mi-dia/mes", "/api/beneficios", "/api/uniforms", "/api/attendance", "/api/notifications", "/api/comments",
-  "/api/kudos", "/api/profile"
+  "/api/kudos", "/api/profile", "/api/conteos", "/api/conteos/diario", "/api/conteos/tags"
 ]);
+/** Un conteo físico: `/api/conteos/<id>`, sin nada detrás. */
+const UN_CONTEO = /^\/api\/conteos\/[^/]+$/;
+/** Los conteos preguntan cada 3 segundos: guardar cada respuesta solo gastaría batería. */
+const MIN_ENTRE_COPIAS = 10_000;
+const ultimaCopia = new Map();
 /** La pantalla dice qué periodo enseña, así que «hoy» puede servir la última copia de «hoy». */
 const CON_FECHA_DE_HOY = new Set(["/api/kpis"]);
 
@@ -62,8 +67,10 @@ self.addEventListener("message", (event) => {
       .finally(() => { preparando = null; });
     event.waitUntil(preparando.then((resultado) => event.ports[0] && event.ports[0].postMessage(resultado)));
   }
+  if (datos.tipo === "guardar-pantalla") event.waitUntil(guardarPantalla(datos.ruta).catch(() => undefined));
   if (datos.tipo === "borrar-datos") {
     generacion += 1;
+    ultimaCopia.clear();
     event.waitUntil(caches.delete(DATOS));
   }
 });
@@ -75,7 +82,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname === "/sw.js") return;
 
   if (url.pathname.startsWith("/api/")) {
-    if (request.mode !== "navigate" && CONSULTAS.has(url.pathname)) event.respondWith(consulta(event, url));
+    if (request.mode !== "navigate" && (CONSULTAS.has(url.pathname) || UN_CONTEO.test(url.pathname))) event.respondWith(consulta(event, url));
     return;
   }
   if (request.mode === "navigate") return event.respondWith(pantalla(request, url));
@@ -195,6 +202,8 @@ function consulta(event, url) {
 }
 
 async function guardarConsulta(clave, respuesta, nacio) {
+  if (Date.now() - (ultimaCopia.get(clave) || 0) < MIN_ENTRE_COPIAS) return;
+  ultimaCopia.set(clave, Date.now());
   const cuerpo = await respuesta.blob();
   if (nacio !== generacion) return;
   const cache = await caches.open(DATOS);
@@ -213,6 +222,31 @@ async function avisar(clientId, mensaje) {
   if (cliente) cliente.postMessage(mensaje);
 }
 
+/** Una pantalla y sus datos de navegación. Devuelve el HTML, para saber qué archivos usa. */
+async function bajarPantalla(cache, build, ruta, puedeFaltar) {
+  const html = await fetch(ruta, { cache: "no-store" });
+  // El servidor manda a otro lado a quien no puede entrar ahí: esa pantalla no se guarda.
+  if (html.redirected && puedeFaltar) return "";
+  if (!html.ok || html.redirected) throw new Error(ruta);
+  const texto = await html.text();
+  if (!texto.includes(build)) throw new Error("otra versión");
+  await cache.put(ruta, new Response(texto, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  const rsc = await fetch(ruta, { cache: "no-store", headers: { RSC: "1" } });
+  if (rsc.ok && (rsc.headers.get("Content-Type") || "").startsWith("text/x-component")) {
+    await cache.put(claveRsc(ruta), new Response(await rsc.text(), { headers: { "Content-Type": "text/x-component" } }));
+  }
+  return texto;
+}
+const archivosDe = (texto) => texto.match(/\/_next\/static\/[^"'\\\s)]+/g) || [];
+
+/** Una pantalla con dirección propia (`/conteos/<id>`), dentro de la versión ya guardada. */
+async function guardarPantalla(ruta) {
+  const listo = await paquete();
+  if (!listo || await listo.cache.match(ruta)) return;
+  const texto = await bajarPantalla(listo.cache, listo.build, ruta, true);
+  for (const archivo of archivosDe(texto)) if (!await listo.cache.match(archivo)) await listo.cache.add(archivo);
+}
+
 /**
  * Baja la versión `build` completa. Si algo falla o el servidor ya va en otra
  * versión, se tira lo bajado y se conserva la anterior.
@@ -227,18 +261,7 @@ async function preparar({ build, rutas, portada }) {
   try {
     const archivos = new Set();
     for (const ruta of rutas) {
-      const html = await fetch(ruta, { cache: "no-store" });
-      // El servidor manda a otro lado a quien no puede entrar ahí: esa pantalla no se guarda.
-      if (html.redirected && ruta !== portada) continue;
-      if (!html.ok || html.redirected) throw new Error(ruta);
-      const texto = await html.text();
-      if (!texto.includes(build)) throw new Error("otra versión");
-      for (const archivo of texto.match(/\/_next\/static\/[^"'\\\s)]+/g) || []) archivos.add(archivo);
-      await cache.put(ruta, new Response(texto, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
-      const rsc = await fetch(ruta, { cache: "no-store", headers: { RSC: "1" } });
-      if (rsc.ok && (rsc.headers.get("Content-Type") || "").startsWith("text/x-component")) {
-        await cache.put(claveRsc(ruta), new Response(await rsc.text(), { headers: { "Content-Type": "text/x-component" } }));
-      }
+      for (const archivo of archivosDe(await bajarPantalla(cache, build, ruta, ruta !== portada))) archivos.add(archivo);
     }
     // Las hojas de estilo traen las letras; se agregan a la cola conforme aparecen.
     const cola = [...archivos];

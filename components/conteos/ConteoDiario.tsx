@@ -19,6 +19,7 @@ import {
   type DropReason
 } from "@/lib/daily-count";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
+import { conteoDiario, diarioConPendientes, diarioDeHoy, ESPERA_CAPTURA_MS, guardarSinSenal, intencionDe, useConteoPendiente } from "@/lib/conteo-pendiente";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { useCargaConReintento } from "@/lib/use-carga";
 import { useCambioDeDia } from "@/lib/use-cambio-de-dia";
@@ -54,7 +55,9 @@ const today = () => dashboardDateKey();
 export function ConteoDiarioView({ section = "DAMA", desktop = false }: { section?: string; desktop?: boolean }) {
   const tono = useTono();
   const [user, setUser] = useState<User | null>(null);
-  const [state, setState] = useState<State | null>(null);
+  const [delServidor, setState] = useState<State | null>(null);
+  /** No se pudo abrir el conteo de hoy por falta de red: se cuenta igual y se abre al entregar. */
+  const [sinRed, setSinRed] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -85,8 +88,14 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
       cache: "no-store"
     });
     if (!response.ok) throw new Error(`/api/conteos/diario respondió ${response.status}`);
-    setState(await response.json());
+    const estado = diarioDeHoy(await response.json() as State, today());
+    setState(estado);
+    if (estado.countId !== null) setSinRed(false);
   }, [section]);
+
+  // Lo contado sin señal se ve igual que lo demás mientras llega.
+  const pendientes = useConteoPendiente(conteoDiario(section, delServidor?.date ?? today()), load);
+  const state = useMemo(() => delServidor && diarioConPendientes(delServidor, pendientes), [delServidor, pendientes]);
 
   const { fallo, cargando, reintentar } = useCargaConReintento(load);
 
@@ -183,15 +192,17 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
    * desactivados para siempre, sin un solo mensaje. La persona no sabía si lo
    * que capturó se había guardado. Ahora lo que no se guardó SIEMPRE se dice.
    */
-  async function escribir(method: "POST" | "PATCH" | "PUT" | "DELETE", body: object, fallo: string): Promise<boolean> {
+  async function escribir(method: "POST" | "PATCH" | "PUT" | "DELETE", body: object, fallo: string, sinSenal?: () => Promise<void>): Promise<boolean> {
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/conteos/diario", {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        ...(sinSenal ? { signal: AbortSignal.timeout(ESPERA_CAPTURA_MS) } : {})
       });
+      if (sinSenal && response.status >= 500) { await sinSenal(); return true; }
       const datos = (await response.json().catch(() => ({}))) as State & { error?: string };
       if (!response.ok) {
         setError(datos.error ?? (response.status >= 500 ? `${fallo} El servidor no respondió bien; inténtalo en un minuto.` : fallo));
@@ -200,6 +211,8 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
       if (method !== "POST") setState(datos);
       return true;
     } catch {
+      if (sinSenal) { await sinSenal(); return true; }
+      if (method === "POST") { setSinRed(true); return false; }
       setError(`Sin conexión: ${fallo.charAt(0).toLowerCase()}${fallo.slice(1)} Vuelve a intentarlo cuando haya señal.`);
       return false;
     } finally {
@@ -208,15 +221,30 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
   }
 
   async function openToday() {
+    if (!navigator.onLine) { setSinRed(true); return; }
     if (await escribir("POST", { section, date: today() }, "No se pudo abrir el conteo.")) {
+      setSinRed(false);
       try { await load(); } catch { setError("El conteo se abrió, pero no se pudo cargar. Desliza para reintentar."); }
     }
   }
 
   /** Guarda piezas y/o motivo de un marbete. El servidor devuelve el estado ya recalculado. */
   async function save(number: number, patch: { pieces?: number; slot?: 1 | 2 | 3; reason?: string | null; reasonRef?: string | null }) {
-    if (!state?.countId) return;
-    await escribir("PATCH", { countId: state.countId, number, ...patch }, "No se guardó el marbete.");
+    if (!state) return;
+    const sinSenal = async () => {
+      if (!user) { setError("No se guardó el marbete. Vuelve a intentarlo."); return; }
+      const slot = patch.slot ?? 1;
+      const fila = state.rows.find((row) => row.number === number);
+      const guardado = await guardarSinSenal({
+        conteo: conteoDiario(section, state.date), numero: number, slot, piezas: patch.pieces,
+        reason: patch.reason as DropReason | null | undefined, reasonRef: patch.reasonRef, userId: user.id,
+        intencion: intencionDe(slot, (fila?.[`count${slot}`] ?? null) !== null, false, pendientes.filter((nota) => nota.numero === number))
+      }, { section, date: state.date });
+      if (!guardado) setError("No se guardó: el teléfono no tiene espacio. Anota las piezas.");
+    };
+    // Con algo por enviar, lo nuevo se forma detrás: así una corrección no llega antes que lo que corrige.
+    if (!state.countId || pendientes.length > 0 || !navigator.onLine) return sinSenal();
+    await escribir("PATCH", { countId: state.countId, number, ...patch }, "No se guardó el marbete.", sinSenal);
   }
 
   /** Corrige el número de etiqueta de una posición: se anotó mal. */
@@ -280,7 +308,7 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
   if (fallo) return <NoSePudoCargar cargando={cargando} onReintentar={() => void reintentar()} que="el conteo" />;
   if (!state) return <p className="px-1 py-6 text-sm text-muted">Cargando…</p>;
 
-  const open = state.countId !== null && state.status === "OPEN";
+  const open = state.countId !== null ? state.status === "OPEN" : (sinRed || pendientes.length > 0) && state.date === today();
   const first = state.rows.length === 0;
 
   return (
@@ -362,6 +390,7 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
                 rows={state.rows}
                 onEdit={() => setEditing(row)}
                 contando={contandoPorMarbete.get(row.number)}
+                porEnviar={pendientes.some((nota) => nota.numero === row.number)}
               />
             ))}
           </div>
@@ -380,7 +409,8 @@ export function ConteoDiarioView({ section = "DAMA", desktop = false }: { sectio
             row={editing}
             rows={state.rows}
             busy={busy}
-            canRemove={manager && editing.position > 0}
+            // Quitar o cambiar la etiqueta mueve posiciones de todos: solo con el conteo en línea.
+            canRemove={manager && editing.position > 0 && state.countId !== null && !sinRed}
             onClose={cerrarEditor}
             onSave={async (patch) => {
               await save(editing.number, patch);
@@ -490,13 +520,16 @@ function RowCard({
   row,
   rows,
   onEdit,
-  contando
+  contando,
+  porEnviar
 }: {
   row: DailyRow;
   rows: DailyRow[];
   onEdit: () => void;
   /** Nombre de quien tiene este marbete abierto ahora mismo, si hay alguien. */
   contando?: string;
+  /** Contado en este teléfono y todavía sin llegar al servidor. */
+  porEnviar: boolean;
 }) {
   const tono = useTono();
   const movement = rowMovement(row);
@@ -519,6 +552,7 @@ function RowCard({
         <p className="text-xs text-muted">
           Etiqueta {row.number} · antes {row.previous ?? "—"} · hoy {row.current ?? "—"}
         </p>
+        {porEnviar ? <p className="mt-0.5 text-xs font-semibold text-volt">Por enviar</p> : null}
         {/* Quién lo tiene abierto ahora mismo. Va ANTES del estado del conteo
             porque es lo que evita el trabajo repetido: si Angie está en el 7,
             no hay que entrar a contarlo también. Nunca dice cuánto lleva
