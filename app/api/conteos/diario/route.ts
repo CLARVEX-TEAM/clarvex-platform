@@ -8,11 +8,11 @@ import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import {
   COUNT_KIND_DAILY,
   isDropReason,
-  nextSectionPosition,
   SECTION_DAMA,
   summarize,
   type DailyRow
 } from "@/lib/daily-count";
+import { abrirConteoDiario, enrolarMarbete } from "@/lib/conteo-diario-db";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -116,11 +116,7 @@ const openSchema = z.object({
  * capturar ya lo podía cualquiera. Abrir un día pasado o futuro sigue siendo de
  * gerencia: eso sí es una decisión, no un trámite.
  *
- * ⚠️ **Y se abre bajo candado.** No hay índice único sobre (tienda, sección,
- * día) para el conteo diario, y con la apertura automática dos teléfonos que
- * entran a la vez pasarían los dos por el hueco entre la consulta y el alta:
- * dos conteos del mismo día, cada uno con la mitad de los marbetes. El candado
- * de Postgres los pone en fila dentro de la transacción.
+ * ⚠️ **Y se abre bajo candado:** ver `abrirConteoDiario`.
  */
 export async function POST(request: Request) {
   const session = await requireSessionOrRetool(request);
@@ -134,17 +130,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Solo gerencia puede abrir el conteo de otro día." }, { status: 403 });
   }
 
-  const { id, created } = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`conteo-diario:${session.storeId}:${section}:${date}`}))`;
-    const existing = await tx.cycleCount.findFirst({
-      where: { storeId: session.storeId, kind: COUNT_KIND_DAILY, section, date: dayOf(date) }
-    });
-    if (existing) return { id: existing.id, created: false };
-    const count = await tx.cycleCount.create({
-      data: { storeId: session.storeId, date: dayOf(date), kind: COUNT_KIND_DAILY, section }
-    });
-    return { id: count.id, created: true };
-  });
+  const { count: { id }, created } = await prisma.$transaction((tx) => abrirConteoDiario(tx, session.storeId, section, date));
 
   if (!created) return NextResponse.json({ id });
 
@@ -208,29 +194,8 @@ export async function PATCH(request: Request) {
     );
   }
 
-  /*
-   * Enrolamiento: el juego de la sección se arma escaneando. La posición de
-   * export se asigna aquí, una sola vez.
-   *
-   * ⚠️ Va dentro de una transacción con `nextSectionPosition` leído en el
-   * momento: dos personas escaneando marbetes distintos a la vez calcularían la
-   * misma posición y el índice único las rechazaría.
-   */
-  if (!tag.section) {
-    await prisma.$transaction(async (tx) => {
-      const taken = await tx.cycleCountTag.findMany({
-        where: { storeId: session.storeId, section },
-        select: { sectionPosition: true }
-      });
-      const position = nextSectionPosition(
-        taken.map((item) => item.sectionPosition ?? 0)
-      );
-      await tx.cycleCountTag.update({
-        where: { id: tag.id },
-        data: { section, sectionPosition: position }
-      });
-    });
-  }
+  // El juego de la sección se arma escaneando.
+  if (!tag.section) await prisma.$transaction((tx) => enrolarMarbete(tx, session.storeId, section, tag.id));
 
   const reason = body.reason ?? null;
   if (reason !== null && !isDropReason(reason)) {

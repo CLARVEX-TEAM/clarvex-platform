@@ -6,7 +6,7 @@ import { fetchAppData } from "@/lib/app-data";
 import { marcarAlDia, sesionGuardada, tocaPonerAlDia } from "@/lib/copias-locales";
 import { COOKIE_INSTALADA } from "@/lib/portada";
 import { esAplicacionInstalada } from "@/lib/puente-nativo";
-import { consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
+import { CONSULTAS_DE_CONTEO, consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
 
 /** Se espera a que la pantalla termine de cargar: guardar no puede frenar a quien la abrió. */
 const ESPERA_MS = 6000;
@@ -63,13 +63,29 @@ async function preparar(pantallasListas: boolean): Promise<boolean> {
     });
   }
 
-  if (!sesion.checklistOnly && sesion.role !== "REGIONAL" && navigator.serviceWorker.controller && tocaPonerAlDia(sesion.id)) {
-    marcarAlDia(sesion.id);
-    for (const ruta of consultasParaGuardar({ id: sesion.id, kpis: sesion.kpisEnabled !== false }, new Date())) {
-      // Una por una: esto corre detrás de lo que la persona está haciendo.
-      await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
-    }
+  if (sesion.role === "REGIONAL" || !navigator.serviceWorker.controller) return ok;
+  if (ok && !pantallasListas) await prepararConteos();
+  if (!tocaPonerAlDia(sesion.id)) return ok;
+  marcarAlDia(sesion.id);
+  const consultas = sesion.checklistOnly ? [] : consultasParaGuardar({ id: sesion.id, kpis: sesion.kpisEnabled !== false }, new Date());
+  for (const ruta of [...CONSULTAS_DE_CONTEO, ...consultas]) {
+    // Una por una: esto corre detrás de lo que la persona está haciendo.
+    await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
+  }
+  if (!sesion.checklistOnly) {
     for (const scope of ["announcements", "pendings"] as const) await fetchAppData({ scope }).catch(() => undefined);
   }
   return ok;
+}
+
+/** El conteo físico abierto tiene dirección propia, y el lector de códigos se baja aparte. */
+async function prepararConteos(): Promise<void> {
+  void import("jsqr").catch(() => undefined);
+  try {
+    const { counts = [] } = await (await fetch("/api/conteos", { cache: "no-store" })).json() as { counts?: Array<{ id: string; status: string }> };
+    for (const { id } of counts.filter((conteo) => conteo.status === "OPEN")) {
+      navigator.serviceWorker.controller?.postMessage({ tipo: "guardar-pantalla", ruta: `/conteos/${id}` });
+      await fetch(`/api/conteos/${id}`, { cache: "no-store" });
+    }
+  } catch { /* se vuelve a intentar al abrir la app */ }
 }

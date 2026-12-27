@@ -99,7 +99,7 @@ test("⚠️ el codigo del 409 se lee del CUERPO", async () => {
       { status: 409, headers: { "Content-Type": "application/json" } }
     ));
     try {
-      assert.deepEqual(await intentar(operacion([["itemKey", "x"]])), { status: 409, codigo });
+      assert.deepEqual(await intentar(operacion([["itemKey", "x"]])), { status: 409, codigo, error: "da igual lo que diga" });
     } finally {
       restaurar();
     }

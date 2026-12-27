@@ -51,7 +51,7 @@ test("toda consulta que se adelanta está en la lista del service worker, y toda
 
 test("el celular de la tienda solo guarda lo suyo y no adelanta datos de nadie", () => {
   const { rutas } = pantallasParaGuardar({ role: "ASESOR", checklistOnly: true } as Parameters<typeof pantallasParaGuardar>[0], true);
-  assert.equal(rutas.length, 2);
+  assert.deepEqual(rutas.filter((ruta) => ruta !== "/login" && !ruta.startsWith("/conteos")).length, 1);
 });
 
 test("lo que decide o caduca nunca se guarda", () => {

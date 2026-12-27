@@ -33,6 +33,10 @@ class Tienda {
   venta = 21_400;
   /** Todo lo que se le ha preguntado al servidor, con sus parámetros. */
   pedidas: string[] = [];
+  /** Marbetes que llegaron por la cola, ya sin el sobre del formulario. */
+  entregas: Array<{ clave: string; datos: Record<string, unknown> }> = [];
+  /** Lo que contesta el servidor a esas entregas. */
+  rechazo: string | null = null;
   servidor!: Server;
   url = "";
 
@@ -42,6 +46,16 @@ class Tienda {
       if (!this.red) return void req.socket.destroy();
       const ruta = new URL(req.url!, "http://x").pathname;
       if (ruta.startsWith("/api/") && req.method === "GET") this.pedidas.push(req.url!);
+      if (ruta === "/api/conteos/sin-senal") {
+        const partes: Buffer[] = [];
+        req.on("data", (p: Buffer) => partes.push(p));
+        req.on("end", () => {
+          const datos = /name="datos"\r\n\r\n(.*)\r\n/.exec(Buffer.concat(partes).toString("utf8"))![1];
+          this.entregas.push({ clave: String(req.headers["idempotency-key"]), datos: JSON.parse(datos) as Record<string, unknown> });
+          res.writeHead(this.rechazo ? 409 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(this.rechazo ? { error: this.rechazo } : { ok: true }));
+        });
+        return;
+      }
       if (ruta.startsWith("/api/")) return void this.api(ruta, res);
       const nueva = this.version === 2;
       // Al publicar, los archivos de la versión anterior dejan de existir.
@@ -80,7 +94,18 @@ class Tienda {
       weekStart: mas(0), weekEnd: mas(6), availableWeeks: [], companeros: [],
       schedules: [{ userId: usuario.id, id: "1", userName: usuario.name, userRole: "ASESOR", date: hoy(), status: "WORKING", startTime: "11:45", endTime: "20:15", zone: "Piso" }]
     });
-    if (ruta === "/api/beneficios") return json({ beneficios: [] });
+    if (ruta === "/api/conteos") return json({ totalTags: 2, counts: [{ id: "conteo1", date: hoy(), status: "OPEN", theoretical: null, counted: 0, totalTags: 2, pieces: 0 }] });
+    if (ruta === "/api/conteos/conteo1") return json({
+      count: { id: "conteo1", date: hoy(), status: "OPEN", theoretical: null, theoreticalSource: null, theoreticalRound: null, notes: null, noUpcItems: [] },
+      tags: [{ id: "t1", number: 41, zone: "PISO", label: null }, { id: "t2", number: 42, zone: "PISO", label: null }], entries: []
+    });
+    // El conteo de dama que quedó guardado es el de AYER.
+    if (ruta === "/api/conteos/diario") return json({
+      section: "DAMA", date: mas(-1), countId: "ayer", status: "OPEN", previousDate: null,
+      rows: [{ number: 9, position: 1, label: null, previous: null, current: 30, count1: 30, count2: null, count3: null, needsRecount: false, reason: null, reasonRef: null }],
+      summary: { tags: 1, counted: 1, pieces: 30, drops: 0, gains: 0, net: 0, unexplained: 0, toReview: 0 }
+    });
+    if (ruta === "/api/beneficios") return json({ hoy: hoy(), portal: "https://example.com", axo: [], destacados: [], resto: [], categorias: [] });
     if (ruta === "/api/uniforms") return json({ uniforms: [], variant: null });
     if (ruta === "/api/notifications") return json({ notifications: [] });
     return json({}, ruta === "/api/app-data" ? 200 : 404);
@@ -121,9 +146,11 @@ const guardadas = (page: Page) => page.evaluate(async () => {
   const listas: string[] = [];
   for (const nombre of await caches.keys()) if (nombre.startsWith("clarvex-pantallas-") && await (await caches.open(nombre)).match("/__listo")) listas.push(nombre);
   return listas;
-});
+// La primera vez la app se recarga una vez al estrenar el service worker: se vuelve a preguntar.
+}).catch((error: Error) => { if (/context was destroyed/.test(error.message)) return []; throw error; });
 const consultas = (page: Page) => page.evaluate(async () => await caches.has("clarvex-datos-v1")
-  ? (await (await caches.open("clarvex-datos-v1")).keys()).map((r) => new URL(r.url).pathname) : []);
+  ? (await (await caches.open("clarvex-datos-v1")).keys()).map((r) => new URL(r.url).pathname) : [])
+  .catch((error: Error) => { if (/context was destroyed/.test(error.message)) return ["recargando"]; throw error; });
 
 /** Abre con señal y espera a que la versión quede guardada. */
 async function conSenal(context: BrowserContext, nombre: string) {
@@ -170,7 +197,8 @@ test("la app abre cerrada y sin internet, y se recorre completa", async ({ conte
   await expect(page).toHaveURL(/\/todo$/);
   await page.getByRole("link", { name: "Beneficios" }).first().click();
   await expect(page).toHaveURL(/\/beneficios$/);
-  await expect(page.locator("header").first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "BenefitHub" })).toBeVisible();
+  await expect(page.getByText("Algo salió mal")).toHaveCount(0);
 
   // Lo que no se guarda lo dice claro, en vez de enseñar el error del navegador.
   await page.goto(`${tienda.url}/suscripcion`);
@@ -242,4 +270,68 @@ test("lo que se baja por adelantado es exactamente lo que piden las pantallas", 
     faltan.push(...tienda.pedidas.filter((url) => url.startsWith(consulta) && !adelantadas.has(url)));
   }
   expect(faltan).toEqual([]);
+});
+
+test("los marbetes se cuentan sin señal, siguen ahí al cerrar la app y se entregan una sola vez", async ({ context }, info) => {
+  test.setTimeout(120_000);
+  const captura = async (page: Page, nombre: string) => {
+    if (process.env.SIN_CONEXION_CAPTURAS) await page.screenshot({ path: `${process.env.SIN_CONEXION_CAPTURAS}/${nombre}-${info.project.name}.png` });
+  };
+  const primera = await conSenal(context, build);
+  await expect.poll(() => consultas(primera), { timeout: 20_000 }).toContain("/api/notifications");
+  await primera.close();
+  await red(context, false);
+
+  // Conteo físico: se abre desde la lista, sin haberlo visitado antes.
+  const { page, errores } = await abrirDeNuevo(context, "/conteos");
+  await page.locator('a[href="/conteos/conteo1"]').first().click();
+  await page.getByRole("button", { name: /41/ }).first().click();
+  await page.locator("input[inputmode=numeric]").first().fill("12");
+  await page.getByRole("button", { name: /Guardar/ }).click();
+  await expect(page.getByText("Sin conexión · 1 por enviar")).toBeVisible();
+  await expect(page.locator("input[inputmode=numeric]")).toHaveCount(0);
+  await captura(page, "fisico");
+
+  // Dama: lo guardado es de ayer; hoy sale en blanco y con «antes 30».
+  await page.goto(`${tienda.url}/conteos/dama`);
+  await expect(page.getByText("antes 30 · hoy —")).toBeVisible();
+  await page.getByText("Etiqueta 9").click();
+  await page.locator("#daily-pieces").fill("31");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page.getByText("antes 30 · hoy 31")).toBeVisible();
+  await expect(page.getByText("Por enviar", { exact: true })).toBeVisible();
+  await expect(page.locator("#daily-pieces")).toHaveCount(0);
+  await captura(page, "dama");
+  await page.close();
+
+  // La app se cerró sin haber mandado nada: lo contado sigue ahí.
+  const otra = await abrirDeNuevo(context, "/conteos/dama");
+  await expect(otra.page.getByText("antes 30 · hoy 31")).toBeVisible();
+  expect(tienda.entregas).toEqual([]);
+
+  await red(context, true);
+  await expect.poll(() => tienda.entregas.length, { timeout: 15_000 }).toBe(2);
+  await expect(otra.page.getByText("Por enviar", { exact: true })).toHaveCount(0);
+  expect(tienda.entregas.map((e) => e.datos)).toMatchObject([
+    { tipo: "fisico", countId: "conteo1", tagId: "t1", slot: 1, pieces: 12, intencion: "nuevo", userId: usuario.id },
+    { tipo: "diario", section: "DAMA", date: hoy(), number: 9, slot: 1, pieces: 31, intencion: "nuevo", userId: usuario.id }
+  ]);
+  expect(new Set(tienda.entregas.map((e) => e.clave)).size).toBe(2);
+  expect([...errores, ...otra.errores]).toEqual([]);
+});
+
+test("si el servidor rechaza un marbete, las piezas no se pierden de vista", async ({ context }) => {
+  test.setTimeout(90_000);
+  tienda.rechazo = "El conteo se cerró antes de que esto llegara.";
+  const primera = await conSenal(context, build);
+  await expect.poll(() => consultas(primera), { timeout: 20_000 }).toContain("/api/notifications");
+  await red(context, false);
+  await primera.goto(`${tienda.url}/conteos/conteo1`);
+  await primera.getByRole("button", { name: /42/ }).first().click();
+  await primera.locator("input[inputmode=numeric]").first().fill("8");
+  await primera.getByRole("button", { name: /Guardar/ }).click();
+  await red(context, true);
+  await primera.getByText(/Mis envíos · 1 con error/).click();
+  await expect(primera.getByText(/Marbete 42: 8 pzas/)).toBeVisible();
+  await expect(primera.getByText(tienda.rechazo)).toBeVisible();
 });
