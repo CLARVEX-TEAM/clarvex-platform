@@ -5,6 +5,7 @@ import type {
   RegistrationResponseJSON
 } from "@simplewebauthn/server";
 import { clearAppDataCache } from "@/lib/app-data";
+import { guardarSesion, sesionGuardada } from "@/lib/copias-locales";
 import type { User } from "@/lib/types";
 
 /**
@@ -45,6 +46,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
  * rechazaba, nadie la atrapaba, y su pantalla de error exigía tener usuario —
  * justo lo que nunca llegaba. Pasaba sobre todo al reanudar la PWA desde
  * segundo plano, que es como se abre la app en tienda.
+ *
+ * Si no se pudo preguntar y este aparato ya tenía una sesión que el servidor dio
+ * por buena, se sigue con ella: es lo que permite abrir la app sin internet. No
+ * abre nada por sí sola --las APIs siguen exigiendo la cookie--, y un 401 la borra.
  */
 const SESSION_TIMEOUT_MS = 8000;
 const SESSION_ATTEMPTS = 3;
@@ -56,11 +61,19 @@ export async function getSession(): Promise<User | null> {
     const timer = setTimeout(() => controller.abort(), SESSION_TIMEOUT_MS);
     try {
       const response = await fetch("/api/auth/session", { cache: "no-store", signal: controller.signal });
+      // Un 5xx es el servidor caído o a medio publicar, no un «no hay sesión».
+      const copia = response.status >= 500 ? sesionGuardada() : null;
+      if (copia) return copia;
       // El servidor CONTESTÓ. Su respuesta manda, sin reintentos: un 401 es una
       // sesión inválida de verdad y repetir la petición no la va a validar.
+      if (response.status === 401) clearAppDataCache();
       if (!response.ok) return null;
-      return ((await response.json()) as { user: User }).user;
+      const { user } = (await response.json()) as { user: User };
+      guardarSesion(user);
+      return user;
     } catch (error) {
+      const copia = sesionGuardada();
+      if (copia) return copia;
       lastError = error;
       if (attempt < SESSION_ATTEMPTS - 1) {
         await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));

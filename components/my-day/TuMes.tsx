@@ -12,12 +12,11 @@ const diaLargo = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numer
  * «¿Y cómo voy en el mes?», que fue lo que pidió el equipo en la encuesta de
  * diciembre. Las cifras son las de KPIs; ver `lib/mes-en-curso.ts`.
  */
-export function TuMes({ sinConexion = false }: { sinConexion?: boolean }) {
+export function TuMes() {
   // `undefined` = todavía no contesta. Se reserva el hueco para que lo de abajo no salte.
   const [mes, setMes] = useState<MesEnCurso | null | undefined>(undefined);
 
   useEffect(() => {
-    if (sinConexion) return;
     let vigente = true;
     fetch("/api/mi-dia/mes", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() as Promise<{ mes?: MesEnCurso | null }> : null))
@@ -25,9 +24,9 @@ export function TuMes({ sinConexion = false }: { sinConexion?: boolean }) {
       // Es una tarjeta de más: si falla, Mi día sigue entero sin ella.
       .catch(() => { if (vigente) setMes(null); });
     return () => { vigente = false; };
-  }, [sinConexion]);
+  }, []);
 
-  if (sinConexion || mes === null) return null;
+  if (mes === null) return null;
   if (mes === undefined) return <div aria-hidden className="mt-4 h-[212px] animate-pulse rounded-2xl border border-line bg-card motion-reduce:animate-none" />;
   return <TarjetaDelMes mes={mes} />;
 }

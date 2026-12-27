@@ -41,6 +41,9 @@ import type { VentaDeTienda } from "@/lib/venta-de-tienda";
 import type { Clima } from "@/lib/clima";
 import type { CambioDelDia } from "@/lib/cambios-turno";
 import { getSession } from "@/lib/auth";
+import { sesionGuardada } from "@/lib/copias-locales";
+import { jornadaDeHoy } from "@/lib/jornada-guardada";
+import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import { compressImage } from "@/lib/image-compress";
 import { money } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
@@ -149,6 +152,7 @@ export default function MyDayPage() {
   const [data, setData] = useState<MyDay | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
+  const [guardada, setGuardada] = useState("");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   /*
@@ -185,6 +189,10 @@ export default function MyDayPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    // Lo último de HOY se enseña de inmediato y se pone al día por detrás.
+    const conocida = sesionGuardada();
+    const previa = conocida ? readCache(conocida.id) : null;
+    if (previa?.date === dashboardDateKey()) setData((actual) => actual ?? previa);
     try {
       const session = await getSession();
       if (!session) { noteLoginBounce("mi-dia"); router.replace("/login"); return; }
@@ -214,7 +222,8 @@ export default function MyDayPage() {
       const cached = session ? readCache(session.id) : null;
       if (cached && session) {
         setHasSalesTarget(session.hasSalesTarget !== false);
-        setData(cached);
+        setData(jornadaDeHoy(cached, dashboardDateKey()));
+        setGuardada(cached.date);
         setOffline(true);
       } else {
         setError(loadError instanceof Error ? loadError.message : "No se pudo cargar tu jornada.");
@@ -436,7 +445,7 @@ export default function MyDayPage() {
       <AppFrame>
         {offline ? (
           <div className="mb-3 flex items-center gap-2 rounded-xl bg-ember/10 px-3 py-2 text-xs font-semibold text-ember">
-            <WifiOff size={15} /> Mostrando la última jornada guardada.
+            <WifiOff size={15} /> {guardada === data.date ? "Mostrando la última jornada guardada." : `Sin señal desde el ${shortDate(guardada)}. La venta de hoy aparece al volver.`}
           </div>
         ) : null}
         {error ? (
@@ -480,7 +489,7 @@ export default function MyDayPage() {
         {showSales && !data.capabilities.canOpenChecklist && <OrigenDeVenta texto={data.origenVenta} className="mt-2" />}
 
         <PromocionesVigentes avisos={data.promociones} onLeido={marcarLeido} />
-        {showSales ? <TuMes sinConexion={offline} /> : null}
+        {showSales ? <TuMes /> : null}
         <Manana datos={data.manana} />
 
         {/*

@@ -89,7 +89,11 @@ const frameSrc = ["'self'", retoolOrigin].filter(Boolean).join(" ");
 // Sin esto, una PWA en Android se queda con el bundle viejo hasta que el usuario
 // la cierra desde "recientes" — y nadie hace eso. El equipo puede pasar semanas
 // sin recibir un arreglo ya desplegado.
-const buildId = process.env.BUILD_ID ?? Date.now().toString(36);
+//
+// ⚠️ Se deja puesta en el entorno: Next evalúa este archivo en varios procesos y
+// cada uno sacaba la suya. Cliente, servidor y HTML quedaban con tres versiones
+// distintas, y entonces la copia sin conexión nunca se daba por completa.
+const buildId = (process.env.BUILD_ID ??= Date.now().toString(36));
 
 /**
  * ⚠️ **Solo el despliegue puede saltarse lint y tipos, y solo porque la CI ya

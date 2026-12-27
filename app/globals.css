@@ -107,6 +107,8 @@
 
   /* Cuánto ocupan las barras del sistema. Ver el bloque de `.pt-safe`. */
   --safe-top: env(safe-area-inset-top, 0px);
+  /* La barra del sistema sola, sin lo que empuja la franja de «Sin conexión». */
+  --barra-sistema: var(--safe-top);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -948,3 +950,10 @@ html:not(.dark) .aurora-mancha { opacity: 0.5; }
   --clima-niebla: #94A3B8;
   --clima-tormenta: #C4B5FD;
 }
+
+/*
+ * Con la franja de arriba puesta, la pantalla baja lo que ella mide: sin señal se
+ * puede estar horas, y tapaba el título y el botón de regresar.
+ * Va en `body` porque Android escribe `--safe-top` directo en `html`.
+ */
+html[data-franja] body { --safe-top: calc(var(--barra-sistema) + 2.15rem); }

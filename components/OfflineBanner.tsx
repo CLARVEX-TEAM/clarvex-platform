@@ -27,6 +27,8 @@ export function OfflineBanner() {
   const [offline, setOffline] = useState(false);
   const [justReconnected, setJustReconnected] = useState(false);
   const [cola, setCola] = useState<Awaited<ReturnType<typeof resumen>>>({ pendientes: 0, fallidas: 0, aviso: "", errores: [] });
+  /** De cuándo es la copia más vieja que se está viendo. La manda `public/sw.js`. */
+  const [copia, setCopia] = useState<number | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
 
@@ -118,6 +120,44 @@ export function OfflineBanner() {
     };
   }, [releerCola]);
 
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    let reloj = 0;
+    let ultimaVuelta = 0;
+    const alLlegar = (evento: MessageEvent) => {
+      const { tipo, guardado, sinRed } = (evento.data ?? {}) as { tipo?: string; guardado?: number; sinRed?: boolean };
+      /*
+       * Con el wifi de la plaza el teléfono jura que hay red y no hay internet:
+       * manda lo que le pasó a la petición. El freno evita que una red a medias
+       * haga repetir las consultas sin parar.
+       */
+      if (tipo === "red" && Date.now() - ultimaVuelta > 15_000) {
+        ultimaVuelta = Date.now();
+        senal({ tipo: "entrega" });
+      }
+      if (tipo !== "copia" || !guardado) return;
+      if (sinRed) senal({ tipo: "evento-offline" });
+      setCopia((actual) => Math.min(actual ?? guardado, guardado));
+      window.clearTimeout(reloj);
+      reloj = window.setTimeout(() => setCopia(null), 12_000);
+    };
+    const olvidar = () => setCopia(null);
+    sw.addEventListener("message", alLlegar);
+    window.addEventListener("clarvex-online", olvidar);
+    return () => {
+      window.clearTimeout(reloj);
+      sw.removeEventListener("message", alLlegar);
+      window.removeEventListener("clarvex-online", olvidar);
+    };
+  }, [senal]);
+
+  // La franja que se queda puesta empuja la pantalla; la que dura un momento, no.
+  const fija = offline || cola.fallidas > 0 || copia !== null;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-franja", fija);
+  }, [fija]);
+
   const franja =
     "fixed inset-x-0 top-0 z-90 flex items-center justify-center gap-2 px-4 text-center text-[13px] font-bold text-white shadow-md";
   const movimiento = {
@@ -126,7 +166,7 @@ export function OfflineBanner() {
     exit: { y: -48, opacity: 0 },
     transition: { type: "spring" as const, stiffness: 420, damping: 32 }
   };
-  const alto = { paddingTop: "calc(env(safe-area-inset-top) + 0.45rem)", paddingBottom: "0.45rem" };
+  const alto = { paddingTop: "calc(var(--barra-sistema, 0px) + 0.45rem)", paddingBottom: "0.45rem" };
 
   const pendientes = cola.pendientes > 0
     ? ` · ${cola.pendientes} guardada${cola.pendientes === 1 ? "" : "s"} para enviar`
@@ -135,8 +175,8 @@ export function OfflineBanner() {
   return (
     <AnimatePresence>
       {offline ? (
-        <motion.div key="offline" {...movimiento} data-transient className={`${franja} bg-orchid`} style={alto}>
-          <WifiOff size={15} /> Sin conexión — revisa tu internet{pendientes}
+        <motion.div key="offline" {...movimiento} data-transient className={`${franja} bg-slate-700`} style={alto}>
+          <WifiOff size={15} /> Sin conexión · {cola.pendientes > 0 ? `${cola.pendientes} por enviar` : copia ? `datos ${cuando(copia)}` : "ves lo último guardado"}
         </motion.div>
       ) : cola.fallidas > 0 ? (
         <motion.div key="fallidas" {...movimiento} data-transient className={`${franja} bg-ember`} style={alto}>
@@ -163,6 +203,10 @@ export function OfflineBanner() {
         <motion.div key="cola" {...movimiento} data-transient className={`${franja} bg-sky-600`} style={alto}>
           <CloudUpload size={15} /> Enviando {cola.pendientes} captura{cola.pendientes === 1 ? "" : "s"}…
         </motion.div>
+      ) : copia ? (
+        <motion.div key="copia" {...movimiento} data-transient className={`${franja} bg-sky-600`} style={alto}>
+          <WifiOff size={15} /> Señal débil · datos {cuando(copia)}
+        </motion.div>
       ) : justReconnected ? (
         <motion.div key="online" {...movimiento} data-transient className={`${franja} bg-mint`} style={alto}>
           <CheckCircle2 size={15} /> Conexión restablecida
@@ -170,4 +214,13 @@ export function OfflineBanner() {
       ) : null}
     </AnimatePresence>
   );
+}
+
+/** «de las 10:42 a. m.», o con el día si no es de hoy. */
+function cuando(guardado: number): string {
+  const fecha = new Date(guardado);
+  const hora = fecha.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", hour12: true });
+  return fecha.toDateString() === new Date().toDateString()
+    ? `de las ${hora}`
+    : `del ${fecha.toLocaleDateString("es-MX", { weekday: "short", day: "numeric" })}, ${hora}`;
 }
