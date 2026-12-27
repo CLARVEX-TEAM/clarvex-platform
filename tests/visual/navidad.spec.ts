@@ -317,6 +317,6 @@ test("La nieve se junta sobre la barra sin estorbar los toques y luego se detien
   const quieta = await foto();
   await page.clock.runFor(5_000);
   expect(await foto()).toBe(quieta);
-  await barra.getByRole("link", { name: "Chat" }).click();
-  await expect(page).toHaveURL(/\/chat$/);
+  await barra.getByRole("link", { name: "Horarios" }).click();
+  await expect(page).toHaveURL(/\/horarios$/);
 });

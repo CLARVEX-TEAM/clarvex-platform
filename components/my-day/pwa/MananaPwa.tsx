@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Shirt, Sunrise } from "lucide-react";
+import { DiasSiguientes, type DiaSiguiente } from "@/components/my-day/DiasSiguientes";
 import { esJornadaLaboral } from "@/lib/my-day";
 
 /** Turno y uniforme de mañana, con la misma superficie neutra del resto del día. */
@@ -11,6 +12,8 @@ export type MananaDatos = {
   diaSemana: number;
   turno: { status: string; start: string | null; end: string | null } | null;
   uniforme: { top: string; bottom: string } | null;
+  /** Los dos días después de mañana. Opcional: la copia guardada sin señal puede no traerlos. */
+  siguientes?: DiaSiguiente[];
 };
 
 export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
@@ -36,7 +39,7 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
     : "No tienes turno asignado";
 
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
+    <section className="mt-4 rounded-2xl border border-line bg-card px-5 py-5 shadow-[0_3px_12px_rgb(24_20_40/0.04)]">
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">
         Mañana · {dia}
       </p>
@@ -72,6 +75,7 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
           </div>
         </div>
       ) : null}
+      <DiasSiguientes dias={datos.siguientes} linea="border-line" />
     </section>
   );
 }

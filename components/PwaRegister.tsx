@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Bell, X } from "lucide-react";
-import { appNativa, CANAL_AVISOS, CANAL_VENTA, dispositivoClarvexNativo, enContenedorNativo, plataformaNativa, pushNativo, rutaInternaDeNotificacion, type PluginPush } from "@/lib/puente-nativo";
+import { appNativa, CANAL_AVISOS, CANAL_VENTA, dispositivoClarvexNativo, enContenedorNativo, esAplicacionInstalada, plataformaNativa, pushNativo, rutaInternaDeNotificacion, type PluginPush } from "@/lib/puente-nativo";
+import { COOKIE_INSTALADA } from "@/lib/portada";
 import { nativeDeviceFetch, registerNativeDevice } from "@/lib/native-device-client";
 
 /**
@@ -311,6 +312,11 @@ export function PwaRegister() {
   }, [registrar]);
 
   // ── Camino WEB: navegador y PWA ─────────────────────────────────────────
+  // Para que el servidor abra directo «Mi día» la próxima vez. Ver `COOKIE_INSTALADA`.
+  useEffect(() => {
+    if (esAplicacionInstalada()) document.cookie = `${COOKIE_INSTALADA}=1; path=/; max-age=31536000; SameSite=Lax`;
+  }, []);
+
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 

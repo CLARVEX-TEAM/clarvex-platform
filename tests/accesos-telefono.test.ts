@@ -78,7 +78,7 @@ test("ninguna pantalla del telefono se queda sin puerta de entrada", () => {
 test("la barra PWA sustituye Plan por Conteos y Plan sale del catálogo general", () => {
   assert.deepEqual(
     NAV_WEB.map((item) => item.href),
-    ["/manager", "/kpis", "/conteos", "/chat", "/todo"]
+    ["/manager", "/kpis", "/conteos", "/horarios", "/todo"]
   );
   assert.equal(ACCESOS_GERENCIA.some((acceso) => acceso.href === "/plan"), false);
 });

@@ -57,6 +57,21 @@ estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla co
 comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
 el teléfono del bot.
 
+## «Mi día» enseña el mes, los turnos y las promociones — 27 de diciembre de 2026
+
+En 30 días de uso, casi 6 de cada 10 salidas de «Mi día» eran a KPIs o a Horarios, y la
+encuesta de diciembre pidió «¿cómo voy en el mes?». Por eso ahora están ahí mismo.
+
+- **Tu mes** (`/api/mi-dia/mes`, `lib/mes-en-curso.ts`): venta, meta y comisión salen de
+  `getKpiReport` y `buildCommissionPerson`, sin fórmula propia. Gerencia ve la tienda. Va
+  aparte de `/api/mi-dia` para no frenar la pantalla que más se abre.
+- **Promociones y avisos** (`lib/promociones-vigentes.ts`): la vigencia se lee del texto.
+  Sin fecha clara, solo se enseña una semana y mientras no se lea.
+- ⚠️ **La portada la decide el SERVIDOR.** La APK se reconoce por su User-Agent y la PWA
+  instalada por la cookie `clarvex_instalada`, que pone `PwaRegister`. Antes el middleware
+  mandaba a `/advisor` y la pantalla corregía después: ese brinco costaba de 0.6 a 1.7 s.
+- En la barra web, Horarios sustituye al Chat (0 mensajes en 30 días), que sigue en «Más».
+
 ## Santa pasa el 24 y el 25 — 24 de diciembre de 2026
 
 Al entrar al inicio de la app (o a Inicio de Clarvex One) Santa cruza la pantalla y su

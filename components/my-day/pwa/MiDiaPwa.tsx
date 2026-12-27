@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import { AppFrame, AppHeader, Button, Card, ProgressBar } from "@/components/ui";
 import { Manana, type MananaDatos } from "@/components/my-day/pwa/MananaPwa";
+import { PromocionesVigentes, type PromocionVigente } from "@/components/my-day/PromocionesVigentes";
+import { TuMes } from "@/components/my-day/TuMes";
+import { noteLoginBounce, clearLoginBounces } from "@/lib/session-loop";
 import { AccesoAConteos } from "@/components/home/AccesoAConteos";
 import { ResumenDelDia } from "@/components/my-day/pwa/ResumenDelDiaPwa";
 import { ClimaIntro } from "@/components/my-day/ClimaIntro";
@@ -95,6 +98,8 @@ type MyDay = {
   plan: { id: string; focus: string; message: string; tasks: Array<{ id: string; title: string; completed: boolean }> } | null;
   pendings: Array<{ id: string; title: string; priority: string; status: string; dueDate: string }>;
   announcements: Array<{ id: string; title: string; body: string; date: string; read: boolean }>;
+  /** Lo que sigue vigente, para confirmarlo aquí mismo. Ver `lib/promociones-vigentes.ts`. */
+  promociones?: PromocionVigente[];
   corrections: Correction[];
   counts: { unreadAnnouncements: number; unreadNotifications: number; openPendings: number; pendingCorrections: number };
   /** Reconocimiento recibido en el mes retail. Solo lo último; el resto en `/kudos`. */
@@ -182,7 +187,8 @@ export default function MyDayPage() {
     setError("");
     try {
       const session = await getSession();
-      if (!session) { router.replace("/login"); return; }
+      if (!session) { noteLoginBounce("mi-dia"); router.replace("/login"); return; }
+      clearLoginBounces();
       setHasSalesTarget(session.hasSalesTarget !== false);
       const nativa = enContenedorNativo();
       if (nativa) await registerNativeDevice(session.checklistOnly ? "KIOSK" : "PERSONAL");
@@ -253,10 +259,21 @@ export default function MyDayPage() {
     if (task) return { label: task.title, href: "/plan", detail: "Siguiente tarea de tu plan" };
     const pending = data?.pendings[0];
     if (pending) return { label: pending.title, href: `/pendientes`, detail: "Pendiente por resolver" };
-    const announcement = data?.announcements.find((item) => !item.read);
+    // Los vigentes ya tienen su tarjeta arriba: aquí saldrían dos veces.
+    const conTarjeta = new Set(data?.promociones?.map((aviso) => aviso.id));
+    const announcement = data?.announcements.find((item) => !item.read && !conTarjeta.has(item.id));
     if (announcement) return { label: announcement.title, href: "/comunicados", detail: "Comunicado por leer" };
     return { label: "Tu jornada está al día", href: "/mi-dia", detail: "No hay acciones urgentes" };
   }, [data]);
+
+  function marcarLeido(id: string) {
+    setData((actual) => actual && {
+      ...actual,
+      promociones: actual.promociones?.map((aviso) => aviso.id === id ? { ...aviso, read: true } : aviso),
+      announcements: actual.announcements.map((aviso) => aviso.id === id ? { ...aviso, read: true } : aviso),
+      counts: { ...actual.counts, unreadAnnouncements: Math.max(0, actual.counts.unreadAnnouncements - 1) }
+    });
+  }
 
   async function addCalendar() {
     if (!data?.shift?.start || !data.shift.end) return;
@@ -445,6 +462,10 @@ export default function MyDayPage() {
         /> : <AccesoAConteos />}
         {/* Gerencia lo ve dentro de la tarjeta de la tienda. */}
         {showSales && !data.capabilities.canOpenChecklist && <OrigenDeVenta texto={data.origenVenta} className="mt-2" />}
+
+        <PromocionesVigentes avisos={data.promociones} onLeido={marcarLeido} />
+        {showSales ? <TuMes sinConexion={offline} /> : null}
+        <Manana datos={data.manana} />
 
         <section className="mt-4" aria-labelledby="mi-dia-accesos">
           <h2 id="mi-dia-accesos" className="titulo-accesos text-lg font-semibold tracking-tight text-ink">Accesos rápidos</h2>
@@ -665,7 +686,6 @@ export default function MyDayPage() {
           media pantalla al final de la única que se abre a diario. Ver la
           cabecera de `Manana`.
         */}
-        <Manana datos={data.manana} />
         <CambiosHorario cambios={data.cambiosTurno} hoy={data.date} />
         <p className="mt-6 text-center text-[11px] text-muted">Clarvex {data.device.appVersion}</p>
       </AppFrame>

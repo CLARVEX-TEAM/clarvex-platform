@@ -3,6 +3,7 @@ import { canManageDataSources } from "@/lib/access-control";
 import { bearerToken, SESSION_COOKIE, verifySessionToken, type Session } from "@/lib/session-token";
 import { candadoDeSesionEnApi } from "@/lib/candados-api";
 import { clasificarDispositivo, dispositivoPermitido, RUTA_SOLO_MOVIL } from "@/lib/dispositivo";
+import { abreComoApp, COOKIE_INSTALADA, portadaDe } from "@/lib/portada";
 
 const managerRoutes = ["/manager", "/pendientes", "/bitacora", "/comunicados", "/datos", "/escritorio", "/dispositivos"];
 const advisorRoutes = ["/advisor", "/kpis", "/horarios", "/actividad"];
@@ -334,6 +335,10 @@ export async function middleware(request: NextRequest) {
   const aparatoValido = dispositivoPermitido(dispositivo, session);
   const soloMovil = () => NextResponse.redirect(new URL(RUTA_SOLO_MOVIL, request.url));
 
+  // La APK y la PWA instalada van DIRECTO a «Mi día», sin pasar por la portada web.
+  const comoApp = abreComoApp(dispositivo, request.cookies.get(COOKIE_INSTALADA)?.value);
+  const portada = (quien: Session) => NextResponse.redirect(new URL(portadaDe(quien, comoApp), request.url));
+
   if (pathname === "/login") {
     // El login queda abierto en cualquier aparato: es por donde entra
     // administración desde la computadora. Quien no lo es, cae en el aviso
@@ -344,7 +349,7 @@ export async function middleware(request: NextRequest) {
     if (session.role === "REGIONAL") {
       return NextResponse.redirect(new URL("/regional", request.url));
     }
-    return NextResponse.redirect(new URL(session.role === "ASESOR" ? "/advisor" : "/manager", request.url));
+    return portada(session);
   }
 
   if (pathname === "/") {
@@ -352,7 +357,7 @@ export async function middleware(request: NextRequest) {
     if (!aparatoValido) return soloMovil();
     if (session.checklistOnly) return NextResponse.redirect(new URL("/checklist", request.url));
     if (session.role === "REGIONAL") return NextResponse.redirect(new URL("/regional", request.url));
-    return NextResponse.redirect(new URL(session.role === "ASESOR" ? "/advisor" : "/manager", request.url));
+    return portada(session);
   }
 
   if (!session) return aparatoValido ? NextResponse.redirect(new URL("/login", request.url)) : soloMovil();
@@ -368,10 +373,13 @@ export async function middleware(request: NextRequest) {
   const isManager = session.role === "GERENTE" || session.role === "SUBGERENTE";
   const isPlatformAdmin = session.platformAdmin === true;
 
+  // Avisos y enlaces viejos todavía apuntan a las portadas web.
+  if (comoApp && !isRegional && (pathname === "/advisor" || pathname === "/manager")) return portada(session);
+
   if (startsWithRoute(pathname, ["/admin"])) {
     if (isPlatformAdmin) return NextResponse.next();
     if (isRegional) return NextResponse.redirect(new URL("/regional", request.url));
-    return NextResponse.redirect(new URL(isManager ? "/manager" : "/advisor", request.url));
+    return portada(session);
   }
   if (startsWithRoute(pathname, ["/datos"]) && !canManageDataSources(session.role) && !isPlatformAdmin) {
     return NextResponse.redirect(new URL(isRegional ? "/regional" : "/advisor", request.url));
@@ -384,7 +392,7 @@ export async function middleware(request: NextRequest) {
 
   if (!allowed) {
     if (isRegional) return NextResponse.redirect(new URL("/regional", request.url));
-    return NextResponse.redirect(new URL(isManager ? "/manager" : "/advisor", request.url));
+    return portada(session);
   }
   return NextResponse.next();
 }
