@@ -5,6 +5,7 @@ import "./papel.css";
 import "./pwa.css";
 import "./navidad.css";
 import "./temporadas.css";
+import { PreparaSinConexion } from "@/components/PreparaSinConexion";
 import { PwaRegister } from "@/components/PwaRegister";
 import { ActualizacionApp } from "@/components/ActualizacionApp";
 import { CandadoHuella } from "@/components/CandadoHuella";
@@ -166,6 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <DotPattern />
             <Meteors />
             <PwaRegister />
+            <PreparaSinConexion />
             <ActualizacionApp />
             <NativeDeviceRegistration />
             <CandadoHuella />

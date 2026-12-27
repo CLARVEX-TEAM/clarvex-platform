@@ -1,4 +1,5 @@
 import type { CommissionBasis } from "@/lib/commission";
+import { borrarCopias } from "@/lib/copias-locales";
 import { noteLoginBounce } from "@/lib/session-loop";
 import type { DashboardDailyKpi } from "@/lib/dashboard-kpi";
 import type { Announcement, CommissionRule, DayPlan, Evidence, Kpi, LogEntry, Pending, ScheduleShift, User } from "@/lib/types";
@@ -112,6 +113,7 @@ export function invalidateAppData(scope: AppDataScope) {
  * los datos de la anterior.
  */
 export function clearAppDataCache() {
+  borrarCopias();
   sessionGeneration += 1;
   cache.clear();
   try {

@@ -57,6 +57,20 @@ estado sigue diciendo `open`. Pasó 13 minutos el 22 de diciembre. Se arregla co
 comprueba contando `"type":"replaced"` en su log, no con el estado. La foto se cambia desde
 el teléfono del bot.
 
+## La app abre sin internet — 27 de diciembre de 2026
+
+La app abre sin señal y enseña lo último guardado, con la hora de esos datos en la franja
+de arriba. Es la parte 1 de 3; faltan conteos y marbetes, y luego pendientes y «Enterado».
+Reglas completas en `docs/sin-conexion.md`. Lo que más importa:
+
+- ⚠️ `public/sw.js` guarda cada versión ENTERA o no la guarda, y borra la anterior después.
+  Mezclar el HTML de una con los archivos de otra deja la app en blanco.
+- ⚠️ Lo guardado son ventas y comisión de una persona: se borra al salir, con un 401 y al
+  entrar otra (`lib/copias-locales.ts`). Quien guarde algo nuevo lo agrega ahí.
+- Una pantalla o consulta nueva que deba verse sin señal se agrega en
+  `lib/rutas-sin-conexion.ts` y, si es consulta, también en `CONSULTAS` de `public/sw.js`.
+- La versión del build se calcula una sola vez (`next.config.mjs`).
+
 ## «Mi día» enseña el mes, los turnos y las promociones — 27 de diciembre de 2026
 
 En 30 días de uso, casi 6 de cada 10 salidas de «Mi día» eran a KPIs o a Horarios, y la

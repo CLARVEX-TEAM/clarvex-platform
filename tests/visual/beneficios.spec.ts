@@ -60,7 +60,7 @@ test("Beneficios: alianza, secciones, búsqueda y código", async ({ page, conte
   // El logo de la marca carga; sin logo va el ícono de su categoría.
   const logoMarca = page.locator('img[src="/beneficios/oldnavy.mx.webp"]');
   await expect(logoMarca).toBeVisible();
-  expect(await logoMarca.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => logoMarca.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: info.outputPath("beneficios.png"), fullPage: true });
 
   await page.getByRole("button", { name: /Opticas Devlyn/ }).click();
