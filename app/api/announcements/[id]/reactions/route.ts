@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson, requireSession } from "@/lib/api";
+import { isApiError, requireSession } from "@/lib/api";
+import { leerEntrega } from "@/lib/entrega-diferida";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
 import { isValidReaction } from "@/lib/reactions";
@@ -9,16 +10,20 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const reactionSchema = z.object({ emoji: z.string().refine(isValidReaction, "Reacción no permitida.") });
+const reactionSchema = z.object({
+  emoji: z.string().refine(isValidReaction, "Reacción no permitida."),
+  /** Cómo debe quedar. Sin él se alterna, y una entrega repetida la quitaría. */
+  poner: z.boolean().optional()
+});
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await requireSession();
   if (isApiError(session)) return session;
 
-  const parsed = await parseJson(request, reactionSchema);
+  const parsed = await leerEntrega(request, session, reactionSchema);
   if ("response" in parsed) return parsed.response;
-  const { emoji } = parsed.data;
+  const { emoji, poner } = parsed.data;
 
   const announcement = await prisma.announcement.findFirst({
     where: { id, storeId: session.storeId },
@@ -31,7 +36,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
 
   let added: boolean;
-  if (existing) {
+  if (poner === Boolean(existing)) {
+    added = false;
+  } else if (existing) {
     await prisma.announcementReaction.delete({ where: { id: existing.id } });
     added = false;
   } else {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarOff, Check, Send, X } from "lucide-react";
+import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { DAY_BALANCE_LABELS, SHIFT_TYPE_LABELS, dayBalanceField, formatRequestDate, isHourType } from "@/lib/shift-requests";
 import type { User } from "@/lib/types";
@@ -68,6 +69,7 @@ export default function SolicitudesPage() {
   }
 
   async function submit() {
+    if (!session) return;
     if (!date) { setStatus("Elige una fecha."); return; }
     const hoursValue = Number(hours);
     if (isHourType(type)) {
@@ -83,18 +85,16 @@ export default function SolicitudesPage() {
     setSending(true);
     setStatus("");
     try {
-      const response = await fetch("/api/shift-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, type, reason: reason.trim() || undefined, ...(isHourType(type) ? { hours: hoursValue } : {}) })
+      const envio = await enviarOGuardar({
+        ruta: "/api/shift-requests", etiqueta: `Solicitud: ${SHIFT_TYPE_LABELS[type] ?? type}, ${date}`, userId: session.id,
+        datos: { date, type, reason: reason.trim() || undefined, ...(isHourType(type) ? { hours: hoursValue } : {}) }
       });
-      const payload = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "No se pudo enviar la solicitud.");
-      setStatus("Solicitud enviada. ✅");
+      if (envio.estado === "rechazado") throw new Error(envio.error);
+      setStatus(envio.estado === "guardado" ? SE_ENVIA_SOLO : "Solicitud enviada. ✅");
       setDate("");
       setReason("");
       setHours("");
-      await load();
+      if (envio.estado === "enviado") await load();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "No se pudo enviar la solicitud.");
     } finally {

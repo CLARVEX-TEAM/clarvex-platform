@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { leerEntrega } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { apagarAvisoDelComunicado } from "@/lib/comunicado-lectura";
 import { prisma } from "@/lib/prisma";
@@ -12,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
-  const parsed = await parseJson(request, z.object({ read: z.boolean() }));
+  const parsed = await leerEntrega(request, session, z.object({ read: z.boolean() }));
   if ("response" in parsed) return parsed.response;
   const announcement = await prisma.announcement.findFirst({ where: { id, storeId: session.storeId } });
   if (!announcement) return NextResponse.json({ error: "Comunicado no encontrado." }, { status: 404 });

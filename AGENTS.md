@@ -60,7 +60,8 @@ el teléfono del bot.
 ## La app abre sin internet — 27 de diciembre de 2026
 
 La app abre sin señal y enseña lo último guardado, con la hora de esos datos en la franja
-de arriba. También se cuentan marbetes sin señal. Falta la parte 3: pendientes y «Enterado».
+de arriba. También se cuentan marbetes sin señal, se pone «Enterado» y se
+mandan pendientes, comentarios, reconocimientos, faltantes, solicitudes y encuestas.
 Reglas completas en `docs/sin-conexion.md`. Lo que más importa:
 
 - ⚠️ `public/sw.js` guarda cada versión ENTERA o no la guarda, y borra la anterior después.
@@ -72,6 +73,9 @@ Reglas completas en `docs/sin-conexion.md`. Lo que más importa:
 - La versión del build se calcula una sola vez (`next.config.mjs`).
 - ⚠️ Si dos personas cuentan el mismo marbete sin señal, la segunda pasa al siguiente conteo
   libre; nunca se borra a nadie (`lib/captura-diferida.ts`).
+- Una pantalla nueva que GUARDE algo usa `enviarOGuardar` (`lib/enviar-o-guardar.ts`) y su
+  ruta, `leerEntrega` + `unaSolaVez` (`lib/entrega-diferida.ts`). ⚠️ Con `fetch` a secas lo
+  escrito sin señal se pierde, y sin `unaSolaVez` puede llegar dos veces.
 
 ## «Mi día» enseña el mes, los turnos y las promociones — 27 de diciembre de 2026
 

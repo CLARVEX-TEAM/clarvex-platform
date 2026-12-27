@@ -33,8 +33,10 @@ class Tienda {
   venta = 21_400;
   /** Todo lo que se le ha preguntado al servidor, con sus parámetros. */
   pedidas: string[] = [];
-  /** Marbetes que llegaron por la cola, ya sin el sobre del formulario. */
-  entregas: Array<{ clave: string; datos: Record<string, unknown> }> = [];
+  /** Lo que llegó por la cola, ya sin el sobre del formulario. */
+  entregas: Array<{ clave: string; ruta: string; de?: string; datos: Record<string, unknown> }> = [];
+  /** Con quién se entra. */
+  puesto = "ASESOR";
   /** Lo que contesta el servidor a esas entregas. */
   rechazo: string | null = null;
   servidor!: Server;
@@ -46,12 +48,16 @@ class Tienda {
       if (!this.red) return void req.socket.destroy();
       const ruta = new URL(req.url!, "http://x").pathname;
       if (ruta.startsWith("/api/") && req.method === "GET") this.pedidas.push(req.url!);
-      if (ruta === "/api/conteos/sin-senal") {
+      if (String(req.headers["content-type"]).startsWith("multipart/form-data")) {
         const partes: Buffer[] = [];
         req.on("data", (p: Buffer) => partes.push(p));
         req.on("end", () => {
-          const datos = /name="datos"\r\n\r\n(.*)\r\n/.exec(Buffer.concat(partes).toString("utf8"))![1];
-          this.entregas.push({ clave: String(req.headers["idempotency-key"]), datos: JSON.parse(datos) as Record<string, unknown> });
+          const cuerpo = Buffer.concat(partes).toString("utf8");
+          const campo = (nombre: string) => new RegExp(`name="${nombre}"\r\n\r\n(.*)\r\n`).exec(cuerpo)?.[1];
+          this.entregas.push({
+            clave: String(req.headers["idempotency-key"]), ruta: req.url!, de: campo("de"),
+            datos: JSON.parse(campo("datos") ?? "null") as Record<string, unknown>
+          });
           res.writeHead(this.rechazo ? 409 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(this.rechazo ? { error: this.rechazo } : { ok: true }));
         });
         return;
@@ -86,10 +92,13 @@ class Tienda {
   private api(ruta: string, res: import("node:http").ServerResponse) {
     const json = (cuerpo: unknown, estado = 200) => void res.writeHead(estado, { "Content-Type": "application/json" }).end(JSON.stringify(cuerpo));
     if (!this.sesion) return json({ error: "Sesion requerida." }, 401);
-    if (ruta === "/api/auth/session") return json({ user: usuario });
+    if (ruta === "/api/auth/session") return json({ user: { ...usuario, role: this.puesto } });
     if (ruta === "/api/legal/accept") return json({ accepted: true });
     if (ruta === "/api/version") return json({ buildId: this.version === 2 ? buildNuevo : build });
-    if (ruta === "/api/mi-dia") return json(jornada(this.venta));
+    if (ruta === "/api/mi-dia") return json({
+      ...jornada(this.venta), user: { ...usuario, role: this.puesto },
+      promociones: [{ id: "promo1", title: "Rebaja de invierno", body: "50 % en abrigos.", read: false, vence: mas(3), imageUrl: null }]
+    });
     if (ruta === "/api/schedules") return json({
       weekStart: mas(0), weekEnd: mas(6), availableWeeks: [], companeros: [],
       schedules: [{ userId: usuario.id, id: "1", userName: usuario.name, userRole: "ASESOR", date: hoy(), status: "WORKING", startTime: "11:45", endTime: "20:15", zone: "Piso" }]
@@ -108,7 +117,11 @@ class Tienda {
     if (ruta === "/api/beneficios") return json({ hoy: hoy(), portal: "https://example.com", axo: [], destacados: [], resto: [], categorias: [] });
     if (ruta === "/api/uniforms") return json({ uniforms: [], variant: null });
     if (ruta === "/api/notifications") return json({ notifications: [] });
-    return json({}, ruta === "/api/app-data" ? 200 : 404);
+    if (ruta === "/api/kudos") return json({ kudos: [], topWeek: null });
+    return json(ruta === "/api/app-data" ? {
+      users: [{ ...usuario, role: this.puesto }, { ...usuario, id: "demo-2", name: "Dana Ruiz" }], announcements: [],
+      pendings: [{ id: "p1", title: "Contar bodega", description: "Antes del cierre", category: "inventario", priority: "alta", ownerId: "demo-2", status: "pendiente", dueDate: hoy() }]
+    } : {}, ruta === "/api/app-data" ? 200 : 404);
   }
 
   cerrar() { this.servidor.closeAllConnections(); this.servidor.close(); }
@@ -123,7 +136,7 @@ test.beforeEach(async ({ context, baseURL }) => {
   buildNuevo = "z" + build.slice(1);
   tienda = new Tienda();
   await tienda.abrir(baseURL!);
-  const token = await new SignJWT({ ...usuario, userId: usuario.id, storeId: "s", sessionVersion: 0 })
+  const token = await new SignJWT({ ...usuario, role: tienda.puesto, userId: usuario.id, storeId: "s", sessionVersion: 0 })
     .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1h")
     .sign(new TextEncoder().encode(process.env.AUTH_SECRET ?? "playwright-secret-de-32-caracteres-min"));
   await context.addCookies([
@@ -152,6 +165,11 @@ const consultas = (page: Page) => page.evaluate(async () => await caches.has("cl
   ? (await (await caches.open("clarvex-datos-v1")).keys()).map((r) => new URL(r.url).pathname) : [])
   .catch((error: Error) => { if (/context was destroyed/.test(error.message)) return ["recargando"]; throw error; });
 
+/** Los avisos son lo último que se adelanta. ⚠️ La campana pide lo mismo con `?limit=1`: esa no cuenta. */
+async function descargado(page: Page) {
+  await expect.poll(() => tienda.pedidas.includes("/api/notifications"), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => consultas(page), { timeout: 20_000 }).toContain("/api/notifications");
+}
 /** Abre con señal y espera a que la versión quede guardada. */
 async function conSenal(context: BrowserContext, nombre: string) {
   const page = await context.newPage();
@@ -173,7 +191,7 @@ test("la app abre cerrada y sin internet, y se recorre completa", async ({ conte
   test.setTimeout(90_000);
   const primera = await conSenal(context, build);
   // Las consultas se bajan solas: nadie ha abierto Horarios todavía.
-  await expect.poll(() => consultas(primera), { timeout: 20_000 }).toContain("/api/notifications");
+  await descargado(primera);
   await primera.close();
 
   await red(context, false);
@@ -236,7 +254,9 @@ test("una versión nueva reemplaza a la anterior completa, sin pantalla en blanc
   // Ya completa: la anterior se borra y la nueva abre sin señal.
   await red(context, true);
   tienda.rota = false;
-  await (await conSenal(context, buildNuevo)).close();
+  const completa = await conSenal(context, buildNuevo);
+  await expect.poll(() => tienda.pedidas.some((url) => url.startsWith("/api/schedules?")), { timeout: 30_000 }).toBe(true);
+  await completa.close();
   await red(context, false);
   const nueva = await abrirDeNuevo(context, "/horarios");
   await expect(nueva.page.getByText(/11:45/).first()).toBeVisible();
@@ -247,7 +267,7 @@ test("una versión nueva reemplaza a la anterior completa, sin pantalla en blanc
 test("al caducar la sesión se borra del teléfono todo lo de esa persona", async ({ context }) => {
   test.setTimeout(90_000);
   const page = await conSenal(context, build);
-  await expect.poll(() => consultas(page), { timeout: 20_000 }).toContain("/api/notifications");
+  await descargado(page);
   tienda.sesion = false;
   await page.reload();
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => /sesion-v1|my-day|app-data|al-dia/.test(k)))).toEqual([]);
@@ -257,7 +277,7 @@ test("al caducar la sesión se borra del teléfono todo lo de esa persona", asyn
 test("lo que se baja por adelantado es exactamente lo que piden las pantallas", async ({ context }) => {
   test.setTimeout(90_000);
   const page = await conSenal(context, build);
-  await expect.poll(() => consultas(page), { timeout: 20_000 }).toContain("/api/notifications");
+  await descargado(page);
   const adelantadas = new Set(tienda.pedidas);
   const faltan: string[] = [];
   for (const [ruta, consulta] of [
@@ -278,7 +298,7 @@ test("los marbetes se cuentan sin señal, siguen ahí al cerrar la app y se entr
     if (process.env.SIN_CONEXION_CAPTURAS) await page.screenshot({ path: `${process.env.SIN_CONEXION_CAPTURAS}/${nombre}-${info.project.name}.png` });
   };
   const primera = await conSenal(context, build);
-  await expect.poll(() => consultas(primera), { timeout: 20_000 }).toContain("/api/notifications");
+  await descargado(primera);
   await primera.close();
   await red(context, false);
 
@@ -324,7 +344,7 @@ test("si el servidor rechaza un marbete, las piezas no se pierden de vista", asy
   test.setTimeout(90_000);
   tienda.rechazo = "El conteo se cerró antes de que esto llegara.";
   const primera = await conSenal(context, build);
-  await expect.poll(() => consultas(primera), { timeout: 20_000 }).toContain("/api/notifications");
+  await descargado(primera);
   await red(context, false);
   await primera.goto(`${tienda.url}/conteos/conteo1`);
   await primera.getByRole("button", { name: /42/ }).first().click();
@@ -334,4 +354,70 @@ test("si el servidor rechaza un marbete, las piezas no se pierden de vista", asy
   await primera.getByText(/Mis envíos · 1 con error/).click();
   await expect(primera.getByText(/Marbete 42: 8 pzas/)).toBeVisible();
   await expect(primera.getByText(tienda.rechazo)).toBeVisible();
+});
+
+test("«Enterado» y un reconocimiento sin señal: siguen puestos al reabrir y llegan una sola vez", async ({ context }, info) => {
+  test.setTimeout(120_000);
+  const primera = await conSenal(context, build);
+  await descargado(primera);
+  await expect.poll(() => tienda.pedidas.some((ruta) => ruta.includes("scope=users"))).toBe(true);
+  await primera.close();
+  await red(context, false);
+
+  const { page, errores } = await abrirDeNuevo(context);
+  await page.getByRole("button", { name: /Rebaja de invierno/ }).click();
+  await page.getByRole("button", { name: "Enterado", exact: true }).click();
+  await expect(page.getByText("Enterado (por enviar)")).toBeVisible();
+  await expect(page.getByText("Sin conexión · 1 por enviar")).toBeVisible();
+  if (process.env.SIN_CONEXION_CAPTURAS) await page.screenshot({ path: `${process.env.SIN_CONEXION_CAPTURAS}/enterado-${info.project.name}.png` });
+
+  await page.goto(`${tienda.url}/kudos`);
+  await page.getByText("Elige un integrante…").click();
+  await page.getByText("Dana Ruiz").last().click();
+  await page.getByRole("button", { name: "Enviar reconocimiento" }).click();
+  await expect(page.getByText(/Guardado en tu teléfono/)).toBeVisible();
+  await page.close();
+
+  const otra = await abrirDeNuevo(context);
+  await expect(otra.page.getByText("Enterado (por enviar)")).toBeVisible();
+  expect(tienda.entregas).toEqual([]);
+  await red(context, true);
+  await expect.poll(() => tienda.entregas.length, { timeout: 15_000 }).toBe(2);
+  expect(tienda.entregas).toMatchObject([
+    { ruta: "/api/announcements/promo1/read", de: usuario.id, datos: { read: true } },
+    { ruta: "/api/kudos", de: usuario.id, datos: { toUserId: "demo-2" } }
+  ]);
+  await expect(otra.page.getByText(/por enviar/)).toHaveCount(0);
+  expect([...errores, ...otra.errores]).toEqual([]);
+});
+
+test("gerencia cierra un pendiente sin señal, y si alguien se adelantó se le dice", async ({ context }, info) => {
+  test.setTimeout(120_000);
+  tienda.puesto = "GERENTE";
+  tienda.rechazo = "Alguien lo cambió antes. Revísalo y vuelve a intentarlo.";
+  const token = await new SignJWT({ ...usuario, role: "GERENTE", userId: usuario.id, storeId: "s", sessionVersion: 0 })
+    .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("1h")
+    .sign(new TextEncoder().encode(process.env.AUTH_SECRET ?? "playwright-secret-de-32-caracteres-min"));
+  await context.addCookies([{ name: "clarvex.session", value: token, url: tienda.url }]);
+  const primera = await conSenal(context, build);
+  await expect.poll(() => tienda.pedidas.some((ruta) => ruta.includes("scope=pendings")), { timeout: 20_000 }).toBe(true);
+  await descargado(primera);
+  await primera.close();
+  await red(context, false);
+
+  const { page } = await abrirDeNuevo(context, "/pendientes");
+  const cerrado = (en: Page) => en.getByRole("group", { name: "Estado del pendiente" }).first().getByRole("button").last();
+  await expect(page.getByText("Contar bodega").first()).toBeVisible();
+  await cerrado(page).click();
+  await expect(cerrado(page)).toHaveAttribute("aria-pressed", "true");
+  if (process.env.SIN_CONEXION_CAPTURAS) await page.screenshot({ path: `${process.env.SIN_CONEXION_CAPTURAS}/pendiente-${info.project.name}.png` });
+  await page.close();
+  const otra = await abrirDeNuevo(context, "/pendientes");
+  await expect(cerrado(otra.page)).toHaveAttribute("aria-pressed", "true");
+
+  await red(context, true);
+  await otra.page.getByText(/Mis envíos · 1 con error/).click();
+  await expect(otra.page.getByText(/Cerrar: Contar bodega/)).toBeVisible();
+  await expect(otra.page.getByText(tienda.rechazo)).toBeVisible();
+  expect(tienda.entregas[0].ruta).toBe("/api/pendings/p1/estado?antes=PENDIENTE&ahora=COMPLETADO");
 });

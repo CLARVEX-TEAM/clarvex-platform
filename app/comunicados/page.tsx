@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import NextImage from "next/image";
 import { Check, ChevronDown, ChevronRight, ImagePlus, Megaphone, MessageCircle, Sparkles, Trash2, X } from "lucide-react";
 import { fetchAppData, invalidateAppData, type AppData } from "@/lib/app-data";
+import { enviarOGuardar, SE_ENVIA_SOLO, usePorEnviar } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { ANNOUNCEMENT_REACTIONS } from "@/lib/reactions";
 import type { Announcement, AnnouncementReaction, User } from "@/lib/types";
@@ -29,7 +30,12 @@ type Filter = "todos" | "no-leidos" | "importantes";
 export default function ComunicadosPage() {
   const { session } = useSession();
   const [data, setData] = useState<AppData | null>(null);
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [delServidor, setAnnouncements] = useState<Announcement[]>([]);
+  const porEnviar = usePorEnviar(/^\/api\/announcements\/[^/]+\/read$/);
+  const announcements = useMemo(() => !session || porEnviar.length === 0 ? delServidor : delServidor.map((item) =>
+    porEnviar.includes(`/api/announcements/${item.id}/read`) && !item.readBy.includes(session.id)
+      ? { ...item, readBy: [...item.readBy, session.id] } : item
+  ), [delServidor, porEnviar, session]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -137,21 +143,26 @@ export default function ComunicadosPage() {
       )
     );
 
-    try {
-      const response = await fetch(`/api/announcements/${id}/read`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read: true }) });
-      if (!response.ok) throw new Error("No se pudo actualizar la lectura.");
+    const envio = await enviarOGuardar({
+      ruta: `/api/announcements/${id}/read`, etiqueta: `Enterado: ${current.title}`, userId: session.id, datos: { read: true }
+    });
+    if (envio.estado === "guardado") { toast(SE_ENVIA_SOLO, "success"); return; }
+    if (envio.estado === "enviado") {
       invalidateAppData("announcements");
       window.dispatchEvent(new Event("notifications-updated"));
-    } catch {
-      setAnnouncements((lista) => lista.map((item) => item.id === id ? { ...item, readBy: item.readBy.filter((reader) => reader !== session.id) } : item));
-      toast("No se guardó tu lectura. Inténtalo de nuevo.", "error");
+      return;
     }
+    setAnnouncements((lista) => lista.map((item) => item.id === id ? { ...item, readBy: item.readBy.filter((reader) => reader !== session.id) } : item));
+    toast(envio.error, "error");
   }
 
   async function toggleReaction(announcementId: string, emoji: string) {
     if (!session) return;
     const userId = session.id;
     const previous = announcements;
+    const comunicado = previous.find((item) => item.id === announcementId);
+    if (!comunicado) return;
+    const poner = !comunicado.reactions.some((reaction) => reaction.emoji === emoji && reaction.userId === userId);
 
     setAnnouncements((current) =>
       current.map((item) => {
@@ -164,17 +175,12 @@ export default function ComunicadosPage() {
       })
     );
 
-    try {
-      const response = await fetch(`/api/announcements/${announcementId}/reactions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emoji })
-      });
-      if (!response.ok) throw new Error("No se pudo reaccionar.");
-      const payload = await response.json() as { reactions: AnnouncementReaction[] };
-      setAnnouncements((current) => current.map((item) => item.id === announcementId ? { ...item, reactions: payload.reactions } : item));
-    } catch {
-      setAnnouncements(previous);
+    const envio = await enviarOGuardar<{ reactions: AnnouncementReaction[] }>({
+      ruta: `/api/announcements/${announcementId}/reactions`, etiqueta: `Reacción ${emoji} a ${comunicado.title}`, userId, datos: { emoji, poner }
+    });
+    if (envio.estado === "rechazado") setAnnouncements(previous);
+    if (envio.estado === "enviado") {
+      setAnnouncements((current) => current.map((item) => item.id === announcementId ? { ...item, reactions: envio.data.reactions } : item));
     }
   }
 
@@ -609,6 +615,7 @@ function CommentsThread({ announcementId, session }: { announcementId: string; s
   const [loading, setLoading] = useState(false);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [aviso, setAviso] = useState("");
 
   async function load() {
     setLoading(true);
@@ -633,21 +640,14 @@ function CommentsThread({ announcementId, session }: { announcementId: string; s
     const text = body.trim();
     if (!text || sending) return;
     setSending(true);
-    try {
-      const response = await fetch("/api/comments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ announcementId, body: text })
-      });
-      if (!response.ok) throw new Error();
-      const payload = await response.json() as { comment: CommentItem };
-      setComments((current) => [...(current ?? []), payload.comment]);
-      setBody("");
-    } catch {
-      // Silencioso: el campo conserva el texto para reintentar.
-    } finally {
-      setSending(false);
-    }
+    const envio = await enviarOGuardar<{ comment: CommentItem }>({
+      ruta: "/api/comments", etiqueta: `Comentario: ${text.slice(0, 60)}`, userId: session.id, datos: { announcementId, body: text }
+    });
+    setSending(false);
+    setAviso(envio.estado === "guardado" ? SE_ENVIA_SOLO : envio.estado === "rechazado" ? envio.error : "");
+    // Rechazado: el campo conserva el texto para corregirlo.
+    if (envio.estado !== "rechazado") setBody("");
+    if (envio.estado === "enviado") setComments((current) => [...(current ?? []), envio.data.comment]);
   }
 
   const count = comments?.length ?? 0;
@@ -686,6 +686,7 @@ function CommentsThread({ announcementId, session }: { announcementId: string; s
             />
             <SendIconButton type="submit" loading={sending} disabled={sending || !body.trim()} aria-label="Enviar comentario" />
           </form>
+          {aviso ? <p role="status" className="text-xs font-semibold text-muted">{aviso}</p> : null}
         </div>
       ) : null}
     </div>

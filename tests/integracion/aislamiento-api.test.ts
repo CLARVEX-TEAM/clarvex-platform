@@ -912,3 +912,69 @@ test("marbetes contados sin señal: dos personas a la vez, repeticiones, otra ti
   assert.deepEqual(posiciones.map(p => p.sectionPosition).sort(), [1, 2]);
   assert.equal((await entregar("TEST-ADV-001", { ...dama, number: 7, userId: "test-advisor-1", date: "2026-01-01" }, "vieja")).status, 400);
 });
+
+test("lo escrito sin señal llega una sola vez, a nombre de quien lo hizo y sin pisar a nadie", async t => {
+  if (saltar) return t.skip(motivoSalto);
+  const entregar = async (numero: string, de: string, ruta: string, datos: unknown, clave: string) => {
+    const form = new FormData();
+    form.append("de", de);
+    form.append("datos", JSON.stringify(datos));
+    const r = await fetch(`${RAIZ}${ruta}`, {
+      method: "POST", body: form, headers: { Cookie: await entrar(numero), "Idempotency-Key": `parte-tres-prueba-${clave}` }
+    });
+    return { status: r.status, body: await r.json() as { error?: string } };
+  };
+  const YO = ["TEST-ADV-001", "test-advisor-1"] as const;
+  const gerente = await prisma.user.findFirstOrThrow({ where: { employeeNumber: "TEST-GER-001" } });
+  const GER = ["TEST-GER-001", gerente.id] as const;
+
+  // Enterado: repetido no duplica, y en otra cuenta no se firma.
+  const aviso = await prisma.announcement.create({ data: { storeId: NORTE, authorId: gerente.id, title: "Aviso sin señal", body: "Texto" } });
+  const leer = `/api/announcements/${aviso.id}/read`;
+  assert.equal((await entregar("TEST-GER-001", YO[1], leer, { read: true }, "leer-ajeno")).status, 403);
+  assert.equal((await entregar(...YO, leer, { read: true }, "leer")).status, 200);
+  assert.equal((await entregar(...YO, leer, { read: true }, "leer")).status, 200);
+  assert.deepEqual((await prisma.announcementRead.findMany({ where: { announcementId: aviso.id } })).map(l => l.userId), [YO[1]]);
+
+  // Una reacción repetida no se quita sola.
+  const reaccion = `/api/announcements/${aviso.id}/reactions`;
+  for (let i = 0; i < 2; i++) assert.equal((await entregar(...YO, reaccion, { emoji: "👍", poner: true }, `reaccion-${i}`)).status, 200);
+  assert.equal(await prisma.announcementReaction.count({ where: { announcementId: aviso.id } }), 1);
+
+  // La respuesta se perdió y llega otra vez: un reconocimiento, no dos.
+  const kudo = { toUserId: gerente.id, emoji: "⭐", message: "Sin señal" };
+  const dobles = await Promise.all([entregar(...YO, "/api/kudos", kudo, "kudo"), entregar(...YO, "/api/kudos", kudo, "kudo")]);
+  assert.ok(dobles.some(r => r.status === 201), JSON.stringify(dobles));
+  assert.equal((await entregar(...YO, "/api/kudos", kudo, "kudo")).status, 201);
+  assert.equal(await prisma.kudo.count({ where: { fromUserId: YO[1], message: "Sin señal" } }), 1);
+
+  // Un rechazo suelta la clave: al corregir la causa, el mismo envío entra.
+  const encuesta = await prisma.survey.create({ data: {
+    storeId: NORTE, title: "Encuesta sin señal", active: false, authorId: gerente.id, questions: { create: [{ text: "¿Qué tal?", type: "RATING", order: 1 }] }
+  }, include: { questions: true } });
+  const respuesta = { answers: [{ questionId: encuesta.questions[0].id, rating: 5 }] };
+  const responder = `/api/surveys/${encuesta.id}/respond`;
+  assert.equal((await entregar(...YO, responder, respuesta, "encuesta")).status, 400);
+  await prisma.survey.update({ where: { id: encuesta.id }, data: { active: true } });
+  assert.equal((await entregar(...YO, responder, respuesta, "encuesta")).status, 201);
+  assert.equal((await entregar(...YO, responder, respuesta, "encuesta")).status, 201, "la respuesta perdida no se lee como «ya respondiste»");
+  assert.equal(await prisma.surveyResponse.count({ where: { surveyId: encuesta.id } }), 1);
+
+  // Pendientes: se crea uno, se cierra, y no se reabre lo que otra persona ya cerró.
+  const nuevo = { title: "Pendiente sin señal", description: "Prueba de la cola", category: "OPERACION", priority: "MEDIA", ownerId: YO[1], dueDate: dashboardDateKey(), tipo: "PENDIENTE" };
+  for (let i = 0; i < 2; i++) assert.equal((await entregar(...GER, "/api/pendings", nuevo, "pendiente")).status, 201);
+  const [pendiente, ...sobra] = await prisma.pending.findMany({ where: { title: nuevo.title } });
+  assert.equal(sobra.length, 0);
+  const estado = (antes: string, ahora: string) => `/api/pendings/${pendiente.id}/estado?antes=${antes}&ahora=${ahora}`;
+  assert.equal((await entregar(...YO, estado("PENDIENTE", "COMPLETADO"), null, "estado-asesor")).status, 401);
+  assert.equal((await entregar(...GER, estado("PENDIENTE", "COMPLETADO"), null, "estado-1")).status, 200);
+  assert.equal((await entregar(...GER, estado("PENDIENTE", "COMPLETADO"), null, "estado-2")).status, 200, "repetirlo no es un conflicto");
+  const tarde = await entregar(...GER, estado("PENDIENTE", "EN_PROCESO"), null, "estado-3");
+  assert.equal(tarde.status, 409);
+  assert.match(tarde.body.error ?? "", /Alguien lo cambió/);
+  assert.equal((await prisma.pending.findUniqueOrThrow({ where: { id: pendiente.id } })).status, "COMPLETADO");
+  assert.equal((await fetch(`${RAIZ}${estado("COMPLETADO", "PENDIENTE")}`, { method: "POST", headers: { Cookie: await entrar("TEST-GER-002") } })).status, 400,
+    "sin cuerpo no se acepta");
+  const vecina = await prisma.user.findFirstOrThrow({ where: { employeeNumber: "TEST-GER-002" } });
+  assert.equal((await entregar("TEST-GER-002", vecina.id, estado("COMPLETADO", "PENDIENTE"), null, "estado-vecina")).status, 404);
+});

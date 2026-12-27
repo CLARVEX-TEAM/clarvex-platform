@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import NextImage from "next/image";
 import { ImagenAmpliable } from "@/components/VisorImagen";
 import { Check, ImagePlus, PackageSearch, RotateCcw, X } from "lucide-react";
+import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { INVENTORY_CATEGORIES, INVENTORY_CATEGORY_LABELS } from "@/lib/inventory";
 import type { User } from "@/lib/types";
@@ -85,24 +86,26 @@ export default function FaltantesPage() {
   }
 
   async function submit() {
+    if (!session) return;
     if (productName.trim().length < 2) { toast("Indica el producto.", "error"); return; }
     setSending(true);
     try {
-      const form = new FormData();
-      form.append("productName", productName.trim());
-      form.append("category", category);
-      if (note.trim()) form.append("note", note.trim());
-      if (photo) form.append("photo", photo);
-      const response = await fetch("/api/inventory", { method: "POST", body: form });
-      const payload = await response.json() as { report?: Report; error?: string };
-      if (!response.ok || !payload.report) throw new Error(payload.error ?? "No se pudo enviar el reporte.");
-      setReports((current) => [payload.report!, ...current]);
+      const campos: Array<[string, string | Blob]> = [["productName", productName.trim()], ["category", category]];
+      if (note.trim()) campos.push(["note", note.trim()]);
+      if (photo) campos.push(["photo", photo]);
+      const envio = await enviarOGuardar<{ report: Report }>({
+        ruta: "/api/inventory", etiqueta: `Faltante: ${productName.trim()}`, userId: session.id, campos
+      });
+      if (envio.estado === "rechazado") throw new Error(envio.error);
+      if (envio.estado === "enviado") setReports((current) => [envio.data.report, ...current]);
       setProductName("");
       setNote("");
       clearPhoto();
-      toast("Reporte enviado.", "success");
-      setSent(true);
-      window.setTimeout(() => setSent(false), 2000);
+      toast(envio.estado === "guardado" ? SE_ENVIA_SOLO : "Reporte enviado.", "success");
+      if (envio.estado === "enviado") {
+        setSent(true);
+        window.setTimeout(() => setSent(false), 2000);
+      }
     } catch (error) {
       toast(error instanceof Error ? error.message : "No se pudo enviar el reporte.", "error");
     } finally {

@@ -47,6 +47,25 @@ Tres partes. Están hechas la 1 (abrir y consultar) y la 2 (conteos y marbetes);
   llegar antes que lo que corrige.
 - No se puede sin señal: abrir o cerrar el inventario, quitar marbetes ni cambiar etiquetas.
 
+## Todo lo demás que se escribe sin señal
+
+«Enterado», reacciones, comentarios, evidencias, reconocimientos, faltantes con foto,
+solicitudes, cambios de descanso, encuestas, crear un pendiente y moverlo de estado.
+
+- La pantalla llama a `enviarOGuardar`: lo manda y, si no sale en 8 s (30 con foto), lo deja
+  en la cola con la MISMA clave. Si había llegado y se perdió la respuesta, no se repite.
+- La ruta lo lee con `leerEntrega` (formulario de la cola o el JSON de siempre) y escribe
+  dentro de `unaSolaVez`. ⚠️ Un rechazo suelta la clave: si no, «Reintentar» daría el mismo
+  no para siempre.
+- El campo `de` dice quién lo hizo. Si hoy entró otra persona al teléfono, 403.
+- `usePorEnviar` mira solo la dirección de lo pendiente, porque en la APK la cola no
+  devuelve el contenido al listar. Por eso el estado de un pendiente viaja en la dirección
+  (`/estado?antes=…&ahora=…`).
+- `antes` es lo que la persona veía: si alguien lo movió mientras tanto, no se pisa (409).
+- Siguen necesitando señal: editar o borrar, aprobar solicitudes, publicar comunicados, el
+  chat, la IA y entrar con el PIN.
+- El celular de la tienda solo guarda su checklist: los conteos se le niegan a propósito.
+
 ## Pruebas
 
 `tests/visual/sin-conexion.spec.ts` corta la red de verdad (también al service worker)

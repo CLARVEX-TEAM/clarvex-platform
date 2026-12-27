@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { enforceUploadRateLimit, isApiError, parseJson } from "@/lib/api";
+import { entregaAjena, unaSolaVez } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { isInventoryCategory, INVENTORY_CATEGORY_LABELS } from "@/lib/inventory";
 import { validateEvidenceImage } from "@/lib/evidence";
@@ -88,6 +90,8 @@ export async function POST(request: Request) {
     }
   } else {
     const form = await request.formData().catch(() => null);
+    const ajena = entregaAjena(form, session);
+    if (ajena) return ajena;
     productName = form?.get("productName")?.toString().trim() ?? "";
     category = form?.get("category")?.toString().trim() ?? "";
     note = form?.get("note")?.toString().trim() ?? "";
@@ -101,62 +105,66 @@ export async function POST(request: Request) {
   if (!isInventoryCategory(category)) return NextResponse.json({ error: "Categoría inválida." }, { status: 400 });
   if (note.length > 500) return NextResponse.json({ error: "La nota no puede superar 500 caracteres." }, { status: 400 });
 
-  let photoUrl: string | null = null;
-  if (bytes) {
-    const validation = validateEvidenceImage({ type: fileType, size: bytes.byteLength }, bytes);
-    if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 });
+  const foto = bytes;
+  const cuerpo = { productName, category, note, foto: foto && createHash("sha256").update(foto).digest("hex") };
+  return unaSolaVez(request, session, "/api/inventory", cuerpo, async () => {
+    let photoUrl: string | null = null;
+    if (foto) {
+      const validation = validateEvidenceImage({ type: fileType, size: foto.byteLength }, foto);
+      if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 });
+      try {
+        const key = storeKey(session.storeId, "inventory", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${validation.extension}`);
+        photoUrl = await uploadToR2(key, foto, fileType);
+      } catch (error) {
+        return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo subir la foto." }, { status: 500 });
+      }
+    }
+
     try {
-      const key = storeKey(session.storeId, "inventory", `${session.userId}-${Date.now()}-${crypto.randomUUID()}.${validation.extension}`);
-      photoUrl = await uploadToR2(key, bytes, fileType);
-    } catch (error) {
-      return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo subir la foto." }, { status: 500 });
-    }
-  }
+      const report = await prisma.inventoryReport.create({
+        data: { storeId: session.storeId, reporterId: session.userId, productName, category, note: note || null, photoUrl },
+        include: { reporter: { select: { name: true, photoUrl: true } }, resolvedBy: { select: { name: true } } }
+      });
 
-  try {
-    const report = await prisma.inventoryReport.create({
-      data: { storeId: session.storeId, reporterId: session.userId, productName, category, note: note || null, photoUrl },
-      include: { reporter: { select: { name: true, photoUrl: true } }, resolvedBy: { select: { name: true } } }
-    });
+      const managers = await prisma.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] }, id: { not: session.userId } }, select: { id: true } });
+      const managerIds = managers.map((manager) => manager.id);
+      if (managerIds.length > 0) {
+        const title = "Reporte de inventario";
+        const body = `${firstName(session.name)} reportó ${INVENTORY_CATEGORY_LABELS[category] ?? category}: ${productName}`;
+        await createNotifications(prisma, managerIds.map((id) => ({ storeId: session.storeId, userId: id, type: "INVENTORY_REPORT" as const, title, body })));
+        dispatchPushToUsers(managerIds, { title, body, tag: "inventario", url: "/faltantes" }).catch(() => undefined);
+      }
 
-    const managers = await prisma.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] }, id: { not: session.userId } }, select: { id: true } });
-    const managerIds = managers.map((manager) => manager.id);
-    if (managerIds.length > 0) {
-      const title = "Reporte de inventario";
-      const body = `${firstName(session.name)} reportó ${INVENTORY_CATEGORY_LABELS[category] ?? category}: ${productName}`;
-      await createNotifications(prisma, managerIds.map((id) => ({ storeId: session.storeId, userId: id, type: "INVENTORY_REPORT" as const, title, body })));
-      dispatchPushToUsers(managerIds, { title, body, tag: "inventario", url: "/faltantes" }).catch(() => undefined);
-    }
-
-    // Aviso a n8n → Telegram. Solo si hay foto: un faltante sin imagen no aporta
-    // nada en un canal. Fire-and-forget, igual que las evidencias.
-    if (photoUrl && isPhotoWebhookEnabled(session.storeId)) {
-      void (async () => {
-        const store = await prisma.store.findUnique({ where: { id: session.storeId }, select: { name: true } });
-        const signed = await signR2Url(photoUrl, 6 * 60 * 60);
-        await sendPhotoWebhook({
-          type: "inventory",
-          storeId: session.storeId,
-          storeName: store?.name ?? "Tienda",
-          caption: inventoryCaption({
+      // Aviso a n8n → Telegram. Solo si hay foto: un faltante sin imagen no aporta
+      // nada en un canal. Fire-and-forget, igual que las evidencias.
+      if (photoUrl && isPhotoWebhookEnabled(session.storeId)) {
+        void (async () => {
+          const store = await prisma.store.findUnique({ where: { id: session.storeId }, select: { name: true } });
+          const signed = await signR2Url(photoUrl, 6 * 60 * 60);
+          await sendPhotoWebhook({
+            type: "inventory",
+            storeId: session.storeId,
             storeName: store?.name ?? "Tienda",
-            reporterName: session.name,
-            employeeNumber: session.employeeNumber,
-            productName: report.productName,
-            category: INVENTORY_CATEGORY_LABELS[report.category] ?? report.category,
-            note: report.note,
-            createdAt: report.createdAt
-          }),
-          imageUrl: signed ?? photoUrl,
-          fileName: null,
-          createdAt: report.createdAt.toISOString()
-        });
-      })().catch(() => undefined);
-    }
+            caption: inventoryCaption({
+              storeName: store?.name ?? "Tienda",
+              reporterName: session.name,
+              employeeNumber: session.employeeNumber,
+              productName: report.productName,
+              category: INVENTORY_CATEGORY_LABELS[report.category] ?? report.category,
+              note: report.note,
+              createdAt: report.createdAt
+            }),
+            imageUrl: signed ?? photoUrl,
+            fileName: null,
+            createdAt: report.createdAt.toISOString()
+          });
+        })().catch(() => undefined);
+      }
 
-    return NextResponse.json({ report: await serialize(report) }, { status: 201 });
-  } catch (error) {
-    if (photoUrl) await deleteFromR2(photoUrl).catch(() => undefined);
-    return NextResponse.json({ error: "No se pudo guardar el reporte." }, { status: 500 });
-  }
+      return NextResponse.json({ report: await serialize(report) }, { status: 201 });
+    } catch (error) {
+      if (photoUrl) await deleteFromR2(photoUrl).catch(() => undefined);
+      return NextResponse.json({ error: "No se pudo guardar el reporte." }, { status: 500 });
+    }
+  });
 }

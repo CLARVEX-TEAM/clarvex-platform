@@ -3,6 +3,7 @@ import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { enforceUploadRateLimit, isApiError, parseJson } from "@/lib/api";
+import { entregaAjena } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { serializeEvidence } from "@/lib/discussion";
 import { authorizeResource, parseResourceTarget, targetWhere, validateEvidenceImage } from "@/lib/evidence";
@@ -63,6 +64,8 @@ export async function POST(request: Request) {
     validated.push({ name: parsed.data.fileName, type: parsed.data.fileType, bytes, extension: validation.extension });
   } else {
     const form = await request.formData().catch(() => null);
+    const ajena = entregaAjena(form, session);
+    if (ajena) return ajena;
     const files = (form?.getAll("files") ?? []).filter((file): file is File => file instanceof File);
     if (files.length === 0) return NextResponse.json({ error: "Selecciona al menos una imagen." }, { status: 400 });
     if (files.length > MAX_FILES) return NextResponse.json({ error: `Máximo ${MAX_FILES} fotos por evidencia.` }, { status: 400 });

@@ -1,7 +1,8 @@
 import { claveDeLaPeticion, conIdempotencia } from "@/lib/idempotencia-db";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { leerEntrega } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { serializeComment } from "@/lib/discussion";
 import { authorizeResource, parseResourceTarget, targetWhere } from "@/lib/evidence";
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
-  const parsed = await parseJson(request, z.object({
+  const parsed = await leerEntrega(request, session, z.object({
     pendingId: z.string().trim().optional(),
     taskId: z.string().trim().optional(),
     logEntryId: z.string().trim().optional(),

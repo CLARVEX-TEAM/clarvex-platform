@@ -30,7 +30,7 @@ const MAX_COPIAS = 80;
 const CONSULTAS = new Set([
   "/api/schedules", "/api/shift-requests", "/api/kpis", "/api/kpis/dias", "/api/kpis/history", "/api/kpi-targets",
   "/api/mi-dia/mes", "/api/beneficios", "/api/uniforms", "/api/attendance", "/api/notifications", "/api/comments",
-  "/api/kudos", "/api/profile", "/api/conteos", "/api/conteos/diario", "/api/conteos/tags"
+  "/api/kudos", "/api/inventory", "/api/surveys", "/api/shift-swaps", "/api/profile", "/api/conteos", "/api/conteos/diario", "/api/conteos/tags"
 ]);
 /** Un conteo físico: `/api/conteos/<id>`, sin nada detrás. */
 const UN_CONTEO = /^\/api\/conteos\/[^/]+$/;

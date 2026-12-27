@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { dashboardDateKey } from "@/lib/dashboard-kpi";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EstadoPendiente } from "@/components/pendientes/EstadoPendiente";
 import { AvanceDeCursos, AvisoCierrePedido, TipoYCursos } from "@/components/pendientes/CursosDelPendiente";
 import { AlertTriangle, ClipboardCheck, Pencil, Plus, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { useOperationalData } from "@/lib/use-app-data";
-import { writeAppData } from "@/lib/app-data";
+import { invalidateAppData, writeAppData } from "@/lib/app-data";
+import { enviarOGuardar, SE_ENVIA_SOLO, usePorEnviar } from "@/lib/enviar-o-guardar";
+import { claveDeEstado, conEstadosPorEnviar, RUTA_DE_ESTADO, rutaDeEstado, type EstadoDePendiente } from "@/lib/pendientes-por-enviar";
 import { useSession } from "@/lib/use-session";
 import { isOpenPending, type CursoDePendiente, type Pending, type User } from "@/lib/types";
 import { AppFrame, AppHeader, Badge, Card, EmptyState, FloatingActionButton, priorityTone, Skeleton, statusTone } from "@/components/ui";
@@ -55,7 +57,12 @@ type Filter = "todos" | "urgentes" | "hoy";
 
 export default function PendientesPage() {
   const { session } = useSession();
-  const { data, setData, loadError, load, staleLabel } = useOperationalData("pendings");
+  const { data: delServidor, setData, loadError, load, staleLabel } = useOperationalData("pendings");
+  const porEnviar = usePorEnviar(RUTA_DE_ESTADO);
+  const data = useMemo(
+    () => delServidor && { ...delServidor, pendings: conEstadosPorEnviar(delServidor.pendings, porEnviar) },
+    [delServidor, porEnviar]
+  );
   const [filter, setFilter] = useState<Filter>("todos");
   /*
    * ⚠️ El formulario de crear nace CERRADO, y ese es el cambio que importa de
@@ -188,6 +195,13 @@ export default function PendientesPage() {
     setTipo("PENDIENTE"); setCursos([]);
   }
 
+  function terminarFormulario() {
+    resetForm();
+    if (enPwa) setCreando(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1600);
+  }
+
   function editPending(pending: Pending) {
     setEditId(pending.id); setTitle(pending.title); setDescription(pending.description);
     setCategory(pending.category.toUpperCase()); setPriority(pending.priority.toUpperCase());
@@ -198,28 +212,35 @@ export default function PendientesPage() {
 
   async function savePending(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!data || submitting) return;
+    if (!data || !session || submitting) return;
     const wasEdit = editId;
+    const datos = {
+      title, description, category, priority, ownerId, dueDate, tipo,
+      ...(tipo === "CURSO" ? { cursos: cursos.map((c) => c.trim()).filter(Boolean) } : {})
+    };
     setSubmitting(true);
     try {
-      const response = await writeAppData("pendings", wasEdit ? `/api/pendings/${wasEdit}` : "/api/pendings", {
-        method: wasEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title, description, category, priority, ownerId, dueDate, tipo,
-          ...(tipo === "CURSO" ? { cursos: cursos.map((c) => c.trim()).filter(Boolean) } : {})
-        })
+      if (!wasEdit) {
+        const envio = await enviarOGuardar<{ pending: Pending }>({ ruta: "/api/pendings", etiqueta: `Pendiente nuevo: ${title}`, userId: session.id, datos });
+        if (envio.estado === "rechazado") { toast(envio.error, "error"); return; }
+        if (envio.estado === "enviado") {
+          invalidateAppData("pendings");
+          setData((prev) => prev && { ...prev, pendings: [envio.data.pending, ...prev.pendings] });
+        }
+        toast(envio.estado === "guardado" ? SE_ENVIA_SOLO : "Pendiente creado.", "success");
+        terminarFormulario();
+        return;
+      }
+      const response = await writeAppData("pendings", `/api/pendings/${wasEdit}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos)
       });
       const payload = await response.json() as { pending?: Pending; error?: string };
       if (!response.ok || !payload.pending) { toast(payload.error ?? "No se pudo guardar.", "error"); return; }
-      setData({ ...data, pendings: wasEdit ? data.pendings.map((item) => item.id === wasEdit ? payload.pending! : item) : [payload.pending, ...data.pendings] });
-      toast(wasEdit ? "Pendiente actualizado." : "Pendiente creado.", "success");
-      resetForm();
-      if (enPwa) setCreando(false);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1600);
+      setData((prev) => prev && { ...prev, pendings: prev.pendings.map((item) => item.id === wasEdit ? payload.pending! : item) });
+      toast("Pendiente actualizado.", "success");
+      terminarFormulario();
     } catch {
-      toast("No se pudo guardar.", "error");
+      toast("No se guardó. Editar un pendiente necesita señal.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -261,16 +282,18 @@ export default function PendientesPage() {
     }
   }
 
-  async function changeStatus(id: string, status: "PENDIENTE" | "EN_PROCESO" | "COMPLETADO") {
-    if (!data) return;
-    const response = await writeAppData("pendings", `/api/pendings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
-    const payload = await response.json() as { pending?: Pending; error?: string };
-    if (response.ok && payload.pending) {
-      setData({ ...data, pendings: data.pendings.map((item) => item.id === id ? payload.pending! : item) });
-      if (status === "COMPLETADO") toast("Pendiente cerrado.", "success");
-    } else {
-      toast(payload.error ?? "No se pudo cambiar el estado.", "error");
-    }
+  async function changeStatus(pending: Pending, status: EstadoDePendiente) {
+    if (!session || claveDeEstado(pending.status) === status) return;
+    const envio = await enviarOGuardar<{ pending: Pending }>({
+      ruta: rutaDeEstado(pending.id, pending.status, status),
+      etiqueta: `${status === "COMPLETADO" ? "Cerrar" : status === "EN_PROCESO" ? "Empezar" : "Reabrir"}: ${pending.title}`,
+      userId: session.id
+    });
+    if (envio.estado === "rechazado") { toast(envio.error, "error"); void load(true); return; }
+    if (envio.estado === "guardado") { toast(SE_ENVIA_SOLO, "success"); return; }
+    invalidateAppData("pendings");
+    setData((prev) => prev && { ...prev, pendings: prev.pendings.map((item) => item.id === pending.id ? envio.data.pending : item) });
+    if (status === "COMPLETADO") toast("Pendiente cerrado.", "success");
   }
 
   return (
@@ -429,7 +452,7 @@ export default function PendientesPage() {
               {!isAdvisor ? (
                 <div className="mt-2.5 grid grid-cols-3 gap-2">
                   <button onClick={() => editPending(pending)} className="min-h-10 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold text-ink">Editar</button>
-                  <select aria-label="Cambiar estado" value={pending.status === "en proceso" ? "EN_PROCESO" : pending.status.toUpperCase()} onChange={(event) => void changeStatus(pending.id, event.target.value as "PENDIENTE" | "EN_PROCESO" | "COMPLETADO")} className="fuera-de-papel min-h-10 rounded-xl border border-line bg-panel px-3 text-sm font-semibold"><option value="PENDIENTE">Pendiente</option><option value="EN_PROCESO">En proceso</option><option value="COMPLETADO">Cerrar</option></select>
+                  <select aria-label="Cambiar estado" value={pending.status === "en proceso" ? "EN_PROCESO" : pending.status.toUpperCase()} onChange={(event) => void changeStatus(pending, event.target.value as EstadoDePendiente)} className="fuera-de-papel min-h-10 rounded-xl border border-line bg-panel px-3 text-sm font-semibold"><option value="PENDIENTE">Pendiente</option><option value="EN_PROCESO">En proceso</option><option value="COMPLETADO">Cerrar</option></select>
                   <DeleteButton onClick={() => requestDelete(pending.id)} className="w-full">Borrar</DeleteButton>
                 </div>
               ) : null}
@@ -488,7 +511,7 @@ export default function PendientesPage() {
                   <EstadoPendiente
                     id={pending.id}
                     estado={pending.status}
-                    onCambiar={(valor) => void changeStatus(pending.id, valor)}
+                    onCambiar={(valor) => void changeStatus(pending, valor)}
                   />
 
                   {/* Editar y borrar bajan a iconos: se tocan una vez cada

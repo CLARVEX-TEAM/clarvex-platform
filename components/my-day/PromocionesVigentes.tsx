@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ChevronDown, Megaphone } from "lucide-react";
 import { ImagenAmpliable } from "@/components/VisorImagen";
 import { invalidateAppData } from "@/lib/app-data";
+import { enviarOGuardar, usePorEnviar } from "@/lib/enviar-o-guardar";
 import { haptic } from "@/lib/haptics";
 
 export type PromocionVigente = { id: string; title: string; body: string; read: boolean; vence: string | null; imageUrl?: string | null };
@@ -18,31 +19,32 @@ const diaCorto = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long
  * ⚠️ «Enterado» solo aparece con el texto ABIERTO: confirmar algo que no se ha
  * leído es justo lo que este botón viene a evitar.
  */
-export function PromocionesVigentes({ avisos, onLeido }: { avisos?: PromocionVigente[]; onLeido: (id: string) => void }) {
+export function PromocionesVigentes({ userId, avisos, onLeido }: { userId: string; avisos?: PromocionVigente[]; onLeido: (id: string) => void }) {
   const [abierto, setAbierto] = useState<string | null>(null);
   const [guardando, setGuardando] = useState<string | null>(null);
-  const [fallo, setFallo] = useState<string | null>(null);
+  const [fallo, setFallo] = useState<{ id: string; error: string } | null>(null);
+  const porEnviar = usePorEnviar(/^\/api\/announcements\/[^/]+\/read$/);
   if (!avisos?.length) return null;
 
-  async function confirmar(id: string) {
+  async function confirmar(id: string, titulo: string) {
     setGuardando(id);
     setFallo(null);
-    try {
-      const respuesta = await fetch(`/api/announcements/${id}/read`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read: true })
-      });
-      if (!respuesta.ok) throw new Error();
-      haptic("success");
+    const envio = await enviarOGuardar({
+      ruta: `/api/announcements/${id}/read`, etiqueta: `Enterado: ${titulo}`, userId, datos: { read: true }
+    });
+    setGuardando(null);
+    if (envio.estado === "rechazado") {
+      haptic("error");
+      setFallo({ id, error: envio.error });
+      return;
+    }
+    haptic("success");
+    if (envio.estado === "enviado") {
       invalidateAppData("announcements");
       window.dispatchEvent(new Event("notifications-updated"));
-      onLeido(id);
-      setAbierto(null);
-    } catch {
-      haptic("error");
-      setFallo(id);
-    } finally {
-      setGuardando(null);
     }
+    onLeido(id);
+    setAbierto(null);
   }
 
   return (
@@ -56,6 +58,8 @@ export function PromocionesVigentes({ avisos, onLeido }: { avisos?: PromocionVig
       <ul className="divide-y divide-line">
         {avisos.map((aviso) => {
           const esteAbierto = abierto === aviso.id;
+          const enCola = porEnviar.includes(`/api/announcements/${aviso.id}/read`);
+          const leido = aviso.read || enCola;
           return (
             <li key={aviso.id}>
               <button
@@ -67,8 +71,8 @@ export function PromocionesVigentes({ avisos, onLeido }: { avisos?: PromocionVig
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-sm font-semibold leading-snug text-ink">{aviso.title}</span>
                   <span className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-                    {aviso.read ? <><Check size={13} aria-hidden /> Enterado · </> : null}
-                    {aviso.vence ? `Hasta el ${diaCorto.format(new Date(`${aviso.vence}T00:00:00Z`))}` : "Sin leer"}
+                    {leido ? <><Check size={13} aria-hidden /> Enterado{enCola ? " (por enviar)" : ""} · </> : null}
+                    {aviso.vence ? `Hasta el ${diaCorto.format(new Date(`${aviso.vence}T00:00:00Z`))}` : leido ? "Leído" : "Sin leer"}
                   </span>
                 </span>
                 <ChevronDown size={18} aria-hidden className={`shrink-0 text-muted transition-transform motion-reduce:transition-none ${esteAbierto ? "rotate-180" : ""}`} />
@@ -83,17 +87,17 @@ export function PromocionesVigentes({ avisos, onLeido }: { avisos?: PromocionVig
                       <img src={aviso.imageUrl} alt="" loading="lazy" className="max-h-64 w-full object-contain" />
                     </ImagenAmpliable>
                   ) : null}
-                  {!aviso.read ? (
+                  {!leido ? (
                     <button
                       type="button"
                       disabled={guardando === aviso.id}
-                      onClick={() => void confirmar(aviso.id)}
+                      onClick={() => void confirmar(aviso.id, aviso.title)}
                       className="tappable mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-card disabled:opacity-60"
                     >
                       <Check size={17} aria-hidden /> {guardando === aviso.id ? "Guardando…" : "Enterado"}
                     </button>
                   ) : null}
-                  {fallo === aviso.id ? <p role="alert" className="mt-2 text-xs font-semibold text-orchid">No se guardó. Revisa tu conexión e inténtalo de nuevo.</p> : null}
+                  {fallo?.id === aviso.id ? <p role="alert" className="mt-2 text-xs font-semibold text-orchid">{fallo.error}</p> : null}
                 </div>
               ) : null}
             </li>
