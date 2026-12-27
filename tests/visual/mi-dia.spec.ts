@@ -55,7 +55,12 @@ for (const apk of [false, true]) {
       }
     }, { apk });
     const leidos: string[] = [];
-    let fallar = true;
+    // Primero un rechazo de verdad; luego el servidor caído, y al final responde.
+    const antes = [
+      { status: 404, json: { error: "Ese comunicado ya no existe." } },
+      { status: 500, json: {} }
+    ];
+    const claves: Array<string | undefined> = [];
     await page.route("**/api/**", route => {
       const ruta = new URL(route.request().url()).pathname;
       if (ruta === "/api/auth/session") return route.fulfill({ json: { user: usuario } });
@@ -65,7 +70,9 @@ for (const apk of [false, true]) {
       if (ruta === (apk ? "/api/app/native/my-day" : "/api/mi-dia")) return route.fulfill({ json: jornada });
       if (ruta === "/api/mi-dia/mes") return route.fulfill({ json: { mes } });
       if (/^\/api\/announcements\/.+\/read$/.test(ruta)) {
-        if (fallar) { fallar = false; return route.fulfill({ status: 500, json: {} }); }
+        claves.push(route.request().headers()["idempotency-key"]);
+        const falla = antes.shift();
+        if (falla) return route.fulfill(falla);
         leidos.push(ruta);
         return route.fulfill({ json: { ok: true } });
       }
@@ -97,11 +104,17 @@ for (const apk of [false, true]) {
     await promo.click();
     const enterado = page.getByRole("button", { name: "Enterado", exact: true });
     await enterado.click();
-    await expect(page.getByText("No se guardó.")).toBeVisible();
+    await expect(page.getByText("Ese comunicado ya no existe.")).toBeVisible();
     if (process.env.MI_DIA_CAPTURAS) await page.screenshot({ path: `${process.env.MI_DIA_CAPTURAS}/promo-${tipo}-${info.project.name}.png` });
     await enterado.click();
     await expect(promo).toContainText("Enterado · Hasta el 5 de enero");
-    expect(leidos).toEqual(["/api/announcements/p1/read"]);
+    // El segundo toque dio con el servidor caído: se guarda y se reenvía SOLO,
+    // sin otro toque y con la misma clave, para que no llegue dos veces.
+    await expect.poll(() => leidos).toEqual(["/api/announcements/p1/read"]);
+    await expect(promo).not.toContainText("por enviar");
+    expect(claves).toHaveLength(3);
+    expect(claves[1]).toBeTruthy();
+    expect(claves[2]).toBe(claves[1]);
 
     await page.setViewportSize({ width: 320, height: 690 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

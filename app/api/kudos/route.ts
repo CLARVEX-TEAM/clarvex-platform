@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { leerEntrega, unaSolaVez } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { signR2Url } from "@/lib/r2";
 import { isValidKudoEmoji } from "@/lib/kudos";
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
   const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
-  const parsed = await parseJson(request, schema);
+  const parsed = await leerEntrega(request, session, schema);
   if ("response" in parsed) return parsed.response;
   const { toUserId, emoji, message } = parsed.data;
 
@@ -72,26 +73,28 @@ export async function POST(request: Request) {
   const recipient = await prisma.user.findFirst({ where: { id: toUserId, storeId: session.storeId }, select: { id: true } });
   if (!recipient) return NextResponse.json({ error: "Integrante no encontrado." }, { status: 404 });
 
+  return unaSolaVez(request, session, "/api/kudos", parsed.data, async () => {
   const kudo = await prisma.$transaction(async (tx) => {
-    const created = await tx.kudo.create({
-      data: { storeId: session.storeId, fromUserId: session.userId, toUserId, emoji, message: message || null }
+      const created = await tx.kudo.create({
+        data: { storeId: session.storeId, fromUserId: session.userId, toUserId, emoji, message: message || null }
+      });
+      await createNotifications(tx, [{
+        storeId: session.storeId,
+        userId: toUserId,
+        type: "KUDO",
+        title: `${emoji} ¡Reconocimiento!`,
+        body: `${firstName(session.name)} te reconoció ${emoji}${message ? `: ${message}` : ""}`
+      }]);
+      return created;
     });
-    await createNotifications(tx, [{
-      storeId: session.storeId,
-      userId: toUserId,
-      type: "KUDO",
+
+    dispatchPushToUsers([toUserId], {
       title: `${emoji} ¡Reconocimiento!`,
-      body: `${firstName(session.name)} te reconoció ${emoji}${message ? `: ${message}` : ""}`
-    }]);
-    return created;
+      body: `${firstName(session.name)} te reconoció ${emoji}${message ? `: ${message}` : ""}`,
+      tag: "kudo",
+      url: "/kudos"
+    }).catch(() => undefined);
+
+    return NextResponse.json({ id: kudo.id }, { status: 201 });
   });
-
-  dispatchPushToUsers([toUserId], {
-    title: `${emoji} ¡Reconocimiento!`,
-    body: `${firstName(session.name)} te reconoció ${emoji}${message ? `: ${message}` : ""}`,
-    tag: "kudo",
-    url: "/kudos"
-  }).catch(() => undefined);
-
-  return NextResponse.json({ id: kudo.id }, { status: 201 });
 }

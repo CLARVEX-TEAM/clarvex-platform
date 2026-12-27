@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiError, parseJson } from "@/lib/api";
+import { isApiError } from "@/lib/api";
+import { leerEntrega, unaSolaVez } from "@/lib/entrega-diferida";
 import { requireSessionOrRetool } from "@/lib/retool-auth";
 import { createNotifications } from "@/lib/notifications";
 import { dispatchPushToUsers } from "@/lib/push";
@@ -69,45 +70,47 @@ export async function POST(request: Request) {
   const session = await requireSessionOrRetool(request);
   if (isApiError(session)) return session;
 
-  const parsed = await parseJson(request, schema);
+  const parsed = await leerEntrega(request, session, schema);
   if ("response" in parsed) return parsed.response;
   const { date, type, reason } = parsed.data;
   const hours = isHourType(type) ? parsed.data.hours ?? null : null;
 
+  return unaSolaVez(request, session, "/api/shift-requests", parsed.data, async () => {
   // No se pueden solicitar más horas de las que se tienen de saldo.
-  if (hours) {
-    const balance = await hoursBalanceFor(session.userId);
-    if (hours > balance) {
-      return NextResponse.json({ error: `No tienes saldo suficiente. Disponible: ${balance} h.` }, { status: 400 });
+    if (hours) {
+      const balance = await hoursBalanceFor(session.userId);
+      if (hours > balance) {
+        return NextResponse.json({ error: `No tienes saldo suficiente. Disponible: ${balance} h.` }, { status: 400 });
+      }
     }
-  }
 
-  // Vacaciones / pago de día consumen 1 día del saldo correspondiente.
-  const dayField = dayBalanceField(type);
-  if (dayField) {
-    // Las vacaciones se validan contra el saldo REAL (capturado + ganado − tomado);
-    // el pago de día sigue siendo un número a mano, que nada calcula solo.
-    const balance = dayField === "vacationDays"
-      ? await vacationDaysAvailable(session.userId)
-      : (await prisma.user.findUnique({ where: { id: session.userId }, select: { paidDays: true } }))?.paidDays ?? 0;
-    if (balance < 1) {
-      return NextResponse.json({ error: `No tienes saldo de ${DAY_BALANCE_LABELS[dayField]} disponible (saldo: ${balance}).` }, { status: 400 });
+    // Vacaciones / pago de día consumen 1 día del saldo correspondiente.
+    const dayField = dayBalanceField(type);
+    if (dayField) {
+      // Las vacaciones se validan contra el saldo REAL (capturado + ganado − tomado);
+      // el pago de día sigue siendo un número a mano, que nada calcula solo.
+      const balance = dayField === "vacationDays"
+        ? await vacationDaysAvailable(session.userId)
+        : (await prisma.user.findUnique({ where: { id: session.userId }, select: { paidDays: true } }))?.paidDays ?? 0;
+      if (balance < 1) {
+        return NextResponse.json({ error: `No tienes saldo de ${DAY_BALANCE_LABELS[dayField]} disponible (saldo: ${balance}).` }, { status: 400 });
+      }
     }
-  }
 
-  const created = await prisma.shiftRequest.create({
-    data: { storeId: session.storeId, requesterId: session.userId, date, type, hours, reason: reason || null }
+    const created = await prisma.shiftRequest.create({
+      data: { storeId: session.storeId, requesterId: session.userId, date, type, hours, reason: reason || null }
+    });
+
+    const managers = await prisma.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] } }, select: { id: true } });
+    const managerIds = managers.map((manager) => manager.id).filter((id) => id !== session.userId);
+    if (managerIds.length > 0) {
+      const title = "Nueva solicitud";
+      const detail = hours ? ` (${hours} h)` : "";
+      const body = `${firstName(session.name)} solicita ${SHIFT_TYPE_LABELS[type]}${detail} para el ${formatRequestDate(date)}`;
+      await createNotifications(prisma, managerIds.map((id) => ({ storeId: session.storeId, userId: id, type: "SHIFT_REQUEST" as const, title, body })));
+      dispatchPushToUsers(managerIds, { title, body, tag: "solicitud", url: "/solicitudes" }).catch(() => undefined);
+    }
+
+    return NextResponse.json({ id: created.id }, { status: 201 });
   });
-
-  const managers = await prisma.user.findMany({ where: { storeId: session.storeId, role: { in: ["GERENTE", "SUBGERENTE"] } }, select: { id: true } });
-  const managerIds = managers.map((manager) => manager.id).filter((id) => id !== session.userId);
-  if (managerIds.length > 0) {
-    const title = "Nueva solicitud";
-    const detail = hours ? ` (${hours} h)` : "";
-    const body = `${firstName(session.name)} solicita ${SHIFT_TYPE_LABELS[type]}${detail} para el ${formatRequestDate(date)}`;
-    await createNotifications(prisma, managerIds.map((id) => ({ storeId: session.storeId, userId: id, type: "SHIFT_REQUEST" as const, title, body })));
-    dispatchPushToUsers(managerIds, { title, body, tag: "solicitud", url: "/solicitudes" }).catch(() => undefined);
-  }
-
-  return NextResponse.json({ id: created.id }, { status: 201 });
 }

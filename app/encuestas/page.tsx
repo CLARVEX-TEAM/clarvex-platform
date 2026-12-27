@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import { useRouter } from "next/navigation";
 import { ClipboardCheck, Lock, Star } from "lucide-react";
+import { enviarOGuardar, SE_ENVIA_SOLO, usePorEnviar } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import type { User } from "@/lib/types";
 import { AppFrame, AppHeader, Badge, Button, Card, EmptyState } from "@/components/ui";
@@ -23,6 +24,7 @@ function EncuestasContent() {
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<Record<string, Record<string, { rating?: number; text?: string }>>>({});
   const [sendingId, setSendingId] = useState<string | null>(null);
+  const porEnviar = usePorEnviar(/^\/api\/surveys\/[^/]+\/respond$/);
   // `?encuesta=<id>`: lo pone el aviso para llevar a ESA encuesta y no a la lista.
   const focusId = useSearchParams()!.get("encuesta");
 
@@ -61,6 +63,7 @@ function EncuestasContent() {
   }
 
   async function submit(survey: Survey) {
+    if (!session) return;
     const surveyAnswers = answers[survey.id] ?? {};
     const missing = survey.questions.some((q) => {
       const a = surveyAnswers[q.id];
@@ -70,15 +73,12 @@ function EncuestasContent() {
     setSendingId(survey.id);
     try {
       const payload = survey.questions.map((q) => ({ questionId: q.id, rating: surveyAnswers[q.id]?.rating, text: surveyAnswers[q.id]?.text }));
-      const response = await fetch(`/api/surveys/${survey.id}/respond`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: payload })
+      const envio = await enviarOGuardar({
+        ruta: `/api/surveys/${survey.id}/respond`, etiqueta: `Encuesta: ${survey.title}`, userId: session.id, datos: { answers: payload }
       });
-      const data = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "No se pudo enviar.");
-      toast("¡Gracias por tu respuesta! 🙌", "success");
-      await load();
+      if (envio.estado === "rechazado") throw new Error(envio.error);
+      toast(envio.estado === "guardado" ? SE_ENVIA_SOLO : "¡Gracias por tu respuesta! 🙌", "success");
+      if (envio.estado === "enviado") await load();
     } catch (error) {
       toast(error instanceof Error ? error.message : "No se pudo enviar.", "error");
     } finally {
@@ -86,7 +86,7 @@ function EncuestasContent() {
     }
   }
 
-  const pending = surveys.filter((s) => s.active && s.targeted !== false && !s.responded);
+  const pending = surveys.filter((s) => s.active && s.targeted !== false && !s.responded && !porEnviar.includes(`/api/surveys/${s.id}/respond`));
   // Las que no son para esta persona se listan pero no se contestan: gerencia
   // necesita verlas para consultar resultados.
   const done = surveys.filter((s) => s.responded || !s.active || s.targeted === false);

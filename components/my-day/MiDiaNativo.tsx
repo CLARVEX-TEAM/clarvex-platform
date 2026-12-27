@@ -488,7 +488,7 @@ export default function MyDayPage() {
         {/* Gerencia lo ve dentro de la tarjeta de la tienda. */}
         {showSales && !data.capabilities.canOpenChecklist && <OrigenDeVenta texto={data.origenVenta} className="mt-2" />}
 
-        <PromocionesVigentes avisos={data.promociones} onLeido={marcarLeido} />
+        <PromocionesVigentes userId={data.user.id} avisos={data.promociones} onLeido={marcarLeido} />
         {showSales ? <TuMes /> : null}
         <Manana datos={data.manana} />
 

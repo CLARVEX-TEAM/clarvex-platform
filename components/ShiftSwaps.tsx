@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, Check, X } from "lucide-react";
 import { fetchAppData } from "@/lib/app-data";
+import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { Button, Card, ProfileAvatar } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { SWAP_STATUS_LABEL, SWAP_STATUS_TONE, type SwapStatus } from "@/lib/shift-swap";
@@ -78,17 +79,16 @@ export function ShiftSwaps({ myId }: { myId: string }) {
     }
     setBusy("new");
     try {
-      const response = await fetch("/api/shift-swaps", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetId, requesterDate: myDate, targetDate: theirDate, reason: reason.trim() || undefined })
+      const envio = await enviarOGuardar({
+        ruta: "/api/shift-swaps", userId: myId,
+        etiqueta: `Cambio de descanso con ${team.find((mate) => mate.id === targetId)?.name ?? "tu compañero"}`,
+        datos: { targetId, requesterDate: myDate, targetDate: theirDate, reason: reason.trim() || undefined }
       });
-      const payload = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "No se pudo enviar.");
-      toast("Propuesta enviada a tu compañero.", "success");
+      if (envio.estado === "rechazado") throw new Error(envio.error);
+      toast(envio.estado === "guardado" ? SE_ENVIA_SOLO : "Propuesta enviada a tu compañero.", "success");
       setOpen(false);
       setTargetId(""); setMyDate(""); setTheirDate(""); setReason("");
-      await load();
+      if (envio.estado === "enviado") await load();
     } catch (error) {
       toast(error instanceof Error ? error.message : "No se pudo enviar.", "error");
     } finally {

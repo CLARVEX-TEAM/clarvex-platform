@@ -4,18 +4,17 @@ import { addWeeks, dateKey, startOfWeek } from "@/lib/schedule-week";
 /** Las pantallas que se guardan en el teléfono. La que redirija por puesto, el SW la salta. */
 const PANTALLAS = [
   "/mi-dia", "/horarios", "/kpis", "/comunicados", "/beneficios", "/uniformes", "/asistencia", "/pendientes",
-  "/notificaciones", "/perfil", "/plan", "/conteos", "/conteos/dama", "/todo", "/login"
+  "/notificaciones", "/perfil", "/plan", "/conteos", "/conteos/dama", "/todo", "/kudos", "/faltantes", "/solicitudes", "/encuestas", "/login"
 ];
 
 export function pantallasParaGuardar(quien: QuienEntra, enApp: boolean): { portada: string; rutas: string[] } {
   if (quien.role === "REGIONAL") return { portada: "/regional", rutas: ["/regional", "/login"] };
   const portada = portadaDe(quien, enApp);
-  // El celular de la tienda también cuenta marbetes.
-  if (quien.checklistOnly) return { portada, rutas: [portada, "/conteos", "/conteos/dama", "/login"] };
+  if (quien.checklistOnly) return { portada, rutas: [portada, "/login"] };
   return { portada, rutas: [...new Set([portada, ...PANTALLAS])] };
 }
 
-/** Los conteos los hace todo el equipo, incluido el celular de la tienda. */
+/** Los conteos los hace todo el equipo. El celular de la tienda no: `lib/candados-api.ts` se los niega. */
 export const CONSULTAS_DE_CONTEO = ["/api/conteos", "/api/conteos/tags", "/api/conteos/diario?section=DAMA"];
 
 /**
@@ -43,6 +42,10 @@ export function consultasParaGuardar(quien: { id: string; kpis: boolean }, hoy: 
     ] : []),
     "/api/beneficios",
     "/api/uniforms",
+    "/api/kudos",
+    "/api/inventory",
+    "/api/surveys",
+    "/api/shift-swaps",
     `/api/attendance?month=${fecha.slice(0, 7)}`,
     "/api/notifications"
   ];

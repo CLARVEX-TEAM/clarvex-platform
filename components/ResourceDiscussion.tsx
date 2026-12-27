@@ -5,6 +5,8 @@ import { ImagenAmpliable } from "@/components/VisorImagen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, ImagePlus, MessageCircle, Send, X } from "lucide-react";
 import { ProfileAvatar } from "@/components/ui";
+import { getSession } from "@/lib/auth";
+import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 
 const MAX_FILES = 5;
 
@@ -79,22 +81,21 @@ export function ResourceDiscussion({ target, className = "" }: { target: Target;
     setUploading(true);
     setStatus("Subiendo evidencias...");
     try {
-      const form = new FormData();
-      files.forEach((f) => form.append("files", f));
-      form.set("note", note);
-      Object.entries(target).forEach(([key, value]) => form.set(key, value));
-      const response = await fetch("/api/evidences/upload", { method: "POST", body: form });
-      // El servidor/proxy puede responder algo que no es JSON (p. ej. 413). No reventar.
-      let payload: { evidences?: EvidenceItem[]; error?: string } = {};
-      try { payload = await response.json() as typeof payload; } catch { /* respuesta no-JSON */ }
-      if (!response.ok || !payload.evidences) {
-        setStatus(payload.error ?? (response.status === 413 ? "La imagen es muy pesada. Usa una foto más ligera." : `No se pudo subir la evidencia (${response.status}).`));
+      const session = await getSession();
+      if (!session) { setStatus("Vuelve a entrar para subir la evidencia."); return; }
+      const envio = await enviarOGuardar<{ evidences: EvidenceItem[] }>({
+        ruta: "/api/evidences/upload", etiqueta: files.length === 1 ? "Foto de evidencia" : `${files.length} fotos de evidencia`, userId: session.id,
+        campos: [...files.map((f): [string, Blob] => ["files", f]), ["note", note], ...Object.entries(target) as Array<[string, string]>]
+      });
+      if (envio.estado === "rechazado") {
+        setStatus(envio.error.includes("(413)") ? "La imagen es muy pesada. Usa una foto más ligera." : envio.error);
         return;
       }
-      setEvidences((items) => [...payload.evidences!, ...items]);
       setFiles([]);
       setNote("");
-      const count = payload.evidences.length;
+      if (envio.estado === "guardado") { setStatus(SE_ENVIA_SOLO); return; }
+      setEvidences((items) => [...envio.data.evidences, ...items]);
+      const count = envio.data.evidences.length;
       setStatus(count === 1 ? "Evidencia guardada." : `${count} evidencias guardadas.`);
       window.dispatchEvent(new Event("notifications-updated"));
     } catch {
@@ -109,11 +110,15 @@ export function ResourceDiscussion({ target, className = "" }: { target: Target;
     event.preventDefault();
     if (!comment.trim()) return;
     setStatus("Guardando comentario...");
-    const response = await fetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...target, body: comment }) });
-    const payload = await response.json() as { comment?: CommentItem; error?: string };
-    if (!response.ok || !payload.comment) return setStatus(payload.error ?? "No se pudo guardar el comentario.");
-    setComments((items) => [...items, payload.comment!]);
+    const session = await getSession().catch(() => null);
+    if (!session) return setStatus("Vuelve a entrar para comentar.");
+    const envio = await enviarOGuardar<{ comment: CommentItem }>({
+      ruta: "/api/comments", etiqueta: `Comentario: ${comment.trim().slice(0, 60)}`, userId: session.id, datos: { ...target, body: comment }
+    });
+    if (envio.estado === "rechazado") return setStatus(envio.error);
     setComment("");
+    if (envio.estado === "guardado") return setStatus(SE_ENVIA_SOLO);
+    setComments((items) => [...items, envio.data.comment]);
     setStatus("Comentario guardado.");
     window.dispatchEvent(new Event("notifications-updated"));
   }

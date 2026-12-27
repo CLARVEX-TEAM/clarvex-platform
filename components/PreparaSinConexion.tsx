@@ -63,18 +63,17 @@ async function preparar(pantallasListas: boolean): Promise<boolean> {
     });
   }
 
-  if (sesion.role === "REGIONAL" || !navigator.serviceWorker.controller) return ok;
+  // Al celular de la tienda le basta con su pantalla: las demás consultas se le niegan.
+  if (sesion.role === "REGIONAL" || sesion.checklistOnly || !navigator.serviceWorker.controller) return ok;
   if (ok && !pantallasListas) await prepararConteos();
   if (!tocaPonerAlDia(sesion.id)) return ok;
   marcarAlDia(sesion.id);
-  const consultas = sesion.checklistOnly ? [] : consultasParaGuardar({ id: sesion.id, kpis: sesion.kpisEnabled !== false }, new Date());
+  const consultas = consultasParaGuardar({ id: sesion.id, kpis: sesion.kpisEnabled !== false }, new Date());
   for (const ruta of [...CONSULTAS_DE_CONTEO, ...consultas]) {
     // Una por una: esto corre detrás de lo que la persona está haciendo.
     await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
   }
-  if (!sesion.checklistOnly) {
-    for (const scope of ["announcements", "pendings"] as const) await fetchAppData({ scope }).catch(() => undefined);
-  }
+  for (const scope of ["announcements", "pendings", "users"] as const) await fetchAppData({ scope }).catch(() => undefined);
   return ok;
 }
 

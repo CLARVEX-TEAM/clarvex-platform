@@ -241,6 +241,13 @@ export async function drenar(): Promise<void> {
   }
 }
 
+/** A dónde lleva «Corregir» cuando el servidor rechazó algo. */
+const CORREGIR_EN: ReadonlyArray<readonly [string, string]> = [
+  ["/api/announcements", "/comunicados"], ["/api/pendings", "/pendientes"], ["/api/comments", "/pendientes"],
+  ["/api/evidences", "/pendientes"], ["/api/kudos", "/kudos"], ["/api/inventory", "/faltantes"],
+  ["/api/shift-", "/solicitudes"], ["/api/surveys", "/encuestas"]
+];
+
 export async function resumen() {
   const cola = await leerTodo();
   const errores = cola.filter(op => op.estado === "fallida").sort((a, b) => a.creada - b.creada)
@@ -248,7 +255,8 @@ export async function resumen() {
       id, etiqueta, creada, ultimoError,
       corregir: ruta === "/api/support" ? "/soporte"
         : ruta.startsWith("/api/conteos") ? "/conteos"
-        : ruta.startsWith("/api/checklist") ? "/checklist" : "/mi-dia#correcciones"
+        : ruta.startsWith("/api/checklist") ? "/checklist"
+        : CORREGIR_EN.find(([inicio]) => ruta.startsWith(inicio))?.[1] ?? "/mi-dia#correcciones"
     }));
   return { ...resumenDeLaCola(cola), errores };
 }

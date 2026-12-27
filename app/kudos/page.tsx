@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { HeartHandshake, Send, Trophy } from "lucide-react";
+import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { fetchAppData } from "@/lib/app-data";
 import { KUDO_OPTIONS } from "@/lib/kudos";
@@ -55,23 +56,24 @@ export default function KudosPage() {
   }
 
   async function send() {
+    if (!session) return;
     if (!toUserId) { setStatus("Elige a quién reconocer."); return; }
     setSending(true);
     setStatus("");
     try {
-      const response = await fetch("/api/kudos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ toUserId, emoji, message: message.trim() || undefined })
+      const nombre = team.find((companero) => companero.id === toUserId)?.name ?? "tu equipo";
+      const envio = await enviarOGuardar({
+        ruta: "/api/kudos", etiqueta: `Reconocimiento a ${nombre}`, userId: session.id,
+        datos: { toUserId, emoji, message: message.trim() || undefined }
       });
-      const payload = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "No se pudo enviar.");
-      setStatus("¡Reconocimiento enviado! 🎉");
+      if (envio.estado === "rechazado") throw new Error(envio.error);
+      const guardado = envio.estado === "guardado";
+      setStatus(guardado ? SE_ENVIA_SOLO : "¡Reconocimiento enviado! 🎉");
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 2600);
       setMessage("");
       setToUserId("");
-      await refreshFeed();
+      if (!guardado) await refreshFeed();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "No se pudo enviar.");
     } finally {
