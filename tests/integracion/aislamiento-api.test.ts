@@ -862,6 +862,10 @@ test("marbetes contados sin señal: dos personas a la vez, repeticiones, otra ti
     { id: "test-marbete-7", storeId: NORTE, number: 7, zone: "PISO" },
     { id: "test-marbete-8", storeId: NORTE, number: 8, zone: "PISO" }
   ] });
+  // El seed deja sin PIN a la segunda asesora a propósito: se le presta el de la primera.
+  const { pinHash } = await prisma.user.findUniqueOrThrow({ where: { id: "test-advisor-1" } });
+  await prisma.user.update({ where: { id: "test-advisor-2" }, data: { pinHash } });
+  t.after(() => prisma.user.update({ where: { id: "test-advisor-2" }, data: { pinHash: null } }));
   const fisico = await prisma.cycleCount.create({ data: { storeId: NORTE, date: new Date("2026-08-05T00:00:00Z") } });
   const entregar = async (numero: string, datos: Record<string, unknown>, clave: string) => {
     const form = new FormData();
@@ -874,6 +878,9 @@ test("marbetes contados sin señal: dos personas a la vez, repeticiones, otra ti
   const uno = { tipo: "fisico", countId: fisico.id, tagId: "test-marbete-7", userId: "test-advisor-1", pieces: 12 };
   const dos = { ...uno, userId: "test-advisor-2", pieces: 14 };
 
+  // Entran antes: si no, el PIN de la segunda la retrasa y no se cruzan.
+  await entrar("TEST-ADV-001");
+  await entrar("TEST-ADV-002");
   // Los dos teléfonos recuperan la señal en el mismo instante.
   const juntas = await Promise.all([entregar("TEST-ADV-001", uno, "uno"), entregar("TEST-ADV-002", dos, "dos")]);
   assert.deepEqual(juntas.map(r => r.status), [200, 200], JSON.stringify(juntas));
