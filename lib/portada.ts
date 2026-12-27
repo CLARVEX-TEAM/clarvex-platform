@@ -44,6 +44,22 @@ export function debeIrAMiDia(quien: QuienEntra, enApp: boolean): boolean {
   return portadaDe(quien, enApp) === "/mi-dia";
 }
 
+/**
+ * Marca que deja la app instalada para que el SERVIDOR también sepa que lo es.
+ *
+ * ⚠️ El servidor decide la portada antes de que corra una sola línea en el
+ * teléfono, y `display-mode` solo existe en el navegador: sin esto mandaba a
+ * `/advisor` y la pantalla corregía después a «Mi día». Ese brinco costaba más
+ * de medio segundo en casi cada apertura. La APK no la necesita: se reconoce
+ * por su User-Agent. La pone `PwaRegister`.
+ */
+export const COOKIE_INSTALADA = "clarvex_instalada";
+
+/** Solo en teléfonos: administración en la computadora conserva su portada web. */
+export function abreComoApp(dispositivo: string, marca: string | undefined): boolean {
+  return dispositivo === "app" || (dispositivo === "movil" && marca === "1");
+}
+
 /** Dónde vive la verificación pública de una credencial: `/v/<token>`. */
 export const RUTA_VERIFICACION = "/v";
 

@@ -38,8 +38,11 @@ test("kiosko: puede consultar actualizaciones, pero no otras APIs ni métodos", 
   // La regla de aparato también va real; las peticiones de abajo son APIs y no pasan por ella.
   const dispositivo: Record<string, unknown> = {};
   vm.runInNewContext(transpilar("lib/dispositivo.ts"), { exports: dispositivo });
+  const portada: Record<string, unknown> = {};
+  vm.runInNewContext(transpilar("lib/portada.ts"), { exports: portada });
   const deps: Record<string, unknown> = {
     "@/lib/dispositivo": dispositivo,
+    "@/lib/portada": portada,
     "next/server": { NextResponse: { next: () => ({ status: 200 }), json: (_body: unknown, init: { status: number }) => init } },
     "@/lib/access-control": { canManageDataSources: () => false },
     "@/lib/candados-api": candados,

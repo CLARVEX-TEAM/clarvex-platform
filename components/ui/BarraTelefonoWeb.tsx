@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, Boxes, Home, LayoutGrid, MessageSquare } from "lucide-react";
+import { BarChart3, Boxes, CalendarDays, Home, LayoutGrid } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
 import { esAplicacionInstalada } from "@/lib/puente-nativo";
@@ -16,7 +16,7 @@ export const NAV_WEB: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/manager", label: "Inicio", icon: Home },
   { href: "/kpis", label: "Ventas", icon: BarChart3 },
   { href: "/conteos", label: "Conteos", icon: Boxes },
-  { href: "/chat", label: "Chat", icon: MessageSquare },
+  { href: "/horarios", label: "Horarios", icon: CalendarDays },
   { href: "/todo", label: "Más", icon: LayoutGrid }
 ];
 

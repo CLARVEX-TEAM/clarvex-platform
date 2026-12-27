@@ -1,10 +1,14 @@
 "use client";
 
 import { Moon, Shirt, Sunrise } from "lucide-react";
+import { DiasSiguientes, type DiaSiguiente } from "@/components/my-day/DiasSiguientes";
 import { esJornadaLaboral } from "@/lib/my-day";
 
 /**
- * Mañana — el cierre de «Mi día».
+ * Mañana y los dos días que siguen.
+ *
+ * Desde el 27 de diciembre de 2026 va ARRIBA, bajo «Tu mes»: de «Mi día» la gente
+ * sale sobre todo a ver sus KPIs o su horario, y al final casi nadie la veía.
  *
  * ⚠️ **Sustituye a «Todo lo demás»**, la rejilla de trece enlaces que estaba
  * aquí. Existía porque al sustituir `/advisor` y `/manager` por «Mi día» nueve
@@ -12,15 +16,14 @@ import { esJornadaLaboral } from "@/lib/my-day";
  * «Todo» de la barra inferior, así que la rejilla era la misma lista dos veces
  * -- y ocupaba media pantalla al final de la única que se abre a diario.
  *
- * Lo que va en su lugar contesta la pregunta que se hace justo ahí, al cerrar:
+ * Lo que va en su lugar contesta la pregunta que se hace al cerrar el día:
  * **¿entro mañana, a qué hora y qué me pongo?** Sale de datos que el endpoint
  * ya traía --la semana de uniformes se consultaba entera para quedarse con la
  * de hoy-- más una consulta del turno por el mismo índice único.
  *
  * ⚠️ **Es una tarjeta de TINTA, no otro degradado.** El bloque de arriba ya usa
  * el degradado del logo; dos en la misma pantalla se restan el uno al otro.
- * Invertida se lee como «esto es otro día» sin necesidad de decirlo, y cierra
- * la pantalla en vez de competir con su cabecera.
+ * Invertida se lee como «esto es otro día» sin necesidad de decirlo.
  */
 
 const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -29,6 +32,8 @@ export type MananaDatos = {
   diaSemana: number;
   turno: { status: string; start: string | null; end: string | null } | null;
   uniforme: { top: string; bottom: string } | null;
+  /** Los dos días después de mañana. Opcional: la copia guardada sin señal puede no traerlos. */
+  siguientes?: DiaSiguiente[];
 };
 
 export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
@@ -54,7 +59,7 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
     : "No tienes turno asignado";
 
   return (
-    <section className="papel-elev-alta mt-6 overflow-hidden rounded-[26px] bg-ink px-6 py-6 text-card">
+    <section className="papel-elev-alta mt-4 overflow-hidden rounded-[26px] bg-ink px-6 py-6 text-card">
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">
         Mañana · {dia}
       </p>
@@ -90,6 +95,7 @@ export function Manana({ datos }: { datos: MananaDatos | null | undefined }) {
           </div>
         </div>
       ) : null}
+      <DiasSiguientes dias={datos.siguientes} linea="border-card/12" />
     </section>
   );
 }

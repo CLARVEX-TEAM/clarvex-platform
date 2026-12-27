@@ -6,6 +6,7 @@ import { progressPercent, shiftSummary } from "@/lib/my-day";
 import { prisma } from "@/lib/prisma";
 import { origenDeLaVenta } from "@/lib/origen-venta-consulta";
 import { signR2Url } from "@/lib/r2";
+import { avisosVigentes } from "@/lib/promociones-vigentes";
 import type { Session } from "@/lib/session";
 import { PERSON_WHERE } from "@/lib/store-people";
 import { enTurnoHoy, resumirTienda } from "@/lib/venta-de-tienda";
@@ -57,7 +58,7 @@ export async function respuestaMiDia(
     status: { in: ["PENDIENTE", "EN_PROCESO"] as ("PENDIENTE" | "EN_PROCESO")[] }
   };
 
-  const [user, store, shift, turnoManana, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos, recibidosMes, openPendings, unreadAnnouncements, origenVenta] = await Promise.all([
+  const [user, store, shift, turnosQueSiguen, attendance, kpi, filasDeTienda, horariosDeHoy, plan, pendings, announcements, uniformRows, corrections, unreadNotifications, pendingCorrections, kudos, recibidosMes, openPendings, unreadAnnouncements, origenVenta] = await Promise.all([
     prisma.user.findFirst({
       where: { id: session.userId, storeId: session.storeId, active: true },
       select: { id: true, name: true, role: true, photoUrl: true, uniformVariant: true, hasSalesTarget: true }
@@ -68,13 +69,13 @@ export async function respuestaMiDia(
       select: { status: true, startTime: true, endTime: true, zone: true }
     }),
     /*
-     * El turno de MAÑANA. Es otra consulta, pero por el mismo índice único que
-     * la de arriba, así que no cuesta nada -- y contesta la pregunta que se
+     * Los TRES turnos que siguen. Es otra consulta, pero por el mismo índice
+     * que la de arriba, así que no cuesta nada -- y contesta la pregunta que se
      * hace al final del día: ¿entro mañana, y a qué hora?
      */
-    prisma.schedule.findUnique({
-      where: { userId_date: { userId: session.userId, date: new Date(day.getTime() + 86_400_000) } },
-      select: { status: true, startTime: true, endTime: true }
+    prisma.schedule.findMany({
+      where: { userId: session.userId, date: { gt: day, lte: new Date(day.getTime() + 3 * 86_400_000) } },
+      select: { date: true, status: true, startTime: true, endTime: true }
     }),
     prisma.attendance.findUnique({
       where: { userId_date: { userId: session.userId, date: day } },
@@ -147,7 +148,9 @@ export async function respuestaMiDia(
       where: { storeId: session.storeId },
       include: { reads: { where: { userId: session.userId }, select: { id: true } } },
       orderBy: { createdAt: "desc" },
-      take: 5
+      // Más de los cinco que se listan: una promoción larga sigue vigente aunque
+      // después se hayan publicado varios avisos. Ver `avisosVigentes`.
+      take: 20
     }),
     prisma.uniformDay.findMany({ where: { storeId: session.storeId }, orderBy: { weekday: "asc" } }),
     prisma.attendanceCorrectionRequest.findMany({
@@ -190,6 +193,22 @@ export async function respuestaMiDia(
   })));
   const uniformDay = uniforms.find((row) => row.weekday === day.getUTCDay()) ?? uniforms[0];
   const uniform = uniformDay ? outfitFor(uniformDay, user.uniformVariant as UniformVariant | null) : null;
+  const turnoDe = (dias: number) => {
+    const fecha = new Date(day.getTime() + dias * 86_400_000).toISOString().slice(0, 10);
+    const fila = turnosQueSiguen.find((turno) => turno.date.toISOString().slice(0, 10) === fecha);
+    return { fecha, turno: fila ? { status: fila.status, start: fila.startTime, end: fila.endTime } : null };
+  };
+  const avisos = announcements.map((announcement) => ({
+    id: announcement.id,
+    title: announcement.title,
+    body: announcement.body,
+    date: announcement.createdAt.toISOString(),
+    read: announcement.reads.length > 0
+  }));
+  const imagenDe = new Map(announcements.map((announcement) => [announcement.id, announcement.imageUrl]));
+  const promociones = await Promise.all(avisosVigentes(avisos, date).map(async (aviso) => ({
+    ...aviso, imageUrl: await signR2Url(imagenDe.get(aviso.id) ?? null)
+  })));
   const correctionEvidenceUrls = await Promise.all(corrections.map((correction) => signR2Url(correction.evidenceUrl)));
   const sales = Number(kpi?.dailySales ?? 0);
   const goal = Number(kpi?.dailyGoal ?? plan?.dailyGoal ?? 0);
@@ -216,9 +235,8 @@ export async function respuestaMiDia(
     cambiosTurno,
     manana: {
       diaSemana: new Date(day.getTime() + 86_400_000).getUTCDay(),
-      turno: turnoManana
-        ? { status: turnoManana.status, start: turnoManana.startTime, end: turnoManana.endTime }
-        : null,
+      turno: turnoDe(1).turno,
+      siguientes: [turnoDe(2), turnoDe(3)],
       uniforme: (() => {
         const fila = uniforms.find((row) => row.weekday === new Date(day.getTime() + 86_400_000).getUTCDay());
         return fila ? outfitFor(fila, user.uniformVariant as UniformVariant | null) : null;
@@ -267,13 +285,8 @@ export async function respuestaMiDia(
       status: pending.status,
       dueDate: pending.dueDate.toISOString().slice(0, 10)
     })),
-    announcements: announcements.map((announcement) => ({
-      id: announcement.id,
-      title: announcement.title,
-      body: announcement.body,
-      date: announcement.createdAt.toISOString(),
-      read: announcement.reads.length > 0
-    })),
+    announcements: avisos.slice(0, 5),
+    promociones,
     corrections: corrections.map((correction, index) => ({
       id: correction.id,
       userId: correction.userId,
