@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isApiError, requireSession } from "@/lib/api";
+import { fotoChica } from "@/lib/foto-chica";
 import { getFromR2 } from "@/lib/r2";
 import { canReadProfileKey } from "@/lib/r2-keys";
 
@@ -25,12 +26,13 @@ export async function GET(request: Request) {
   const object = await getFromR2(key);
   if (!object) return NextResponse.json({ error: "Foto no encontrada." }, { status: 404 });
 
-  return new NextResponse(Buffer.from(object.body), {
+  const foto = await fotoChica(Buffer.from(object.body), object.contentType);
+  return new NextResponse(new Uint8Array(foto.cuerpo), {
     headers: {
-      "Content-Type": object.contentType,
+      "Content-Type": foto.tipo,
       // Privada: la cachea el navegador del usuario, nunca un proxy compartido.
       "Cache-Control": "private, max-age=86400",
-      "Content-Length": String(object.body.length)
+      "Content-Length": String(foto.cuerpo.length)
     }
   });
 }

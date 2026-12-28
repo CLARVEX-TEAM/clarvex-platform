@@ -17,11 +17,14 @@ const PANTALLAS = "clarvex-pantallas-";
 const SUELTOS = "clarvex-next-sueltos";
 // ⚠️ El mismo nombre está en `lib/copias-locales.ts`, que la borra al salir.
 const DATOS = "clarvex-datos-v1";
+// Las fotos de perfil. También se borra al salir.
+const FOTOS = "clarvex-fotos-v1";
 const LISTO = "/__listo";
 const CORE_ASSETS = ["/manifest.webmanifest", "/icon.svg"];
 const ESPERA_PANTALLA = 3000;
 const ESPERA_DATOS = 8000;
-const MAX_COPIAS = 80;
+const MAX_COPIAS = 120;
+const MAX_FOTOS = 80;
 
 /**
  * Lo que se puede consultar sin señal. Lista CERRADA: una consulta que decide
@@ -53,7 +56,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => ![ESTATICOS, SUELTOS, DATOS].includes(key) && !key.startsWith(PANTALLAS))
+        .filter((key) => ![ESTATICOS, SUELTOS, DATOS, FOTOS].includes(key) && !key.startsWith(PANTALLAS))
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
@@ -71,7 +74,7 @@ self.addEventListener("message", (event) => {
   if (datos.tipo === "borrar-datos") {
     generacion += 1;
     ultimaCopia.clear();
-    event.waitUntil(caches.delete(DATOS));
+    event.waitUntil(Promise.all([caches.delete(DATOS), caches.delete(FOTOS)]));
   }
 });
 
@@ -81,6 +84,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === "/sw.js") return;
 
+  if (url.pathname === "/api/files/photo" && request.mode !== "navigate") return event.respondWith(foto(event));
   if (url.pathname.startsWith("/api/")) {
     if (request.mode !== "navigate" && (CONSULTAS.has(url.pathname) || UN_CONTEO.test(url.pathname))) event.respondWith(consulta(event, url));
     return;
@@ -214,6 +218,28 @@ async function guardarConsulta(clave, respuesta, nacio) {
   if (nacio !== generacion) return void await caches.delete(DATOS);
   const claves = await cache.keys();
   await Promise.all(claves.slice(0, Math.max(0, claves.length - MAX_COPIAS)).map((vieja) => cache.delete(vieja)));
+}
+
+/** La llave de una foto cambia cuando la persona sube otra: la copia vale siempre y sale primero. */
+async function foto(event) {
+  const nacio = generacion;
+  const copia = await (await caches.open(FOTOS)).match(event.request.url);
+  if (copia) return copia;
+  const respuesta = await fetch(event.request);
+  if (respuesta.status === 200 && (respuesta.headers.get("Content-Type") || "").startsWith("image/")) {
+    event.waitUntil(guardarFoto(event.request.url, respuesta.clone(), nacio).catch(() => undefined));
+  }
+  return respuesta;
+}
+
+async function guardarFoto(clave, respuesta, nacio) {
+  const cuerpo = await respuesta.blob();
+  if (nacio !== generacion) return;
+  const cache = await caches.open(FOTOS);
+  await cache.put(clave, new Response(cuerpo, { headers: { "Content-Type": cuerpo.type } }));
+  if (nacio !== generacion) return void await caches.delete(FOTOS);
+  const claves = await cache.keys();
+  await Promise.all(claves.slice(0, Math.max(0, claves.length - MAX_FOTOS)).map((vieja) => cache.delete(vieja)));
 }
 
 /** La franja de arriba dice de cuándo son los datos. Ver `components/OfflineBanner.tsx`. */

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { photoSrc } from "@/lib/photo-src";
+import { useFoto } from "@/lib/use-foto";
 import { cn } from "@/lib/utils";
 
 export function ProfileAvatar({
@@ -16,7 +16,7 @@ export function ProfileAvatar({
   className?: string;
 }) {
   const initials = name.slice(0, 2).toUpperCase();
-  const src = photoSrc(photoUrl);
+  const { src, alFallar } = useFoto(photoUrl);
   const sizes = {
     sm: "size-10 rounded-2xl text-sm",
     md: "size-12 rounded-[1.15rem] text-base",
@@ -26,7 +26,7 @@ export function ProfileAvatar({
   if (src) {
     return (
       <span className={cn("relative block shrink-0 overflow-hidden ring-1 ring-black/5 dark:ring-white/10", sizes[size], className)}>
-        <Image src={src} alt={name} fill sizes="80px" className="object-cover" unoptimized />
+        <Image src={src} alt={name} fill sizes="80px" className="object-cover" unoptimized onError={alFallar} />
       </span>
     );
   }

@@ -132,7 +132,7 @@ export function ResourceDiscussion({ target, className = "" }: { target: Target;
       {open ? (
         <div className="mt-2 space-y-3 rounded-2xl bg-panel p-3">
           {loading ? <p className="text-sm text-muted">Cargando actividad...</p> : null}
-          {!loading && evidences.length === 0 ? <p className="text-sm text-muted">Aún no hay evidencias.</p> : null}
+          {!loading && loaded && evidences.length === 0 ? <p className="text-sm text-muted">Aún no hay evidencias.</p> : null}
           {evidences.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto pb-1">
               {evidences.map((item) => item.mimeType?.includes("pdf") ? (
@@ -208,7 +208,7 @@ export function ResourceDiscussion({ target, className = "" }: { target: Target;
           </div>
 
           <div className="space-y-2 border-t border-line pt-3">
-            {comments.length === 0 ? <p className="text-sm text-muted">Aún no hay comentarios.</p> : comments.map((item) => (
+            {comments.length === 0 && !loaded ? null : comments.length === 0 ? <p className="text-sm text-muted">Aún no hay comentarios.</p> : comments.map((item) => (
               <div key={item.id} className="flex gap-2">
                 <ProfileAvatar name={item.author.name} photoUrl={item.author.photoUrl} size="sm" className="size-8 rounded-full shadow-none" />
                 <div className="min-w-0 flex-1 rounded-xl bg-white dark:bg-panel px-3 py-2">

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import test from "node:test";
 import { jornadaDeHoy } from "@/lib/jornada-guardada";
-import { consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
+import { consultasDePestanas, consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
 
 const sw = readFileSync("public/sw.js", "utf8");
 const copia = {
@@ -49,6 +49,18 @@ test("toda consulta que se adelanta está en la lista del service worker, y toda
   }
 });
 
+test("de los periodos de KPIs salen Por día, Histórico y un recibo por mes, sin repetir", () => {
+  const meses = [{ start: "2026-11-29" }, { start: "2026-11-01" }];
+  assert.deepEqual(consultasDePestanas([
+    { startDate: "2026-12-27", endDate: "2027-01-02", availableRetailMonths: meses },
+    { startDate: "2026-11-29", endDate: "2027-01-02", availableRetailMonths: meses },
+    {}
+  ]), {
+    siempre: ["/api/kpis/dias?start=2026-12-27&end=2027-01-02", "/api/kpis/dias?start=2026-11-29&end=2027-01-02", "/api/kpis/history?weeks=12"],
+    meses: ["/api/kpis?period=month&date=2026-11-29", "/api/kpis?period=month&date=2026-11-01"]
+  });
+});
+
 test("el celular de la tienda solo guarda lo suyo y no adelanta datos de nadie", () => {
   const { rutas } = pantallasParaGuardar({ role: "ASESOR", checklistOnly: true } as Parameters<typeof pantallasParaGuardar>[0], true);
   assert.equal(rutas.filter((ruta) => ruta !== "/login").length, 1);
@@ -59,5 +71,9 @@ test("lo que decide o caduca nunca se guarda", () => {
   for (const prohibida of ["/api/auth", "/api/version", "/api/health", "/api/credencial", "/api/admin", "/api/app/", "/api/demo"]) {
     assert.ok(!lista.includes(prohibida), prohibida);
   }
-  assert.equal(readFileSync("lib/copias-locales.ts", "utf8").match(/"(clarvex-datos-v\d+)"/)?.[1], sw.match(/"(clarvex-datos-v\d+)"/)?.[1]);
+  const copias = readFileSync("lib/copias-locales.ts", "utf8");
+  for (const nombre of [/"(clarvex-datos-v\d+)"/, /"(clarvex-fotos-v\d+)"/]) {
+    assert.ok(sw.match(nombre));
+    assert.equal(copias.match(nombre)?.[1], sw.match(nombre)?.[1]);
+  }
 });

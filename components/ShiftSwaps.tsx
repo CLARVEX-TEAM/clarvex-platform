@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, Check, X } from "lucide-react";
 import { fetchAppData } from "@/lib/app-data";
 import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
-import { Button, Card, ProfileAvatar } from "@/components/ui";
+import { Button, Card, ProfileAvatar, SinDatos } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { SWAP_STATUS_LABEL, SWAP_STATUS_TONE, type SwapStatus } from "@/lib/shift-swap";
 import { cn } from "@/lib/utils";
@@ -52,14 +52,17 @@ export function ShiftSwaps({ myId }: { myId: string }) {
   const [theirDate, setTheirDate] = useState("");
   const [reason, setReason] = useState("");
 
+  const [fallo, setFallo] = useState(false);
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/shift-swaps", { cache: "no-store" });
-      if (!response.ok) return;
+      if (!response.ok) throw new Error();
       const payload = await response.json() as { swaps: Swap[]; canApprove: boolean };
       setSwaps(payload.swaps);
       setCanApprove(payload.canApprove);
+      setFallo(false);
     } catch {
+      setFallo(true);
       // Sin conexión: se deja lo que había.
     }
   }, []);
@@ -167,7 +170,7 @@ export function ShiftSwaps({ myId }: { myId: string }) {
         </div>
       ) : null}
 
-      {swaps.length === 0 ? (
+      {swaps.length === 0 && fallo ? <SinDatos que="los cambios de descanso" onReintentar={() => void load()} /> : swaps.length === 0 ? (
         <p className="mt-3 text-xs font-semibold text-muted">Sin cambios de descanso.</p>
       ) : (
         <div className="mt-3 divide-y divide-line/50">

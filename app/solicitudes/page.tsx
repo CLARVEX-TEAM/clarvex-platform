@@ -7,7 +7,7 @@ import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { DAY_BALANCE_LABELS, SHIFT_TYPE_LABELS, dayBalanceField, formatRequestDate, isHourType } from "@/lib/shift-requests";
 import type { User } from "@/lib/types";
-import { AppFrame, AppHeader, Badge, Button, Card, EmptyState, ProfileAvatar, Skeleton } from "@/components/ui";
+import { AppFrame, AppHeader, Badge, Button, Card, EmptyState, ProfileAvatar, SinDatos, Skeleton } from "@/components/ui";
 import { SelectorChips } from "@/components/ui/SelectorChips";
 import { ShiftSwaps } from "@/components/ShiftSwaps";
 
@@ -47,6 +47,7 @@ export default function SolicitudesPage() {
   const [status, setStatus] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const [fallo, setFallo] = useState(false);
   const isManager = Boolean(session && session.role !== "ASESOR");
 
   useEffect(() => {
@@ -56,13 +57,14 @@ export default function SolicitudesPage() {
 
   async function load() {
     try {
-      const data = await fetch("/api/shift-requests", { cache: "no-store" }).then((response) => response.json() as Promise<{ requests?: ShiftRequest[]; balance?: number; vacationDays?: number; paidDays?: number }>);
+      const data = await fetch("/api/shift-requests", { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error(); return response.json() as Promise<{ requests?: ShiftRequest[]; balance?: number; vacationDays?: number; paidDays?: number }>; });
+      setFallo(false);
       setRequests(data.requests ?? []);
       setBalance(data.balance ?? 0);
       setVacationDays(data.vacationDays ?? 0);
       setPaidDays(data.paidDays ?? 0);
     } catch {
-      setStatus("No se pudieron cargar las solicitudes.");
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -250,6 +252,8 @@ export default function SolicitudesPage() {
               <Skeleton className="h-12" />
               <Skeleton className="h-12" />
             </div>
+          ) : requests.length === 0 && fallo ? (
+            <SinDatos que="tus solicitudes y tus horas" onReintentar={() => void load()} />
           ) : (isManager ? history : requests).length === 0 ? (
             <EmptyState
               icon={CalendarOff}

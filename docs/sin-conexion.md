@@ -1,7 +1,7 @@
 # La app sin internet
 
-Tres partes. Están hechas la 1 (abrir y consultar) y la 2 (conteos y marbetes); falta la
-3 (pendientes, «Enterado» y lo demás).
+Tres partes, las tres hechas: abrir y consultar; conteos y marbetes; pendientes, «Enterado»
+y lo demás.
 
 ## Cómo funciona
 
@@ -30,6 +30,17 @@ Tres partes. Están hechas la 1 (abrir y consultar) y la 2 (conteos y marbetes);
   venta de ayer.
 - `next.config.mjs` deja `BUILD_ID` en el entorno. Sin eso cada proceso del build
   calculaba el suyo y el paquete nunca se daba por completo.
+
+## Fotos, recibos y «no hay» contra «no se pudo»
+
+- **Fotos de perfil.** Viven en `clarvex-fotos-v1` y se borran con lo demás. `photoSrc` manda
+  también las FIRMADAS a `/api/files/photo`: la firma cambia en cada consulta y así nunca se
+  reconocían. El servidor las encoge a 512 px (`lib/foto-chica.ts`). Sin copia, salen las iniciales.
+- **Recibo, Por día e Histórico** se bajan después de los KPIs (`consultasDePestanas`), porque
+  sus periodos los dice el servidor. Un mes que ya está guardado se renueva una vez al día.
+- ⚠️ **Una consulta que falló nunca se enseña como vacía.** Recibo decía «Sin recibos» sin señal.
+  Todo estado vacío que venga de una consulta usa `SinDatos` cuando la consulta falló, y revisa
+  `response.ok`: un 500 con `{}` también parecía «no hay nada».
 
 ## Contar marbetes sin señal
 
@@ -73,4 +84,5 @@ y simula una publicación a medias y otra completa. `tests/sin-conexion.test.ts`
 el cálculo y las listas.
 
 ⚠️ `navigator.onLine` no sirve para decidir: con el wifi de la plaza dice que sí hay
-red. Manda lo que le pasó a la petición.
+red. Manda lo que le pasó a la petición. Y como nunca se dio por desconectado, tampoco avisa
+cuando vuelve: con la franja puesta, un toque pregunta a `/api/version` (`OfflineBanner`).

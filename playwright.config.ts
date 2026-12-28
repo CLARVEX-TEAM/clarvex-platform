@@ -36,6 +36,9 @@ export default defineConfig({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3100",
     // La app es móvil primero: se prueba como la usan en el piso de venta.
     ...devices["Pixel 7"],
+    // La hora de las tiendas. En UTC, el CI de las 6 p. m. en adelante ya está en
+    // «mañana» y no encuentra el turno que la prueba preparó para hoy.
+    timezoneId: "America/Monterrey",
     screenshot: "only-on-failure"
   },
 

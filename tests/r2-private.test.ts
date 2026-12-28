@@ -52,8 +52,8 @@ test("photoSrc manda las fotos públicas al proxy autenticado", () => {
 });
 
 test("photoSrc deja pasar lo que ya trae su propio permiso", () => {
-  // URL firmada: la sirve Cloudflare directo, no debe reescribirse.
-  const signed = "https://acct.r2.cloudflarestorage.com/b/profiles/x.jpg?X-Amz-Signature=abc";
+  // URL firmada de una evidencia: la sirve Cloudflare directo, no debe reescribirse.
+  const signed = "https://acct.r2.cloudflarestorage.com/b/stores/s1/evidences/x.jpg?X-Amz-Signature=abc";
   assert.equal(photoSrc(signed), signed);
   // Miniatura cacheada del lock de escritorio.
   assert.equal(photoSrc("data:image/jpeg;base64,AAAA"), "data:image/jpeg;base64,AAAA");
@@ -63,4 +63,11 @@ test("photoSrc deja pasar lo que ya trae su propio permiso", () => {
   assert.equal(photoSrc("https://cdn.example/x.jpg"), "https://cdn.example/x.jpg");
   assert.equal(photoSrc(null), null);
   assert.equal(photoSrc(undefined), null);
+});
+
+test("la foto de perfil firmada pasa al proxy: su dirección fija es lo que permite guardarla sin señal", () => {
+  for (const base of ["https://acct.r2.cloudflarestorage.com/b", "https://b.acct.r2.cloudflarestorage.com"]) {
+    assert.equal(photoSrc(`${base}/profiles/x.jpg?X-Amz-Signature=abc`), "/api/files/photo?k=profiles%2Fx.jpg");
+    assert.equal(photoSrc(`${base}/stores/s1/profiles/u-1.png?X-Amz-Date=1`), "/api/files/photo?k=stores%2Fs1%2Fprofiles%2Fu-1.png");
+  }
 });

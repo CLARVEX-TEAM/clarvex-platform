@@ -10,7 +10,7 @@ import { ClipboardCheck, Lock, Star } from "lucide-react";
 import { enviarOGuardar, SE_ENVIA_SOLO, usePorEnviar } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import type { User } from "@/lib/types";
-import { AppFrame, AppHeader, Badge, Button, Card, EmptyState } from "@/components/ui";
+import { AppFrame, AppHeader, Badge, Button, Card, EmptyState, SinDatos } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 
 type Question = { id: string; text: string; type: "RATING" | "TEXT"; order: number };
@@ -44,11 +44,14 @@ function EncuestasContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
+  const [fallo, setFallo] = useState(false);
   async function load() {
     try {
-      const data = await fetch("/api/surveys", { cache: "no-store" }).then((r) => r.json() as Promise<{ surveys?: Survey[] }>);
+      const data = await fetch("/api/surveys", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(); return r.json() as Promise<{ surveys?: Survey[] }>; });
       setSurveys(data.surveys ?? []);
+      setFallo(false);
     } catch {
+      setFallo(true);
       toast("No se pudieron cargar las encuestas.", "error");
     } finally {
       setLoading(false);
@@ -97,6 +100,8 @@ function EncuestasContent() {
       <AppFrame>
         {loading ? (
           <Card className="text-sm font-semibold text-muted">Cargando encuestas…</Card>
+        ) : surveys.length === 0 && fallo ? (
+          <Card><SinDatos que="las encuestas" onReintentar={() => void load()} /></Card>
         ) : surveys.length === 0 ? (
           <Card><EmptyState icon={ClipboardCheck} title="Sin encuestas" description="Cuando gerencia publique una encuesta, aparecerá aquí." /></Card>
         ) : (
