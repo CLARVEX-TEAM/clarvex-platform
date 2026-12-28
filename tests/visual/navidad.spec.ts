@@ -320,3 +320,60 @@ test("La nieve se junta sobre la barra sin estorbar los toques y luego se detien
   await barra.getByRole("link", { name: "Horarios" }).click();
   await expect(page).toHaveURL(/\/horarios$/);
 });
+
+test("Inocentes: la app se pone de cabeza una vez, un toque la endereza y solo pasa el 28", async ({ page, context, baseURL }, info) => {
+  await sesionLocal(context, baseURL!);
+  await page.clock.setFixedTime(new Date("2026-12-28T16:00:00Z"));
+  await page.addInitScript(() => {
+    sessionStorage.setItem("clarvex-splash", "1");
+    localStorage.setItem("clarvex-whatsnew-2026-08-captura-propia", "1");
+  });
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/session") return route.fulfill({ json: { user: usuario } });
+    if (path === "/api/legal/accept") return route.fulfill({ json: { accepted: true } });
+    if (path === "/api/mi-dia") return route.fulfill({ json: { ...jornada, date: "2026-12-28" } });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  const carpeta = process.env.NAVIDAD_CAPTURAS;
+  const foto = async (nombre: string) => { if (carpeta) await page.screenshot({ path: `${carpeta}/inocentes-${nombre}-${info.project.name}.png` }); };
+  const giro = () => page.evaluate(() => document.getAnimations().filter(a => (a.effect as KeyframeEffect).pseudoElement === "::view-transition-group(root)" && a.playState === "running").length);
+  const aviso = page.locator("[data-inocentes]");
+
+  // Se deja correr entera: gira, espera de cabeza y vuelve sola.
+  await page.goto("/mi-dia");
+  await expect.poll(giro, { timeout: 15_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  await foto("cabeza");
+  await expect(aviso).toBeVisible({ timeout: 8000 });
+  await expect(aviso).toContainText("¡Inocente palomita, Alex!");
+  await page.waitForTimeout(500);
+  await foto("aviso");
+
+  // «Otra vez» la repite, y un toque la endereza sin esperar.
+  await aviso.getByRole("button", { name: "Voltear otra vez" }).click();
+  await expect.poll(giro).toBeGreaterThan(0);
+  const antes = Date.now();
+  await page.mouse.click(200, 400);
+  await expect(aviso).toBeVisible();
+  expect(Date.now() - antes).toBeLessThan(2000);
+  await aviso.getByRole("button", { name: "Jaja, seguir" }).click();
+  await expect(aviso).toHaveCount(0);
+  await page.locator("[data-barra-abajo]").getByRole("link", { name: "Horarios" }).click();
+  await expect(page).toHaveURL(/\/horarios$/);
+
+  const nada = async () => {
+    await page.goto("/mi-dia");
+    await expect(page.locator("[data-temporada]").first()).toBeVisible();
+    await page.waitForTimeout(2500);
+    expect(await giro()).toBe(0);
+    await expect(aviso).toHaveCount(0);
+  };
+  await nada(); // Ya la vio.
+  await page.evaluate(() => localStorage.removeItem("clarvex-inocentes-2026-12-28"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await nada();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date("2026-12-29T06:00:00Z")); // Medianoche en Monterrey.
+  await nada();
+});
