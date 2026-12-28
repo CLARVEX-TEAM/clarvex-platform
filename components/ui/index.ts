@@ -18,6 +18,7 @@ export { LiquidBottomNav, BottomNav } from "./LiquidBottomNav";
 export { AppFrame, AppCopyright } from "./AppFrame";
 export { Skeleton } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
+export { SinDatos } from "./SinDatos";
 export { QuickLink, FloatingActionButton } from "./QuickLink";
 export { SimulatorCard } from "./SimulatorCard";
 

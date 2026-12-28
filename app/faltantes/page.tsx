@@ -9,7 +9,7 @@ import { enviarOGuardar, SE_ENVIA_SOLO } from "@/lib/enviar-o-guardar";
 import { useSession } from "@/lib/use-session";
 import { INVENTORY_CATEGORIES, INVENTORY_CATEGORY_LABELS } from "@/lib/inventory";
 import type { User } from "@/lib/types";
-import { AppFrame, AppHeader, Badge, Button, Card, ProfileAvatar } from "@/components/ui";
+import { AppFrame, AppHeader, Badge, Button, Card, ProfileAvatar, SinDatos } from "@/components/ui";
 import { SelectorChips } from "@/components/ui/SelectorChips";
 import { DeleteButton } from "@/components/ActionButtons";
 import { SendButton } from "@/components/SendButton";
@@ -50,6 +50,7 @@ export default function FaltantesPage() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const [fallo, setFallo] = useState(false);
   const isManager = Boolean(session && session.role !== "ASESOR");
 
   useEffect(() => {
@@ -60,9 +61,11 @@ export default function FaltantesPage() {
 
   async function load() {
     try {
-      const data = await fetch("/api/inventory", { cache: "no-store" }).then((response) => response.json() as Promise<{ reports?: Report[] }>);
+      const data = await fetch("/api/inventory", { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error(); return response.json() as Promise<{ reports?: Report[] }>; });
       setReports(data.reports ?? []);
+      setFallo(false);
     } catch {
+      setFallo(true);
       toast("No se pudieron cargar los reportes.", "error");
     } finally {
       setLoading(false);
@@ -201,6 +204,8 @@ export default function FaltantesPage() {
           </div>
           {loading ? (
             <p className="py-4 text-sm font-semibold text-muted">Cargando…</p>
+          ) : open.length === 0 && fallo ? (
+            <SinDatos que="los reportes" onReintentar={() => void load()} />
           ) : open.length === 0 ? (
             <p className="py-3 text-sm text-muted">Sin reportes abiertos.</p>
           ) : (

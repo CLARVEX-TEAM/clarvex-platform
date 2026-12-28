@@ -14,6 +14,26 @@ export function pantallasParaGuardar(quien: QuienEntra, enApp: boolean): { porta
   return { portada, rutas: [...new Set([portada, ...PANTALLAS])] };
 }
 
+type ReporteKpi = { startDate?: string; endDate?: string; availableRetailMonths?: Array<{ start: string }> };
+
+/**
+ * Lo que piden las otras pestañas de KPIs: Por día, Histórico y Recibo. Depende
+ * de los periodos que contestó el servidor, por eso va después.
+ *
+ * Los meses de Recibo se bajan aparte porque casi todos están cerrados.
+ */
+export function consultasDePestanas(reportes: ReporteKpi[]): { siempre: string[]; meses: string[] } {
+  const periodos = reportes.filter((r) => r.startDate && r.endDate);
+  const meses = reportes.flatMap((r) => r.availableRetailMonths ?? []);
+  return {
+    siempre: [...new Set([
+      ...periodos.map((r) => `/api/kpis/dias?start=${r.startDate}&end=${r.endDate}`),
+      "/api/kpis/history?weeks=12"
+    ])],
+    meses: [...new Set(meses.map((mes) => `/api/kpis?period=month&date=${mes.start}`))]
+  };
+}
+
 /** Los conteos los hace todo el equipo. El celular de la tienda no: `lib/candados-api.ts` se los niega. */
 export const CONSULTAS_DE_CONTEO = ["/api/conteos", "/api/conteos/tags", "/api/conteos/diario?section=DAMA"];
 

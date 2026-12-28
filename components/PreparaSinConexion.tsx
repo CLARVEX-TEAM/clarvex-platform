@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { fetchAppData } from "@/lib/app-data";
-import { marcarAlDia, sesionGuardada, tocaPonerAlDia } from "@/lib/copias-locales";
+import { hayCopiaReciente, marcarAlDia, sesionGuardada, tocaPonerAlDia } from "@/lib/copias-locales";
+import { photoSrc } from "@/lib/photo-src";
 import { COOKIE_INSTALADA } from "@/lib/portada";
 import { esAplicacionInstalada } from "@/lib/puente-nativo";
-import { CONSULTAS_DE_CONTEO, consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
+import { CONSULTAS_DE_CONTEO, consultasDePestanas, consultasParaGuardar, pantallasParaGuardar } from "@/lib/rutas-sin-conexion";
 
 /** Se espera a que la pantalla termine de cargar: guardar no puede frenar a quien la abrió. */
 const ESPERA_MS = 6000;
@@ -69,12 +70,33 @@ async function preparar(pantallasListas: boolean): Promise<boolean> {
   if (!tocaPonerAlDia(sesion.id)) return ok;
   marcarAlDia(sesion.id);
   const consultas = consultasParaGuardar({ id: sesion.id, kpis: sesion.kpisEnabled !== false }, new Date());
+  const reportes: Parameters<typeof consultasDePestanas>[0] = [];
   for (const ruta of [...CONSULTAS_DE_CONTEO, ...consultas]) {
     // Una por una: esto corre detrás de lo que la persona está haciendo.
-    await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
+    const respuesta = await fetch(ruta, { cache: "no-store" }).catch(() => null);
+    if (respuesta?.ok && ruta.startsWith("/api/kpis?")) reportes.push(await respuesta.json().catch(() => ({})));
   }
-  for (const scope of ["announcements", "pendings", "users"] as const) await fetchAppData({ scope }).catch(() => undefined);
+  for (const scope of ["announcements", "pendings"] as const) await fetchAppData({ scope }).catch(() => undefined);
+  await prepararFotos().catch(() => undefined);
+  if (reportes.length) await prepararPestanas(reportes);
   return ok;
+}
+
+/** Las caras del equipo. La que ya está guardada la contesta el SW sin salir a la red. */
+async function prepararFotos(): Promise<void> {
+  const { users } = await fetchAppData({ scope: "users" });
+  for (const foto of new Set(users.map((persona) => photoSrc(persona.photoUrl)))) {
+    if (foto?.startsWith("/api/files/photo")) await fetch(foto).catch(() => undefined);
+  }
+}
+
+/** Por día, Histórico y un recibo por mes. Un mes que ya está guardado se renueva una vez al día. */
+async function prepararPestanas(reportes: Parameters<typeof consultasDePestanas>[0]): Promise<void> {
+  const { siempre, meses } = consultasDePestanas(reportes);
+  for (const ruta of siempre) await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
+  for (const ruta of meses) {
+    if (!await hayCopiaReciente(ruta, 86_400_000)) await fetch(ruta, { cache: "no-store" }).catch(() => undefined);
+  }
 }
 
 /** El conteo físico abierto tiene dirección propia, y el lector de códigos se baja aparte. */

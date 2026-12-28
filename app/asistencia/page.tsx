@@ -26,7 +26,7 @@ import {
 } from "@/lib/attendance-view";
 import { formatBalance } from "@/lib/hours-balance";
 import { EditDayModal } from "@/components/attendance/EditDayModal";
-import { AppFrame, AppHeader, Button, Card, ProfileAvatar } from "@/components/ui";
+import { AppFrame, AppHeader, Button, Card, ProfileAvatar, SinDatos } from "@/components/ui";
 import { SegmentedTabs } from "@/components/animate-ui/SegmentedTabs";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +82,7 @@ export default function AsistenciaPage() {
     });
   }, [router]);
 
+  const [fallo, setFallo] = useState(false);
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -94,7 +95,9 @@ export default function AsistenciaPage() {
       setCanEdit(payload.canEdit);
       setRetailRange(payload.retailRange ?? null);
       setNaturalRange(payload.naturalRange ?? null);
+      setFallo(false);
     } catch {
+      setFallo(true);
       // Sin conexión: se deja lo que ya estaba en pantalla.
     } finally {
       setLoading(false);
@@ -291,6 +294,8 @@ export default function AsistenciaPage() {
 
         {loading && records.length === 0 ? (
           <Card className="text-sm font-semibold text-muted">Cargando asistencia…</Card>
+        ) : records.length === 0 && fallo ? (
+          <Card><SinDatos que="la asistencia de este mes" onReintentar={() => void load()} /></Card>
         ) : records.length === 0 ? (
           <Card className="text-sm font-semibold text-muted">
             Sin registros de asistencia este mes. Se llenan solos conforme el archivo de Asistencia se sincroniza.

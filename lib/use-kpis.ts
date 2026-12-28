@@ -100,21 +100,31 @@ export function useKpiReceipts({ activeTab, session, report, period, selectedDat
 }) {
   const [receipts, setReceipts] = useState<ReceiptMonth[] | null>(null);
   const [receiptsLoading, setReceiptsLoading] = useState(false);
+  /** Meses que no se pudieron consultar. ⚠️ No es lo mismo que «no hay recibos». */
+  const [receiptsMissing, setReceiptsMissing] = useState(0);
 
   // Reinicia recibos al cambiar de período para recalcularlos al abrir la pestaña.
   useEffect(() => { setReceipts(null); }, [period, selectedDate]);
 
+  // Volvió la señal: se piden otra vez, sin que la persona tenga que salir y entrar.
+  useEffect(() => {
+    if (!receiptsMissing) return;
+    const otraVez = () => setReceipts(null);
+    window.addEventListener("clarvex-online", otraVez);
+    return () => window.removeEventListener("clarvex-online", otraVez);
+  }, [receiptsMissing]);
+
   useEffect(() => {
     if (activeTab !== "recibo" || !session || !report || receipts !== null) return;
     const months = report.availableRetailMonths;
-    if (months.length === 0) { setReceipts([]); return; }
+    if (months.length === 0) { setReceiptsMissing(0); setReceipts([]); return; }
     const manager = session.role !== "ASESOR";
     const todayKey = localDateKey(new Date());
     const controller = new AbortController();
     setReceiptsLoading(true);
     Promise.all(months.map((month) =>
       fetch(`/api/kpis?period=month&date=${month.start}`, { cache: "no-store", signal: controller.signal })
-        .then((r) => r.json() as Promise<KpiResponse>)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<KpiResponse>; })
         .then((payload): ReceiptMonth | null => {
           const scope = manager ? payload.store : payload.own;
           if (!scope) return null;
@@ -124,17 +134,18 @@ export function useKpiReceipts({ activeTab, session, report, period, selectedDat
             : [];
           return { label: month.label, start: month.start, isCurrent: todayKey >= month.start && todayKey <= month.end, main, team };
         })
-        .catch(() => null)
+        .catch(() => "fallo" as const)
     ))
       .then((list) => {
         if (controller.signal.aborted) return;
-        setReceipts(list.filter((month): month is ReceiptMonth => month !== null).sort((a, b) => b.start.localeCompare(a.start)));
+        setReceiptsMissing(list.filter((month) => month === "fallo").length);
+        setReceipts(list.filter((month): month is ReceiptMonth => month !== null && month !== "fallo").sort((a, b) => b.start.localeCompare(a.start)));
       })
       .finally(() => { if (!controller.signal.aborted) setReceiptsLoading(false); });
     return () => controller.abort();
   }, [activeTab, session, report, receipts]);
 
-  return { receipts, receiptsLoading };
+  return { receipts, receiptsLoading, receiptsMissing, retryReceipts: () => setReceipts(null) };
 }
 
 // Todos los valores derivados del reporte (KPI activo, comisión simulada,

@@ -6,9 +6,13 @@
  * datos ni tocar las ~15 rutas que devuelven `photoUrl`.
  *
  * Deja pasar sin tocar:
- * - URLs firmadas (apuntan a `*.r2.cloudflarestorage.com`, ya traen su permiso)
+ * - URLs firmadas de lo que NO es una foto de perfil (ya traen su permiso)
  * - `data:` URIs (perfiles cacheados del lock de escritorio)
  * - rutas relativas (ya convertidas) y enlaces externos
+ *
+ * ⚠️ **Una foto de perfil FIRMADA también va al proxy.** Su dirección cambia en
+ * cada consulta, así que ni el navegador ni `public/sw.js` podían reconocerla:
+ * se bajaba otra vez cada vez y sin señal no aparecía.
  *
  * Nota: el bucket público de Clarvex vive en `*.r2.dev` (ver R2_PUBLIC_URL). Si
  * algún día se migra a un dominio propio, hay que añadirlo aquí — el peor caso
@@ -23,7 +27,11 @@ export function photoSrc(url: string | null | undefined): string | null {
   } catch {
     return url;
   }
-  if (!parsed.hostname.endsWith(".r2.dev")) return url; // firmada o externa
+  if (parsed.hostname.endsWith(".r2.cloudflarestorage.com")) {
+    const perfil = /\/((?:stores\/[^/]+\/)?profiles\/[^/]+)$/.exec(decodeURIComponent(parsed.pathname))?.[1];
+    return perfil ? `/api/files/photo?k=${encodeURIComponent(perfil)}` : url;
+  }
+  if (!parsed.hostname.endsWith(".r2.dev")) return url; // externa
   const key = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
   if (!key || key.includes("..")) return url;
   return `/api/files/photo?k=${encodeURIComponent(key)}`;

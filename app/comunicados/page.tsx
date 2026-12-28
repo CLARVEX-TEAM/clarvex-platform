@@ -9,7 +9,7 @@ import { enviarOGuardar, SE_ENVIA_SOLO, usePorEnviar } from "@/lib/enviar-o-guar
 import { useSession } from "@/lib/use-session";
 import { ANNOUNCEMENT_REACTIONS } from "@/lib/reactions";
 import type { Announcement, AnnouncementReaction, User } from "@/lib/types";
-import { AppFrame, AppHeader, Badge, Card, NotificationCard, ProfileAvatar, ProgressBar, Skeleton } from "@/components/ui";
+import { AppFrame, AppHeader, Badge, Card, NotificationCard, ProfileAvatar, ProgressBar, SinDatos, Skeleton } from "@/components/ui";
 import { AppInput, AppTextarea } from "@/components/forms";
 import { SendButton, SendIconButton } from "@/components/SendButton";
 import { DeleteButton } from "@/components/ActionButtons";
@@ -117,10 +117,11 @@ export default function ComunicadosPage() {
     toast("Comunicado cargado. Revisa la vigencia y las restricciones antes de publicar.", "success");
   }
 
+  const [fallo, setFallo] = useState(false);
   const load = useCallback(
     () => fetchAppData({ scope: "announcements" })
-      .then((payload) => { setData(payload); setAnnouncements(payload.announcements); })
-      .catch(() => setData(null)),
+      .then((payload) => { setData(payload); setAnnouncements(payload.announcements); setFallo(false); })
+      .catch(() => { setData(null); setFallo(true); }),
     []
   );
 
@@ -573,7 +574,9 @@ export default function ComunicadosPage() {
             );
           })}
           </AnimatePresence>
-          {visibleAnnouncements.length === 0 ? (
+          {announcements.length === 0 && fallo ? (
+            <Card><SinDatos que="los comunicados" onReintentar={() => void load()} /></Card>
+          ) : visibleAnnouncements.length === 0 ? (
             <>
             <Card className="fuera-de-papel">
               <p className="font-semibold">Sin comunicados</p>
@@ -620,10 +623,11 @@ function CommentsThread({ announcementId, session }: { announcementId: string; s
   async function load() {
     setLoading(true);
     try {
-      const payload = await fetch(`/api/comments?announcementId=${announcementId}`, { cache: "no-store" }).then((response) => response.json() as Promise<{ comments?: CommentItem[] }>);
+      const payload = await fetch(`/api/comments?announcementId=${announcementId}`, { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error(); return response.json() as Promise<{ comments?: CommentItem[] }>; });
       setComments(payload.comments ?? []);
     } catch {
-      setComments([]);
+      // Se queda en `null`: al volver a abrirlos se piden otra vez.
+      setComments(null);
     } finally {
       setLoading(false);
     }
@@ -662,10 +666,12 @@ function CommentsThread({ announcementId, session }: { announcementId: string; s
         <div className="mt-1 space-y-2.5">
           {loading ? (
             <p className="py-2 text-sm text-muted">Cargando…</p>
+          ) : comments === null ? (
+            <SinDatos que="los comentarios" onReintentar={() => void load()} />
           ) : count === 0 ? (
             <p className="py-1 text-sm text-muted">Sé el primero en comentar.</p>
           ) : (
-            comments!.map((comment) => (
+            comments.map((comment) => (
               <div key={comment.id} className="flex items-start gap-2.5">
                 <ProfileAvatar name={comment.author.name} photoUrl={comment.author.photoUrl} size="sm" />
                 <div className="min-w-0 flex-1 rounded-2xl bg-panel px-3 py-2">

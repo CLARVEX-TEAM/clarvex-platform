@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 import { CalendarDays, Check, ChevronDown, Plus, X } from "lucide-react";
 import Image from "next/image";
-import { photoSrc } from "@/lib/photo-src";
+import { useFoto } from "@/lib/use-foto";
 import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -515,14 +515,14 @@ export function AppButton({
 // ─── AvatarSmall (internal helper) ───────────────────────────────────────────
 
 function AvatarSmall({ name, photoUrl, size = 36 }: { name: string; photoUrl?: string | null; size?: number }) {
-  const src = photoSrc(photoUrl);
+  const { src, alFallar } = useFoto(photoUrl);
   if (src) {
     return (
       <span
         className="relative shrink-0 overflow-hidden rounded-full"
         style={{ width: size, height: size }}
       >
-        <Image src={src} alt={name} fill sizes="48px" className="object-cover" unoptimized />
+        <Image src={src} alt={name} fill sizes="48px" className="object-cover" unoptimized onError={alFallar} />
       </span>
     );
   }

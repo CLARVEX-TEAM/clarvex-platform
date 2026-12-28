@@ -9,7 +9,7 @@ import { useSession } from "@/lib/use-session";
 import { fetchAppData } from "@/lib/app-data";
 import { KUDO_OPTIONS } from "@/lib/kudos";
 import type { User } from "@/lib/types";
-import { AppFrame, AppHeader, Badge, Button, Card, ProfileAvatar } from "@/components/ui";
+import { AppFrame, AppHeader, Badge, Button, Card, ProfileAvatar, SinDatos } from "@/components/ui";
 import { AppSelect } from "@/components/forms";
 import { Confetti } from "@/components/Confetti";
 
@@ -29,6 +29,7 @@ export default function KudosPage() {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
@@ -38,21 +39,20 @@ export default function KudosPage() {
   }, [session]);
 
   async function refreshFeed() {
-    const payload = await fetch("/api/kudos", { cache: "no-store" }).then((response) => response.json() as Promise<{ kudos?: KudoItem[]; topWeek?: TopWeek }>);
+    const payload = await fetch("/api/kudos", { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error(); return response.json() as Promise<{ kudos?: KudoItem[]; topWeek?: TopWeek }>; });
+    setFallo(false);
     setKudos(payload.kudos ?? []);
     setTopWeek(payload.topWeek ?? null);
   }
 
   async function loadAll(currentUserId: string) {
-    try {
-      const data = await fetchAppData({ scope: "users" });
-      setTeam(data.users.filter((u) => u.id !== currentUserId).map((u) => ({ id: u.id, name: u.name, photoUrl: u.photoUrl })));
-      await refreshFeed();
-    } catch {
-      setStatus("No se pudo cargar el reconocimiento.");
-    } finally {
-      setLoading(false);
-    }
+    // Por separado: que falte la lista de compañeros no esconde los reconocimientos.
+    const [equipo, recientes] = await Promise.allSettled([fetchAppData({ scope: "users" }), refreshFeed()]);
+    if (equipo.status === "fulfilled") {
+      setTeam(equipo.value.users.filter((u) => u.id !== currentUserId).map((u) => ({ id: u.id, name: u.name, photoUrl: u.photoUrl })));
+    } else setStatus("No se pudo cargar la lista de compañeros.");
+    setFallo(recientes.status === "rejected");
+    setLoading(false);
   }
 
   async function send() {
@@ -154,6 +154,8 @@ export default function KudosPage() {
           <h2 className="mb-2.5 text-lg font-semibold">Reconocimientos recientes</h2>
           {loading ? (
             <p className="py-4 text-sm font-semibold text-muted">Cargando…</p>
+          ) : kudos.length === 0 && fallo ? (
+            <SinDatos que="los reconocimientos" onReintentar={() => session && void loadAll(session.id)} />
           ) : kudos.length === 0 ? (
             <p className="py-4 text-sm text-muted">Aún no hay reconocimientos. ¡Sé el primero! 👏</p>
           ) : (

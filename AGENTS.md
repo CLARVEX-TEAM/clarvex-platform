@@ -73,6 +73,10 @@ Reglas completas en `docs/sin-conexion.md`. Lo que más importa:
 - La versión del build se calcula una sola vez (`next.config.mjs`).
 - ⚠️ Si dos personas cuentan el mismo marbete sin señal, la segunda pasa al siguiente conteo
   libre; nunca se borra a nadie (`lib/captura-diferida.ts`).
+- ⚠️ Una consulta que falló nunca se enseña como «no hay»: va `SinDatos`
+  (`components/ui/SinDatos.tsx`). El 27 de diciembre Recibo decía «Sin recibos» sin señal.
+- Las fotos de perfil siempre pasan por `/api/files/photo` (`lib/photo-src.ts`), aunque lleguen
+  firmadas: sin dirección fija no se pueden guardar en el teléfono.
 - Una pantalla nueva que GUARDE algo usa `enviarOGuardar` (`lib/enviar-o-guardar.ts`) y su
   ruta, `leerEntrega` + `unaSolaVez` (`lib/entrega-diferida.ts`). ⚠️ Con `fetch` a secas lo
   escrito sin señal se pierde, y sin `unaSolaVez` puede llegar dos veces.

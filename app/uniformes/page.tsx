@@ -13,7 +13,7 @@ import {
   type UniformDay,
   type UniformVariant
 } from "@/lib/uniforms";
-import { AppFrame, AppHeader, Button, Card, ProfileAvatar } from "@/components/ui";
+import { AppFrame, AppHeader, Button, Card, ProfileAvatar, SinDatos } from "@/components/ui";
 import { ShineBorder } from "@/components/externos/shine-border";
 import { useToast } from "@/components/Toast";
 import { cn } from "@/lib/utils";
@@ -65,16 +65,19 @@ export default function UniformesPage() {
     });
   }, [router]);
 
+  const [fallo, setFallo] = useState(false);
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/uniforms", { cache: "no-store" });
-      if (!response.ok) return;
+      if (!response.ok) throw new Error();
       const payload = await response.json() as { days: UniformDay[]; users: Teammate[]; canEdit: boolean; myVariant: UniformVariant | null };
       setDays(payload.days);
       setUsers(payload.users);
       setCanEdit(payload.canEdit);
       setMyVariant(payload.myVariant);
+      setFallo(false);
     } catch {
+      setFallo(true);
       // Sin conexión: se deja lo que había.
     }
   }, []);
@@ -203,6 +206,7 @@ export default function UniformesPage() {
             ) : null}
           </div>
 
+          {days.length === 0 && fallo ? <SinDatos que="los uniformes" onReintentar={() => void load()} /> : null}
           <div className="divide-y divide-line/50">
             {days.map((day) => {
               const outfit = outfitFor(day, myVariant);

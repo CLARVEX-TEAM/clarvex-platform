@@ -17,7 +17,7 @@ import { KPI_TABS as tabs, metricAchievement, metricStatus, metricStatusText, is
 import { ElectronicTicketsPanel } from "@/components/ElectronicTicketsPanel";
 import { targetValue } from "@/lib/electronic-tickets";
 import { useKpiDerived, useKpiReceipts, useKpiReport, useKpiTargets } from "@/lib/use-kpis";
-import { achievementTone, AppFrame, AppHeader, Badge, Card, EmptyState, ProfileAvatar, ProgressBar, ProgressRing, Skeleton, StatCard } from "@/components/ui";
+import { achievementTone, AppFrame, AppHeader, Badge, Card, EmptyState, ProfileAvatar, ProgressBar, ProgressRing, SinDatos, Skeleton, StatCard } from "@/components/ui";
 import { TabsLinea } from "@/components/ui/TabsLinea";
 import { AppSelect } from "@/components/forms";
 import { KpiHistoryView } from "@/components/KpiHistory";
@@ -76,7 +76,7 @@ export default function KpisPage() {
 
   const { report, loading, error } = useKpiReport({ session, period, selectedDate, setSelectedDate, refreshTick });
   const { targets, setTargets } = useKpiTargets(session);
-  const { receipts, receiptsLoading } = useKpiReceipts({ activeTab, session, report, period, selectedDate });
+  const { receipts, receiptsLoading, receiptsMissing, retryReceipts } = useKpiReceipts({ activeTab, session, report, period, selectedDate });
   const {
     isAdvisor, isManager, activeKpi, periodLabel, progress, commissionKpi,
     commissionRole, chartData, rangeLabel, periodKey,
@@ -181,7 +181,7 @@ export default function KpisPage() {
             ) : null}
               {activeTab === "ranking" ? <RankingView ranking={report?.team ?? []} periodLabel={periodLabel} isAdvisor={isAdvisor} currentUserId={report?.currentUserId} /> : null}
               {activeTab === "historico" ? <KpiHistoryView /> : null}
-              {activeTab === "recibo" ? <ReciboView receipts={receipts} loading={receiptsLoading} isManager={isManager} /> : null}
+              {activeTab === "recibo" ? <ReciboView receipts={receipts} loading={receiptsLoading} missing={receiptsMissing} onRetry={retryReceipts} isManager={isManager} /> : null}
             </motion.div>
           </AnimatePresence>
         ) : <Card className="text-sm font-semibold text-muted">No hay KPIs dentro de {rangeLabel}.</Card>}
@@ -704,8 +704,9 @@ function RankingView({ ranking, periodLabel, isAdvisor, currentUserId }: { ranki
   </>;
 }
 
-function ReciboView({ receipts, loading, isManager }: { receipts: ReceiptMonth[] | null; loading: boolean; isManager: boolean }) {
+function ReciboView({ receipts, loading, missing, onRetry, isManager }: { receipts: ReceiptMonth[] | null; loading: boolean; missing: number; onRetry: () => void; isManager: boolean }) {
   if (loading || receipts === null) return <Card className="text-sm font-semibold text-muted">Cargando recibos...</Card>;
+  if (receipts.length === 0 && missing > 0) return <Card><SinDatos que="tus recibos" onReintentar={onRetry} /></Card>;
   if (receipts.length === 0) return <Card><p className="font-semibold">Sin recibos</p><p className="mt-2 text-sm text-muted">Aquí aparecerá un recibo de comisión por cada mes con datos.</p></Card>;
   return (
     <div className="space-y-3">
@@ -737,6 +738,7 @@ function ReciboView({ receipts, loading, isManager }: { receipts: ReceiptMonth[]
           ) : null}
         </Card>
       ))}
+      {missing > 0 ? <Card><SinDatos que={missing === 1 ? "un mes" : `${missing} meses`} onReintentar={onRetry} /></Card> : null}
     </div>
   );
 }

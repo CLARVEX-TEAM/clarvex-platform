@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Bell, LogOut } from "lucide-react";
-import { photoSrc } from "@/lib/photo-src";
+import { useFoto } from "@/lib/use-foto";
 import type { Role } from "@/lib/types";
 import { timeGreeting } from "@/lib/greeting";
 
@@ -28,6 +28,7 @@ interface HomeHeaderProps {
 export function HomeHeader({ name, role, photoUrl, storeName, lastUpdated, onLogout }: HomeHeaderProps) {
   const firstName = name.split(" ")[0];
   const pathname = usePathname();
+  const { src, alFallar } = useFoto(photoUrl);
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -47,8 +48,8 @@ export function HomeHeader({ name, role, photoUrl, storeName, lastUpdated, onLog
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/perfil" aria-label="Mi perfil" className="shrink-0 transition active:scale-95">
             <div className="relative size-11 overflow-hidden rounded-full ring-1 ring-line">
-              {photoSrc(photoUrl) ? (
-                <Image src={photoSrc(photoUrl)!} alt={name} fill sizes="44px" className="object-cover" unoptimized />
+              {src ? (
+                <Image src={src} alt={name} fill sizes="44px" className="object-cover" unoptimized onError={alFallar} />
               ) : (
                 <span className="grid size-full place-items-center rounded-full bg-linear-to-b from-slate-700 to-slate-900 text-sm font-semibold text-white">
                   {firstName.slice(0, 2).toUpperCase()}

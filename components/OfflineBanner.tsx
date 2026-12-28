@@ -95,6 +95,26 @@ export function OfflineBanner() {
   }, [senal]);
 
   /*
+   * Con una señal sin internet el teléfono nunca se dio por desconectado, así
+   * que tampoco avisa cuando vuelve: la franja se quedaba puesta y la cola sin
+   * salir hasta la siguiente consulta. Mientras esté puesta, cada toque pregunta
+   * (como mucho cada 5 s). Sin temporizador: si nadie la usa, no gasta nada.
+   */
+  useEffect(() => {
+    if (!offline) return;
+    let ultima = 0;
+    const preguntar = () => {
+      if (Date.now() - ultima < 5_000) return;
+      ultima = Date.now();
+      fetch("/api/version", { cache: "no-store", signal: AbortSignal.timeout(4_000) })
+        .then((respuesta) => { if (respuesta.ok) senal({ tipo: "entrega" }); })
+        .catch(() => undefined);
+    };
+    window.addEventListener("pointerdown", preguntar);
+    return () => window.removeEventListener("pointerdown", preguntar);
+  }, [offline, senal]);
+
+  /*
    * ⚠️ **La cola se vacía por EVENTO, nunca por temporizador.** Insistir cada X
    * segundos gastaría batería sin ninguna señal de que algo haya cambiado.
    *

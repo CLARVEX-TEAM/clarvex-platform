@@ -24,6 +24,24 @@ const jornada = (venta: number) => ({
   capabilities: { hasSalesTarget: true, canCorrectAttendance: false, canReviewCorrections: false, canOpenChecklist: false, canManageDevices: false }
 });
 
+const MESES = ["Diciembre 2026", "Noviembre 2026", "Octubre 2026"].map((label, i) => ({ label, start: `2026-${12 - i}-01`, end: `2026-${12 - i}-28` }));
+/** Un punto PNG: basta para saber si la foto de verdad se pintó. */
+const FOTO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+function kpis(fecha: string, semana: boolean) {
+  const domingo = mas(-new Date(`${hoy()}T00:00:00Z`).getUTCDay());
+  const own = {
+    userId: usuario.id, userName: usuario.name, role: "ASESOR", avatar: "A", photoUrl: null, sales: 90_000, goal: 100_000, achievement: 90,
+    transactions: 40, pieces: 80, upt: 2, aur: 1125, ept: 2250, conversion: null, traffic: null, ranking: 1, grossSales: null,
+    orkestraSales: null, orkestraTransactions: null, orkestraPieces: null, crmTransactions: null, posTransactions: null,
+    discountAmount: null, discountMargin: null, discountLimit: null, commissionAmount: 0, commissionPercent: 0, commissionMinimum: 80_000
+  };
+  return {
+    period: semana ? "week" : "month", selectedDate: fecha, startDate: semana ? domingo : MESES[0].start, endDate: MESES[0].end, weekNumber: null, availableWeeks: [], availableRetailMonths: MESES,
+    retailMonthLabel: MESES[0].label, workedDays: 20, currentUserId: usuario.id, role: "ASESOR", store: null, own, team: [own],
+    commissionRules: [], commissionBasis: "MINIMO", hasDiscountSource: false, latestDiscountWeek: null
+  };
+}
+
 class Tienda {
   red = true;
   version: 1 | 2 = 1;
@@ -39,6 +57,8 @@ class Tienda {
   puesto = "ASESOR";
   /** Lo que contesta el servidor a esas entregas. */
   rechazo: string | null = null;
+  /** Un mes que el servidor no alcanza a contestar. */
+  mesCaido: string | null = null;
   servidor!: Server;
   url = "";
 
@@ -61,6 +81,13 @@ class Tienda {
           res.writeHead(this.rechazo ? 409 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(this.rechazo ? { error: this.rechazo } : { ok: true }));
         });
         return;
+      }
+      if (ruta === "/api/files/photo") return void res.writeHead(200, { "Content-Type": "image/png" }).end(FOTO);
+      if (ruta === "/api/kpis") {
+        const pregunta = new URL(req.url!, "http://x").searchParams;
+        const fecha = pregunta.get("date")!;
+        const cayo = fecha === this.mesCaido;
+        return void res.writeHead(cayo ? 500 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(cayo ? {} : kpis(fecha, pregunta.get("period") === "week")));
       }
       if (ruta.startsWith("/api/")) return void this.api(ruta, res);
       const nueva = this.version === 2;
@@ -114,12 +141,14 @@ class Tienda {
       rows: [{ number: 9, position: 1, label: null, previous: null, current: 30, count1: 30, count2: null, count3: null, needsRecount: false, reason: null, reasonRef: null }],
       summary: { tags: 1, counted: 1, pieces: 30, drops: 0, gains: 0, net: 0, unexplained: 0, toReview: 0 }
     });
+    if (ruta === "/api/kpis/dias") return json({ gerencia: false, dias: [{ fecha: "2026-12-05", venta: 7654, meta: 6000, tickets: 4, piezas: 9, trafico: null, alcance: 127.6, capturado: true, personas: [] }] });
+    if (ruta === "/api/kpis/history") return json({ weeks: [{ weekNumber: 48, weekStart: "2026-11-29", weekEnd: "2026-12-05", sales: 5, goal: 5, achievement: 100, transactions: 1, pieces: 1, traffic: null, upt: 1, aur: 1, ept: 1, conversion: null }] });
     if (ruta === "/api/beneficios") return json({ hoy: hoy(), portal: "https://example.com", axo: [], destacados: [], resto: [], categorias: [] });
     if (ruta === "/api/uniforms") return json({ uniforms: [], variant: null });
     if (ruta === "/api/notifications") return json({ notifications: [] });
     if (ruta === "/api/kudos") return json({ kudos: [], topWeek: null });
     return json(ruta === "/api/app-data" ? {
-      users: [{ ...usuario, role: this.puesto }, { ...usuario, id: "demo-2", name: "Dana Ruiz" }], announcements: [],
+      users: [{ ...usuario, role: this.puesto }, { ...usuario, id: "demo-2", name: "Dana Ruiz", photoUrl: "https://b.acct.r2.cloudflarestorage.com/stores/s/profiles/dana-1.jpg?X-Amz-Signature=abc" }], announcements: [],
       pendings: [{ id: "p1", title: "Contar bodega", description: "Antes del cierre", category: "inventario", priority: "alta", ownerId: "demo-2", status: "pendiente", dueDate: hoy() }]
     } : {}, ruta === "/api/app-data" ? 200 : 404);
   }
@@ -272,6 +301,72 @@ test("al caducar la sesión se borra del teléfono todo lo de esa persona", asyn
   await page.reload();
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => /sesion-v1|my-day|app-data|al-dia/.test(k)))).toEqual([]);
   await expect.poll(() => consultas(page)).toEqual([]);
+  expect(await page.evaluate(() => caches.has("clarvex-fotos-v1"))).toBe(false);
+});
+
+test("recibos, venta por día, histórico y caras del equipo salen sin señal, sin haberlos abierto antes", async ({ context }, info) => {
+  test.setTimeout(120_000);
+  tienda.mesCaido = MESES[2].start;
+  const primera = await conSenal(context, build);
+  await expect.poll(() => tienda.pedidas.some((url) => url.endsWith(MESES[2].start)), { timeout: 40_000 }).toBe(true);
+  await primera.close();
+  await red(context, false);
+
+  const { page, errores } = await abrirDeNuevo(context, "/kpis");
+  const foto = async (nombre: string) => {
+    if (process.env.SIN_CONEXION_CAPTURAS) await page.screenshot({ path: `${process.env.SIN_CONEXION_CAPTURAS}/${nombre}-${info.project.name}.png` });
+  };
+  await page.getByRole("tab", { name: "Recibo" }).click();
+  await expect(page.getByRole("heading", { name: MESES[0].label })).toBeVisible();
+  await expect(page.getByRole("heading", { name: MESES[1].label })).toBeVisible();
+  // El que no se pudo bajar se dice: nunca se hace pasar por «no hay».
+  await expect(page.getByText("No se pudo cargar un mes")).toBeVisible();
+  await expect(page.getByText("Sin recibos")).toHaveCount(0);
+  await foto("recibo");
+  await page.getByRole("tab", { name: "Por día" }).click();
+  await expect(page.getByText(/7,654/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "Histórico" }).click();
+  await expect(page.getByText("1 semanas")).toBeVisible();
+
+  await page.goto(`${tienda.url}/kudos`);
+  await page.getByText("Elige un integrante…").click();
+  await expect.poll(() => page.getByRole("img", { name: "Dana Ruiz" }).last().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await foto("fotos");
+  expect(errores).toEqual([]);
+
+  // Vuelve la señal: el mes que faltaba aparece solo.
+  await page.goto(`${tienda.url}/kpis`);
+  await page.getByRole("tab", { name: "Recibo" }).click();
+  await expect(page.getByText("No se pudo cargar un mes")).toBeVisible();
+  tienda.mesCaido = null;
+  await red(context, true);
+  // Aquí el navegador siempre creyó que había red, así que no avisa que volvió: basta un toque.
+  await expect(async () => {
+    // Un recibo y no el título: la franja verde «Conexión restablecida» lo tapa un momento.
+    await page.getByRole("heading", { name: MESES[0].label }).click({ timeout: 1500 });
+    await expect(page.getByRole("heading", { name: MESES[2].label })).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.getByText(/Sin conexión · /)).toHaveCount(0);
+});
+
+test("sin copia, una pantalla dice que no pudo cargar y la foto deja las iniciales", async ({ context }) => {
+  test.setTimeout(90_000);
+  const primera = await conSenal(context, build);
+  await descargado(primera);
+  await expect.poll(() => primera.evaluate(() => caches.has("clarvex-fotos-v1")), { timeout: 20_000 }).toBe(true);
+  await primera.close();
+  await red(context, false);
+  const page = await context.newPage();
+  await page.goto(`${tienda.url}/login`);
+  await page.evaluate(async () => { await caches.delete("clarvex-datos-v1"); await caches.delete("clarvex-fotos-v1"); });
+  for (const [ruta, que] of [["/kudos", "los reconocimientos"], ["/faltantes", "los reportes"], ["/solicitudes", "tus solicitudes y tus horas"], ["/encuestas", "las encuestas"], ["/uniformes", "los uniformes"], ["/asistencia", "la asistencia de este mes"]]) {
+    await page.goto(`${tienda.url}${ruta}`);
+    await expect(page.getByText(`No se pudo cargar ${que}`)).toBeVisible({ timeout: 10_000 });
+  }
+  await page.goto(`${tienda.url}/kudos`);
+  await page.getByText("Elige un integrante…").click();
+  await expect(page.getByText("DA", { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Dana Ruiz" })).toHaveCount(0);
 });
 
 test("lo que se baja por adelantado es exactamente lo que piden las pantallas", async ({ context }) => {
