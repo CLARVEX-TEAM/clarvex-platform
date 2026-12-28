@@ -5,6 +5,7 @@ import { todayInMonterrey } from "@/lib/mexico-timezone";
 import { esAnioNuevo, saludoDeTemporada } from "@/lib/navidad";
 import { CuentaAnioNuevo } from "./CuentaAnioNuevo";
 import { FuegosArtificiales } from "./FuegosArtificiales";
+import { Inocentes } from "./Inocentes";
 import { NocheDeSanta } from "./NocheDeSanta";
 import { useTemporada } from "./useTemporada";
 import styles from "./NocheDeTienda.module.css";
@@ -34,6 +35,7 @@ export function NocheDeTienda({ nombre, rendimiento, fechaVenta, children, clima
       <div className={styles.banda} data-temporada={fecha} data-nuevo={nuevo || undefined}>
         {nieva && <span aria-hidden="true" className={styles.nieve} />}
         {fecha === "enero" && <FuegosArtificiales duracion={hoy.endsWith("-01") ? 9000 : 3500} />}
+        <Inocentes nombre={nombre} />
         <div className={styles.saludo}>
           <Titulo>{saludoDeTemporada(fecha, nombre)}</Titulo>
           {(fecha === "cuenta" || fecha === "fin") && <CuentaAnioNuevo />}

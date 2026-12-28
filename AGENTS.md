@@ -96,6 +96,16 @@ encuesta de diciembre pidió «¿cómo voy en el mes?». Por eso ahora están ah
   mandaba a `/advisor` y la pantalla corregía después: ese brinco costaba de 0.6 a 1.7 s.
 - En la barra web, Horarios sustituye al Chat (0 mensajes en 30 días), que sigue en «Más».
 
+## Broma del Día de los Inocentes — 28 de diciembre de 2026
+
+Al abrir la portada, la app se pone de cabeza tres segundos y sale «¡Inocente palomita!»
+(`components/campana/Inocentes.tsx`). Una vez por aparato; un toque la endereza. No sale
+en la demo, en el celular de la tienda ni con «reducir movimiento».
+
+- Solo vale el 28 de diciembre de 2026: la fecha está escrita en `DIA`.
+- ⚠️ Gira la transición de vista del navegador, no el `body`: un `transform` ahí vuelve
+  relativo cada `position: fixed` y mueve la barra de abajo.
+
 ## Santa pasa el 24 y el 25 — 24 de diciembre de 2026
 
 Al entrar al inicio de la app (o a Inicio de Clarvex One) Santa cruza la pantalla y su

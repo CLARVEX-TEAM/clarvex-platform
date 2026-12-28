@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Capa } from "@/components/Capa";
 import { volarSanta } from "@/lib/noche-de-santa";
 import { todayInMonterrey } from "@/lib/mexico-timezone";
+import { pantallaLibre } from "./pantalla-libre";
 import styles from "./NocheDeSanta.module.css";
 
 const DIBUJOS = {
@@ -13,13 +14,6 @@ const DIBUJOS = {
 };
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Nada encima de la pantalla: ni la bienvenida, ni el candado, ni un aviso por aceptar. */
-function pantallaLibre(banda: Element) {
-  if (document.visibilityState !== "visible") return false;
-  const { left, top, width, height } = banda.getBoundingClientRect();
-  return banda.contains(document.elementFromPoint(left + width / 2, top + height / 2));
-}
 
 /**
  * La noche del 24 y el 25: Santa cruza la pantalla una vez al día y se quita con un
